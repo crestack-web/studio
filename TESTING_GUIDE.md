@@ -119,7 +119,7 @@
 ```bash
 # Check if DASHSCOPE_API_KEY is set
 # In .env.local:
-DASHSCOPE_API_KEY=sk-27af2a883f5c4aca8f08ff33a4418d1d
+DASHSCOPE_API_KEY=sk-<redacted>
 
 # Restart server
 npm run dev

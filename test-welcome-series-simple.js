@@ -4,7 +4,7 @@
 
 require('dotenv').config({ path: '.env.local' });
 
-const BREVO_API_KEY = process.env.BREVO_API_KEY || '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';
+const BREVO_API_KEY = process.env.BREVO_API_KEY || process.env.BREVO_API_KEY;
 const BREVO_API_URL = 'https://api.brevo.com/v3';
 
 const axios = require('axios');

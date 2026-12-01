@@ -8,7 +8,7 @@ const https = require('https');
 // Load environment variables
 require('dotenv').config();
 
-const PAYSTACK_SECRET_KEY = process.env.PAYSTACK_SECRET_KEY || 'sk_live_89d86f3614caf87df47e2dfd60f26394cdcdd75e';
+const PAYSTACK_SECRET_KEY = process.env.PAYSTACK_SECRET_KEY || process.env.PAYSTACK_SECRET_KEY;
 
 console.log('🧪 Testing Paystack API Integration...\n');
 

@@ -119,13 +119,13 @@ your revenue.
 
 **WhatsApp Bot** (`busmo-whatsapp/.env`):
 ```env
-DASHSCOPE_API_KEY=sk-27af2a883f5c4aca8f08ff33a4418d1d
+DASHSCOPE_API_KEY=sk-<redacted>
 QWEN_MODEL=qwen-max
 ```
 
 **Frontend** (`.env.local`):
 ```env
-DASHSCOPE_API_KEY=sk-27af2a883f5c4aca8f08ff33a4418d1d
+DASHSCOPE_API_KEY=sk-<redacted>
 ```
 
 ### **API Endpoints**

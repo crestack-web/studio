@@ -20,7 +20,7 @@
 
 **API Key:** ✅ Configured in `functions/.env`
 ```
-DASHSCOPE_API_KEY=sk-27af2a883f5c4aca8f08ff33a4418d1d
+DASHSCOPE_API_KEY=sk-<redacted>
 QWEN_MODEL=qwen-max
 QWEN_MAX_TOKENS=2000
 QWEN_TEMPERATURE=0.7
@@ -266,7 +266,7 @@ const formattedReply = chip.reply.replace(/₦([\d,]+)/g, (match, amount) => {
 MISTRAL_API_KEY=your-key-here
 
 # functions/.env
-DASHSCOPE_API_KEY=sk-27af2a883f5c4aca8f08ff33a4418d1d
+DASHSCOPE_API_KEY=sk-<redacted>
 MISTRAL_API_KEY=your-key-here
 QWEN_MODEL=qwen-max
 QWEN_MAX_TOKENS=2000

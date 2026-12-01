@@ -109,7 +109,7 @@ User clicks "Withdraw" → Enters amount (min ₦2,000) → Validates balance
 
 ### Environment Variables Required
 ```env
-PAYSTACK_SECRET_KEY=sk_live_89d86f3614caf87df47e2dfd60f26394cdcdd75e
+PAYSTACK_SECRET_KEY=sk_live_<redacted: set PAYSTACK_SECRET_KEY in env>
 PAYSTACK_PUBLIC_KEY=pk_live_e2d2b40b34e758d22b585fc61ebea16ff39775c
 NEXT_PUBLIC_PAYSTACK_PUBLIC_KEY=pk_live_e2d2b40b34e758d22b585fc61ebea16ff39775c
 ```

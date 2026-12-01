@@ -21,7 +21,7 @@
 
 ### **Environment:**
 - ✅ File: `.env.local`
-- ✅ Key: `DASHSCOPE_API_KEY=sk-27af2a883f5c4aca8f08ff33a4418d1d`
+- ✅ Key: `DASHSCOPE_API_KEY=sk-<redacted>`
 - ✅ Model: `qwen-max`
 - ✅ Temperature: `0.7`
 - ✅ Max Tokens: `1000`
@@ -164,7 +164,7 @@ MO responds with generic answers, not using business context
 grep DASHSCOPE_API_KEY .env.local
 
 # Should show:
-DASHSCOPE_API_KEY=sk-27af2a883f5c4aca8f08ff33a4418d1d
+DASHSCOPE_API_KEY=sk-<redacted>
 ```
 
 **Restart dev server:**
@@ -189,7 +189,7 @@ npm run dev
 **Fix:**
 ```bash
 # Verify key in .env.local
-DASHSCOPE_API_KEY=sk-27af2a883f5c4aca8f08ff33a4418d1d
+DASHSCOPE_API_KEY=sk-<redacted>
 
 # Check Alibaba Cloud console for key status
 https://dashscope.console.aliyun.com/apiKey
@@ -252,7 +252,7 @@ or
 **Ask MO is fully configured with Qwen API:**
 
 - ✅ API route exists: `/api/ask-mo`
-- ✅ Qwen API key configured: `sk-27af2a883f5c4aca8f08ff33a4418d1d`
+- ✅ Qwen API key configured: `sk-<redacted>`
 - ✅ Model: `qwen-max` (best quality)
 - ✅ Business context included
 - ✅ Image upload supported
