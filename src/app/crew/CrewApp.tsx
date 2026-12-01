@@ -8,6 +8,7 @@ import styles from './Crew.module.css';
 import RoutinesPanel from './RoutinesPanel';
 import MemoryPanel from './MemoryPanel';
 import BottomNav from './BottomNav';
+import VoiceControl, { VOICE_ENABLED } from './VoiceControl';
 
 type Tab = 'home' | 'chat' | 'tasks' | 'routines' | 'memory' | 'activity' | 'settings';
 type Msg = { from: string; text: string };
@@ -1488,6 +1489,14 @@ export default function CrewApp() {
                 disabled={busy}
                 aria-label="Message"
               />
+              {VOICE_ENABLED && (
+                <VoiceControl
+                  messages={chat[sessionId] || []}
+                  busy={busy}
+                  onSend={(q) => ask(q, room)}
+                  nameFor={(id) => (id === 'mo' ? 'Mo' : displayName(id))}
+                />
+              )}
               <button
                 className={styles.sendBtn}
                 type="submit"

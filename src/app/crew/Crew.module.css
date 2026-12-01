@@ -1240,3 +1240,24 @@
   .mainNav { padding-bottom: 32px; }
   .composerNav { padding-bottom: calc(12px + env(safe-area-inset-bottom)); }
 }
+
+/* ---------- Crew voice (v1, flag-gated) ---------- */
+.composerInner { position: relative; }
+.voiceBtn {
+  width: 40px; height: 40px; flex-shrink: 0; border-radius: 50%; display: grid; place-items: center; cursor: pointer;
+  border: 1px solid var(--crew-border-strong); background: var(--crew-surface); color: var(--crew-text);
+  transition: background 0.2s ease, color 0.2s ease, transform 0.15s ease;
+}
+.voiceBtn:hover:not(:disabled) { transform: scale(1.05); }
+.voiceBtn:disabled { opacity: 0.5; cursor: default; }
+.voiceBtnOn { color: #fff; background: #e11d48; border-color: transparent; animation: voicePulse 1.4s ease-in-out infinite; }
+@keyframes voicePulse {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(225, 29, 72, 0.45); }
+  50% { box-shadow: 0 0 0 8px rgba(225, 29, 72, 0); }
+}
+.voiceStatus {
+  position: absolute; left: 12px; right: 12px; bottom: calc(100% + 8px); padding: 8px 12px; border-radius: 12px;
+  font-size: 13px; color: var(--crew-text); background: var(--crew-surface); border: 1px solid var(--crew-border-strong);
+  box-shadow: 0 8px 24px var(--crew-shadow);
+}
+@media (prefers-reduced-motion: reduce) { .voiceBtnOn { animation: none; } }
