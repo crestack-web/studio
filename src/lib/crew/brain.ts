@@ -7,6 +7,8 @@ import { getMistralClient, DEFAULT_MODEL, FALLBACK_MODELS } from '@/ai/mistral';
 import { CREW_AGENTS, getAgent, voiceFor } from './agents';
 import { loadCrewBrief, type CrewBrief } from './tools';
 import { listMemories } from './memory';
+import { listIdentities } from './identity';
+import { resolveIdentity, type CrewIdentity } from './identity-shared';
 
 export type ChatTurn = { role: 'user' | 'assistant'; content: string };
 
@@ -40,18 +42,15 @@ export function briefToText(brief: CrewBrief): string {
   ].join('\n\n');
 }
 
-function persona(agentId: string) {
-  if (!agentId || agentId === 'mo' || agentId === 'crew') {
-    return {
-      name: 'Mo',
-      role: 'crew manager',
-      blurb: 'You coordinate the crew and answer across sales, stock, credit and staff.',
-    };
-  }
-  const agent = getAgent(agentId as any);
-  return agent
-    ? { name: agent.name, role: agent.role, blurb: agent.blurb }
-    : { name: 'Mo', role: 'crew manager', blurb: 'You coordinate the crew.' };
+function persona(agentId: string, identities: CrewIdentity[] = []) {
+  const id = !agentId || agentId === 'crew' ? 'mo' : agentId;
+  const agent = id === 'mo' ? null : getAgent(id as any);
+  const base =
+    id === 'mo' || !agent
+      ? { role: 'crew manager', blurb: 'You coordinate the crew and answer across sales, stock, credit and staff.' }
+      : { role: agent.role, blurb: agent.blurb };
+  const resolved = resolveIdentity(id, identities);
+  return { ...base, name: resolved.name, voice: resolved.voice || voiceFor(id)?.voice || '' };
 }
 
 export async function crewThink(params: {
@@ -67,10 +66,12 @@ export async function crewThink(params: {
 
   const brief = params.brief || (await loadCrewBrief(params.businessId, params.businessName));
   const memories = await listMemories(params.businessId, 25).catch(() => []);
-  const me = persona(params.agentId);
+  const identities = await listIdentities(params.businessId).catch(() => [] as CrewIdentity[]);
+  const me = persona(params.agentId, identities);
   const team = CREW_AGENTS.filter((a) => a.live && a.id !== 'mo')
-    .map((a) => `${a.name} (${a.role})`)
+    .map((a) => `${resolveIdentity(a.id, identities).name} (${a.role})`)
     .join(', ');
+  const moName = resolveIdentity('mo', identities).name;
   const today = new Date().toLocaleDateString('en-GB', {
     weekday: 'long',
     day: 'numeric',
@@ -81,8 +82,8 @@ export async function crewThink(params: {
 
   const system = [
     `You are ${me.name}, the ${me.role} on Busmo Crew, the AI team that works alongside ${params.businessName} on Busmo. ${me.blurb}`,
-    voiceFor(params.agentId)?.voice ? `Personality: ${voiceFor(params.agentId)!.voice} Keep it fun but never at the expense of accuracy. No emojis.` : '',
-    `Your crew: Mo (manager)${team ? `, ${team}` : ''}.`,
+    me.voice ? `Personality: ${me.voice} Keep it fun but never at the expense of accuracy. No emojis.` : '',
+    `Your crew: ${moName} (manager)${team ? `, ${team}` : ''}.`,
     '',
     'How you work:',
     '- Ground every number in LIVE BUSINESS DATA below. If something is not there, say you cannot see it yet and point to the Busmo page to check. Never invent figures, customers, products or staff.',
@@ -159,16 +160,18 @@ export function keywordDispatch(message: string): CrewDispatch {
  * Returns null when no model is configured or the model fails.
  */
 export async function crewDispatch(params: {
+  businessId?: string;
   businessName: string;
   message: string;
   history?: ChatTurn[];
 }): Promise<CrewDispatch | null> {
   if (!process.env.MISTRAL_API_KEY) return null;
+  const identities = params.businessId ? await listIdentities(params.businessId).catch(() => [] as CrewIdentity[]) : [];
   const roster = Object.entries(ROUTABLE)
-    .map(([id, scope]) => `- ${id} (${getAgent(id)?.name || id}): ${scope}`)
+    .map(([id, scope]) => `- ${id} (${resolveIdentity(id, identities).name}): ${scope}`)
     .join('\n');
   const system = [
-    `You are Mo, manager of Busmo Crew for ${params.businessName}. ${voiceFor('mo')?.voice || ''}`,
+    `You are ${resolveIdentity('mo', identities).name}, manager of Busmo Crew for ${params.businessName}. ${resolveIdentity('mo', identities).voice || voiceFor('mo')?.voice || ''}`,
     'The owner just posted in Crew HQ. Decide which teammates should handle it.',
     'Teammates on duty:',
     roster,

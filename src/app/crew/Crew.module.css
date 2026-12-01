@@ -1240,3 +1240,16 @@
   .mainNav { padding-bottom: 32px; }
   .composerNav { padding-bottom: calc(12px + env(safe-area-inset-bottom)); }
 }
+
+/* ---------- Crew identities ---------- */
+.idEditor { display: flex; flex-direction: column; gap: 10px; margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--crew-border); }
+.idLabel { display: flex; flex-direction: column; gap: 6px; font-size: 12px; font-weight: 600; color: var(--crew-muted); }
+.idLooks { display: grid; grid-template-columns: repeat(auto-fill, minmax(52px, 1fr)); gap: 8px; }
+.idLook { aspect-ratio: 1; padding: 4px; border-radius: 14px; border: 2px solid var(--crew-border); background: var(--crew-surface-2); cursor: pointer; transition: border-color 0.15s ease, transform 0.15s ease; }
+.idLook img { width: 100%; height: 100%; object-fit: contain; }
+.idLook:hover { transform: translateY(-1px); }
+.idLookOn { border-color: var(--crew-accent); box-shadow: 0 0 0 3px rgba(15, 118, 110, 0.15); }
+.idChips { display: flex; flex-wrap: wrap; gap: 6px; }
+.idChipOn { border-color: var(--crew-accent) !important; color: var(--crew-accent) !important; font-weight: 700; }
+.idSample { margin: 0; font-size: 13px; font-style: italic; color: var(--crew-text-2); }
+.idError { margin: 0; font-size: 13px; color: var(--crew-danger); }
