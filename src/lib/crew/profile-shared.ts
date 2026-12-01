@@ -50,6 +50,9 @@ export const CONCEPT_CHARACTERS: Record<string, { name: string; role: string; co
   echo: { src: '/crew/echo.png', name: 'Echo', role: 'Content and social drafts', color: '#E8665A' },
   scout: { src: '/crew/scout.png', name: 'Scout', role: 'Customers and growth', color: '#4A90D9' },
   nest: { src: '/crew/nest.png', name: 'Nest', role: 'Home and family errands', color: '#6E9B6A' },
+  juno: { src: '/crew/juno.png', name: 'Juno', role: 'Customer messages and inbox', color: '#38BDF8' },
+  pilot: { src: '/crew/pilot.png', name: 'Pilot', role: 'Deliveries and errands', color: '#F97316' },
+  spark: { src: '/crew/spark.png', name: 'Spark', role: 'Ideas and growth', color: '#EAB308' },
 };
 
 export const LIVE_AGENTS = ['mo', 'tally', 'bin', 'ledger'] as const;

@@ -71,6 +71,9 @@ export const CHARACTERS: Array<{ key: string; label: string; src: string }> = [
   { key: 'echo', label: 'Megaphone', src: '/crew/echo.png' },
   { key: 'scout', label: 'Compass', src: '/crew/scout.png' },
   { key: 'nest', label: 'Little house', src: '/crew/nest.png' },
+  { key: 'juno', label: 'Envelope', src: '/crew/juno.png' },
+  { key: 'pilot', label: 'Parcel', src: '/crew/pilot.png' },
+  { key: 'spark', label: 'Light bulb', src: '/crew/spark.png' },
 ];
 
 export type CrewIdentity = {
