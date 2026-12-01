@@ -44,12 +44,12 @@ export const FOCUS_AREAS: Record<
 export const FOCUS_KEYS = Object.keys(FOCUS_AREAS) as FocusKey[];
 
 /** Concept characters: shown in onboarding as "coming soon" so owners can vote. Not built. */
-export const CONCEPT_CHARACTERS: Record<string, { name: string; role: string; color: string }> = {
-  kobo: { name: 'Kobo', role: 'Personal money and savings', color: '#D99A2B' },
-  sage: { name: 'Sage', role: 'Daily planner and reminders', color: '#8B7FD6' },
-  echo: { name: 'Echo', role: 'Content and social drafts', color: '#E8665A' },
-  scout: { name: 'Scout', role: 'Customers and growth', color: '#4A90D9' },
-  nest: { name: 'Nest', role: 'Home and family errands', color: '#6E9B6A' },
+export const CONCEPT_CHARACTERS: Record<string, { name: string; role: string; color: string; src: string }> = {
+  kobo: { src: '/crew/kobo.png', name: 'Kobo', role: 'Personal money and savings', color: '#D99A2B' },
+  sage: { src: '/crew/sage.png', name: 'Sage', role: 'Daily planner and reminders', color: '#8B7FD6' },
+  echo: { src: '/crew/echo.png', name: 'Echo', role: 'Content and social drafts', color: '#E8665A' },
+  scout: { src: '/crew/scout.png', name: 'Scout', role: 'Customers and growth', color: '#4A90D9' },
+  nest: { src: '/crew/nest.png', name: 'Nest', role: 'Home and family errands', color: '#6E9B6A' },
 };
 
 export const LIVE_AGENTS = ['mo', 'tally', 'bin', 'ledger'] as const;

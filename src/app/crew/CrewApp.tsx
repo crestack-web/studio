@@ -357,7 +357,8 @@ export default function CrewApp() {
   }
 
   function defaultAvatar(id: string) {
-    return getAgent(id === 'crew' ? 'mo' : id)?.avatar || '/crew/tally.png';
+    if (id === 'mo' || id === 'crew') return '/crew/mo.png';
+    return getAgent(id)?.avatar || '/crew/mo.png';
   }
 
   function avatarFor(id: string) {

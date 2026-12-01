@@ -195,7 +195,7 @@ export default function Onboarding({
                         onClick={() => setWanted(toggle(wanted, c))}
                         aria-pressed={on}
                       >
-                        <span className={styles.obInitial}>{cc.name.slice(0, 1)}</span>
+                        <img src={cc.src} alt="" />
                         <strong>{cc.name}</strong>
                         <small>{cc.role}</small>
                         <span className={styles.soonTag}>{on ? 'Wanted' : 'Soon'}</span>
