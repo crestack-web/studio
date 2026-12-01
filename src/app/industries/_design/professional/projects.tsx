@@ -26,6 +26,7 @@ import { addDays, compactMoney, fmtDate, money, todayISO } from '../format';
 import { clients, deliveryStats, projects, team } from './mock';
 import type { Project, ProjectStatus } from '../types';
 import { downloadCsv } from '../action-helpers';
+import { useSolutionsLive } from '../live';
 
 type View = 'board' | 'list';
 type Filter = 'all' | ProjectStatus;
@@ -43,6 +44,7 @@ const FILTERS: { id: Filter; label: string }[] = [
 
 export function ProfessionalProjects() {
   const { toast } = useToast();
+  const { mutate } = useSolutionsLive();
   const today = todayISO();
   const [view, setView] = useState<View>('board');
   const [filter, setFilter] = useState<Filter>('all');
@@ -75,9 +77,33 @@ export function ProfessionalProjects() {
   const totalBudget = projects.reduce((s, p) => s + p.budget, 0);
   const totalSpent = projects.reduce((s, p) => s + p.spent, 0);
 
-  const create = () => {
+  const create = async () => {
     if (!form.name.trim()) {
       toast('Name the project to continue.');
+      return;
+    }
+    const client = clients.find((c) => c.company === form.client);
+    const res = await mutate({
+      action: 'record_create',
+      module: 'projects',
+      title: form.name.trim(),
+      amount: Number(form.budget) || 0,
+      status: 'active',
+      notes: form.description.trim() || undefined,
+      meta: {
+        name: form.name.trim(),
+        client_id: client?.id,
+        client_name: form.client,
+        budget: Number(form.budget) || 0,
+        start: today,
+        due: form.due,
+        lead: form.lead,
+        description: form.description.trim(),
+        progress: 0,
+      },
+    });
+    if (!res.ok) {
+      toast(res.error || 'Could not create the project.');
       return;
     }
     toast(`${form.name.trim()} created under ${form.client}.`);

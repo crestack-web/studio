@@ -24,6 +24,7 @@ import { addDays, compactMoney, fmtDate, money, todayISO } from '../format';
 import { clients, firm, invoices, projects, revenueSummary } from './mock';
 import type { ProInvoice, ProInvoiceStatus } from '../types';
 import { downloadCsv } from '../action-helpers';
+import { useSolutionsLive } from '../live';
 
 type TabId = 'all' | ProInvoiceStatus;
 
@@ -39,6 +40,7 @@ const TABS: { id: TabId; label: string }[] = [
 
 export function ProfessionalInvoices() {
   const { toast } = useToast();
+  const { mutate } = useSolutionsLive();
   const [tab, setTab] = useState<TabId>('all');
   const [query, setQuery] = useState('');
   const [selected, setSelected] = useState<ProInvoice | null>(null);
@@ -101,13 +103,37 @@ export function ProfessionalInvoices() {
       .sort((a, b) => b.issued.localeCompare(a.issued));
   }, [tab, query]);
 
-  const create = () => {
+  const create = async () => {
     const amount = Number(form.amount);
     if (!Number.isFinite(amount) || amount <= 0) {
       toast('Enter an invoice amount to continue.');
       return;
     }
     const client = clients.find((c) => c.id === form.client);
+    const project = projects.find((p) => p.id === form.project);
+    const number = `INV-${new Date().getFullYear()}-${String(invoices.length + 1).padStart(3, '0')}`;
+    const res = await mutate({
+      action: 'record_create',
+      module: 'invoices',
+      title: number,
+      amount,
+      status: 'draft',
+      notes: form.description,
+      meta: {
+        number,
+        client_id: client?.id,
+        client_name: client?.company || client?.name || '',
+        project_id: project?.id,
+        project_name: project?.name,
+        issued: today,
+        due: form.due,
+        items: [{ description: form.description, amount }],
+      },
+    });
+    if (!res.ok) {
+      toast(res.error || 'Could not create the invoice.');
+      return;
+    }
     toast(`Invoice draft created for ${client?.company || 'the client'}.`);
     setCreateOpen(false);
     setForm({ ...form, description: 'Monthly retainer' });

@@ -23,6 +23,7 @@ import { fmtDate, money, titleCase } from '../format';
 import { invoices, paymentSummary, payments } from './mock';
 import type { HealthPayment } from '../types';
 import { downloadCsv } from '../action-helpers';
+import { useSolutionsLive } from '../live';
 
 type TabId = 'all' | 'settled' | 'pending' | 'refunded';
 
@@ -30,6 +31,7 @@ const METHODS: HealthPayment['method'][] = ['card', 'transfer', 'cash', 'pos', '
 
 export function HealthcarePayments() {
   const { toast } = useToast();
+  const { mutate } = useSolutionsLive();
   const [tab, setTab] = useState<TabId>('all');
   const [query, setQuery] = useState('');
   const [selected, setSelected] = useState<HealthPayment | null>(null);
@@ -317,10 +319,35 @@ export function HealthcarePayments() {
             <button
               type="button"
               className="sol-btn sol-btn-primary"
-              onClick={() => {
+              onClick={async () => {
                 if (!Number(form.amount)) {
                   toast('Enter the amount received to record the payment.');
                   return;
+                }
+                const invoice = invoices.find((i) => i.number === form.invoice);
+                const res = await mutate({
+                  action: 'record_create',
+                  module: 'payments',
+                  title: invoice?.patient_name || form.invoice,
+                  amount: Number(form.amount),
+                  status: 'completed',
+                  meta: {
+                    reference: `PAY-${Date.now().toString(36).toUpperCase()}`,
+                    patient_name: invoice?.patient_name || '',
+                    invoice_number: form.invoice,
+                    method: form.method,
+                  },
+                });
+                if (!res.ok) {
+                  toast(res.error || 'Could not record the payment.');
+                  return;
+                }
+                if (invoice?.id) {
+                  await mutate({
+                    action: 'billing_update',
+                    id: invoice.id,
+                    paidAmount: Number(invoice.paid || 0) + Number(form.amount),
+                  });
                 }
                 toast(`${money(Number(form.amount))} recorded against ${form.invoice}.`);
                 setRecordOpen(false);

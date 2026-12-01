@@ -22,11 +22,13 @@ import { Icon } from '../icons';
 import { addDays, fmtDate, money, todayISO } from '../format';
 import { billingSummary, invoices, patients } from './mock';
 import type { Invoice, InvoiceStatus } from '../types';
+import { useSolutionsLive } from '../live';
 
 type TabId = 'all' | InvoiceStatus;
 
 export function HealthcareBilling() {
   const { toast } = useToast();
+  const { mutate } = useSolutionsLive();
   const today = todayISO();
   const [tab, setTab] = useState<TabId>('all');
   const [query, setQuery] = useState('');
@@ -337,9 +339,23 @@ export function HealthcareBilling() {
             <button
               type="button"
               className="sol-btn sol-btn-primary"
-              onClick={() => {
+              onClick={async () => {
                 if (!form.service.trim() || !Number(form.amount)) {
                   toast('Add a service and amount to create the invoice.');
+                  return;
+                }
+                const patient = patients.find((p) => p.full_name === form.patient);
+                const res = await mutate({
+                  action: 'billing_create',
+                  patientId: patient?.id,
+                  patientName: form.patient,
+                  description: form.service.trim(),
+                  amount: Number(form.amount),
+                  payer: form.payer,
+                  due_date: form.due,
+                });
+                if (!res.ok) {
+                  toast(res.error || 'Could not create the invoice.');
                   return;
                 }
                 toast(`Invoice for ${form.patient} created.`);

@@ -18,11 +18,13 @@ import { Icon } from '../icons';
 import { fmtDate } from '../format';
 import { bedOccupancy, beds, clinicians, patients, wards } from './mock';
 import type { Bed } from '../types';
+import { useSolutionsLive } from '../live';
 
 type Filter = 'all' | string;
 
 export function HealthcareRooms() {
   const { toast } = useToast();
+  const { mutate } = useSolutionsLive();
   const [filter, setFilter] = useState<Filter>('all');
   const [selected, setSelected] = useState<Bed | null>(null);
   const [admitOpen, setAdmitOpen] = useState(false);
@@ -259,9 +261,30 @@ export function HealthcareRooms() {
             <button
               type="button"
               className="sol-btn sol-btn-primary"
-              onClick={() => {
+              onClick={async () => {
                 if (!form.bed) {
                   toast('Select an available bed to complete the admission.');
+                  return;
+                }
+                const bed = beds.find((b) => b.label === form.bed);
+                if (!bed) {
+                  toast('That bed is no longer available. Refresh and try again.');
+                  return;
+                }
+                const res = await mutate({
+                  action: 'record_update',
+                  id: bed.id,
+                  status: 'occupied',
+                  meta: {
+                    label: bed.label,
+                    ward: form.ward || bed.ward,
+                    patient_name: form.patient,
+                    admitted_at: new Date().toISOString(),
+                    note: form.note || undefined,
+                  },
+                });
+                if (!res.ok) {
+                  toast(res.error || 'Could not admit the patient.');
                   return;
                 }
                 toast(`${form.patient} admitted to ${form.bed}.`);

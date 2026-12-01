@@ -25,6 +25,7 @@ import { compactMoney, fmtDate, money, todayISO } from '../format';
 import { expenses, expensesSummary, projects, team } from './mock';
 import type { ProExpense, ProExpenseStatus } from '../types';
 import { downloadCsv } from '../action-helpers';
+import { useSolutionsLive } from '../live';
 
 type Filter = 'all' | ProExpenseStatus;
 
@@ -58,6 +59,7 @@ const CATEGORY_COLORS = [
 
 export function ProfessionalExpenses() {
   const { toast } = useToast();
+  const { mutate } = useSolutionsLive();
   const [filter, setFilter] = useState<Filter>('all');
   const [query, setQuery] = useState('');
   const [selected, setSelected] = useState<ProExpense | null>(null);
@@ -100,9 +102,30 @@ export function ProfessionalExpenses() {
       .sort((a, b) => b.value - a.value);
   }, []);
 
-  const create = () => {
+  const create = async () => {
     if (!form.vendor.trim() || !form.description.trim()) {
       toast('Add a vendor and description to continue.');
+      return;
+    }
+    const res = await mutate({
+      action: 'record_create',
+      module: 'expenses',
+      title: form.vendor.trim(),
+      amount: Number(form.amount) || 0,
+      status: 'recorded',
+      notes: form.description.trim(),
+      meta: {
+        vendor: form.vendor.trim(),
+        category: form.category,
+        description: form.description.trim(),
+        date: form.date,
+        member: form.member,
+        project_name: form.project || undefined,
+        billable: form.billable,
+      },
+    });
+    if (!res.ok) {
+      toast(res.error || 'Could not record the expense.');
       return;
     }
     toast(`${form.description.trim()} recorded for ${money(Number(form.amount) || 0)}.`);

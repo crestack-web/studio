@@ -18,6 +18,7 @@ import { Icon } from '../icons';
 import { secondsLabel } from '../format';
 import { clinicians, patients, visitStats, visits } from './mock';
 import type { Visit } from '../types';
+import { useSolutionsLive } from '../live';
 
 const COLUMNS: { id: Visit['status']; label: string }[] = [
   { id: 'waiting', label: 'Waiting' },
@@ -27,6 +28,7 @@ const COLUMNS: { id: Visit['status']; label: string }[] = [
 
 export function HealthcareVisits() {
   const { toast } = useToast();
+  const { mutate } = useSolutionsLive();
   const [selected, setSelected] = useState<Visit | null>(null);
   const [checkInOpen, setCheckInOpen] = useState(false);
   const [form, setForm] = useState({
@@ -38,9 +40,25 @@ export function HealthcareVisits() {
 
   const fever = visits.filter((v) => v.vitals.temperature >= 38);
 
-  const submit = () => {
+  const submit = async () => {
     if (!form.reason.trim()) {
       toast('Add a reason for the visit before checking the patient in.');
+      return;
+    }
+    const patient = patients.find((p) => p.full_name === form.patient);
+    const clinician = clinicians.find((c) => c.full_name === form.clinician);
+    const res = await mutate({
+      action: 'visit_create',
+      patientId: patient?.id,
+      patientName: form.patient,
+      clinicianName: form.clinician,
+      department: clinician?.department,
+      reason: form.reason.trim(),
+      room: form.room,
+      visitType: 'consultation',
+    });
+    if (!res.ok) {
+      toast(res.error || 'Could not check the patient in.');
       return;
     }
     toast(`${form.patient} checked in and added to the waiting queue.`);
