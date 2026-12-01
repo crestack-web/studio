@@ -351,7 +351,7 @@ async function runCrewHQ(params: {
 }): Promise<{ replies: CrewReply[]; task?: any }> {
   const { businessId, businessName, userId, message, history } = params;
   const dispatch =
-    (await crewDispatch({ businessName, message, history }).catch(() => null)) ||
+    (await crewDispatch({ businessId, businessName, message, history }).catch(() => null)) ||
     (process.env.MISTRAL_API_KEY ? null : keywordDispatch(message));
 
   if (!dispatch) {

@@ -8,6 +8,10 @@ import styles from './Crew.module.css';
 import RoutinesPanel from './RoutinesPanel';
 import MemoryPanel from './MemoryPanel';
 import BottomNav from './BottomNav';
+import IdentityEditor from './IdentityEditor';
+import Onboarding from './Onboarding';
+import { resolveIdentity, type CrewIdentity } from '@/lib/crew/identity-shared';
+import VoiceControl, { VOICE_ENABLED } from './VoiceControl';
 
 type Tab = 'home' | 'chat' | 'tasks' | 'routines' | 'memory' | 'activity' | 'settings';
 type Msg = { from: string; text: string };
@@ -257,6 +261,8 @@ export default function CrewApp() {
   const [authPhase, setAuthPhase] = useState<AuthPhase>('checking');
   const [theme, setTheme] = useState<'light' | 'dark'>('light');
   const [botNames, setBotNames] = useState<Record<string, string>>({});
+  const [identities, setIdentities] = useState<CrewIdentity[]>([]);
+  const [showOnboarding, setShowOnboarding] = useState(false);
   const [renamingId, setRenamingId] = useState<string | null>(null);
   const [renameDraft, setRenameDraft] = useState('');
   const [googleLoading, setGoogleLoading] = useState(false);
@@ -345,8 +351,19 @@ export default function CrewApp() {
   }
 
   function displayName(id: string) {
-    if (id === 'mo') return 'Mo';
+    const saved = identities.find((i) => i.agent_id === (id === 'crew' ? 'mo' : id))?.display_name;
+    if (saved) return saved;
+    if (id === 'mo' || id === 'crew') return 'Mo';
     return botNames[id] || getAgent(id)?.name || id;
+  }
+
+  function defaultAvatar(id: string) {
+    if (id === 'mo' || id === 'crew') return '/crew/mo.png';
+    return getAgent(id)?.avatar || '/crew/mo.png';
+  }
+
+  function avatarFor(id: string) {
+    return resolveIdentity(id, identities).avatar || defaultAvatar(id);
   }
 
   function saveBotName(id: string, name: string) {
@@ -417,6 +434,28 @@ export default function CrewApp() {
         setTasks(Array.isArray(json.tasks) ? json.tasks : []);
         setActivities(Array.isArray(json.activities) ? json.activities : []);
         void loadThreads(t);
+        fetch('/api/crew?view=profile', { headers: { Authorization: `Bearer ${t}` } })
+          .then((r) => r.json())
+          .then((j) => {
+            let skipped = false;
+            try {
+              skipped = sessionStorage.getItem('busmo_crew_onboarding_skipped') === '1';
+            } catch {
+              /* ignore */
+            }
+            if (j?.available && !j?.profile && !skipped) setShowOnboarding(true);
+          })
+          .catch(() => {
+            /* onboarding is optional */
+          });
+        fetch('/api/crew?view=identities', { headers: { Authorization: `Bearer ${t}` } })
+          .then((r) => r.json())
+          .then((j) => {
+            if (Array.isArray(j?.identities)) setIdentities(j.identities);
+          })
+          .catch(() => {
+            /* defaults are fine */
+          });
       }
     } catch (e: any) {
       setBrief({ error: e?.message || 'Network error' });
@@ -704,7 +743,7 @@ export default function CrewApp() {
     return (
       <div key={tk.id} className={styles.taskCard}>
         <div style={{ display: 'flex', gap: 10, alignItems: 'center', marginBottom: 6 }}>
-          <img src={a?.avatar || '/crew/mo.png'} alt="" style={{ width: 36, height: 36, objectFit: 'contain' }} />
+          <img src={avatarFor(tk.agent_id)} alt="" style={{ width: 36, height: 36, objectFit: 'contain' }} />
           <div style={{ flex: 1 }}>
             <strong>{tk.title}</strong>
             <div className={styles.meta}>
@@ -927,7 +966,7 @@ export default function CrewApp() {
                     disabled={!a.live}
                     title={a.live ? `Chat with ${displayName(a.id)}` : `${a.name} is joining the crew soon`}
                   >
-                    <img src={a.avatar} alt="" />
+                    <img src={a.live ? avatarFor(a.id) : a.avatar} alt="" />
                     <div>
                       <strong>{displayName(a.id)}</strong>
                       <span>{a.role}</span>
@@ -1046,7 +1085,7 @@ export default function CrewApp() {
               openSession(sessions.find((x) => x.id === 's-home') || { id: 's-home', room: 'mo', title: 'Crew HQ' });
               void ask(q, 'mo');
             };
-            const crew = [{ id: 'mo', name: 'Mo', role: 'Manager', avatar: getAgent('mo')?.avatar || '/crew/mo.png', color: '#0f766e' }, ...liveAgents.filter((x) => x.id !== 'mo')];
+            const crew = [{ id: 'mo', name: 'Mo', role: 'Manager', avatar: avatarFor('mo'), color: '#0f766e' }, ...liveAgents.filter((x) => x.id !== 'mo')];
             const hour = new Date().getHours();
             return (
               <div className={styles.pulse}>
@@ -1117,7 +1156,7 @@ export default function CrewApp() {
                     return (
                       <button key={ag.id} type="button" className={styles.pStory} style={{ ['--agent' as any]: ag.color || '#0f766e' }} onClick={() => openAgent(ag.id)}>
                         <span className={styles.pStoryRing}>
-                          <img src={ag.avatar} alt="" />
+                          <img src={avatarFor(ag.id)} alt="" />
                           {pending > 0 && <span className={styles.pStoryDot}>{pending}</span>}
                         </span>
                         <span className={styles.pStoryName}>{ag.id === 'mo' ? 'Mo' : displayName(ag.id)}</span>
@@ -1204,7 +1243,7 @@ export default function CrewApp() {
                     <ol className={styles.pFeed}>
                       {activities.slice(0, 5).map((ac) => (
                         <li key={ac.id}>
-                          <img src={getAgent(ac.agent_id)?.avatar || getAgent('mo')?.avatar || '/crew/mo.png'} alt="" />
+                          <img src={avatarFor(ac.agent_id || 'mo')} alt="" />
                           <div>
                             <strong>{ac.summary}</strong>
                             <small>
@@ -1266,58 +1305,40 @@ export default function CrewApp() {
                 </button>
               </div>
 
-              <div className={styles.sectionLabel}>Rename teammates</div>
-              {CREW_AGENTS.map((a) => (
-                <div key={a.id} className={styles.taskCard} style={{ marginBottom: 8 }}>
-                  <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 8 }}>
-                    <img src={a.avatar} alt="" style={{ width: 36, height: 36, objectFit: 'contain' }} />
-                    <div>
-                      <strong>{displayName(a.id)}</strong>
-                      <div className={styles.meta}>{a.role}{a.live ? '' : ' · Soon'}</div>
-                    </div>
-                  </div>
-                  {renamingId === a.id ? (
-                    <div className={styles.renameRow}>
-                      <input
-                        className={styles.renameInput}
-                        value={renameDraft}
-                        onChange={(e) => setRenameDraft(e.target.value)}
-                        placeholder={a.name}
-                        maxLength={24}
-                        autoFocus
-                        onKeyDown={(e) => {
-                          if (e.key === 'Enter') saveBotName(a.id, renameDraft);
-                          if (e.key === 'Escape') setRenamingId(null);
-                        }}
-                      />
-                      <button type="button" className={`${styles.btnSm} ${styles.btnPrimary}`} onClick={() => saveBotName(a.id, renameDraft)}>
-                        Save
-                      </button>
-                      <button type="button" className={`${styles.btnSm} ${styles.btnGhost}`} onClick={() => setRenamingId(null)}>
-                        Cancel
-                      </button>
-                    </div>
-                  ) : (
-                    <button
-                      type="button"
-                      className={`${styles.btnSm} ${styles.btnGhost}`}
-                      onClick={() => {
-                        setRenamingId(a.id);
-                        setRenameDraft(botNames[a.id] || a.name);
-                      }}
-                    >
-                      Rename
-                    </button>
-                  )}
+              <div className={styles.sectionLabel}>Setup</div>
+              <div className={styles.taskCard} style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12 }}>
+                <div>
+                  <strong>Crew setup</strong>
+                  <div className={styles.meta}>Change what your crew helps with and who you want on it.</div>
                 </div>
-              ))}
+                <button type="button" className={`${styles.btnSm} ${styles.btnGhost}`} onClick={() => setShowOnboarding(true)}>
+                  Redo setup
+                </button>
+              </div>
+
+              <div className={styles.sectionLabel}>Your crew</div>
+              <p className={styles.meta} style={{ margin: '0 0 8px' }}>
+                Give each teammate a name, a look and a personality. Their job and the approval rules stay the same.
+              </p>
+              <IdentityEditor
+                agents={[{ id: 'mo', role: 'Crew manager' }, ...CREW_AGENTS.filter((x) => x.live && x.id !== 'mo').map((x) => ({ id: x.id, role: x.role }))]}
+                identities={identities}
+                getToken={token}
+                defaultAvatar={defaultAvatar}
+                onChange={setIdentities}
+              />
+              {CREW_AGENTS.some((x) => !x.live) && (
+                <p className={styles.meta} style={{ marginTop: 4 }}>
+                  Joining soon: {CREW_AGENTS.filter((x) => !x.live).map((x) => x.name).join(', ')}.
+                </p>
+              )}
             </>
           )}
 
           {tab === 'chat' && (
             <>
               <div className={styles.chatHeader}>
-                <img src={roomAgent?.avatar || '/crew/mo.png'} alt="" className={styles.animPulse} />
+                <img src={avatarFor(room)} alt="" className={styles.animPulse} />
                 <div>
                   <strong>{chatTitle}</strong>
                   <span>{chatSub}</span>
@@ -1331,7 +1352,7 @@ export default function CrewApp() {
                   return (
                     <div key={i} className={`${styles.msgRow} ${mine ? styles.msgRowMe : ''}`}>
                       {!mine && (
-                        <img className={styles.msgAvatar} src={ag?.avatar || '/crew/mo.png'} alt="" />
+                        <img className={styles.msgAvatar} src={avatarFor(m.from)} alt="" />
                       )}
                       <div className={`${styles.msgBubble} ${mine ? styles.msgBubbleMe : ''}`}>
                         {!mine && (
@@ -1348,7 +1369,7 @@ export default function CrewApp() {
                   <div className={styles.msgRow}>
                     <img
                       className={`${styles.msgAvatar} ${styles.animBob}`}
-                      src={roomAgent?.avatar || '/crew/mo.png'}
+                      src={avatarFor(room)}
                       alt=""
                     />
                     <div className={styles.msgBubble}>
@@ -1447,6 +1468,32 @@ export default function CrewApp() {
           )}
         </main>
 
+        {showOnboarding && (
+          <Onboarding
+            getToken={token}
+            avatarFor={avatarFor}
+            nameFor={(id) => displayName(id)}
+            roleFor={(id) => (id === 'mo' ? 'Crew lead' : getAgent(id)?.role || '')}
+            onIdentitySaved={(identity) => {
+              if (identity) setIdentities((prev) => [...prev.filter((i) => i.agent_id !== identity.agent_id), identity]);
+            }}
+            onSkip={() => {
+              try {
+                sessionStorage.setItem('busmo_crew_onboarding_skipped', '1');
+              } catch {
+                /* ignore */
+              }
+              setShowOnboarding(false);
+            }}
+            onDone={(_profile, firstJob) => {
+              setShowOnboarding(false);
+              if (firstJob) {
+                openSession(sessions.find((x) => x.id === 's-home') || { id: 's-home', room: 'mo', title: 'Crew HQ' });
+                void ask(firstJob, 'mo');
+              }
+            }}
+          />
+        )}
         <BottomNav
           tab={tab}
           onTab={(t) => {
@@ -1488,6 +1535,14 @@ export default function CrewApp() {
                 disabled={busy}
                 aria-label="Message"
               />
+              {VOICE_ENABLED && (
+                <VoiceControl
+                  messages={chat[sessionId] || []}
+                  busy={busy}
+                  onSend={(q) => ask(q, room)}
+                  nameFor={(id) => (id === 'mo' ? 'Mo' : displayName(id))}
+                />
+              )}
               <button
                 className={styles.sendBtn}
                 type="submit"

@@ -7,6 +7,14 @@ export type CrewAgentId =
   | 'nib'
   | 'brief'
   | 'host'
+  | 'kobo'
+  | 'sage'
+  | 'echo'
+  | 'scout'
+  | 'nest'
+  | 'juno'
+  | 'pilot'
+  | 'spark'
   | 'mo';
 
 export type CrewAgent = {
@@ -100,6 +108,85 @@ export const CREW_AGENTS: CrewAgent[] = [
     avatar: '/crew/host.png',
     live: false,
     phase: 3,
+  },  {
+    id: 'kobo',
+    name: 'Kobo',
+    role: 'Personal money',
+    blurb: 'Budgets, spending and savings goals, including ajo.',
+    color: '#D99A2B',
+    avatar: '/crew/kobo.png',
+    live: false,
+    phase: 4,
+  },
+  {
+    id: 'sage',
+    name: 'Sage',
+    role: 'Planner',
+    blurb: 'Daily priorities and reminders.',
+    color: '#8B7FD6',
+    avatar: '/crew/sage.png',
+    live: false,
+    phase: 4,
+  },
+  {
+    id: 'echo',
+    name: 'Echo',
+    role: 'Posts & captions',
+    blurb: 'Drafts posts, captions and status updates for your approval.',
+    color: '#E8665A',
+    avatar: '/crew/echo.png',
+    live: false,
+    phase: 4,
+  },
+  {
+    id: 'scout',
+    name: 'Scout',
+    role: 'Customers & growth',
+    blurb: 'Finds your best customers and win-back opportunities.',
+    color: '#4A90D9',
+    avatar: '/crew/scout.png',
+    live: false,
+    phase: 4,
+  },
+  {
+    id: 'nest',
+    name: 'Nest',
+    role: 'Home & errands',
+    blurb: 'Shopping lists and family errands.',
+    color: '#6E9B6A',
+    avatar: '/crew/nest.png',
+    live: false,
+    phase: 4,
+  },
+  {
+    id: 'juno',
+    name: 'Juno',
+    role: 'Customer messages',
+    blurb: 'Keeps track of customer questions and replies.',
+    color: '#38BDF8',
+    avatar: '/crew/juno.png',
+    live: false,
+    phase: 4,
+  },
+  {
+    id: 'pilot',
+    name: 'Pilot',
+    role: 'Deliveries',
+    blurb: 'Deliveries and errands on the move.',
+    color: '#F97316',
+    avatar: '/crew/pilot.png',
+    live: false,
+    phase: 4,
+  },
+  {
+    id: 'spark',
+    name: 'Spark',
+    role: 'Ideas',
+    blurb: 'Fresh ideas to grow sales.',
+    color: '#EAB308',
+    avatar: '/crew/spark.png',
+    live: false,
+    phase: 4,
   },
 ];
 
