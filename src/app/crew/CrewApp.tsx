@@ -5,10 +5,12 @@ import { getSupabase, isSupabaseConfigured } from '@/lib/supabase';
 import { getOAuthCallbackUrl } from '@/lib/site-url';
 import { CREW_AGENTS, getAgent } from '@/lib/crew/agents';
 import styles from './Crew.module.css';
+import RoutinesPanel from './RoutinesPanel';
+import MemoryPanel from './MemoryPanel';
 
-type Tab = 'home' | 'chat' | 'tasks' | 'activity' | 'settings';
+type Tab = 'home' | 'chat' | 'tasks' | 'routines' | 'memory' | 'activity' | 'settings';
 type Msg = { from: string; text: string };
-type Session = { id: string; room: string; title: string; active?: boolean };
+type Session = { id: string; room: string; title: string; active?: boolean; threadId?: string; kind?: 'chat' | 'routine' };
 type AuthPhase = 'checking' | 'gate' | 'ready';
 
 function Icon({ name }: { name: string }) {
@@ -347,6 +349,7 @@ export default function CrewApp() {
         setBrief(json);
         setTasks(Array.isArray(json.tasks) ? json.tasks : []);
         setActivities(Array.isArray(json.activities) ? json.activities : []);
+        void loadThreads(t);
       }
     } catch (e: any) {
       setBrief({ error: e?.message || 'Network error' });
@@ -409,12 +412,70 @@ export default function CrewApp() {
     setSidebarOpen(false);
   }
 
+  async function loadThreads(existingToken?: string | null) {
+    try {
+      const t = existingToken || (await token());
+      const res = await fetch('/api/crew?view=threads', { headers: { Authorization: `Bearer ${t}` } });
+      const json = await res.json().catch(() => ({}));
+      if (!res.ok || !Array.isArray(json.threads)) return;
+      const remote: Session[] = json.threads.map((th: any) => ({
+        id: String(th.client_key || th.id),
+        room: String(th.agent_id || 'mo'),
+        title: String(th.title || 'Chat'),
+        threadId: String(th.id),
+        kind: th.kind === 'routine' ? 'routine' : 'chat',
+      }));
+      setSessions((prev) => {
+        const known = new Set(prev.map((p) => p.id));
+        const merged = prev.map((p) => {
+          const r = remote.find((x) => x.id === p.id);
+          return r ? { ...p, threadId: r.threadId, title: r.title, kind: r.kind } : p;
+        });
+        return [...merged, ...remote.filter((r) => !known.has(r.id))];
+      });
+    } catch {
+      /* threads are an enhancement; chat still works without them */
+    }
+  }
+
+  async function loadMessages(key: string) {
+    try {
+      const t = await token();
+      const res = await fetch(`/api/crew?view=messages&threadKey=${encodeURIComponent(key)}`, {
+        headers: { Authorization: `Bearer ${t}` },
+      });
+      const json = await res.json().catch(() => ({}));
+      if (!res.ok || !Array.isArray(json.messages) || json.messages.length === 0) return;
+      const msgs: Msg[] = json.messages.map((m: any) => ({
+        from: m.role === 'user' ? 'me' : String(m.agent_id || 'mo'),
+        text: String(m.content || ''),
+      }));
+      setChat((c) => ({ ...c, [key]: msgs }));
+    } catch {
+      /* keep whatever is on screen */
+    }
+  }
+
   function openSession(s: Session) {
     setSessionId(s.id);
     setRoom(s.room);
     setTab('chat');
     setSessions((prev) => prev.map((x) => ({ ...x, active: x.id === s.id })));
     setSidebarOpen(false);
+    if (s.threadId || s.kind === 'routine' || !chat[s.id]) void loadMessages(s.id);
+  }
+
+  function openThreadKey(key: string, title: string, agentId: string) {
+    setSessions((prev) => {
+      const exists = prev.some((p) => p.id === key);
+      const next = prev.map((p) => ({ ...p, active: p.id === key }));
+      return exists ? next : [{ id: key, room: agentId, title, active: true, kind: 'routine' }, ...next];
+    });
+    setSessionId(key);
+    setRoom(agentId);
+    setTab('chat');
+    setSidebarOpen(false);
+    void loadMessages(key);
   }
 
   async function ask(text: string, whichRoom = room) {
@@ -446,7 +507,18 @@ export default function CrewApp() {
           Authorization: `Bearer ${t}`,
           'Content-Type': 'application/json',
         },
-        body: JSON.stringify({ action: 'chat', room: whichRoom, message: q }),
+        body: JSON.stringify({
+          action: 'chat',
+          room: whichRoom,
+          message: q,
+          threadKey: sid,
+          title: (() => {
+            const current = sessions.find((s) => s.id === sid);
+            return !current || current.title === 'New chat' || current.title === 'Crew chat'
+              ? sessionTitle(whichRoom, q)
+              : current.title;
+          })(),
+        }),
       });
       const json = await res.json().catch(() => ({}));
       const replies: Msg[] = (json.replies || [
@@ -682,6 +754,26 @@ export default function CrewApp() {
               <Icon name="tasks" />
             </span>
             Tasks
+          </button>
+          <button
+            type="button"
+            className={`${styles.navItem} ${tab === 'routines' ? styles.navItemAct : ''}`}
+            onClick={() => goTab('routines')}
+          >
+            <span className={styles.navIcon}>
+              <Icon name="bell" />
+            </span>
+            Routines
+          </button>
+          <button
+            type="button"
+            className={`${styles.navItem} ${tab === 'memory' ? styles.navItemAct : ''}`}
+            onClick={() => goTab('memory')}
+          >
+            <span className={styles.navIcon}>
+              <Icon name="edit" />
+            </span>
+            Memory
           </button>
           <button
             type="button"
@@ -1019,6 +1111,10 @@ export default function CrewApp() {
               )}
             </>
           )}
+
+          {tab === 'routines' && <RoutinesPanel getToken={token} onOpenThread={openThreadKey} />}
+
+          {tab === 'memory' && <MemoryPanel getToken={token} />}
 
           {tab === 'activity' && (
             <>

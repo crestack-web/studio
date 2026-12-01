@@ -10,6 +10,17 @@ import {
   listActivities,
 } from '@/lib/crew/manager';
 import { runCrewTask, type TaskKind } from '@/lib/crew/tasks';
+import { listThreads, listMessages, getThreadByKey, deleteThread } from '@/lib/crew/threads';
+import {
+  listRoutines,
+  getRoutine,
+  createRoutine,
+  updateRoutine,
+  deleteRoutine,
+  runRoutine,
+  ROUTINE_TEMPLATES,
+} from '@/lib/crew/routines';
+import { listMemories, addMemory, deleteMemory } from '@/lib/crew/memory';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -51,6 +62,27 @@ export async function GET(req: NextRequest) {
     const activities = await listActivities(business.id);
     return NextResponse.json({ ok: true, businessId: business.id, activities });
   }
+  if (view === 'threads') {
+    const threads = await listThreads(business.id);
+    return NextResponse.json({ ok: true, threads });
+  }
+  if (view === 'messages') {
+    const key = req.nextUrl.searchParams.get('threadKey') || '';
+    const id = req.nextUrl.searchParams.get('threadId') || '';
+    const thread = key ? await getThreadByKey(business.id, key) : null;
+    const threadId = thread?.id || id;
+    if (!threadId) return NextResponse.json({ ok: true, messages: [] });
+    const messages = await listMessages(business.id, threadId);
+    return NextResponse.json({ ok: true, threadId, messages });
+  }
+  if (view === 'routines') {
+    const routines = await listRoutines(business.id);
+    return NextResponse.json({ ok: true, routines, templates: ROUTINE_TEMPLATES });
+  }
+  if (view === 'memories') {
+    const memories = await listMemories(business.id);
+    return NextResponse.json({ ok: true, memories });
+  }
 
   const payload = await getHomePayload(business.id, business.name);
   return NextResponse.json(payload);
@@ -74,6 +106,8 @@ export async function POST(req: NextRequest) {
       userId: user.id,
       room: String(body.room || 'mo'),
       message,
+      threadKey: body.threadKey ? String(body.threadKey).slice(0, 120) : undefined,
+      title: body.title ? String(body.title).slice(0, 120) : undefined,
     });
     return NextResponse.json({ ok: true, ...result });
   }
@@ -119,6 +153,54 @@ export async function POST(req: NextRequest) {
     } catch (e: any) {
       return NextResponse.json({ error: e?.message || 'Task failed' }, { status: 500 });
     }
+  }
+
+  try {
+    if (action === 'delete_thread') {
+      const thread = body.threadKey ? await getThreadByKey(business.id, String(body.threadKey)) : null;
+      const threadId = thread?.id || String(body.threadId || '');
+      if (!threadId) return NextResponse.json({ error: 'threadId required' }, { status: 400 });
+      await deleteThread(business.id, threadId);
+      return NextResponse.json({ ok: true });
+    }
+
+    if (action === 'routine_create') {
+      const routine = await createRoutine(business.id, user.id, body.routine || body);
+      return NextResponse.json({ ok: true, routine });
+    }
+    if (action === 'routine_update') {
+      const id = String(body.id || '');
+      if (!id) return NextResponse.json({ error: 'id required' }, { status: 400 });
+      const routine = await updateRoutine(business.id, id, body.routine || body);
+      return NextResponse.json({ ok: true, routine });
+    }
+    if (action === 'routine_delete') {
+      const id = String(body.id || '');
+      if (!id) return NextResponse.json({ error: 'id required' }, { status: 400 });
+      await deleteRoutine(business.id, id);
+      return NextResponse.json({ ok: true });
+    }
+    if (action === 'routine_run') {
+      const routine = await getRoutine(business.id, String(body.id || ''));
+      if (!routine) return NextResponse.json({ error: 'Routine not found' }, { status: 404 });
+      const result = await runRoutine(business.id, business.name, routine);
+      return NextResponse.json({ ok: true, ...result });
+    }
+
+    if (action === 'memory_add') {
+      const content = String(body.content || '').trim();
+      if (!content) return NextResponse.json({ error: 'content required' }, { status: 400 });
+      const memory = await addMemory(business.id, content, String(body.agentId || 'mo'), 'fact', 3);
+      return NextResponse.json({ ok: true, memory });
+    }
+    if (action === 'memory_delete') {
+      const id = String(body.id || '');
+      if (!id) return NextResponse.json({ error: 'id required' }, { status: 400 });
+      await deleteMemory(business.id, id);
+      return NextResponse.json({ ok: true });
+    }
+  } catch (e: any) {
+    return NextResponse.json({ error: e?.message || 'Request failed' }, { status: 500 });
   }
 
   return NextResponse.json({ error: 'Unknown action' }, { status: 400 });

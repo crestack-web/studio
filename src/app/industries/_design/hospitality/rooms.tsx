@@ -256,10 +256,10 @@ export function HospitalityRooms({ hrefFor }: { hrefFor: (s: string) => string }
                               {(close) => (
                                 <>
                                   <MenuItem onClick={() => { close(); setSelected(room); }}>View room</MenuItem>
-                                  <MenuItem onClick={() => { close(); toast(`Housekeeping notified for room ${room.room_number}.`); }}>
+                                  <MenuItem onClick={async () => { close(); const res = await mutate({ action: 'housekeeping_set_stage', roomId: room.id, roomNumber: room.room_number, stage: 'dirty' }); toast(res.ok ? `Room ${room.room_number} sent to housekeeping.` : res.error || 'Could not notify housekeeping.'); }}>
                                     Send to housekeeping
                                   </MenuItem>
-                                  <MenuItem onClick={() => { close(); toast(`Room ${room.room_number} marked out of order.`); }}>
+                                  <MenuItem onClick={() => { close(); void setRoomStatus(room, 'ooo', `Room ${room.room_number} marked out of order.`); }}>
                                     Mark out of order
                                   </MenuItem>
                                 </>
@@ -400,10 +400,26 @@ export function HospitalityRooms({ hrefFor }: { hrefFor: (s: string) => string }
             </div>
 
             <div className="sol-row sol-gap-2 sol-wrap">
-              <button type="button" className="sol-btn sol-btn-subtle sol-btn-sm" onClick={() => toast(`Room ${selected.room_number} sent to housekeeping.`)}>
+              <button type="button" className="sol-btn sol-btn-subtle sol-btn-sm" onClick={async () => { const res = await mutate({ action: 'housekeeping_set_stage', roomId: selected.id, roomNumber: selected.room_number, stage: 'dirty' }); if (!res.ok) { toast(res.error || 'Could not notify housekeeping.'); return; } toast(`Room ${selected.room_number} sent to housekeeping.`); setSelected(null); }}>
                 Send to housekeeping
               </button>
-              <button type="button" className="sol-btn sol-btn-subtle sol-btn-sm" onClick={() => toast(`Maintenance ticket opened for room ${selected.room_number}.`)}>
+              <button type="button" className="sol-btn sol-btn-subtle sol-btn-sm" onClick={async () => {
+                const issue = window.prompt(`What needs fixing in room ${selected.room_number}?`);
+                if (!issue?.trim()) return;
+                const res = await mutate({
+                  action: 'record_create',
+                  module: 'tasks',
+                  title: `Maintenance: room ${selected.room_number} - ${issue.trim()}`,
+                  status: 'open',
+                  meta: { room_number: selected.room_number, type: 'maintenance', priority: 'high', group: 'today', title: `Maintenance: room ${selected.room_number} - ${issue.trim()}` },
+                });
+                if (!res.ok) { toast(res.error || 'Could not log the maintenance ticket.'); return; }
+                if (window.confirm(`Ticket logged. Take room ${selected.room_number} out of order until it is fixed?`)) {
+                  await setRoomStatus(selected, 'ooo', `Maintenance logged and room ${selected.room_number} marked out of order.`);
+                } else {
+                  toast(`Maintenance ticket logged for room ${selected.room_number}.`);
+                }
+              }}>
                 Log maintenance
               </button>
               <button type="button" className="sol-btn sol-btn-ghost sol-btn-sm" onClick={() => toast(`Room ${selected.room_number}: ${selected.category}, status ${selected.status}.`)}>

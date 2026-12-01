@@ -11,6 +11,9 @@ import {
   listCreditBalances,
 } from './tools';
 import { detectTaskFromMessage, runCrewTask } from './tasks';
+import { crewThink, type ChatTurn } from './brain';
+import { addMemory } from './memory';
+import { ensureThread, listMessages, addMessage, touchThread } from './threads';
 
 export type CrewReply = { agent: string; text: string };
 
@@ -20,6 +23,9 @@ export type ManagerChatInput = {
   userId: string;
   room: string;
   message: string;
+  /** Client session key; when set, the conversation is persisted as a thread. */
+  threadKey?: string;
+  title?: string;
 };
 
 function textFromTool(brief: CrewBrief, agent: string): string {
@@ -166,7 +172,7 @@ export async function remember(
   }
 }
 
-export async function handleChat(input: ManagerChatInput): Promise<{ replies: CrewReply[]; task?: any }> {
+async function handleChatCore(input: ManagerChatInput): Promise<{ replies: CrewReply[]; task?: any }> {
   const { businessId, businessName, room, message, userId } = input;
   const q = message.trim().toLowerCase();
   const brief = await loadCrewBrief(businessId, businessName);
@@ -260,4 +266,68 @@ export async function getHomePayload(businessId: string, businessName: string) {
     tasks,
     activities,
   };
+}
+
+/**
+ * Entry point for crew chat. Persists the conversation, handles "remember ...",
+ * routes approval tasks, and answers with the AI brain grounded in live data,
+ * falling back to the rule-based crew when no model is available.
+ */
+export async function handleChat(
+  input: ManagerChatInput
+): Promise<{ replies: CrewReply[]; task?: any; threadId?: string }> {
+  const { businessId, businessName, room, message, userId } = input;
+  const agentId = !room || room === 'crew' || room === 'mo' ? 'mo' : room;
+
+  const thread = input.threadKey
+    ? await ensureThread({
+        businessId,
+        clientKey: input.threadKey,
+        agentId,
+        title: input.title || 'New chat',
+        userId,
+      })
+    : null;
+
+  const history: ChatTurn[] = thread
+    ? (await listMessages(businessId, thread.id, 12)).map((m) => ({
+        role: m.role === 'user' ? 'user' : 'assistant',
+        content: m.content,
+      }))
+    : [];
+  if (thread) await addMessage(businessId, thread.id, 'user', null, message);
+
+  let result: { replies: CrewReply[]; task?: any };
+  const rememberMatch = /^(?:please\s+)?remember(?:\s+that)?[:,]?\s+([\s\S]+)/i.exec(message.trim());
+
+  if (rememberMatch) {
+    const fact = rememberMatch[1].trim().slice(0, 1000);
+    try {
+      await addMemory(businessId, fact, agentId, 'fact', 3);
+      await logActivity(businessId, agentId, 'memory_added', fact.slice(0, 120));
+      result = {
+        replies: [{ agent: agentId, text: `Got it. I'll remember: "${fact}". You can review or delete it under Memory.` }],
+      };
+    } catch (e: any) {
+      result = { replies: [{ agent: agentId, text: `I couldn't save that: ${e?.message || 'error'}.` }] };
+    }
+  } else if (detectTaskFromMessage(room, message)) {
+    result = await handleChatCore(input);
+  } else {
+    const ai = await crewThink({ businessId, businessName, agentId, message, history }).catch(() => null);
+    if (ai) {
+      result = { replies: [{ agent: agentId, text: ai }] };
+      await logActivity(businessId, agentId, 'chat', message.slice(0, 120), { room, source: 'ai' });
+    } else {
+      result = await handleChatCore(input);
+    }
+  }
+
+  if (thread) {
+    for (const r of result.replies) await addMessage(businessId, thread.id, 'agent', r.agent, r.text);
+    const rename = thread.title === 'New chat' && input.title && input.title !== 'New chat';
+    await touchThread(businessId, thread.id, rename ? { title: input.title!.slice(0, 120) } : {});
+  }
+
+  return { ...result, threadId: thread?.id };
 }
