@@ -309,7 +309,7 @@ export function HealthcareBilling() {
               <button
                 type="button"
                 className="sol-btn sol-btn-subtle sol-btn-sm"
-                onClick={() => toast(`Invoice ${selected.number} printed.`)}
+                onClick={() => window.print()}
               >
                 <Icon name="receipt" size={14} /> Print
               </button>

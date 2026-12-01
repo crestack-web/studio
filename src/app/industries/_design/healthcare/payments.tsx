@@ -247,7 +247,7 @@ export function HealthcarePayments() {
               type="button"
               className="sol-btn sol-btn-primary"
               onClick={() => {
-                toast(`Receipt for ${selected?.reference} opened.`);
+                window.print();
                 setSelected(null);
               }}
             >
@@ -289,7 +289,16 @@ export function HealthcarePayments() {
               <button
                 type="button"
                 className="sol-btn sol-btn-subtle sol-btn-sm"
-                onClick={() => toast(`Refund started for ${selected.reference}.`)}
+                onClick={async () => {
+                  if (!window.confirm(`Mark ${selected.reference} as refunded?`)) return;
+                  const res = await mutate({ action: 'record_update', id: selected.id, status: 'refunded' });
+                  if (!res.ok) {
+                    toast(res.error || 'Could not record the refund.');
+                    return;
+                  }
+                  toast(`${selected.reference} marked as refunded.`);
+                  setSelected(null);
+                }}
               >
                 <Icon name="refresh" size={14} /> Refund
               </button>

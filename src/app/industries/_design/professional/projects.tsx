@@ -449,8 +449,22 @@ export function ProfessionalProjects() {
               <button
                 type="button"
                 className="sol-btn sol-btn-subtle sol-btn-sm"
-                onClick={() => {
-                  toast(`Status update started for ${selected.name}.`);
+                onClick={async () => {
+                  const order = ['draft', 'active', 'review', 'on_hold', 'done'];
+                  const next = window.prompt(`New status (${order.join(', ')})`, selected.status);
+                  if (!next || !order.includes(next.trim())) return;
+                  const progress = window.prompt('Progress (%)', String(selected.progress ?? 0));
+                  const res = await mutate({
+                    action: 'record_update',
+                    id: selected.id,
+                    status: next.trim(),
+                    meta: { progress: Math.max(0, Math.min(100, Number(progress) || 0)) },
+                  });
+                  if (!res.ok) {
+                    toast(res.error || 'Could not update the project.');
+                    return;
+                  }
+                  toast(`${selected.name} updated.`);
                   setSelected(null);
                 }}
               >
@@ -459,7 +473,31 @@ export function ProfessionalProjects() {
               <button
                 type="button"
                 className="sol-btn sol-btn-subtle sol-btn-sm"
-                onClick={() => {
+                onClick={async () => {
+                  const amountRaw = window.prompt(`Invoice amount for ${selected.name}`, String(Math.max(0, (selected.budget || 0) - (selected.spent || 0))));
+                  const amount = Number(amountRaw);
+                  if (!amountRaw || !Number.isFinite(amount) || amount <= 0) return;
+                  const number = `INV-${new Date().getFullYear()}-${Date.now().toString(36).slice(-4).toUpperCase()}`;
+                  const res = await mutate({
+                    action: 'record_create',
+                    module: 'invoices',
+                    title: number,
+                    amount,
+                    status: 'draft',
+                    meta: {
+                      number,
+                      client_id: selected.client_id,
+                      client_name: selected.client_name,
+                      project_id: selected.id,
+                      project_name: selected.name,
+                      issued: today,
+                      items: [{ description: selected.name, amount }],
+                    },
+                  });
+                  if (!res.ok) {
+                    toast(res.error || 'Could not create the invoice.');
+                    return;
+                  }
                   toast(`Invoice draft created for ${selected.client_name}.`);
                   setSelected(null);
                 }}
@@ -469,7 +507,13 @@ export function ProfessionalProjects() {
               <button
                 type="button"
                 className="sol-btn sol-btn-ghost sol-btn-sm"
-                onClick={() => {
+                onClick={async () => {
+                  if (!window.confirm(`Archive ${selected.name}?`)) return;
+                  const res = await mutate({ action: 'record_update', id: selected.id, status: 'done', meta: { archived: true } });
+                  if (!res.ok) {
+                    toast(res.error || 'Could not archive the project.');
+                    return;
+                  }
                   toast(`${selected.name} archived.`);
                   setSelected(null);
                 }}

@@ -308,7 +308,10 @@ export function ProfessionalExpenses() {
                     <button
                       type="button"
                       className="sol-btn sol-btn-subtle sol-btn-sm"
-                      onClick={() => toast(`${e.vendor} expense approved.`)}
+                      onClick={async () => {
+                        const res = await mutate({ action: 'record_update', id: e.id, status: 'approved' });
+                        toast(res.ok ? `${e.vendor} expense approved.` : res.error || 'Could not approve the expense.');
+                      }}
                     >
                       Approve
                     </button>
@@ -337,7 +340,12 @@ export function ProfessionalExpenses() {
               <button
                 type="button"
                 className="sol-btn sol-btn-primary"
-                onClick={() => {
+                onClick={async () => {
+                  const res = await mutate({ action: 'record_update', id: selected.id, status: 'approved' });
+                  if (!res.ok) {
+                    toast(res.error || 'Could not approve the expense.');
+                    return;
+                  }
                   toast(`${selected.vendor} expense approved.`);
                   setSelected(null);
                 }}
@@ -399,14 +407,23 @@ export function ProfessionalExpenses() {
               <button
                 type="button"
                 className="sol-btn sol-btn-subtle sol-btn-sm"
-                onClick={() => toast(`${selected.vendor} expense marked for recharging.`)}
+                onClick={async () => {
+                  const res = await mutate({ action: 'record_update', id: selected.id, meta: { billable: true } });
+                  toast(res.ok ? `${selected.vendor} expense marked for recharging.` : res.error || 'Could not update the expense.');
+                }}
               >
                 <Icon name="receipt" size={14} /> Recharge to client
               </button>
               <button
                 type="button"
                 className="sol-btn sol-btn-ghost sol-btn-sm"
-                onClick={() => {
+                onClick={async () => {
+                  if (!window.confirm(`Reject and remove the ${selected.vendor} expense?`)) return;
+                  const res = await mutate({ action: 'record_delete', id: selected.id });
+                  if (!res.ok) {
+                    toast(res.error || 'Could not reject the expense.');
+                    return;
+                  }
                   toast(`${selected.vendor} expense rejected.`);
                   setSelected(null);
                 }}

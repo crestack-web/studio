@@ -496,7 +496,21 @@ export function ProfessionalCalendar() {
               <button
                 type="button"
                 className="sol-btn sol-btn-ghost sol-btn-sm"
-                onClick={() => {
+                onClick={async () => {
+                  const date = window.prompt('New date (YYYY-MM-DD)', selected.date);
+                  if (!date || !/^\d{4}-\d{2}-\d{2}$/.test(date.trim())) return;
+                  const start = window.prompt('Start time (HH:MM)', selected.start) || selected.start;
+                  const end = window.prompt('End time (HH:MM)', selected.end) || selected.end;
+                  const res = await mutate({
+                    action: 'record_update',
+                    id: selected.id,
+                    occurredAt: new Date(`${date.trim()}T${start}:00`).toISOString(),
+                    meta: { date: date.trim(), start, end },
+                  });
+                  if (!res.ok) {
+                    toast(res.error || 'Could not reschedule the event.');
+                    return;
+                  }
                   toast(`${selected.title} rescheduled.`);
                   setSelected(null);
                 }}

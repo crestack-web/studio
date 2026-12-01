@@ -357,8 +357,7 @@ export function ProfessionalInvoices() {
                 type="button"
                 className="sol-btn sol-btn-primary"
                 onClick={() => {
-                  toast(`${selected.number} receipt downloaded.`);
-                  setSelected(null);
+                  window.print();
                 }}
               >
                 <Download size={15} aria-hidden /> Download receipt
@@ -367,11 +366,22 @@ export function ProfessionalInvoices() {
               <button
                 type="button"
                 className="sol-btn sol-btn-primary"
-                onClick={() => {
+                onClick={async () => {
+                  if (!selected) return;
+                  const isDraft = selected.status === 'draft';
+                  const res = await mutate(
+                    isDraft
+                      ? { action: 'record_update', id: selected.id, status: 'sent' }
+                      : { action: 'record_update', id: selected.id, status: 'paid', meta: { paid: selected.amount } },
+                  );
+                  if (!res.ok) {
+                    toast(res.error || 'Could not update the invoice.');
+                    return;
+                  }
                   toast(
-                    selected?.status === 'draft'
-                      ? `${selected.number} sent to ${selected.client_name}.`
-                      : `Payment recorded against ${selected?.number}.`,
+                    isDraft
+                      ? `${selected.number} marked as sent to ${selected.client_name}.`
+                      : `Payment recorded against ${selected.number}.`,
                   );
                   setSelected(null);
                 }}
@@ -446,7 +456,7 @@ export function ProfessionalInvoices() {
               <button
                 type="button"
                 className="sol-btn sol-btn-subtle sol-btn-sm"
-                onClick={() => toast(`${selected.number} PDF downloaded.`)}
+                onClick={() => window.print()}
               >
                 <Download size={14} aria-hidden /> Download PDF
               </button>
@@ -460,7 +470,13 @@ export function ProfessionalInvoices() {
               <button
                 type="button"
                 className="sol-btn sol-btn-ghost sol-btn-sm"
-                onClick={() => {
+                onClick={async () => {
+                  if (!window.confirm(`Void ${selected.number}? This removes it from your ledger.`)) return;
+                  const res = await mutate({ action: 'record_delete', id: selected.id });
+                  if (!res.ok) {
+                    toast(res.error || 'Could not void the invoice.');
+                    return;
+                  }
                   toast(`${selected.number} voided.`);
                   setSelected(null);
                 }}
