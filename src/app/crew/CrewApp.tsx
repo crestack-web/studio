@@ -29,8 +29,41 @@ function Icon({ name }: { name: string }) {
     case 'settings':
       return (
         <svg {...common}>
+          <path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z" />
           <circle cx="12" cy="12" r="3" />
-          <path d="M12 1v2M12 21v2M4.2 4.2l1.4 1.4M18.4 18.4l1.4 1.4M1 12h2M21 12h2M4.2 19.8l1.4-1.4M18.4 5.6l1.4-1.4" />
+        </svg>
+      );
+    case 'clock':
+      return (
+        <svg {...common}>
+          <circle cx="12" cy="13" r="8" />
+          <path d="M12 9v4l2.5 2.5M9 2h6" />
+        </svg>
+      );
+    case 'memory':
+      return (
+        <svg {...common}>
+          <path d="M4 19.5V5a2 2 0 0 1 2-2h13v16H6.5A2.5 2.5 0 0 0 4 21.5v-2z" />
+          <path d="M8 7h7M8 11h5" />
+        </svg>
+      );
+    case 'chat':
+      return (
+        <svg {...common}>
+          <path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z" />
+        </svg>
+      );
+    case 'compose':
+      return (
+        <svg {...common}>
+          <path d="M12 20h9" />
+          <path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4 12.5-12.5z" />
+        </svg>
+      );
+    case 'logout':
+      return (
+        <svg {...common}>
+          <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9" />
         </svg>
       );
     case 'bell':
@@ -243,6 +276,7 @@ export default function CrewApp() {
   const [draft, setDraft] = useState('');
   const [busy, setBusy] = useState(false);
   const [tasks, setTasks] = useState<any[]>([]);
+  const awaitingCount = tasks.filter((t: any) => t.status === 'awaiting' || t.status === 'draft').length;
   const [activities, setActivities] = useState<any[]>([]);
   const [upNext, setUpNext] = useState<any[]>([]);
   const [assignDraft, setAssignDraft] = useState('');
@@ -425,7 +459,7 @@ export default function CrewApp() {
   function handleBusmo() {
     // Continue with existing Busmo account — go through owner login, then return to crew
     const next = encodeURIComponent('/crew');
-    window.location.href = `/welcome?next=${next}`;
+    window.location.href = `/login/form?next=${next}`;
   }
 
   function newChat() {
@@ -761,14 +795,15 @@ export default function CrewApp() {
             type="button"
             className={styles.headIcon}
             onClick={() => {
-              setTab('activity');
-              setSidebarOpen(false);
+              goTab('tasks');
               loadHome();
             }}
-            title="Notifications"
-            aria-label="Notifications"
+            title="Approvals"
+            aria-label={`Approvals${awaitingCount ? `, ${awaitingCount} waiting` : ''}`}
+            style={{ position: 'relative' }}
           >
             <Icon name="bell" />
+            {awaitingCount > 0 && <span className={styles.headBadge}>{awaitingCount > 9 ? '9+' : awaitingCount}</span>}
           </button>
           <a className={styles.headIcon} href="/owner" title="Profile" aria-label="Profile" style={{ marginLeft: 'auto' }}>
             <span style={{ fontSize: 12, fontWeight: 800 }}>
@@ -790,6 +825,7 @@ export default function CrewApp() {
             type="button"
             className={`${styles.navItem} ${tab === 'home' ? styles.navItemAct : ''}`}
             onClick={() => goTab('home')}
+            aria-current={tab === 'home' ? 'page' : undefined}
           >
             <span className={styles.navIcon}>
               <Icon name="home" />
@@ -798,21 +834,35 @@ export default function CrewApp() {
           </button>
           <button
             type="button"
+            className={`${styles.navItem} ${tab === 'chat' && sessionId === 's-home' ? styles.navItemAct : ''}`}
+            onClick={() => openSession(sessions.find((x) => x.id === 's-home') || { id: 's-home', room: 'mo', title: 'Crew HQ' })}
+            aria-current={tab === 'chat' && sessionId === 's-home' ? 'page' : undefined}
+          >
+            <span className={styles.navIcon}>
+              <Icon name="chat" />
+            </span>
+            Crew HQ
+          </button>
+          <button
+            type="button"
             className={`${styles.navItem} ${tab === 'tasks' ? styles.navItemAct : ''}`}
             onClick={() => goTab('tasks')}
+            aria-current={tab === 'tasks' ? 'page' : undefined}
           >
             <span className={styles.navIcon}>
               <Icon name="tasks" />
             </span>
             Tasks
+            {awaitingCount > 0 && <span className={styles.navCount}>{awaitingCount}</span>}
           </button>
           <button
             type="button"
             className={`${styles.navItem} ${tab === 'routines' ? styles.navItemAct : ''}`}
             onClick={() => goTab('routines')}
+            aria-current={tab === 'routines' ? 'page' : undefined}
           >
             <span className={styles.navIcon}>
-              <Icon name="bell" />
+              <Icon name="clock" />
             </span>
             Routines
           </button>
@@ -820,9 +870,10 @@ export default function CrewApp() {
             type="button"
             className={`${styles.navItem} ${tab === 'memory' ? styles.navItemAct : ''}`}
             onClick={() => goTab('memory')}
+            aria-current={tab === 'memory' ? 'page' : undefined}
           >
             <span className={styles.navIcon}>
-              <Icon name="edit" />
+              <Icon name="memory" />
             </span>
             Memory
           </button>
@@ -830,6 +881,7 @@ export default function CrewApp() {
             type="button"
             className={`${styles.navItem} ${tab === 'activity' ? styles.navItemAct : ''}`}
             onClick={() => goTab('activity')}
+            aria-current={tab === 'activity' ? 'page' : undefined}
           >
             <span className={styles.navIcon}>
               <Icon name="activity" />
@@ -840,6 +892,7 @@ export default function CrewApp() {
             type="button"
             className={`${styles.navItem} ${tab === 'settings' ? styles.navItemAct : ''}`}
             onClick={() => goTab('settings')}
+            aria-current={tab === 'settings' ? 'page' : undefined}
           >
             <span className={styles.navIcon}>
               <Icon name="settings" />
@@ -859,9 +912,9 @@ export default function CrewApp() {
               <>
                 <div className={styles.teammateCard}>
                   <h4>Your AI crew</h4>
-                  <p>Persistent agents that work from your real books — nothing is invented.</p>
+                  <p>They work from your real Busmo books, and nothing is sent, ordered or paid without your OK.</p>
                   <button type="button" className={styles.teammateBtn} onClick={newChat}>
-                    Start with Crew Manager
+                    Start a chat with Mo
                   </button>
                 </div>
 
@@ -869,15 +922,17 @@ export default function CrewApp() {
                   <button
                     key={a.id}
                     type="button"
-                    className={`${styles.agentRow} ${room === a.id && tab === 'chat' ? styles.agentRowAct : ''}`}
-                    onClick={() => openAgent(a.id)}
+                    className={`${styles.agentRow} ${room === a.id && tab === 'chat' ? styles.agentRowAct : ''} ${a.live ? '' : styles.agentRowSoon}`}
+                    onClick={() => a.live && openAgent(a.id)}
+                    disabled={!a.live}
+                    title={a.live ? `Chat with ${displayName(a.id)}` : `${a.name} is joining the crew soon`}
                   >
                     <img src={a.avatar} alt="" />
                     <div>
                       <strong>{displayName(a.id)}</strong>
                       <span>{a.role}</span>
                     </div>
-                    {a.live && <span className={styles.liveDot} title="Live" />}
+                    {a.live ? <span className={styles.liveDot} title="On duty" /> : <span className={styles.soonTag}>Soon</span>}
                   </button>
                 ))}
               </>
@@ -886,9 +941,9 @@ export default function CrewApp() {
 
           <div className={styles.section}>
             <button type="button" className={styles.sectionHead} onClick={() => setSessionsOpen((v) => !v)}>
-              <span className={styles.sectionTitle}>Sessions</span>
+              <span className={styles.sectionTitle}>Chats</span>
               <span className={styles.chev}>
-                <Icon name="menu" />
+                <Icon name={sessionsOpen ? 'chevUp' : 'chevDown'} />
               </span>
             </button>
             {sessionsOpen &&
@@ -907,11 +962,8 @@ export default function CrewApp() {
         </div>
 
         <div className={styles.sideFoot}>
-          <button type="button" className={styles.searchBtn} onClick={() => goTab('home')} aria-label="Search">
-            <Icon name="search" />
-          </button>
-          <button type="button" className={styles.newBtn} onClick={newChat}>
-            <Icon name="plus" /> New
+          <button type="button" className={styles.newBtn} onClick={newChat} style={{ flex: 1 }}>
+            <Icon name="compose" /> New chat
           </button>
         </div>
       </aside>
@@ -927,8 +979,8 @@ export default function CrewApp() {
             <Icon name="menu" />
           </button>
           <strong style={{ flex: 1, fontSize: 15 }}>{tab === 'chat' ? chatTitle : 'Busmo Crew'}</strong>
-          <button type="button" className={styles.menuBtn} onClick={newChat} aria-label="New chat">
-            <Icon name="plus" />
+          <button type="button" className={styles.menuBtn} onClick={newChat} aria-label="New chat" title="New chat">
+            <Icon name="compose" />
           </button>
         </div>
 
@@ -1175,7 +1227,32 @@ export default function CrewApp() {
                 <h1 className={styles.heroTitle} style={{ fontSize: 20 }}>
                   Settings
                 </h1>
-                <p className={styles.heroSub}>Appearance and teammate names.</p>
+                <p className={styles.heroSub}>Your account, appearance and teammate names.</p>
+              </div>
+
+              <div className={styles.sectionLabel}>Account</div>
+              <div className={styles.taskCard} style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12 }}>
+                <div style={{ minWidth: 0 }}>
+                  <strong>{name}</strong>
+                  <div className={styles.meta} style={{ overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                    {userEmail || 'Signed in'}
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  className={`${styles.btnSm} ${styles.btnGhost}`}
+                  onClick={async () => {
+                    try {
+                      await getSupabase().auth.signOut();
+                    } catch {
+                      /* leave anyway */
+                    }
+                    window.location.href = '/crew';
+                  }}
+                  style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}
+                >
+                  <Icon name="logout" /> Sign out
+                </button>
               </div>
 
               <div className={styles.sectionLabel}>Appearance</div>
