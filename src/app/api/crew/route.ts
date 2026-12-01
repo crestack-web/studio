@@ -77,7 +77,13 @@ export async function GET(req: NextRequest) {
   }
   if (view === 'routines') {
     const routines = await listRoutines(business.id);
-    return NextResponse.json({ ok: true, routines, templates: ROUTINE_TEMPLATES });
+    const { data: owner } = await getSupabaseAdmin().from('users').select('phone').eq('id', user.id).maybeSingle();
+    return NextResponse.json({
+      ok: true,
+      routines,
+      templates: ROUTINE_TEMPLATES,
+      ownerPhone: (owner as any)?.phone ? String((owner as any).phone) : '',
+    });
   }
   if (view === 'memories') {
     const memories = await listMemories(business.id);

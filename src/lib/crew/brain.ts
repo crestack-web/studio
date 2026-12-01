@@ -4,7 +4,7 @@
  * can fall back to the rule-based crew.
  */
 import { getMistralClient, DEFAULT_MODEL, FALLBACK_MODELS } from '@/ai/mistral';
-import { CREW_AGENTS, getAgent } from './agents';
+import { CREW_AGENTS, getAgent, voiceFor } from './agents';
 import { loadCrewBrief, type CrewBrief } from './tools';
 import { listMemories } from './memory';
 
@@ -81,6 +81,7 @@ export async function crewThink(params: {
 
   const system = [
     `You are ${me.name}, the ${me.role} on Busmo Crew, the AI team that works alongside ${params.businessName} on Busmo. ${me.blurb}`,
+    voiceFor(params.agentId)?.voice ? `Personality: ${voiceFor(params.agentId)!.voice} Keep it fun but never at the expense of accuracy. No emojis.` : '',
     `Your crew: Mo (manager)${team ? `, ${team}` : ''}.`,
     '',
     'How you work:',
@@ -127,6 +128,84 @@ export async function crewThink(params: {
       if (text.trim()) return text.trim();
     } catch (e: any) {
       console.warn('[crew] model failed', model, e?.message);
+    }
+  }
+  return null;
+}
+
+export type CrewAssignment = { agent: string; brief: string };
+export type CrewDispatch = { ack: string; assignments: CrewAssignment[] };
+
+const ROUTABLE: Record<string, string> = {
+  tally: 'sales, revenue, cash, profit, expenses, margins, best sellers',
+  bin: 'stock levels, low or expired items, suppliers, restock lists, purchase planning',
+  ledger: 'credit sales, debts, who owes the business, payment follow-ups',
+};
+
+/** Keyword routing used when no model is available. */
+export function keywordDispatch(message: string): CrewDispatch {
+  const q = message.toLowerCase();
+  const picks: CrewAssignment[] = [];
+  if (/sale|sold|revenue|profit|cash|money|expense|spend|margin|best.?sell/.test(q)) picks.push({ agent: 'tally', brief: message });
+  if (/stock|restock|inventory|run(ning)? out|supplier|order|shelf|product/.test(q)) picks.push({ agent: 'bin', brief: message });
+  if (/owe|debt|credit|customer.*pay|follow.?up|collect/.test(q)) picks.push({ agent: 'ledger', brief: message });
+  const assignments = picks.length ? picks : [{ agent: 'tally', brief: message }];
+  const names = assignments.map((a) => getAgent(a.agent)?.name || a.agent).join(' and ');
+  return { ack: `On it. ${names} ${assignments.length > 1 ? 'are' : 'is'} taking this one.`, assignments };
+}
+
+/**
+ * Mo triages a request in Crew HQ and assigns it to the right teammates.
+ * Returns null when no model is configured or the model fails.
+ */
+export async function crewDispatch(params: {
+  businessName: string;
+  message: string;
+  history?: ChatTurn[];
+}): Promise<CrewDispatch | null> {
+  if (!process.env.MISTRAL_API_KEY) return null;
+  const roster = Object.entries(ROUTABLE)
+    .map(([id, scope]) => `- ${id} (${getAgent(id)?.name || id}): ${scope}`)
+    .join('\n');
+  const system = [
+    `You are Mo, manager of Busmo Crew for ${params.businessName}. ${voiceFor('mo')?.voice || ''}`,
+    'The owner just posted in Crew HQ. Decide which teammates should handle it.',
+    'Teammates on duty:',
+    roster,
+    '',
+    'Reply with JSON only, shaped exactly like:',
+    '{"ack": "one or two playful sentences in your voice saying who is on it", "assignments": [{"agent": "tally|bin|ledger", "brief": "the specific job for that teammate"}]}',
+    'Rules: use 1 to 3 assignments; split multi-part requests so each teammate gets their part; if it is small talk or about Busmo itself, return an empty assignments list and answer the owner in "ack". No emojis.',
+  ].join('\n');
+
+  const mistral = getMistralClient();
+  for (const model of [DEFAULT_MODEL, ...FALLBACK_MODELS]) {
+    try {
+      const result = await mistral.chat.complete({
+        model,
+        messages: [
+          { role: 'system', content: system },
+          ...(params.history || []).slice(-6),
+          { role: 'user', content: params.message },
+        ] as any,
+        temperature: 0.4,
+        maxTokens: 400,
+        responseFormat: { type: 'json_object' },
+      } as any);
+      const content: any = (result as any)?.choices?.[0]?.message?.content;
+      const raw = typeof content === 'string' ? content : Array.isArray(content) ? content.map((c: any) => c?.text || '').join('') : '';
+      const match = raw.match(/\{[\s\S]*\}/);
+      if (!match) continue;
+      const parsed = JSON.parse(match[0]);
+      const assignments: CrewAssignment[] = (Array.isArray(parsed.assignments) ? parsed.assignments : [])
+        .map((a: any) => ({ agent: String(a?.agent || '').toLowerCase().trim(), brief: String(a?.brief || '').trim() }))
+        .filter((a: CrewAssignment) => a.agent in ROUTABLE && a.brief)
+        .slice(0, 3);
+      const ack = String(parsed.ack || '').trim();
+      if (!ack && !assignments.length) continue;
+      return { ack: ack || 'On it.', assignments };
+    } catch (e: any) {
+      console.warn('[crew] dispatch failed', model, e?.message);
     }
   }
   return null;

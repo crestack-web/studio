@@ -33,6 +33,9 @@ type Routine = {
   last_run_at: string | null;
   last_status: string | null;
   next_run_at: string | null;
+  deliver_whatsapp?: boolean;
+  whatsapp_to?: string | null;
+  last_delivery_status?: string | null;
 };
 
 type Template = Pick<Routine, 'agent_id' | 'name' | 'instructions' | 'cadence' | 'run_hour' | 'run_weekday'>;
@@ -64,7 +67,16 @@ const field: React.CSSProperties = {
   font: 'inherit',
 };
 
-const blank = { agent_id: 'mo', name: '', instructions: '', cadence: 'daily' as Routine['cadence'], run_hour: 8, run_weekday: 1 };
+const blank = {
+  agent_id: 'mo',
+  name: '',
+  instructions: '',
+  cadence: 'daily' as Routine['cadence'],
+  run_hour: 8,
+  run_weekday: 1,
+  deliver_whatsapp: false,
+  whatsapp_to: '',
+};
 
 export default function RoutinesPanel({
   getToken,
@@ -80,12 +92,14 @@ export default function RoutinesPanel({
   const [error, setError] = useState<string | null>(null);
   const [form, setForm] = useState<typeof blank | null>(null);
   const [editingId, setEditingId] = useState<string | null>(null);
+  const [ownerPhone, setOwnerPhone] = useState('');
 
   const load = useCallback(async () => {
     try {
       const json = await crewApi(getToken, { query: 'view=routines' });
       setRoutines(json.routines || []);
       setTemplates(json.templates || []);
+      setOwnerPhone(json.ownerPhone || '');
       setError(null);
     } catch (e: any) {
       setError(e?.message || 'Could not load routines');
@@ -162,7 +176,7 @@ export default function RoutinesPanel({
                 className={styles.chip}
                 onClick={() => {
                   setEditingId(null);
-                  setForm({ ...t });
+                  setForm({ ...blank, ...t, whatsapp_to: ownerPhone });
                 }}
               >
                 {t.name}
@@ -173,7 +187,7 @@ export default function RoutinesPanel({
               className={styles.chip}
               onClick={() => {
                 setEditingId(null);
-                setForm({ ...blank });
+                setForm({ ...blank, whatsapp_to: ownerPhone });
               }}
             >
               + Custom routine
@@ -253,6 +267,28 @@ export default function RoutinesPanel({
               </label>
             )}
           </div>
+          <label style={{ display: 'flex', gap: 8, alignItems: 'center', fontSize: 14 }}>
+            <input
+              type="checkbox"
+              checked={form.deliver_whatsapp}
+              onChange={(e) => setForm({ ...form, deliver_whatsapp: e.target.checked })}
+            />
+            Also send the result to WhatsApp
+          </label>
+          {form.deliver_whatsapp && (
+            <div style={{ display: 'grid', gap: 4 }}>
+              <input
+                style={field}
+                inputMode="tel"
+                placeholder="WhatsApp number with country code, e.g. 2348012345678"
+                value={form.whatsapp_to}
+                onChange={(e) => setForm({ ...form, whatsapp_to: e.target.value })}
+              />
+              <span className={styles.meta}>
+                WhatsApp only delivers these if you have messaged the Busmo number in the last 24 hours.
+              </span>
+            </div>
+          )}
           <div className={styles.chips} style={{ justifyContent: 'flex-start' }}>
             <button type="button" className={styles.chip} disabled={busyId === 'form'} onClick={save}>
               {busyId === 'form' ? 'Saving...' : editingId ? 'Save changes' : 'Create routine'}
@@ -286,6 +322,7 @@ export default function RoutinesPanel({
               {agentName(r.agent_id)} · {scheduleLabel(r)} · {r.enabled ? 'On' : 'Paused'}
               {r.last_run_at ? ` · Last run ${new Date(r.last_run_at).toLocaleString()}` : ' · Not run yet'}
               {r.enabled && r.next_run_at ? ` · Next ${new Date(r.next_run_at).toLocaleString()}` : ''}
+              {r.deliver_whatsapp ? ` · WhatsApp ${r.last_delivery_status === 'sent' ? 'delivered' : r.last_delivery_status ? 'failed' : 'on'}` : ''}
             </div>
             <p style={{ margin: '8px 0', fontSize: 14 }}>{r.instructions}</p>
             <div className={styles.chips} style={{ justifyContent: 'flex-start' }}>
@@ -326,6 +363,8 @@ export default function RoutinesPanel({
                     cadence: r.cadence,
                     run_hour: r.run_hour,
                     run_weekday: r.run_weekday,
+                    deliver_whatsapp: Boolean(r.deliver_whatsapp),
+                    whatsapp_to: r.whatsapp_to || ownerPhone,
                   });
                 }}
               >

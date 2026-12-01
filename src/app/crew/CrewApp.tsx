@@ -3,7 +3,7 @@
 import React, { useEffect, useState, useCallback } from 'react';
 import { getSupabase, isSupabaseConfigured } from '@/lib/supabase';
 import { getOAuthCallbackUrl } from '@/lib/site-url';
-import { CREW_AGENTS, getAgent } from '@/lib/crew/agents';
+import { CREW_AGENTS, getAgent, CREW_VOICES } from '@/lib/crew/agents';
 import styles from './Crew.module.css';
 import RoutinesPanel from './RoutinesPanel';
 import MemoryPanel from './MemoryPanel';
@@ -139,7 +139,7 @@ function GoogleMark() {
 }
 
 const GREETING: Record<string, string> = {
-  mo: "I'm the Crew Manager. Ask about sales, stock, or who owes you — I'll bring Tally, Bin, or Ledger.",
+  mo: CREW_VOICES.mo.greeting,
 };
 
 function greetingFor(room: string) {
@@ -147,12 +147,12 @@ function greetingFor(room: string) {
   const a = getAgent(room);
   if (!a) return GREETING.mo;
   if (!a.live) return `${a.name} joins in a later phase. Tally, Bin and Ledger are on duty now.`;
-  return `I'm ${a.name}. ${a.blurb}`;
+  return CREW_VOICES[a.id]?.greeting || `I'm ${a.name}. ${a.blurb}`;
 }
 
 function sessionTitle(room: string, firstUserMsg?: string) {
   if (firstUserMsg) return firstUserMsg.slice(0, 36) + (firstUserMsg.length > 36 ? '…' : '');
-  if (room === 'mo') return 'Crew chat';
+  if (room === 'mo') return 'Crew HQ';
   return getAgent(room)?.name || 'Chat';
 }
 
@@ -237,7 +237,7 @@ export default function CrewApp() {
     's-home': [{ from: 'mo', text: GREETING.mo }],
   });
   const [sessions, setSessions] = useState<Session[]>([
-    { id: 's-home', room: 'mo', title: 'Crew chat', active: true },
+    { id: 's-home', room: 'mo', title: 'Crew HQ', active: true },
   ]);
   const [draft, setDraft] = useState('');
   const [busy, setBusy] = useState(false);
@@ -278,7 +278,7 @@ export default function CrewApp() {
   }
 
   function displayName(id: string) {
-    if (id === 'mo') return 'Crew Manager';
+    if (id === 'mo') return 'Mo';
     return botNames[id] || getAgent(id)?.name || id;
   }
 
@@ -489,7 +489,7 @@ export default function CrewApp() {
           ? {
               ...s,
               title:
-                s.title === 'New chat' || s.title === 'Crew chat'
+                s.title === 'New chat'
                   ? sessionTitle(whichRoom, q)
                   : s.title,
               room: whichRoom,
@@ -514,7 +514,7 @@ export default function CrewApp() {
           threadKey: sid,
           title: (() => {
             const current = sessions.find((s) => s.id === sid);
-            return !current || current.title === 'New chat' || current.title === 'Crew chat'
+            return !current || current.title === 'New chat'
               ? sessionTitle(whichRoom, q)
               : current.title;
           })(),
@@ -1030,7 +1030,7 @@ export default function CrewApp() {
                       <div className={`${styles.msgBubble} ${mine ? styles.msgBubbleMe : ''}`}>
                         {!mine && (
                           <span className={styles.agentTag}>
-                            {m.from === 'mo' ? 'Crew Manager' : displayName(m.from)}
+                            {m.from === 'mo' ? 'Mo' : displayName(m.from)}
                           </span>
                         )}
                         {m.text}

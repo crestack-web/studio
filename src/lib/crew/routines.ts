@@ -8,6 +8,8 @@ import { crewThink, briefToText } from './brain';
 import { loadCrewBrief } from './tools';
 import { ensureThread, addMessage, touchThread } from './threads';
 import { logActivity } from './manager';
+import { getAgent } from './agents';
+import { sendWhatsAppText, getInfobipDefaultSender, isInfobipConfigured, normalizePhone } from '@/lib/infobip/client';
 
 export type Cadence = 'hourly' | 'daily' | 'weekly';
 
@@ -26,6 +28,10 @@ export type CrewRoutine = {
   last_status: string | null;
   next_run_at: string | null;
   thread_id: string | null;
+  deliver_whatsapp?: boolean;
+  whatsapp_to?: string | null;
+  last_delivery_status?: string | null;
+  last_delivery_at?: string | null;
   created_at: string;
 };
 
@@ -130,6 +136,8 @@ function normalise(input: Record<string, any>) {
     run_hour: clampInt(input.run_hour ?? input.runHour, 0, 23, 8),
     run_weekday: clampInt(input.run_weekday ?? input.runWeekday, 0, 6, 1),
     timezone: safeTimezone(input.timezone),
+    deliver_whatsapp: Boolean(input.deliver_whatsapp),
+    whatsapp_to: input.whatsapp_to ? normalizePhone(String(input.whatsapp_to)) || null : null,
   };
 }
 
@@ -161,6 +169,7 @@ export async function getRoutine(businessId: string, id: string): Promise<CrewRo
 export async function createRoutine(businessId: string, userId: string, input: Record<string, any>) {
   const row = normalise(input);
   if (!row.name || !row.instructions) throw new Error('Give the routine a name and instructions.');
+  if (row.deliver_whatsapp && !row.whatsapp_to) throw new Error('Add the WhatsApp number to send results to.');
   const admin = getSupabaseAdmin();
   const { data, error } = await admin
     .from('crew_routines')
@@ -236,6 +245,11 @@ export async function runRoutine(businessId: string, businessName: string, routi
     await touchThread(businessId, thread.id);
   }
 
+  let delivery: string | null = null;
+  if (routine.deliver_whatsapp && routine.whatsapp_to) {
+    delivery = await deliverToWhatsApp(routine, text);
+  }
+
   const now = new Date();
   const admin = getSupabaseAdmin();
   await admin
@@ -247,6 +261,7 @@ export async function runRoutine(businessId: string, businessName: string, routi
         ? computeNextRun(routine.cadence, routine.run_hour, routine.run_weekday, routine.timezone, now).toISOString()
         : null,
       thread_id: thread?.id ?? routine.thread_id,
+      ...(delivery ? { last_delivery_status: delivery, last_delivery_at: now.toISOString() } : {}),
       updated_at: now.toISOString(),
     })
     .eq('business_id', businessId)
@@ -258,7 +273,7 @@ export async function runRoutine(businessId: string, businessName: string, routi
     source: ai ? 'ai' : 'rules',
   });
 
-  return { text, threadId: thread?.id || null, threadKey: `routine-${routine.id}` };
+  return { text, threadId: thread?.id || null, threadKey: `routine-${routine.id}`, delivery };
 }
 
 /** Called by the cron endpoint. Claims each due routine before running it. */
@@ -310,4 +325,23 @@ export async function runDueRoutines(limit = 20) {
   }
 
   return { due: (data || []).length, ran, skipped, failures };
+}
+
+/** Plain-text WhatsApp version of a routine result. Returns a status string. */
+async function deliverToWhatsApp(routine: CrewRoutine, text: string): Promise<string> {
+  if (!isInfobipConfigured()) return 'error: WhatsApp is not configured';
+  const from = getInfobipDefaultSender();
+  if (!from) return 'error: no WhatsApp sender number configured';
+  const who = routine.agent_id === 'mo' ? 'Mo' : getAgent(routine.agent_id)?.name || 'Your crew';
+  const plain = text
+    .replace(/\*\*(.+?)\*\*/g, '*$1*')
+    .replace(/^#{1,6}\s*/gm, '')
+    .slice(0, 3800);
+  const body = `${who} from Busmo Crew | ${routine.name}\n\n${plain}\n\nOpen Busmo Crew to reply or approve tasks.`;
+  try {
+    const res = await sendWhatsAppText({ from, to: String(routine.whatsapp_to), text: body });
+    return res.ok ? 'sent' : `error: ${res.error || res.statusDescription || 'not delivered'}`;
+  } catch (e: any) {
+    return `error: ${e?.message || 'send failed'}`;
+  }
 }

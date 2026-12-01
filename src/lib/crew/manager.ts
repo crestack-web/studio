@@ -11,7 +11,7 @@ import {
   listCreditBalances,
 } from './tools';
 import { detectTaskFromMessage, runCrewTask } from './tasks';
-import { crewThink, type ChatTurn } from './brain';
+import { crewThink, crewDispatch, keywordDispatch, type ChatTurn, type CrewAssignment } from './brain';
 import { addMemory } from './memory';
 import { ensureThread, listMessages, addMessage, touchThread } from './threads';
 
@@ -313,6 +313,11 @@ export async function handleChat(
     }
   } else if (detectTaskFromMessage(room, message)) {
     result = await handleChatCore(input);
+  } else if (agentId === 'mo') {
+    result = await runCrewHQ({ businessId, businessName, userId, message, history }).catch(async (e) => {
+      console.warn('[crew] HQ failed', e?.message);
+      return handleChatCore(input);
+    });
   } else {
     const ai = await crewThink({ businessId, businessName, agentId, message, history }).catch(() => null);
     if (ai) {
@@ -330,4 +335,89 @@ export async function handleChat(
   }
 
   return { ...result, threadId: thread?.id };
+}
+
+/**
+ * Crew HQ: the owner posts a job in the main thread, Mo assigns it to the
+ * right teammates, each teammate works their part from live data, and any
+ * action that needs sign-off becomes an approval task.
+ */
+async function runCrewHQ(params: {
+  businessId: string;
+  businessName: string;
+  userId: string;
+  message: string;
+  history: ChatTurn[];
+}): Promise<{ replies: CrewReply[]; task?: any }> {
+  const { businessId, businessName, userId, message, history } = params;
+  const dispatch =
+    (await crewDispatch({ businessName, message, history }).catch(() => null)) ||
+    (process.env.MISTRAL_API_KEY ? null : keywordDispatch(message));
+
+  if (!dispatch) {
+    const ai = await crewThink({ businessId, businessName, agentId: 'mo', message, history }).catch(() => null);
+    if (!ai) throw new Error('No model reply');
+    return { replies: [{ agent: 'mo', text: ai }] };
+  }
+
+  const replies: CrewReply[] = [{ agent: 'mo', text: dispatch.ack }];
+  if (!dispatch.assignments.length) {
+    await logActivity(businessId, 'mo', 'chat', message.slice(0, 120), { source: 'hq' });
+    return { replies };
+  }
+
+  const brief = await loadCrewBrief(businessId, businessName);
+  const work = await Promise.all(
+    dispatch.assignments.map(async (a: CrewAssignment) => {
+      const ai = await crewThink({
+        businessId,
+        businessName,
+        agentId: a.agent,
+        message: `Mo assigned you this job: ${a.brief}\n\nThe owner's original request: "${message}"\n\nDo your part and report back to the owner directly.`,
+        history,
+        brief,
+      }).catch(() => null);
+      const text = ai || textFromTool(brief, a.agent);
+      return { assignment: a, text };
+    })
+  );
+
+  let approvalTask: any;
+  for (const { assignment, text } of work) {
+    replies.push({ agent: assignment.agent, text });
+    try {
+      await createTask({
+        businessId,
+        agentId: assignment.agent,
+        title: assignment.brief.slice(0, 140),
+        payload: { request: message, summary: text.slice(0, 4000), source: 'hq' },
+        createdBy: userId,
+        status: 'done',
+      });
+    } catch (e: any) {
+      console.warn('[crew] HQ task log failed', e?.message);
+    }
+
+    // If the job needs a real-world action (restock list, follow-ups), queue it for approval.
+    const detected = detectTaskFromMessage(assignment.agent, assignment.brief);
+    if (detected && !approvalTask) {
+      try {
+        const run = await runCrewTask({ businessId, userId, agentId: detected.agentId, kind: detected.kind });
+        if (run.task?.status === 'awaiting') {
+          approvalTask = run.task;
+          replies.push({
+            agent: detected.agentId,
+            text: `I've prepared "${run.task.title}" for you. It's waiting in Tasks for your approval before anything is sent or ordered.`,
+          });
+        }
+      } catch (e: any) {
+        console.warn('[crew] HQ approval task failed', e?.message);
+      }
+    }
+  }
+
+  await logActivity(businessId, 'mo', 'hq_dispatch', message.slice(0, 120), {
+    agents: dispatch.assignments.map((a) => a.agent),
+  });
+  return { replies, task: approvalTask };
 }
