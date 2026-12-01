@@ -1,12 +1,13 @@
 'use client';
 
-import React, { useEffect, useState, useCallback } from 'react';
+import React, { useEffect, useState, useCallback, useMemo, useRef } from 'react';
 import { getSupabase, isSupabaseConfigured } from '@/lib/supabase';
 import { getOAuthCallbackUrl } from '@/lib/site-url';
 import { CREW_AGENTS, getAgent, CREW_VOICES } from '@/lib/crew/agents';
 import styles from './Crew.module.css';
 import RoutinesPanel from './RoutinesPanel';
 import MemoryPanel from './MemoryPanel';
+import BottomNav from './BottomNav';
 
 type Tab = 'home' | 'chat' | 'tasks' | 'routines' | 'memory' | 'activity' | 'settings';
 type Msg = { from: string; text: string };
@@ -245,6 +246,36 @@ export default function CrewApp() {
   const [activities, setActivities] = useState<any[]>([]);
   const [upNext, setUpNext] = useState<any[]>([]);
   const [assignDraft, setAssignDraft] = useState('');
+  const todayKey = new Date().toISOString().slice(0, 10);
+  const [movesDone, setMovesDone] = useState<string[]>([]);
+  const [streak, setStreak] = useState(1);
+  const assignRef = useRef<HTMLInputElement | null>(null);
+
+  useEffect(() => {
+    try {
+      const saved = JSON.parse(localStorage.getItem('busmo_crew_moves') || '{}');
+      setMovesDone(saved.date === todayKey && Array.isArray(saved.done) ? saved.done : []);
+      const s = JSON.parse(localStorage.getItem('busmo_crew_streak') || '{}');
+      const yesterday = new Date(Date.now() - 86400000).toISOString().slice(0, 10);
+      const count = s.date === todayKey ? s.count || 1 : s.date === yesterday ? (s.count || 0) + 1 : 1;
+      localStorage.setItem('busmo_crew_streak', JSON.stringify({ date: todayKey, count }));
+      setStreak(count);
+    } catch {
+      /* storage unavailable */
+    }
+  }, [todayKey]);
+
+  function markMove(id: string) {
+    setMovesDone((prev) => {
+      const next = prev.includes(id) ? prev : [...prev, id];
+      try {
+        localStorage.setItem('busmo_crew_moves', JSON.stringify({ date: todayKey, done: next }));
+      } catch {
+        /* ignore */
+      }
+      return next;
+    });
+  }
   const [error, setError] = useState<string | null>(null);
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [teammatesOpen, setTeammatesOpen] = useState(true);
@@ -901,7 +932,7 @@ export default function CrewApp() {
           </button>
         </div>
 
-        <main className={`${styles.main} ${tab === 'home' ? styles.mainWide : ''}`}>
+        <main className={`${styles.main} ${styles.mainNav} ${tab === 'home' ? styles.mainWide : ''}`}>
           {error && <div className={styles.error}>{error}</div>}
 
           {loading ? (
@@ -929,212 +960,198 @@ export default function CrewApp() {
             <div className={styles.error}>{brief.error}</div>
           ) : null}
 
-          {tab === 'home' && !loading && !brief?.error && (
-            <div className={styles.dash}>
-              <header className={styles.dashHead}>
-                <div>
-                  <p className={styles.dashDate}>
-                    {new Date().toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' })}
+          {tab === 'home' && !loading && !brief?.error && (() => {
+            const signals: any[] = brief?.signals || [];
+            const isAlert = (st: string) => ['alert', 'bad', 'critical', 'danger'].includes(st);
+            const isWarn = (st: string) => ['warning', 'warn', 'watch'].includes(st);
+            const alerts = signals.filter((x) => isAlert(x.status)).length;
+            const warns = signals.filter((x) => isWarn(x.status)).length;
+            const health = Math.max(35, 100 - alerts * 18 - warns * 8);
+            const healthLabel = health >= 85 ? 'Looking strong' : health >= 65 ? 'A few things to fix' : 'Needs attention';
+            const todayText: string = brief?.sales?.data?.text?.today || '';
+            const revMatch = /Today:\s*([^,]+?)\s+revenue/i.exec(todayText);
+            const salesMatch = /(\d+)\s+sales/i.exec(todayText);
+            const profitMatch = /,\s*([^,]+?)\s+profit/i.exec(todayText);
+            const waiting = tasks.filter((t) => t.status === 'awaiting' || t.status === 'draft');
+            const next = upNext
+              .filter((r) => r.enabled && r.next_run_at)
+              .sort((x, y) => String(x.next_run_at).localeCompare(String(y.next_run_at)))[0];
+            const fill = [
+              { id: 'm-week', agent: 'tally', title: 'See how the week is going', detail: 'Tally compares this week with last week.', prompt: 'How is this week going compared to last week?' },
+              { id: 'm-stock', agent: 'bin', title: 'Make sure nothing runs out', detail: 'Bin checks your shelves for low stock.', prompt: 'What is running low and what should I restock?' },
+              { id: 'm-debt', agent: 'ledger', title: 'Bring some money home', detail: 'Ledger picks who to follow up with today.', prompt: 'Who owes me money and who should I follow up with today?' },
+            ];
+            const moves: Array<{ id: string; agent: string; title: string; detail: string; prompt: string; urgent?: boolean }> = [];
+            for (const sg of signals) {
+              if (moves.length >= 3) break;
+              if (!isAlert(sg.status) && !isWarn(sg.status)) continue;
+              moves.push({ id: `sig-${sg.agent}-${sg.title}`, agent: sg.agent, title: sg.title, detail: sg.detail, prompt: `${sg.title}: ${sg.detail}. What should I do about it?`, urgent: true });
+            }
+            for (const f of fill) if (moves.length < 3 && !moves.some((m) => m.agent === f.agent)) moves.push(f);
+            for (const f of fill) if (moves.length < 3 && !moves.some((m) => m.id === f.id)) moves.push(f);
+            const doneCount = moves.filter((m) => movesDone.includes(m.id)).length;
+            const goHQ = (q: string) => {
+              openSession(sessions.find((x) => x.id === 's-home') || { id: 's-home', room: 'mo', title: 'Crew HQ' });
+              void ask(q, 'mo');
+            };
+            const crew = [{ id: 'mo', name: 'Mo', role: 'Manager', avatar: getAgent('mo')?.avatar || '/crew/tally.png', color: '#0f766e' }, ...liveAgents.filter((x) => x.id !== 'mo')];
+            const hour = new Date().getHours();
+            return (
+              <div className={styles.pulse}>
+                <section className={styles.pHero}>
+                  <div className={styles.pHeroTop}>
+                    <div>
+                      <p className={styles.pEyebrow}>
+                        {hour < 12 ? 'Good morning' : hour < 17 ? 'Good afternoon' : 'Good evening'} · {new Date().toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' })}
+                      </p>
+                      <h1 className={styles.pBusiness}>{name}</h1>
+                    </div>
+                    <span className={styles.pStreak} title="Days in a row you checked in with your crew">
+                      <span className={styles.pFlame} aria-hidden />
+                      {streak}-day streak
+                    </span>
+                  </div>
+                  <div className={styles.pHeroBody}>
+                    <div className={styles.pMetric}>
+                      <span className={styles.pMetricLabel}>Today's sales</span>
+                      <strong className={styles.pMetricValue}>{revMatch ? revMatch[1] : '—'}</strong>
+                      <span className={styles.pMetricSub}>
+                        {revMatch
+                          ? `${salesMatch ? `${salesMatch[1]} sales` : ''}${profitMatch ? ` · ${profitMatch[1]} profit` : ''}`
+                          : 'No sales recorded yet today'}
+                      </span>
+                    </div>
+                    <div className={styles.pRing} aria-label={`Business health ${health} out of 100`}>
+                      <svg viewBox="0 0 42 42">
+                        <circle cx="21" cy="21" r="17" className={styles.pRingTrack} />
+                        <circle cx="21" cy="21" r="17" className={styles.pRingFill} strokeDasharray={`${(health / 100) * 106.8} 106.8`} />
+                      </svg>
+                      <div className={styles.pRingText}>
+                        <strong>{health}</strong>
+                        <small>health</small>
+                      </div>
+                    </div>
+                  </div>
+                  <p className={styles.pHealthLine}>
+                    {healthLabel}
+                    {next ? ` · Next up: ${next.name} at ${new Date(next.next_run_at).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' })}` : ''}
                   </p>
-                  <h1 className={styles.dashTitle}>
-                    {(() => {
-                      const h = new Date().getHours();
-                      return h < 12 ? 'Good morning' : h < 17 ? 'Good afternoon' : 'Good evening';
-                    })()}
-                    , {name}
-                  </h1>
-                  <p className={styles.dashSub}>
-                    {liveAgents.length + 1} on duty ·{' '}
-                    {tasks.filter((t) => t.status === 'awaiting' || t.status === 'draft').length} waiting for you ·{' '}
-                    {upNext.filter((r) => r.enabled).length} routines scheduled
-                  </p>
-                </div>
-              </header>
-
-              <form
-                className={styles.assignBox}
-                onSubmit={(e) => {
-                  e.preventDefault();
-                  const q = assignDraft.trim();
-                  if (!q || busy) return;
-                  setAssignDraft('');
-                  openSession(sessions.find((x) => x.id === 's-home') || { id: 's-home', room: 'mo', title: 'Crew HQ' });
-                  void ask(q, 'mo');
-                }}
-              >
-                <img src={getAgent('mo')?.avatar || '/crew/tally.png'} alt="" className={styles.assignAvatar} />
-                <input
-                  className={styles.assignInput}
-                  value={assignDraft}
-                  onChange={(e) => setAssignDraft(e.target.value)}
-                  placeholder="Give the crew a job. Mo will hand it to the right teammate."
-                  aria-label="Assign a job to the crew"
-                />
-                <button type="submit" className={styles.assignBtn} disabled={!assignDraft.trim() || busy}>
-                  Assign
-                </button>
-              </form>
-              <div className={styles.assignChips}>
-                {[
-                  'How did we do this week?',
-                  'What is running low?',
-                  'Who owes me the most?',
-                  'Plan my restock and chase my debtors',
-                ].map((q) => (
-                  <button
-                    key={q}
-                    type="button"
-                    className={styles.chip}
-                    disabled={busy}
-                    onClick={() => {
-                      openSession(sessions.find((x) => x.id === 's-home') || { id: 's-home', room: 'mo', title: 'Crew HQ' });
-                      void ask(q, 'mo');
+                  <form
+                    className={styles.pAsk}
+                    onSubmit={(e) => {
+                      e.preventDefault();
+                      const q = assignDraft.trim();
+                      if (!q || busy) return;
+                      setAssignDraft('');
+                      goHQ(q);
                     }}
                   >
-                    {q}
-                  </button>
-                ))}
-              </div>
+                    <input
+                      ref={assignRef}
+                      value={assignDraft}
+                      onChange={(e) => setAssignDraft(e.target.value)}
+                      placeholder="Give your crew a job..."
+                      aria-label="Assign a job to the crew"
+                    />
+                    <button type="submit" disabled={!assignDraft.trim() || busy}>
+                      Assign
+                    </button>
+                  </form>
+                </section>
 
-              <section>
-                <div className={styles.dashLabel}>Your crew</div>
-                <div className={styles.roster}>
-                  {[{ id: 'mo', name: 'Mo', role: 'Manager', avatar: getAgent('mo')?.avatar || '/crew/tally.png', color: '#0f766e' }, ...liveAgents.filter((x) => x.id !== 'mo')].map((ag: any) => {
-                    const mine = tasks.filter((t) => t.agent_id === ag.id);
-                    const waiting = mine.filter((t) => t.status === 'awaiting' || t.status === 'draft').length;
-                    const done = mine.filter((t) => t.status === 'done' || t.status === 'approved').length;
+                <section className={styles.pStories} aria-label="Your crew">
+                  {crew.map((ag: any) => {
+                    const pending = tasks.filter((t) => t.agent_id === ag.id && (t.status === 'awaiting' || t.status === 'draft')).length;
                     return (
-                      <button
-                        key={ag.id}
-                        type="button"
-                        className={styles.rosterCard}
-                        style={{ ['--agent' as any]: ag.color || '#0f766e' }}
-                        onClick={() => openAgent(ag.id)}
-                      >
-                        <div className={styles.rosterTop}>
-                          <img src={ag.avatar} alt="" className={styles.rosterAvatar} />
-                          <span className={styles.rosterLive}>On duty</span>
-                        </div>
-                        <strong className={styles.rosterName}>{ag.id === 'mo' ? 'Mo' : displayName(ag.id)}</strong>
-                        <span className={styles.rosterRole}>{ag.role}</span>
-                        <p className={styles.rosterLine}>{CREW_VOICES[ag.id]?.signoff || ag.blurb}</p>
-                        <div className={styles.rosterStats}>
-                          <span>{done} done</span>
-                          {waiting > 0 && <span className={styles.rosterWaiting}>{waiting} need you</span>}
-                        </div>
+                      <button key={ag.id} type="button" className={styles.pStory} style={{ ['--agent' as any]: ag.color || '#0f766e' }} onClick={() => openAgent(ag.id)}>
+                        <span className={styles.pStoryRing}>
+                          <img src={ag.avatar} alt="" />
+                          {pending > 0 && <span className={styles.pStoryDot}>{pending}</span>}
+                        </span>
+                        <span className={styles.pStoryName}>{ag.id === 'mo' ? 'Mo' : displayName(ag.id)}</span>
+                        <span className={styles.pStoryRole}>{ag.role}</span>
                       </button>
                     );
                   })}
-                </div>
-                {CREW_AGENTS.some((x) => !x.live) && (
-                  <div className={styles.soonRow}>
-                    <span className={styles.meta}>Joining soon:</span>
-                    {CREW_AGENTS.filter((x) => !x.live).map((x) => (
-                      <span key={x.id} className={styles.soonPill} title={x.blurb}>
-                        <img src={x.avatar} alt="" /> {x.name} · {x.role}
-                      </span>
-                    ))}
+                </section>
+
+                <section className={styles.pCard}>
+                  <div className={styles.pCardHead}>
+                    <div>
+                      <strong>Today's 3 moves</strong>
+                      <small>{doneCount === moves.length ? 'All done. Your crew is proud of you.' : `${doneCount} of ${moves.length} done`}</small>
+                    </div>
+                    <span className={styles.pProgress}>
+                      <span style={{ width: `${(doneCount / Math.max(1, moves.length)) * 100}%` }} />
+                    </span>
                   </div>
-                )}
-              </section>
-
-              <div className={styles.dashGrid}>
-                <div className={styles.dashCol}>
-                  <section className={styles.panel}>
-                    <div className={styles.panelHead}>
-                      <strong>Needs your approval</strong>
-                      <button type="button" className={styles.panelLink} onClick={() => goTab('tasks')}>
-                        All tasks
-                      </button>
-                    </div>
-                    {tasks.filter((t) => t.status === 'awaiting' || t.status === 'draft').length === 0 ? (
-                      <p className={styles.panelEmpty}>Nothing waiting. Your crew will queue anything that sends, orders or pays here.</p>
-                    ) : (
-                      tasks
-                        .filter((t) => t.status === 'awaiting' || t.status === 'draft')
-                        .slice(0, 4)
-                        .map((tk) => renderTaskCard(tk))
-                    )}
-                  </section>
-
-                  <section className={styles.panel}>
-                    <div className={styles.panelHead}>
-                      <strong>Today's signals</strong>
-                    </div>
-                    {(brief?.signals || []).length === 0 ? (
-                      <p className={styles.panelEmpty}>No signals yet. Record a few sales and they'll show up here.</p>
-                    ) : (
-                      <div className={styles.tileGrid}>
-                        {(brief?.signals || []).map((sg: any, i: number) => {
-                          const ag = getAgent(sg.agent);
-                          return (
-                            <button
-                              key={i}
-                              type="button"
-                              className={`${styles.tile} ${sg.status === 'alert' || sg.status === 'warning' ? styles.tileAlert : ''}`}
-                              onClick={() => openAgent(sg.agent)}
-                            >
-                              <span className={styles.tileWho}>
-                                <img src={ag?.avatar || '/crew/tally.png'} alt="" />
-                                {ag ? displayName(ag.id) : sg.agent}
-                              </span>
-                              <strong>{sg.title}</strong>
-                              <small>{sg.detail}</small>
-                            </button>
-                          );
-                        })}
-                      </div>
-                    )}
-                  </section>
-                </div>
-
-                <div className={styles.dashCol}>
-                  <section className={styles.panel}>
-                    <div className={styles.panelHead}>
-                      <strong>Up next</strong>
-                      <button type="button" className={styles.panelLink} onClick={() => goTab('routines')}>
-                        Routines
-                      </button>
-                    </div>
-                    {upNext.filter((r) => r.enabled).length === 0 ? (
-                      <p className={styles.panelEmpty}>
-                        No routines yet.{' '}
-                        <button type="button" className={styles.panelLink} onClick={() => goTab('routines')}>
-                          Set up a morning brief
+                  {moves.map((m) => {
+                    const done = movesDone.includes(m.id);
+                    const ag = m.agent === 'mo' ? null : getAgent(m.agent);
+                    return (
+                      <div key={m.id} className={`${styles.pMove} ${done ? styles.pMoveDone : ''}`}>
+                        <button type="button" className={styles.pCheck} onClick={() => markMove(m.id)} aria-label={done ? 'Done' : 'Mark as done'}>
+                          {done && (
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round">
+                              <path d="M5 12l5 5L20 7" />
+                            </svg>
+                          )}
                         </button>
-                      </p>
-                    ) : (
-                      upNext
-                        .filter((r) => r.enabled && r.next_run_at)
-                        .sort((x, y) => String(x.next_run_at).localeCompare(String(y.next_run_at)))
-                        .slice(0, 4)
-                        .map((r) => (
-                          <div key={r.id} className={styles.feedItem}>
-                            <img src={r.agent_id === 'mo' ? getAgent('mo')?.avatar || '/crew/tally.png' : getAgent(r.agent_id)?.avatar || '/crew/tally.png'} alt="" />
-                            <div>
-                              <strong>{r.name}</strong>
-                              <small>
-                                {new Date(r.next_run_at).toLocaleString('en-GB', { weekday: 'short', hour: '2-digit', minute: '2-digit' })}
-                                {r.deliver_whatsapp ? ' · to WhatsApp' : ''}
-                              </small>
-                            </div>
-                          </div>
-                        ))
-                    )}
-                  </section>
+                        <div className={styles.pMoveText}>
+                          <strong>{m.title}</strong>
+                          <small>
+                            {ag ? displayName(ag.id) : 'Mo'} · {m.detail}
+                          </small>
+                        </div>
+                        {!done && (
+                          <button
+                            type="button"
+                            className={`${styles.pGo} ${m.urgent ? styles.pGoUrgent : ''}`}
+                            disabled={busy}
+                            onClick={() => {
+                              markMove(m.id);
+                              goHQ(m.prompt);
+                            }}
+                          >
+                            Do it
+                          </button>
+                        )}
+                      </div>
+                    );
+                  })}
+                </section>
 
-                  <section className={styles.panel}>
-                    <div className={styles.panelHead}>
-                      <strong>Crew activity</strong>
-                      <button type="button" className={styles.panelLink} onClick={() => goTab('activity')}>
-                        See all
+                {waiting.length > 0 && (
+                  <section className={styles.pCard}>
+                    <div className={styles.pCardHead}>
+                      <div>
+                        <strong>Waiting for your OK</strong>
+                        <small>Nothing is sent, ordered or paid until you approve.</small>
+                      </div>
+                      <button type="button" className={styles.pLink} onClick={() => goTab('tasks')}>
+                        All
                       </button>
                     </div>
-                    {activities.length === 0 ? (
-                      <p className={styles.panelEmpty}>Quiet so far. Assign a job above to get the crew moving.</p>
-                    ) : (
-                      activities.slice(0, 6).map((ac) => (
-                        <div key={ac.id} className={styles.feedItem}>
+                    {waiting.slice(0, 3).map((tk) => renderTaskCard(tk))}
+                  </section>
+                )}
+
+                <section className={styles.pCard}>
+                  <div className={styles.pCardHead}>
+                    <div>
+                      <strong>Crew feed</strong>
+                      <small>What your team has been up to</small>
+                    </div>
+                    <button type="button" className={styles.pLink} onClick={() => goTab('activity')}>
+                      See all
+                    </button>
+                  </div>
+                  {activities.length === 0 ? (
+                    <p className={styles.pEmpty}>Quiet so far. Tap "Do it" on a move above to get the crew working.</p>
+                  ) : (
+                    <ol className={styles.pFeed}>
+                      {activities.slice(0, 5).map((ac) => (
+                        <li key={ac.id}>
                           <img src={getAgent(ac.agent_id)?.avatar || getAgent('mo')?.avatar || '/crew/tally.png'} alt="" />
                           <div>
                             <strong>{ac.summary}</strong>
@@ -1143,14 +1160,14 @@ export default function CrewApp() {
                               {ac.created_at ? ` · ${new Date(ac.created_at).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' })}` : ''}
                             </small>
                           </div>
-                        </div>
-                      ))
-                    )}
-                  </section>
-                </div>
+                        </li>
+                      ))}
+                    </ol>
+                  )}
+                </section>
               </div>
-            </div>
-          )}
+            );
+          })()}
 
           {tab === 'settings' && (
             <>
@@ -1353,8 +1370,26 @@ export default function CrewApp() {
           )}
         </main>
 
+        <BottomNav
+          tab={tab}
+          onTab={(t) => {
+            if (t === 'chat') {
+              openSession(sessions.find((x) => x.id === sessionId) || sessions.find((x) => x.id === 's-home') || { id: 's-home', room: 'mo', title: 'Crew HQ' });
+            } else {
+              goTab(t);
+            }
+          }}
+          onAssign={() => {
+            if (tab === 'home') {
+              assignRef.current?.focus();
+            } else {
+              openSession(sessions.find((x) => x.id === 's-home') || { id: 's-home', room: 'mo', title: 'Crew HQ' });
+            }
+          }}
+          waiting={tasks.filter((t) => t.status === 'awaiting' || t.status === 'draft').length}
+        />
         {tab === 'chat' && (
-          <div className={styles.composer}>
+          <div className={`${styles.composer} ${styles.composerNav}`}>
             <form
               className={styles.composerInner}
               onSubmit={(e) => {
