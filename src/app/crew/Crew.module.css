@@ -1253,3 +1253,37 @@
 .idChipOn { border-color: var(--crew-accent) !important; color: var(--crew-accent) !important; font-weight: 700; }
 .idSample { margin: 0; font-size: 13px; font-style: italic; color: var(--crew-text-2); }
 .idError { margin: 0; font-size: 13px; color: var(--crew-danger); }
+
+/* ---------- First-run onboarding ---------- */
+.obBackdrop { position: fixed; inset: 0; z-index: 100; display: grid; place-items: center; padding: 16px; background: rgba(15, 23, 42, 0.45); backdrop-filter: blur(6px); }
+.obCard { width: min(560px, 100%); max-height: calc(100vh - 32px); overflow-y: auto; display: flex; flex-direction: column; gap: 16px; padding: 20px; border-radius: 24px; background: var(--crew-surface); color: var(--crew-text); box-shadow: 0 30px 80px rgba(15, 23, 42, 0.3); animation: pRise 0.35s ease both; }
+.obTop { display: flex; align-items: center; justify-content: space-between; }
+.obDots { display: flex; gap: 6px; }
+.obDots span { width: 22px; height: 5px; border-radius: 999px; background: var(--crew-border-strong); transition: background 0.2s ease; }
+.obDots .obDotOn { background: var(--crew-accent); }
+.obBody { display: flex; flex-direction: column; gap: 12px; }
+.obAvatars { display: flex; justify-content: center; align-items: flex-end; gap: 10px; }
+.obAvatars img { object-fit: contain; }
+.obTitle { margin: 0; font-size: 22px; font-weight: 700; letter-spacing: -0.02em; text-align: left; }
+.obSub { margin: 0; color: var(--crew-text-2); font-size: 15px; line-height: 1.5; }
+.obH3 { margin: 6px 0 0; font-size: 14px; font-weight: 700; }
+.obOptions, .obJobs { display: grid; gap: 8px; }
+.obOption { display: flex; flex-direction: column; gap: 2px; text-align: left; padding: 12px 14px; border-radius: 14px; border: 1.5px solid var(--crew-border-strong); background: var(--crew-surface); color: inherit; font: inherit; cursor: pointer; }
+.obOption small { color: var(--crew-muted); }
+.obOptionOn { border-color: var(--crew-accent); box-shadow: 0 0 0 3px rgba(15, 118, 110, 0.12); }
+.obGroup { display: flex; flex-direction: column; gap: 6px; }
+.obGroupLabel { font-size: 11px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--crew-muted); }
+.obNote { margin: 0; font-size: 12px; color: var(--crew-muted); }
+.obCrew { display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 10px; }
+.obMember { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 12px 8px; border-radius: 16px; border: 1px solid var(--crew-border); background: var(--crew-surface-2); text-align: center; color: inherit; font: inherit; }
+.obMember img { width: 52px; height: 52px; object-fit: contain; }
+.obMember small { font-size: 11px; color: var(--crew-muted); }
+.obConcept { cursor: pointer; border-style: dashed; }
+.obConceptOn { border-style: solid; border-color: var(--agent); }
+.obInitial { width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; font-weight: 800; font-size: 18px; color: #fff; background: var(--agent); }
+.obMoRow { display: flex; align-items: center; gap: 12px; }
+.obMoRow img { width: 56px; height: 56px; object-fit: contain; }
+.obMoRow input { flex: 1; }
+.obList { margin: 0; padding-left: 18px; display: flex; flex-direction: column; gap: 6px; font-size: 14px; color: var(--crew-text-2); }
+.obAck { display: flex; gap: 8px; align-items: center; font-size: 14px; font-weight: 600; }
+.obNav { display: flex; justify-content: flex-end; gap: 8px; }

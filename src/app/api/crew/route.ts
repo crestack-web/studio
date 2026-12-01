@@ -23,6 +23,7 @@ import {
 import { listMemories, addMemory, deleteMemory } from '@/lib/crew/memory';
 import { listIdentities, saveIdentity, resetIdentity } from '@/lib/crew/identity';
 import { PERSONALITIES, CHARACTERS, CUSTOMIZABLE_AGENTS } from '@/lib/crew/identity-shared';
+import { getProfile, saveProfile } from '@/lib/crew/profile';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -86,6 +87,10 @@ export async function GET(req: NextRequest) {
       templates: ROUTINE_TEMPLATES,
       ownerPhone: (owner as any)?.phone ? String((owner as any).phone) : '',
     });
+  }
+  if (view === 'profile') {
+    const result = await getProfile(business.id);
+    return NextResponse.json({ ok: true, ...result });
   }
   if (view === 'identities') {
     const identities = await listIdentities(business.id);
@@ -205,6 +210,14 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ ok: true, ...result });
     }
 
+    if (action === 'profile_save') {
+      try {
+        const profile = await saveProfile(business.id, user.id, body);
+        return NextResponse.json({ ok: true, profile });
+      } catch (e: any) {
+        return NextResponse.json({ error: e?.message || 'Could not save' }, { status: 400 });
+      }
+    }
     if (action === 'identity_save') {
       try {
         const identity = await saveIdentity(business.id, user.id, body);

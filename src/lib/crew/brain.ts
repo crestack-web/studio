@@ -9,6 +9,8 @@ import { loadCrewBrief, type CrewBrief } from './tools';
 import { listMemories } from './memory';
 import { listIdentities } from './identity';
 import { resolveIdentity, type CrewIdentity } from './identity-shared';
+import { getProfile } from './profile';
+import { profileToPrompt } from './profile-shared';
 
 export type ChatTurn = { role: 'user' | 'assistant'; content: string };
 
@@ -68,6 +70,8 @@ export async function crewThink(params: {
   const memories = await listMemories(params.businessId, 25).catch(() => []);
   const identities = await listIdentities(params.businessId).catch(() => [] as CrewIdentity[]);
   const me = persona(params.agentId, identities);
+  const ownerProfile = await getProfile(params.businessId).catch(() => ({ available: false, profile: null }));
+  const profileLine = profileToPrompt(ownerProfile.profile);
   const team = CREW_AGENTS.filter((a) => a.live && a.id !== 'mo')
     .map((a) => `${resolveIdentity(a.id, identities).name} (${a.role})`)
     .join(', ');
@@ -90,6 +94,7 @@ export async function crewThink(params: {
     '- You cannot send messages, place orders, move money or change stock yourself. When an action is needed, propose it and tell the owner to ask for it (for example "prepare a restock list" or "draft follow-ups"), which creates a task they approve in Tasks.',
     '- Lead with the answer, then at most five short bullets. Use the currency formatting that appears in the data.',
     '- Treat MEMORY as the owner\'s standing facts and instructions.',
+    profileLine ? `- ${profileLine}` : '',
     `- Today is ${today}.`,
     params.purpose === 'routine'
       ? '- This is a scheduled routine run. The owner is not chatting live, so write a self-contained update that starts with a one-line headline.'

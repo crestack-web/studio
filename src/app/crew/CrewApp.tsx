@@ -9,6 +9,7 @@ import RoutinesPanel from './RoutinesPanel';
 import MemoryPanel from './MemoryPanel';
 import BottomNav from './BottomNav';
 import IdentityEditor from './IdentityEditor';
+import Onboarding from './Onboarding';
 import { resolveIdentity, type CrewIdentity } from '@/lib/crew/identity-shared';
 
 type Tab = 'home' | 'chat' | 'tasks' | 'routines' | 'memory' | 'activity' | 'settings';
@@ -260,6 +261,7 @@ export default function CrewApp() {
   const [theme, setTheme] = useState<'light' | 'dark'>('light');
   const [botNames, setBotNames] = useState<Record<string, string>>({});
   const [identities, setIdentities] = useState<CrewIdentity[]>([]);
+  const [showOnboarding, setShowOnboarding] = useState(false);
   const [renamingId, setRenamingId] = useState<string | null>(null);
   const [renameDraft, setRenameDraft] = useState('');
   const [googleLoading, setGoogleLoading] = useState(false);
@@ -430,6 +432,20 @@ export default function CrewApp() {
         setTasks(Array.isArray(json.tasks) ? json.tasks : []);
         setActivities(Array.isArray(json.activities) ? json.activities : []);
         void loadThreads(t);
+        fetch('/api/crew?view=profile', { headers: { Authorization: `Bearer ${t}` } })
+          .then((r) => r.json())
+          .then((j) => {
+            let skipped = false;
+            try {
+              skipped = sessionStorage.getItem('busmo_crew_onboarding_skipped') === '1';
+            } catch {
+              /* ignore */
+            }
+            if (j?.available && !j?.profile && !skipped) setShowOnboarding(true);
+          })
+          .catch(() => {
+            /* onboarding is optional */
+          });
         fetch('/api/crew?view=identities', { headers: { Authorization: `Bearer ${t}` } })
           .then((r) => r.json())
           .then((j) => {
@@ -1287,6 +1303,17 @@ export default function CrewApp() {
                 </button>
               </div>
 
+              <div className={styles.sectionLabel}>Setup</div>
+              <div className={styles.taskCard} style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12 }}>
+                <div>
+                  <strong>Crew setup</strong>
+                  <div className={styles.meta}>Change what your crew helps with and who you want on it.</div>
+                </div>
+                <button type="button" className={`${styles.btnSm} ${styles.btnGhost}`} onClick={() => setShowOnboarding(true)}>
+                  Redo setup
+                </button>
+              </div>
+
               <div className={styles.sectionLabel}>Your crew</div>
               <p className={styles.meta} style={{ margin: '0 0 8px' }}>
                 Give each teammate a name, a look and a personality. Their job and the approval rules stay the same.
@@ -1439,6 +1466,32 @@ export default function CrewApp() {
           )}
         </main>
 
+        {showOnboarding && (
+          <Onboarding
+            getToken={token}
+            avatarFor={avatarFor}
+            nameFor={(id) => displayName(id)}
+            roleFor={(id) => (id === 'mo' ? 'Crew lead' : getAgent(id)?.role || '')}
+            onIdentitySaved={(identity) => {
+              if (identity) setIdentities((prev) => [...prev.filter((i) => i.agent_id !== identity.agent_id), identity]);
+            }}
+            onSkip={() => {
+              try {
+                sessionStorage.setItem('busmo_crew_onboarding_skipped', '1');
+              } catch {
+                /* ignore */
+              }
+              setShowOnboarding(false);
+            }}
+            onDone={(_profile, firstJob) => {
+              setShowOnboarding(false);
+              if (firstJob) {
+                openSession(sessions.find((x) => x.id === 's-home') || { id: 's-home', room: 'mo', title: 'Crew HQ' });
+                void ask(firstJob, 'mo');
+              }
+            }}
+          />
+        )}
         <BottomNav
           tab={tab}
           onTab={(t) => {
