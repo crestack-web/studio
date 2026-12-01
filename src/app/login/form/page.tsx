@@ -165,6 +165,8 @@ function LoginShell({ children }: { children: React.ReactNode }) {
 
 function BusmoLoginInner() {
   const searchParams = useSearchParams();
+  const rawNext = searchParams?.get('next') || '';
+  const safeNext = rawNext.startsWith('/') && !rawNext.startsWith('//') ? rawNext : '';
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [loading, setLoading] = useState(false);
@@ -187,6 +189,10 @@ function BusmoLoginInner() {
           meta.onboardingComplete === true || meta.onboarding_complete === true;
         if (!hasBiz && !done) {
           window.location.href = '/welcome/signup?google=callback';
+          return;
+        }
+        if (safeNext) {
+          window.location.href = safeNext;
           return;
         }
         await redirectAfterLogin(session.access_token);
@@ -258,6 +264,8 @@ function BusmoLoginInner() {
 
       if (['Staff', 'Cashier', 'Manager', 'Store manager', 'Seller'].includes(role)) {
         window.location.href = '/staff/home';
+      } else if (safeNext) {
+        window.location.href = safeNext;
       } else {
         await redirectAfterLogin(data?.session?.access_token);
       }
@@ -288,7 +296,7 @@ function BusmoLoginInner() {
       }
       const supabase = getSupabase();
       // Always compute on the client so production host is used (never localhost).
-      const redirectTo = getOAuthCallbackUrl("/owner");
+      const redirectTo = getOAuthCallbackUrl(safeNext || "/owner");
       if (typeof window !== "undefined" && /localhost|127\.0\.0\.1/i.test(redirectTo)) {
         throw new Error(
           "Google sign-in is misconfigured (redirect points to localhost). Set NEXT_PUBLIC_APP_URL=https://www.busmo.io and Supabase Site URL to https://www.busmo.io, then try again."
