@@ -243,6 +243,8 @@ export default function CrewApp() {
   const [busy, setBusy] = useState(false);
   const [tasks, setTasks] = useState<any[]>([]);
   const [activities, setActivities] = useState<any[]>([]);
+  const [upNext, setUpNext] = useState<any[]>([]);
+  const [assignDraft, setAssignDraft] = useState('');
   const [error, setError] = useState<string | null>(null);
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [teammatesOpen, setTeammatesOpen] = useState(true);
@@ -411,6 +413,24 @@ export default function CrewApp() {
     setDraft('');
     setSidebarOpen(false);
   }
+
+  useEffect(() => {
+    if (tab !== 'home' || authPhase !== 'ready') return;
+    let cancelled = false;
+    (async () => {
+      try {
+        const t = await token();
+        const res = await fetch('/api/crew?view=routines', { headers: { Authorization: `Bearer ${t}` } });
+        const json = await res.json().catch(() => ({}));
+        if (!cancelled && res.ok && Array.isArray(json.routines)) setUpNext(json.routines);
+      } catch {
+        /* optional panel */
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [tab, authPhase, token]);
 
   async function loadThreads(existingToken?: string | null) {
     try {
@@ -881,7 +901,7 @@ export default function CrewApp() {
           </button>
         </div>
 
-        <main className={styles.main}>
+        <main className={`${styles.main} ${tab === 'home' ? styles.mainWide : ''}`}>
           {error && <div className={styles.error}>{error}</div>}
 
           {loading ? (
@@ -910,35 +930,227 @@ export default function CrewApp() {
           ) : null}
 
           {tab === 'home' && !loading && !brief?.error && (
-            <>
-              <div className={styles.hero}>
-                <img src="/crew/tally.png" alt="" className={styles.heroAvatar} />
-                <h1 className={styles.heroTitle}>{name}</h1>
-                <p className={styles.heroSub}>Your crew is on duty.</p>
+            <div className={styles.dash}>
+              <header className={styles.dashHead}>
+                <div>
+                  <p className={styles.dashDate}>
+                    {new Date().toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' })}
+                  </p>
+                  <h1 className={styles.dashTitle}>
+                    {(() => {
+                      const h = new Date().getHours();
+                      return h < 12 ? 'Good morning' : h < 17 ? 'Good afternoon' : 'Good evening';
+                    })()}
+                    , {name}
+                  </h1>
+                  <p className={styles.dashSub}>
+                    {liveAgents.length + 1} on duty ·{' '}
+                    {tasks.filter((t) => t.status === 'awaiting' || t.status === 'draft').length} waiting for you ·{' '}
+                    {upNext.filter((r) => r.enabled).length} routines scheduled
+                  </p>
+                </div>
+              </header>
+
+              <form
+                className={styles.assignBox}
+                onSubmit={(e) => {
+                  e.preventDefault();
+                  const q = assignDraft.trim();
+                  if (!q || busy) return;
+                  setAssignDraft('');
+                  openSession(sessions.find((x) => x.id === 's-home') || { id: 's-home', room: 'mo', title: 'Crew HQ' });
+                  void ask(q, 'mo');
+                }}
+              >
+                <img src={getAgent('mo')?.avatar || '/crew/tally.png'} alt="" className={styles.assignAvatar} />
+                <input
+                  className={styles.assignInput}
+                  value={assignDraft}
+                  onChange={(e) => setAssignDraft(e.target.value)}
+                  placeholder="Give the crew a job. Mo will hand it to the right teammate."
+                  aria-label="Assign a job to the crew"
+                />
+                <button type="submit" className={styles.assignBtn} disabled={!assignDraft.trim() || busy}>
+                  Assign
+                </button>
+              </form>
+              <div className={styles.assignChips}>
+                {[
+                  'How did we do this week?',
+                  'What is running low?',
+                  'Who owes me the most?',
+                  'Plan my restock and chase my debtors',
+                ].map((q) => (
+                  <button
+                    key={q}
+                    type="button"
+                    className={styles.chip}
+                    disabled={busy}
+                    onClick={() => {
+                      openSession(sessions.find((x) => x.id === 's-home') || { id: 's-home', room: 'mo', title: 'Crew HQ' });
+                      void ask(q, 'mo');
+                    }}
+                  >
+                    {q}
+                  </button>
+                ))}
               </div>
 
-              <div className={styles.signalList}>
-                {(brief?.signals || []).map((s: any, i: number) => {
-                  const a = getAgent(s.agent);
-                  return (
-                    <button key={i} type="button" className={styles.signal} onClick={() => openAgent(s.agent)}>
-                      <img src={a?.avatar || '/crew/tally.png'} alt="" />
-                      <div>
-                        <strong>{s.title}</strong>
-                        <small>
-                          {a ? displayName(a.id) : s.agent} · {s.detail}
-                        </small>
-                      </div>
-                    </button>
-                  );
-                })}
-                {!(brief?.signals || []).length && (
-                  <p className={styles.empty}>No signals yet.</p>
+              <section>
+                <div className={styles.dashLabel}>Your crew</div>
+                <div className={styles.roster}>
+                  {[{ id: 'mo', name: 'Mo', role: 'Manager', avatar: getAgent('mo')?.avatar || '/crew/tally.png', color: '#0f766e' }, ...liveAgents.filter((x) => x.id !== 'mo')].map((ag: any) => {
+                    const mine = tasks.filter((t) => t.agent_id === ag.id);
+                    const waiting = mine.filter((t) => t.status === 'awaiting' || t.status === 'draft').length;
+                    const done = mine.filter((t) => t.status === 'done' || t.status === 'approved').length;
+                    return (
+                      <button
+                        key={ag.id}
+                        type="button"
+                        className={styles.rosterCard}
+                        style={{ ['--agent' as any]: ag.color || '#0f766e' }}
+                        onClick={() => openAgent(ag.id)}
+                      >
+                        <div className={styles.rosterTop}>
+                          <img src={ag.avatar} alt="" className={styles.rosterAvatar} />
+                          <span className={styles.rosterLive}>On duty</span>
+                        </div>
+                        <strong className={styles.rosterName}>{ag.id === 'mo' ? 'Mo' : displayName(ag.id)}</strong>
+                        <span className={styles.rosterRole}>{ag.role}</span>
+                        <p className={styles.rosterLine}>{CREW_VOICES[ag.id]?.signoff || ag.blurb}</p>
+                        <div className={styles.rosterStats}>
+                          <span>{done} done</span>
+                          {waiting > 0 && <span className={styles.rosterWaiting}>{waiting} need you</span>}
+                        </div>
+                      </button>
+                    );
+                  })}
+                </div>
+                {CREW_AGENTS.some((x) => !x.live) && (
+                  <div className={styles.soonRow}>
+                    <span className={styles.meta}>Joining soon:</span>
+                    {CREW_AGENTS.filter((x) => !x.live).map((x) => (
+                      <span key={x.id} className={styles.soonPill} title={x.blurb}>
+                        <img src={x.avatar} alt="" /> {x.name} · {x.role}
+                      </span>
+                    ))}
+                  </div>
                 )}
-              </div>
-            </>
-          )}
+              </section>
 
+              <div className={styles.dashGrid}>
+                <div className={styles.dashCol}>
+                  <section className={styles.panel}>
+                    <div className={styles.panelHead}>
+                      <strong>Needs your approval</strong>
+                      <button type="button" className={styles.panelLink} onClick={() => goTab('tasks')}>
+                        All tasks
+                      </button>
+                    </div>
+                    {tasks.filter((t) => t.status === 'awaiting' || t.status === 'draft').length === 0 ? (
+                      <p className={styles.panelEmpty}>Nothing waiting. Your crew will queue anything that sends, orders or pays here.</p>
+                    ) : (
+                      tasks
+                        .filter((t) => t.status === 'awaiting' || t.status === 'draft')
+                        .slice(0, 4)
+                        .map((tk) => renderTaskCard(tk))
+                    )}
+                  </section>
+
+                  <section className={styles.panel}>
+                    <div className={styles.panelHead}>
+                      <strong>Today's signals</strong>
+                    </div>
+                    {(brief?.signals || []).length === 0 ? (
+                      <p className={styles.panelEmpty}>No signals yet. Record a few sales and they'll show up here.</p>
+                    ) : (
+                      <div className={styles.tileGrid}>
+                        {(brief?.signals || []).map((sg: any, i: number) => {
+                          const ag = getAgent(sg.agent);
+                          return (
+                            <button
+                              key={i}
+                              type="button"
+                              className={`${styles.tile} ${sg.status === 'alert' || sg.status === 'warning' ? styles.tileAlert : ''}`}
+                              onClick={() => openAgent(sg.agent)}
+                            >
+                              <span className={styles.tileWho}>
+                                <img src={ag?.avatar || '/crew/tally.png'} alt="" />
+                                {ag ? displayName(ag.id) : sg.agent}
+                              </span>
+                              <strong>{sg.title}</strong>
+                              <small>{sg.detail}</small>
+                            </button>
+                          );
+                        })}
+                      </div>
+                    )}
+                  </section>
+                </div>
+
+                <div className={styles.dashCol}>
+                  <section className={styles.panel}>
+                    <div className={styles.panelHead}>
+                      <strong>Up next</strong>
+                      <button type="button" className={styles.panelLink} onClick={() => goTab('routines')}>
+                        Routines
+                      </button>
+                    </div>
+                    {upNext.filter((r) => r.enabled).length === 0 ? (
+                      <p className={styles.panelEmpty}>
+                        No routines yet.{' '}
+                        <button type="button" className={styles.panelLink} onClick={() => goTab('routines')}>
+                          Set up a morning brief
+                        </button>
+                      </p>
+                    ) : (
+                      upNext
+                        .filter((r) => r.enabled && r.next_run_at)
+                        .sort((x, y) => String(x.next_run_at).localeCompare(String(y.next_run_at)))
+                        .slice(0, 4)
+                        .map((r) => (
+                          <div key={r.id} className={styles.feedItem}>
+                            <img src={r.agent_id === 'mo' ? getAgent('mo')?.avatar || '/crew/tally.png' : getAgent(r.agent_id)?.avatar || '/crew/tally.png'} alt="" />
+                            <div>
+                              <strong>{r.name}</strong>
+                              <small>
+                                {new Date(r.next_run_at).toLocaleString('en-GB', { weekday: 'short', hour: '2-digit', minute: '2-digit' })}
+                                {r.deliver_whatsapp ? ' · to WhatsApp' : ''}
+                              </small>
+                            </div>
+                          </div>
+                        ))
+                    )}
+                  </section>
+
+                  <section className={styles.panel}>
+                    <div className={styles.panelHead}>
+                      <strong>Crew activity</strong>
+                      <button type="button" className={styles.panelLink} onClick={() => goTab('activity')}>
+                        See all
+                      </button>
+                    </div>
+                    {activities.length === 0 ? (
+                      <p className={styles.panelEmpty}>Quiet so far. Assign a job above to get the crew moving.</p>
+                    ) : (
+                      activities.slice(0, 6).map((ac) => (
+                        <div key={ac.id} className={styles.feedItem}>
+                          <img src={getAgent(ac.agent_id)?.avatar || getAgent('mo')?.avatar || '/crew/tally.png'} alt="" />
+                          <div>
+                            <strong>{ac.summary}</strong>
+                            <small>
+                              {ac.agent_id === 'mo' ? 'Mo' : getAgent(ac.agent_id)?.name || 'Crew'}
+                              {ac.created_at ? ` · ${new Date(ac.created_at).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' })}` : ''}
+                            </small>
+                          </div>
+                        </div>
+                      ))
+                    )}
+                  </section>
+                </div>
+              </div>
+            </div>
+          )}
 
           {tab === 'settings' && (
             <>
@@ -1141,7 +1353,7 @@ export default function CrewApp() {
           )}
         </main>
 
-        {(tab === 'chat' || tab === 'home') && (
+        {tab === 'chat' && (
           <div className={styles.composer}>
             <form
               className={styles.composerInner}
