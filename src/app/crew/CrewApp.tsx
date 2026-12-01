@@ -704,7 +704,7 @@ export default function CrewApp() {
     return (
       <div key={tk.id} className={styles.taskCard}>
         <div style={{ display: 'flex', gap: 10, alignItems: 'center', marginBottom: 6 }}>
-          <img src={a?.avatar || '/crew/tally.png'} alt="" style={{ width: 36, height: 36, objectFit: 'contain' }} />
+          <img src={a?.avatar || '/crew/mo.png'} alt="" style={{ width: 36, height: 36, objectFit: 'contain' }} />
           <div style={{ flex: 1 }}>
             <strong>{tk.title}</strong>
             <div className={styles.meta}>
@@ -1046,7 +1046,7 @@ export default function CrewApp() {
               openSession(sessions.find((x) => x.id === 's-home') || { id: 's-home', room: 'mo', title: 'Crew HQ' });
               void ask(q, 'mo');
             };
-            const crew = [{ id: 'mo', name: 'Mo', role: 'Manager', avatar: getAgent('mo')?.avatar || '/crew/tally.png', color: '#0f766e' }, ...liveAgents.filter((x) => x.id !== 'mo')];
+            const crew = [{ id: 'mo', name: 'Mo', role: 'Manager', avatar: getAgent('mo')?.avatar || '/crew/mo.png', color: '#0f766e' }, ...liveAgents.filter((x) => x.id !== 'mo')];
             const hour = new Date().getHours();
             return (
               <div className={styles.pulse}>
@@ -1204,7 +1204,7 @@ export default function CrewApp() {
                     <ol className={styles.pFeed}>
                       {activities.slice(0, 5).map((ac) => (
                         <li key={ac.id}>
-                          <img src={getAgent(ac.agent_id)?.avatar || getAgent('mo')?.avatar || '/crew/tally.png'} alt="" />
+                          <img src={getAgent(ac.agent_id)?.avatar || getAgent('mo')?.avatar || '/crew/mo.png'} alt="" />
                           <div>
                             <strong>{ac.summary}</strong>
                             <small>
@@ -1317,7 +1317,7 @@ export default function CrewApp() {
           {tab === 'chat' && (
             <>
               <div className={styles.chatHeader}>
-                <img src={roomAgent?.avatar || '/crew/tally.png'} alt="" className={styles.animPulse} />
+                <img src={roomAgent?.avatar || '/crew/mo.png'} alt="" className={styles.animPulse} />
                 <div>
                   <strong>{chatTitle}</strong>
                   <span>{chatSub}</span>
@@ -1331,7 +1331,7 @@ export default function CrewApp() {
                   return (
                     <div key={i} className={`${styles.msgRow} ${mine ? styles.msgRowMe : ''}`}>
                       {!mine && (
-                        <img className={styles.msgAvatar} src={ag?.avatar || '/crew/tally.png'} alt="" />
+                        <img className={styles.msgAvatar} src={ag?.avatar || '/crew/mo.png'} alt="" />
                       )}
                       <div className={`${styles.msgBubble} ${mine ? styles.msgBubbleMe : ''}`}>
                         {!mine && (
@@ -1348,7 +1348,7 @@ export default function CrewApp() {
                   <div className={styles.msgRow}>
                     <img
                       className={`${styles.msgAvatar} ${styles.animBob}`}
-                      src={roomAgent?.avatar || '/crew/tally.png'}
+                      src={roomAgent?.avatar || '/crew/mo.png'}
                       alt=""
                     />
                     <div className={styles.msgBubble}>
