@@ -24,6 +24,7 @@ import { addDays, compactMoney, fmtDate, money, todayISO } from '../format';
 import { clients, firm, invoices, projects, revenueSummary } from './mock';
 import type { ProInvoice, ProInvoiceStatus } from '../types';
 import { downloadCsv } from '../action-helpers';
+import { useSolutionsLive } from '../live';
 
 type TabId = 'all' | ProInvoiceStatus;
 
@@ -39,6 +40,7 @@ const TABS: { id: TabId; label: string }[] = [
 
 export function ProfessionalInvoices() {
   const { toast } = useToast();
+  const { mutate } = useSolutionsLive();
   const [tab, setTab] = useState<TabId>('all');
   const [query, setQuery] = useState('');
   const [selected, setSelected] = useState<ProInvoice | null>(null);
@@ -101,13 +103,37 @@ export function ProfessionalInvoices() {
       .sort((a, b) => b.issued.localeCompare(a.issued));
   }, [tab, query]);
 
-  const create = () => {
+  const create = async () => {
     const amount = Number(form.amount);
     if (!Number.isFinite(amount) || amount <= 0) {
       toast('Enter an invoice amount to continue.');
       return;
     }
     const client = clients.find((c) => c.id === form.client);
+    const project = projects.find((p) => p.id === form.project);
+    const number = `INV-${new Date().getFullYear()}-${String(invoices.length + 1).padStart(3, '0')}`;
+    const res = await mutate({
+      action: 'record_create',
+      module: 'invoices',
+      title: number,
+      amount,
+      status: 'draft',
+      notes: form.description,
+      meta: {
+        number,
+        client_id: client?.id,
+        client_name: client?.company || client?.name || '',
+        project_id: project?.id,
+        project_name: project?.name,
+        issued: today,
+        due: form.due,
+        items: [{ description: form.description, amount }],
+      },
+    });
+    if (!res.ok) {
+      toast(res.error || 'Could not create the invoice.');
+      return;
+    }
     toast(`Invoice draft created for ${client?.company || 'the client'}.`);
     setCreateOpen(false);
     setForm({ ...form, description: 'Monthly retainer' });
@@ -331,8 +357,7 @@ export function ProfessionalInvoices() {
                 type="button"
                 className="sol-btn sol-btn-primary"
                 onClick={() => {
-                  toast(`${selected.number} receipt downloaded.`);
-                  setSelected(null);
+                  window.print();
                 }}
               >
                 <Download size={15} aria-hidden /> Download receipt
@@ -341,11 +366,22 @@ export function ProfessionalInvoices() {
               <button
                 type="button"
                 className="sol-btn sol-btn-primary"
-                onClick={() => {
+                onClick={async () => {
+                  if (!selected) return;
+                  const isDraft = selected.status === 'draft';
+                  const res = await mutate(
+                    isDraft
+                      ? { action: 'record_update', id: selected.id, status: 'sent' }
+                      : { action: 'record_update', id: selected.id, status: 'paid', meta: { paid: selected.amount } },
+                  );
+                  if (!res.ok) {
+                    toast(res.error || 'Could not update the invoice.');
+                    return;
+                  }
                   toast(
-                    selected?.status === 'draft'
-                      ? `${selected.number} sent to ${selected.client_name}.`
-                      : `Payment recorded against ${selected?.number}.`,
+                    isDraft
+                      ? `${selected.number} marked as sent to ${selected.client_name}.`
+                      : `Payment recorded against ${selected.number}.`,
                   );
                   setSelected(null);
                 }}
@@ -420,7 +456,7 @@ export function ProfessionalInvoices() {
               <button
                 type="button"
                 className="sol-btn sol-btn-subtle sol-btn-sm"
-                onClick={() => toast(`${selected.number} PDF downloaded.`)}
+                onClick={() => window.print()}
               >
                 <Download size={14} aria-hidden /> Download PDF
               </button>
@@ -434,7 +470,13 @@ export function ProfessionalInvoices() {
               <button
                 type="button"
                 className="sol-btn sol-btn-ghost sol-btn-sm"
-                onClick={() => {
+                onClick={async () => {
+                  if (!window.confirm(`Void ${selected.number}? This removes it from your ledger.`)) return;
+                  const res = await mutate({ action: 'record_delete', id: selected.id });
+                  if (!res.ok) {
+                    toast(res.error || 'Could not void the invoice.');
+                    return;
+                  }
                   toast(`${selected.number} voided.`);
                   setSelected(null);
                 }}

@@ -19,6 +19,7 @@ import { Icon } from '../icons';
 import { addDays, fmtDate, todayISO, toISODate } from '../format';
 import { events, tasks } from './mock';
 import type { ProEvent, ProEventType } from '../types';
+import { useSolutionsLive } from '../live';
 
 type View = 'month' | 'agenda';
 
@@ -46,6 +47,7 @@ function monthLabel(cursor: Date) {
 
 export function ProfessionalCalendar() {
   const { toast } = useToast();
+  const { mutate } = useSolutionsLive();
   const today = todayISO();
   const [view, setView] = useState<View>('month');
   const [cursor, setCursor] = useState(() => {
@@ -123,9 +125,29 @@ export function ProfessionalCalendar() {
   const shiftMonth = (delta: number) =>
     setCursor((c) => new Date(c.getFullYear(), c.getMonth() + delta, 1));
 
-  const create = () => {
+  const create = async () => {
     if (!form.title.trim()) {
       toast('Give the event a title to continue.');
+      return;
+    }
+    const res = await mutate({
+      action: 'record_create',
+      module: 'events',
+      title: form.title.trim(),
+      status: 'scheduled',
+      occurredAt: new Date(`${form.date}T${form.start || '09:00'}:00`).toISOString(),
+      meta: {
+        title: form.title.trim(),
+        type: form.type,
+        date: form.date,
+        start: form.start,
+        end: form.end,
+        location: form.location,
+        attendees: form.attendees.split(',').map((a) => a.trim()).filter(Boolean),
+      },
+    });
+    if (!res.ok) {
+      toast(res.error || 'Could not add the event.');
       return;
     }
     toast(`${form.title.trim()} added to ${fmtDate(form.date)}.`);
@@ -474,7 +496,21 @@ export function ProfessionalCalendar() {
               <button
                 type="button"
                 className="sol-btn sol-btn-ghost sol-btn-sm"
-                onClick={() => {
+                onClick={async () => {
+                  const date = window.prompt('New date (YYYY-MM-DD)', selected.date);
+                  if (!date || !/^\d{4}-\d{2}-\d{2}$/.test(date.trim())) return;
+                  const start = window.prompt('Start time (HH:MM)', selected.start) || selected.start;
+                  const end = window.prompt('End time (HH:MM)', selected.end) || selected.end;
+                  const res = await mutate({
+                    action: 'record_update',
+                    id: selected.id,
+                    occurredAt: new Date(`${date.trim()}T${start}:00`).toISOString(),
+                    meta: { date: date.trim(), start, end },
+                  });
+                  if (!res.ok) {
+                    toast(res.error || 'Could not reschedule the event.');
+                    return;
+                  }
                   toast(`${selected.title} rescheduled.`);
                   setSelected(null);
                 }}

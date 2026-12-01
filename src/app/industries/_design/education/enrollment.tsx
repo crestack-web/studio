@@ -5,6 +5,7 @@ import { Avatar, Badge, Card, Chips, Field, Kpi, PageHeader, Progress, Sheet, St
 import { Icon } from '../icons';
 import { classes, enrollmentStats, enrollments } from './mock';
 import type { EnrollmentStage } from '../types';
+import { useSolutionsLive } from '../live';
 
 const STAGES: { id: EnrollmentStage; label: string }[] = [
   { id: 'inquiry', label: 'Inquiry' },
@@ -19,6 +20,7 @@ type EnrollmentFilter = EnrollmentStage | 'all';
 
 export function EducationEnrollment() {
   const { toast } = useToast();
+  const { mutate } = useSolutionsLive();
   const [stage, setStage] = useState<EnrollmentFilter>('all');
   const [createOpen, setCreateOpen] = useState(false);
   const [saving, setSaving] = useState(false);
@@ -52,17 +54,35 @@ export function EducationEnrollment() {
       setForm((f) => ({ ...f, [key]: e.target.value }));
   }
 
-  function create() {
+  async function create() {
     if (!form.applicant.trim() || !form.guardian.trim()) {
       toast('Enter the applicant and guardian names.');
       return;
     }
     setSaving(true);
-    window.setTimeout(() => {
-      setSaving(false);
-      setCreateOpen(false);
-      toast(`Application for ${form.applicant.trim()} added to the pipeline.`);
-      setForm({
+    const res = await mutate({
+      action: 'record_create',
+      module: 'enrollments',
+      title: form.applicant.trim(),
+      status: 'applied',
+      notes: form.notes.trim() || undefined,
+      meta: {
+        applicant: form.applicant.trim(),
+        class_name: form.class_name,
+        guardian: form.guardian.trim(),
+        phone: form.phone.trim(),
+        email: form.email.trim(),
+        source: form.source,
+      },
+    });
+    setSaving(false);
+    if (!res.ok) {
+      toast(res.error || 'Could not add the application.');
+      return;
+    }
+    setCreateOpen(false);
+    toast(`Application for ${form.applicant.trim()} added to the pipeline.`);
+    setForm({
         applicant: '',
         class_name: classes[0]?.name || '',
         guardian: '',
@@ -71,7 +91,6 @@ export function EducationEnrollment() {
         source: 'website',
         notes: '',
       });
-    }, 500);
   }
 
   return (

@@ -1142,8 +1142,6 @@ export function hydrateAgriculture(payload: any): boolean {
 
   const anyLive =
     Object.values(live).reduce((total, rows) => total + rows.length, 0) + (hasSettings ? 1 : 0) > 0;
-  if (!anyLive) return false;
-
   if (hasSettings) {
     Object.assign(orgSettings, settingsValues);
     if (settingsValues.name) farm.name = String(settingsValues.name);
@@ -1178,8 +1176,8 @@ export function hydrateAgriculture(payload: any): boolean {
     reports,
   };
   for (const [key, target] of Object.entries(targets)) {
-    if (live[key].length) replaceArray(target, live[key]);
+    replaceArray(target, live[key]);
   }
 
-  return true;
+  return anyLive;
 }

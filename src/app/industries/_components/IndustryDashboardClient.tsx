@@ -131,7 +131,14 @@ export function IndustryDashboardClient({
       basePath={`/solutions/${config.id}/dashboard`}
       user={{ name: displayName, email: userEmail }}
       signOut={() => {
-        if (typeof window !== 'undefined') window.location.href = config.loginPath;
+        void (async () => {
+          try {
+            await getSupabase().auth.signOut();
+          } catch {
+            /* still leave the dashboard even if the network call fails */
+          }
+          if (typeof window !== 'undefined') window.location.href = config.loginPath;
+        })();
       }}
     />
   );

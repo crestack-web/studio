@@ -23,6 +23,7 @@ import { Icon } from '../icons';
 import { fmtDate, money } from '../format';
 import { supplies, supplyStats } from './mock';
 import type { SupplyItem, SupplyStatus } from '../types';
+import { useSolutionsLive } from '../live';
 
 type Filter = 'all' | SupplyStatus;
 
@@ -41,6 +42,7 @@ function stockTone(item: SupplyItem): 'green' | 'amber' | 'red' {
 
 export function HealthcareInventory() {
   const { toast } = useToast();
+  const { mutate } = useSolutionsLive();
   const [filter, setFilter] = useState<Filter>('all');
   const [query, setQuery] = useState('');
   const [selected, setSelected] = useState<SupplyItem | null>(null);
@@ -300,9 +302,27 @@ export function HealthcareInventory() {
             <button
               type="button"
               className="sol-btn sol-btn-primary"
-              onClick={() => {
+              onClick={async () => {
                 if (restock) {
-                  toast(`${quantity} ${restock.unit} of ${restock.name} added to stock.`);
+                  const qty = Number(quantity);
+                  if (!Number.isFinite(qty) || qty <= 0) {
+                    toast('Enter a quantity greater than zero.');
+                    return;
+                  }
+                  const res = await mutate({
+                    action: 'record_update',
+                    id: restock.id,
+                    status: 'in_stock',
+                    meta: {
+                      stock: Number(restock.stock || 0) + qty,
+                      last_restock: new Date().toISOString().slice(0, 10),
+                    },
+                  });
+                  if (!res.ok) {
+                    toast(res.error || 'Could not update stock.');
+                    return;
+                  }
+                  toast(`${qty} ${restock.unit} of ${restock.name} added to stock.`);
                 }
                 setRestock(null);
               }}

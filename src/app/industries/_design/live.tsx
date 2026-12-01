@@ -76,6 +76,19 @@ export function SolutionsLiveProvider({
   const [warnings, setWarnings] = useState<string[]>([]);
   const inFlight = useRef(false);
   const mounted = useRef(true);
+  const cleared = useRef(false);
+
+  // A real workspace must never show the design demo data. Reset every
+  // record-backed collection to empty before the first live render, so a new
+  // business sees an empty workspace and a failed load never shows sample rows.
+  if (enabled && id && !cleared.current) {
+    cleared.current = true;
+    try {
+      HYDRATORS[id]({});
+    } catch {
+      /* hydrators tolerate empty payloads; ignore defensive failures */
+    }
+  }
 
   useEffect(() => {
     mounted.current = true;

@@ -398,7 +398,7 @@ function SolutionsDashboardBody({
         suite={suite}
         section={section}
         hrefFor={hrefFor}
-        notifications={NOTIFICATIONS[suite.id] || []}
+        notifications={liveEnabled ? [] : NOTIFICATIONS[suite.id] || []}
         user={user}
         signOut={signOut}
       >

@@ -25,6 +25,7 @@ import { compactMoney, fmtDate, money, todayISO } from '../format';
 import { expenses, expensesSummary, projects, team } from './mock';
 import type { ProExpense, ProExpenseStatus } from '../types';
 import { downloadCsv } from '../action-helpers';
+import { useSolutionsLive } from '../live';
 
 type Filter = 'all' | ProExpenseStatus;
 
@@ -58,6 +59,7 @@ const CATEGORY_COLORS = [
 
 export function ProfessionalExpenses() {
   const { toast } = useToast();
+  const { mutate } = useSolutionsLive();
   const [filter, setFilter] = useState<Filter>('all');
   const [query, setQuery] = useState('');
   const [selected, setSelected] = useState<ProExpense | null>(null);
@@ -100,9 +102,30 @@ export function ProfessionalExpenses() {
       .sort((a, b) => b.value - a.value);
   }, []);
 
-  const create = () => {
+  const create = async () => {
     if (!form.vendor.trim() || !form.description.trim()) {
       toast('Add a vendor and description to continue.');
+      return;
+    }
+    const res = await mutate({
+      action: 'record_create',
+      module: 'expenses',
+      title: form.vendor.trim(),
+      amount: Number(form.amount) || 0,
+      status: 'recorded',
+      notes: form.description.trim(),
+      meta: {
+        vendor: form.vendor.trim(),
+        category: form.category,
+        description: form.description.trim(),
+        date: form.date,
+        member: form.member,
+        project_name: form.project || undefined,
+        billable: form.billable,
+      },
+    });
+    if (!res.ok) {
+      toast(res.error || 'Could not record the expense.');
       return;
     }
     toast(`${form.description.trim()} recorded for ${money(Number(form.amount) || 0)}.`);
@@ -285,7 +308,10 @@ export function ProfessionalExpenses() {
                     <button
                       type="button"
                       className="sol-btn sol-btn-subtle sol-btn-sm"
-                      onClick={() => toast(`${e.vendor} expense approved.`)}
+                      onClick={async () => {
+                        const res = await mutate({ action: 'record_update', id: e.id, status: 'approved' });
+                        toast(res.ok ? `${e.vendor} expense approved.` : res.error || 'Could not approve the expense.');
+                      }}
                     >
                       Approve
                     </button>
@@ -314,7 +340,12 @@ export function ProfessionalExpenses() {
               <button
                 type="button"
                 className="sol-btn sol-btn-primary"
-                onClick={() => {
+                onClick={async () => {
+                  const res = await mutate({ action: 'record_update', id: selected.id, status: 'approved' });
+                  if (!res.ok) {
+                    toast(res.error || 'Could not approve the expense.');
+                    return;
+                  }
                   toast(`${selected.vendor} expense approved.`);
                   setSelected(null);
                 }}
@@ -376,14 +407,23 @@ export function ProfessionalExpenses() {
               <button
                 type="button"
                 className="sol-btn sol-btn-subtle sol-btn-sm"
-                onClick={() => toast(`${selected.vendor} expense marked for recharging.`)}
+                onClick={async () => {
+                  const res = await mutate({ action: 'record_update', id: selected.id, meta: { billable: true } });
+                  toast(res.ok ? `${selected.vendor} expense marked for recharging.` : res.error || 'Could not update the expense.');
+                }}
               >
                 <Icon name="receipt" size={14} /> Recharge to client
               </button>
               <button
                 type="button"
                 className="sol-btn sol-btn-ghost sol-btn-sm"
-                onClick={() => {
+                onClick={async () => {
+                  if (!window.confirm(`Reject and remove the ${selected.vendor} expense?`)) return;
+                  const res = await mutate({ action: 'record_delete', id: selected.id });
+                  if (!res.ok) {
+                    toast(res.error || 'Could not reject the expense.');
+                    return;
+                  }
                   toast(`${selected.vendor} expense rejected.`);
                   setSelected(null);
                 }}

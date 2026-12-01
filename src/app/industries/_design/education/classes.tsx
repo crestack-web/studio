@@ -6,9 +6,11 @@ import { ArrowRight } from 'lucide-react';
 import { Avatar, Badge, Card, Field, Kpi, PageHeader, Progress, Sheet, useToast } from '../primitives';
 import { Icon } from '../icons';
 import { classStats, classes, teachers } from './mock';
+import { useSolutionsLive } from '../live';
 
 export function EducationClasses({ hrefFor }: { hrefFor: (s: string) => string }) {
   const { toast } = useToast();
+  const { mutate } = useSolutionsLive();
   const [createOpen, setCreateOpen] = useState(false);
   const [saving, setSaving] = useState(false);
   const [form, setForm] = useState({
@@ -26,18 +28,33 @@ export function EducationClasses({ hrefFor }: { hrefFor: (s: string) => string }
       setForm((f) => ({ ...f, [key]: e.target.value }));
   }
 
-  function create() {
+  async function create() {
     if (!form.name.trim()) {
       toast('Enter a class name.');
       return;
     }
     setSaving(true);
-    window.setTimeout(() => {
-      setSaving(false);
-      setCreateOpen(false);
-      toast(`${form.name.trim()} created and ready for enrollment.`);
-      setForm({ name: '', level: 'Primary', teacher: teachers[0]?.full_name || '', room: '', capacity: '30' });
-    }, 500);
+    const res = await mutate({
+      action: 'record_create',
+      module: 'classes',
+      title: form.name.trim(),
+      status: 'active',
+      meta: {
+        name: form.name.trim(),
+        level: form.level,
+        teacher: form.teacher,
+        room: form.room,
+        capacity: Number(form.capacity) || 0,
+      },
+    });
+    setSaving(false);
+    if (!res.ok) {
+      toast(res.error || 'Could not create the class.');
+      return;
+    }
+    setCreateOpen(false);
+    toast(`${form.name.trim()} created and ready for enrollment.`);
+    setForm({ name: '', level: 'Primary', teacher: teachers[0]?.full_name || '', room: '', capacity: '30' });
   }
 
   return (

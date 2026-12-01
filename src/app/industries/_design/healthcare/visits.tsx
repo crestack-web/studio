@@ -18,6 +18,7 @@ import { Icon } from '../icons';
 import { secondsLabel } from '../format';
 import { clinicians, patients, visitStats, visits } from './mock';
 import type { Visit } from '../types';
+import { useSolutionsLive } from '../live';
 
 const COLUMNS: { id: Visit['status']; label: string }[] = [
   { id: 'waiting', label: 'Waiting' },
@@ -27,6 +28,7 @@ const COLUMNS: { id: Visit['status']; label: string }[] = [
 
 export function HealthcareVisits() {
   const { toast } = useToast();
+  const { mutate } = useSolutionsLive();
   const [selected, setSelected] = useState<Visit | null>(null);
   const [checkInOpen, setCheckInOpen] = useState(false);
   const [form, setForm] = useState({
@@ -38,9 +40,25 @@ export function HealthcareVisits() {
 
   const fever = visits.filter((v) => v.vitals.temperature >= 38);
 
-  const submit = () => {
+  const submit = async () => {
     if (!form.reason.trim()) {
       toast('Add a reason for the visit before checking the patient in.');
+      return;
+    }
+    const patient = patients.find((p) => p.full_name === form.patient);
+    const clinician = clinicians.find((c) => c.full_name === form.clinician);
+    const res = await mutate({
+      action: 'visit_create',
+      patientId: patient?.id,
+      patientName: form.patient,
+      clinicianName: form.clinician,
+      department: clinician?.department,
+      reason: form.reason.trim(),
+      room: form.room,
+      visitType: 'consultation',
+    });
+    if (!res.ok) {
+      toast(res.error || 'Could not check the patient in.');
       return;
     }
     toast(`${form.patient} checked in and added to the waiting queue.`);
@@ -263,7 +281,26 @@ export function HealthcareVisits() {
               <button
                 type="button"
                 className="sol-btn sol-btn-subtle sol-btn-sm"
-                onClick={() => {
+                onClick={async () => {
+                  const raw = window.prompt('Vitals: blood pressure, temperature (C), pulse, weight (kg), SpO2 (%)', '120/80, 36.8, 76, 70, 98');
+                  if (!raw) return;
+                  const [bp, temp, pulse, weight, oxygen] = raw.split(',').map((v) => v.trim());
+                  const res = await mutate({
+                    action: 'visit_update',
+                    id: selected.id,
+                    status: 'in_progress',
+                    vitals: {
+                      blood_pressure: bp || '',
+                      temperature: Number(temp) || 0,
+                      pulse: Number(pulse) || 0,
+                      weight: Number(weight) || 0,
+                      oxygen: Number(oxygen) || 0,
+                    },
+                  });
+                  if (!res.ok) {
+                    toast(res.error || 'Could not record vitals.');
+                    return;
+                  }
                   toast(`Vitals recorded for ${selected.patient_name}.`);
                   setSelected(null);
                 }}
@@ -273,7 +310,15 @@ export function HealthcareVisits() {
               <button
                 type="button"
                 className="sol-btn sol-btn-subtle sol-btn-sm"
-                onClick={() => {
+                onClick={async () => {
+                  const test = window.prompt('Which lab test should be requested?');
+                  if (!test?.trim()) return;
+                  const note = [selected.note, `Lab request: ${test.trim()}`].filter(Boolean).join('\n');
+                  const res = await mutate({ action: 'visit_update', id: selected.id, notes: note });
+                  if (!res.ok) {
+                    toast(res.error || 'Could not create the lab request.');
+                    return;
+                  }
                   toast(`Lab request created for ${selected.patient_name}.`);
                   setSelected(null);
                 }}
@@ -283,8 +328,16 @@ export function HealthcareVisits() {
               <button
                 type="button"
                 className="sol-btn sol-btn-ghost sol-btn-sm"
-                onClick={() => {
-                  toast(`Prescription drafted for ${selected.patient_name}.`);
+                onClick={async () => {
+                  const rx = window.prompt('Prescription (drug, dose, frequency, duration)');
+                  if (!rx?.trim()) return;
+                  const note = [selected.note, `Rx: ${rx.trim()}`].filter(Boolean).join('\n');
+                  const res = await mutate({ action: 'visit_update', id: selected.id, notes: note });
+                  if (!res.ok) {
+                    toast(res.error || 'Could not save the prescription.');
+                    return;
+                  }
+                  toast(`Prescription saved for ${selected.patient_name}.`);
                   setSelected(null);
                 }}
               >
