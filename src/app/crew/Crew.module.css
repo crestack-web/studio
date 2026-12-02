@@ -1352,3 +1352,9 @@
   .thinkAvatar, .thinkOrb, .thinkShimmer, .msgFresh { animation: none; }
   .thinkShimmer { color: var(--crew-text); background: none; }
 }
+
+/* ---------- One-line crew status ---------- */
+@keyframes thinkSwap { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+.thinkLine { display: inline-flex; align-items: center; gap: 10px; padding: 10px 14px; min-height: 40px; border-radius: 999px; background: var(--crew-surface); border: 1px solid var(--crew-border); max-width: 100%; }
+.thinkText { font-size: 14px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; animation: thinkSwap 0.35s ease both, thinkShimmer 2.2s linear infinite; }
+@media (prefers-reduced-motion: reduce) { .thinkText { animation: none; } }
