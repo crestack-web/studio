@@ -28,10 +28,11 @@ export default function IdentityEditor({
   onChange: (next: CrewIdentity[]) => void;
 }) {
   const [openId, setOpenId] = useState<string | null>(null);
-  const [draft, setDraft] = useState<{ name: string; character: string | null; personality: PersonalityKey | null }>({
+  const [draft, setDraft] = useState<{ name: string; character: string | null; personality: PersonalityKey | null; focus: string }>({
     name: '',
     character: null,
     personality: null,
+    focus: '',
   });
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -42,6 +43,7 @@ export default function IdentityEditor({
       name: r?.display_name || DEFAULT_NAMES[id] || id,
       character: r?.character_key || null,
       personality: (r?.personality as PersonalityKey) || null,
+      focus: r?.focus || '',
     });
     setError(null);
     setOpenId(id);
@@ -69,6 +71,7 @@ export default function IdentityEditor({
         displayName: draft.name,
         characterKey: draft.character,
         personality: draft.personality,
+        focus: draft.focus,
       });
       onChange([...identities.filter((i) => i.agent_id !== id), json.identity]);
       setOpenId(null);
@@ -130,6 +133,22 @@ export default function IdentityEditor({
                     onChange={(e) => setDraft({ ...draft, name: e.target.value })}
                     placeholder={DEFAULT_NAMES[a.id]}
                     autoFocus
+                  />
+                </label>
+
+                <label className={styles.idLabel}>
+                  What should {draft.name || DEFAULT_NAMES[a.id]} do for you?
+                  <textarea
+                    className={styles.renameInput}
+                    style={{ minHeight: 72, resize: 'vertical' }}
+                    value={draft.focus}
+                    maxLength={400}
+                    onChange={(e) => setDraft({ ...draft, focus: e.target.value })}
+                    placeholder={
+                      a.id === 'mo'
+                        ? 'e.g. Keep me on top of my day and my shop. Be short and direct.'
+                        : 'e.g. Focus on my provisions shop. Flag anything under 10 units.'
+                    }
                   />
                 </label>
 

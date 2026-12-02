@@ -81,6 +81,7 @@ export type CrewIdentity = {
   display_name: string | null;
   character_key: string | null;
   personality: PersonalityKey | null;
+  focus?: string | null;
 };
 
 export function isCustomizable(agentId: string): agentId is CustomizableAgent {
@@ -125,6 +126,7 @@ export function resolveIdentity(agentId: string, identities: CrewIdentity[] = []
     avatar: character?.src || null,
     personality: row?.personality || null,
     voice: row?.personality && isPersonality(row.personality) ? PERSONALITIES[row.personality].voice : null,
+    focus: row?.focus || null,
   };
 }
 
@@ -136,4 +138,16 @@ export function findNameClash(agentId: string, name: string, identities: CrewIde
     if (resolveIdentity(id, identities).name.toLowerCase() === wanted) return id;
   }
   return null;
+}
+
+/** Owner's own words about what a crew member should focus on. */
+export function sanitizeFocus(raw: unknown): string | null {
+  if (raw === null || raw === undefined) return null;
+  const text = String(raw)
+    .replace(/[\u0000-\u0008\u000b-\u001f\u007f]/g, '')
+    .replace(/\s+/g, ' ')
+    .trim();
+  if (!text) return null;
+  if (text.length > 400) throw new Error('Keep the focus to 400 characters or fewer.');
+  return text;
 }

@@ -55,7 +55,10 @@ function persona(agentId: string, identities: CrewIdentity[] = []) {
       ? { role: 'crew manager', blurb: 'You lead the crew and help the owner with their business and their day: questions, planning, writing and ideas, plus anything in their Busmo records.' }
       : { role: agent.role, blurb: agent.blurb };
   const resolved = resolveIdentity(id, identities);
-  return { ...base, name: resolved.name, voice: resolved.voice || voiceFor(id)?.voice || '' };
+  const blurb = resolved.focus
+    ? `${base.blurb} The owner has asked you to focus on this, in their words: "${resolved.focus.replace(/"/g, "'")}".`
+    : base.blurb;
+  return { ...base, blurb, name: resolved.name, voice: resolved.voice || voiceFor(id)?.voice || '' };
 }
 
 export async function crewThink(params: {

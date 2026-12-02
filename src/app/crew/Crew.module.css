@@ -1408,3 +1408,31 @@
 .bnItem { height: 48px; padding: 0; border-radius: 16px; justify-content: center; }
 .bnIcon { width: 24px; height: 24px; }
 .bnLabel, .bnFab { display: none !important; }
+
+/* ---------- Composer: attachments ---------- */
+.tLeft { display: flex; align-items: center; gap: 6px; min-width: 0; }
+.tIconBtn { width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; border: 0; background: transparent; color: var(--crew-muted); cursor: pointer; transition: background 0.15s ease, color 0.15s ease; }
+.tIconBtn:hover:not(:disabled) { background: var(--crew-surface-2); color: var(--crew-text); }
+.tFiles { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+.tComposer .tFiles { margin: 0; }
+.tFile { display: inline-flex; align-items: center; gap: 6px; max-width: 220px; padding: 4px 10px; border-radius: 999px; font-size: 12px; font-weight: 600; color: var(--crew-text-2); background: var(--crew-surface-2); border: 1px solid var(--crew-border); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tFile button { border: 0; background: none; color: var(--crew-muted); cursor: pointer; font-size: 14px; line-height: 1; padding: 0; }
+.tFileErr { font-size: 12px; color: var(--crew-danger); }
+
+/* ---------- Voice panel (covers the composer while active) ---------- */
+@keyframes vBar { 0%, 100% { transform: scaleY(0.35); } 50% { transform: scaleY(1); } }
+.vPanel { position: absolute; inset: 0; z-index: 3; display: flex; flex-direction: column; gap: 6px; padding: 12px 14px 10px; border-radius: 20px; background: var(--crew-surface); border: 1px solid var(--crew-border-strong); animation: thinkSwap 0.25s ease both; }
+.vTop { display: flex; align-items: center; gap: 8px; }
+.vContext { font-size: 12px; font-weight: 700; letter-spacing: 0.02em; color: var(--crew-muted); text-transform: uppercase; }
+.vText { flex: 1; min-height: 0; overflow: hidden; font-size: 16px; line-height: 1.45; color: var(--crew-text); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+.vHint { color: var(--crew-muted); }
+.vQuote { display: block; color: var(--crew-text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.vSaying { color: var(--crew-text); }
+.vActions { display: flex; justify-content: flex-end; gap: 8px; }
+.vBtn { height: 34px; padding: 0 14px; border-radius: 999px; border: 1px solid var(--crew-border-strong); background: transparent; color: var(--crew-text); font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; }
+.vBtnMain { border-color: transparent; background: var(--crew-accent); color: #fff; }
+.vBars { display: inline-flex; align-items: center; gap: 3px; height: 16px; }
+.vBars span { width: 3px; height: 100%; border-radius: 2px; transform-origin: center; animation: vBar 0.9s ease-in-out infinite; }
+.vBarsRec span { background: #e11d48; }
+.vBarsSay span { background: var(--crew-accent); }
+@media (prefers-reduced-motion: reduce) { .vBars span, .vPanel { animation: none; } }

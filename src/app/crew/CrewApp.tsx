@@ -18,7 +18,7 @@ import { resolveIdentity, type CrewIdentity } from '@/lib/crew/identity-shared';
 import VoiceControl, { VOICE_ENABLED } from './VoiceControl';
 
 type Tab = 'home' | 'chat' | 'tasks' | 'routines' | 'memory' | 'activity' | 'settings';
-type Msg = { from: string; text: string; fresh?: boolean; at?: number };
+type Msg = { from: string; text: string; fresh?: boolean; at?: number; files?: string[] };
 type Session = { id: string; room: string; title: string; active?: boolean; threadId?: string; kind?: 'chat' | 'routine' };
 type AuthPhase = 'checking' | 'gate' | 'ready';
 
@@ -284,6 +284,29 @@ export default function CrewApp() {
   const [activities, setActivities] = useState<any[]>([]);
   const [upNext, setUpNext] = useState<any[]>([]);
   const [assignDraft, setAssignDraft] = useState('');
+  const [attachments, setAttachments] = useState<Array<{ name: string; text: string }>>([]);
+  const [attachError, setAttachError] = useState<string | null>(null);
+  const fileRef = useRef<HTMLInputElement | null>(null);
+
+  async function addFiles(list: FileList | null) {
+    setAttachError(null);
+    if (!list) return;
+    const next: Array<{ name: string; text: string }> = [];
+    for (const f of Array.from(list).slice(0, 3)) {
+      const okType = /\.(txt|csv|md|json|tsv)$/i.test(f.name) || f.type.startsWith('text/') || f.type === 'application/json';
+      if (!okType) {
+        setAttachError('For now you can attach text and spreadsheet (CSV) files. Images and PDFs are coming.');
+        continue;
+      }
+      if (f.size > 200_000) {
+        setAttachError(`${f.name} is too big. Keep files under 200 KB.`);
+        continue;
+      }
+      next.push({ name: f.name, text: await f.text() });
+    }
+    setAttachments((prev) => [...prev, ...next].slice(0, 3));
+    if (fileRef.current) fileRef.current.value = '';
+  }
   const assignRef = useRef<HTMLInputElement | null>(null);
 
   const [error, setError] = useState<string | null>(null);
@@ -589,11 +612,17 @@ export default function CrewApp() {
     void loadMessages(key);
   }
 
-  async function ask(text: string, whichRoom = room) {
-    const q = text.trim();
+  async function ask(text: string, whichRoom = room, files: Array<{ name: string; text: string }> = []) {
+    const q = text.trim() || (files.length ? 'Take a look at the attached file.' : '');
     if (!q || busy) return;
     const sid = sessionId;
-    setChat((c) => ({ ...c, [sid]: [...(c[sid] || []), { from: 'me', text: q, at: Date.now() }] }));
+    const fileBlock = files
+      .map((f) => `\n\n[Attached file: ${f.name}]\n${f.text.slice(0, Math.floor(12000 / files.length))}`)
+      .join('');
+    setChat((c) => ({
+      ...c,
+      [sid]: [...(c[sid] || []), { from: 'me', text: q, at: Date.now(), files: files.map((f) => f.name) }],
+    }));
     setSessions((prev) =>
       prev.map((s) =>
         s.id === sid
@@ -621,7 +650,7 @@ export default function CrewApp() {
         body: JSON.stringify({
           action: 'chat',
           room: whichRoom,
-          message: q,
+          message: q + fileBlock,
           threadKey: sid,
           title: (() => {
             const current = sessions.find((s) => s.id === sid);
@@ -1253,7 +1282,7 @@ export default function CrewApp() {
 
               <div className={styles.sectionLabel}>Your crew</div>
               <p className={styles.meta} style={{ margin: '0 0 8px' }}>
-                Give each teammate a name, a look and a personality. Their job and the approval rules stay the same.
+                Shape each teammate around what you want: a name, a look, a personality and what they should do for you. Approval rules always stay on.
               </p>
               <IdentityEditor
                 agents={[{ id: 'mo', role: 'Crew manager' }, ...CREW_AGENTS.filter((x) => x.live && x.id !== 'mo').map((x) => ({ id: x.id, role: x.role }))]}
@@ -1300,6 +1329,15 @@ export default function CrewApp() {
                           ) : null}
                         </div>
                         <div className={styles.tText}>{m.text}</div>
+                        {m.files && m.files.length > 0 && (
+                          <div className={styles.tFiles}>
+                            {m.files.map((f) => (
+                              <span key={f} className={styles.tFile}>
+                                {f}
+                              </span>
+                            ))}
+                          </div>
+                        )}
                       </div>
                     </div>
                   );
@@ -1474,9 +1512,24 @@ export default function CrewApp() {
               className={`${styles.composerInner} ${styles.tComposer}`}
               onSubmit={(e) => {
                 e.preventDefault();
-                ask(draft, room);
+                const files = attachments;
+                setAttachments([]);
+                ask(draft, room, files);
               }}
             >
+              {(attachments.length > 0 || attachError) && (
+                <div className={styles.tFiles}>
+                  {attachments.map((f) => (
+                    <span key={f.name} className={styles.tFile}>
+                      {f.name}
+                      <button type="button" aria-label={`Remove ${f.name}`} onClick={() => setAttachments((prev) => prev.filter((x) => x.name !== f.name))}>
+                        ×
+                      </button>
+                    </span>
+                  ))}
+                  {attachError && <span className={styles.tFileErr}>{attachError}</span>}
+                </div>
+              )}
               <input
                 value={draft}
                 onChange={(e) => setDraft(e.target.value)}
@@ -1485,7 +1538,22 @@ export default function CrewApp() {
                 aria-label="Message"
               />
               <div className={styles.tBar}>
-                <span className={styles.tHint}>{room === 'mo' ? 'Crew HQ' : displayName(room)}</span>
+                <div className={styles.tLeft}>
+                  <input
+                    ref={fileRef}
+                    type="file"
+                    accept=".txt,.csv,.md,.json,.tsv,text/plain,text/csv,application/json"
+                    multiple
+                    hidden
+                    onChange={(e) => void addFiles(e.target.files)}
+                  />
+                  <button type="button" className={styles.tIconBtn} onClick={() => fileRef.current?.click()} aria-label="Attach a file" title="Attach a file" disabled={busy}>
+                    <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                      <path d="M21.44 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48" />
+                    </svg>
+                  </button>
+                  <span className={styles.tHint}>{room === 'mo' ? 'Crew HQ' : displayName(room)}</span>
+                </div>
                 <div className={styles.tActions}>
                   {VOICE_ENABLED && (
                     <VoiceControl
@@ -1493,9 +1561,10 @@ export default function CrewApp() {
                       busy={busy}
                       onSend={(q) => ask(q, room)}
                       nameFor={(id) => (id === 'mo' ? 'Mo' : displayName(id))}
+                      targetName={room === 'mo' ? 'Crew HQ' : displayName(room)}
                     />
                   )}
-                  <button className={styles.sendBtn} type="submit" disabled={busy || !draft.trim()} aria-label="Send">
+                  <button className={styles.sendBtn} type="submit" disabled={busy || (!draft.trim() && attachments.length === 0)} aria-label="Send">
                     <Icon name="arrow" />
                   </button>
                 </div>
