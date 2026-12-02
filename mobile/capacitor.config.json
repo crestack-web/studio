@@ -1,0 +1,16 @@
+{
+  "appId": "io.busmo.crew",
+  "appName": "Busmo Crew",
+  "webDir": "www",
+  "server": {
+    "url": "https://busmo.io/crew?source=ios",
+    "cleartext": false,
+    "allowNavigation": ["busmo.io", "*.busmo.io", "*.supabase.co"]
+  },
+  "ios": {
+    "contentInset": "automatic",
+    "appendUserAgent": "BusmoCrewApp",
+    "backgroundColor": "#f7f8fa",
+    "limitsNavigationsToAppBoundDomains": false
+  }
+}

@@ -14,6 +14,7 @@ import Onboarding from './Onboarding';
 import HireWizard from './HireWizard';
 import AppsPanel from './AppsPanel';
 import CrewDirectory from './CrewDirectory';
+import InstallCrew from './InstallCrew';
 import { isHireId, hireAgentId, type CrewHire } from '@/lib/crew/hires-shared';
 import { CHARACTERS } from '@/lib/crew/identity-shared';
 import { resolveIdentity, type CrewIdentity } from '@/lib/crew/identity-shared';
@@ -1143,6 +1144,8 @@ export default function CrewApp() {
                   <h1 className={styles.hTitle}>{hour < 12 ? 'Good morning' : hour < 17 ? 'Good afternoon' : 'Good evening'}</h1>
                   <p className={styles.hSub}>What should your crew take on?</p>
                 </header>
+
+                <InstallCrew avatar={avatarFor('mo')} />
 
                 <form
                   className={styles.hAsk}
