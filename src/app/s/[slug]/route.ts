@@ -28,7 +28,7 @@ export async function GET(_req: NextRequest, { params }: { params: Promise<{ slu
       'X-Content-Type-Options': 'nosniff',
       'Referrer-Policy': 'no-referrer',
       'X-Robots-Tag': 'noindex',
-      'Cache-Control': 'public, max-age=60',
+      'Cache-Control': 'no-store, max-age=0',
     },
   });
 }

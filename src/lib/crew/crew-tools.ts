@@ -129,6 +129,33 @@ export const CREW_TOOLS = [
       },
     },
   },
+  {
+    type: 'function',
+    function: {
+      name: 'create_app',
+      description: 'Build a new web app or website for the owner (single page). It appears under Apps with Preview and Code. Use when the owner asks you to build, make or create an app, site, page, calculator, tracker, form or landing page.',
+      parameters: {
+        type: 'object',
+        properties: { request: { type: 'string', description: 'What the app should do and look like, with the owner\'s details (name, colours, sections, items).' } },
+        required: ['request'],
+      },
+    },
+  },
+  {
+    type: 'function',
+    function: {
+      name: 'update_app',
+      description: 'Change one of the owner\'s existing apps (from the Apps page). The new version replaces the old one and the preview updates. Use whenever the owner asks to change, fix, restyle or add to an app.',
+      parameters: {
+        type: 'object',
+        properties: {
+          app: { type: 'string', description: 'The app title (or id). Leave empty if they have only one app.' },
+          request: { type: 'string', description: 'Exactly what to change.' },
+        },
+        required: ['request'],
+      },
+    },
+  },
 ] as const;
 
 export const TOOL_LABELS: Record<string, string> = {
@@ -140,6 +167,8 @@ export const TOOL_LABELS: Record<string, string> = {
   create_document: 'Created a document',
   create_social_post: 'Designed a social post',
   update_document: 'Updated a document',
+  create_app: 'Built an app',
+  update_app: 'Updated an app',
 };
 
 export async function runCrewTool(
@@ -213,6 +242,28 @@ export async function runCrewTool(
       const docs = (ctx.artifacts.docs ||= []);
       if (!docs.some((x) => x.id === d.id)) docs.push({ id: d.id, title: d.title });
       return `Document "${d.title}" updated. The owner sees the new version on its card.`;
+    }
+    case 'create_app':
+    case 'update_app': {
+      const { listSites, generateSite } = await import('./sites');
+      let id = '';
+      if (name === 'update_app') {
+        const { sites } = await listSites(ctx.businessId);
+        const key = String(a.app || '').toLowerCase().trim();
+        const s =
+          sites.find((x) => x.id === a.app) ||
+          sites.find((x) => x.title.toLowerCase() === key) ||
+          sites.find((x) => key && x.title.toLowerCase().includes(key)) ||
+          (sites.length === 1 ? sites[0] : undefined);
+        if (!s) return `No app matches "${a.app || ''}". The owner's apps: ${sites.map((x) => x.title).join(', ') || 'none yet'}. Ask which one, or create a new app.`;
+        id = s.id;
+      }
+      try {
+        const site = await generateSite(ctx.businessId, `crew:${ctx.agentId || 'spark'}`, { id: id || undefined, prompt: String(a.request || '') });
+        return `App "${site.title}" ${id ? `updated to version ${site.version}` : 'created'}. The owner sees it under Apps (Preview and Code)${site.published && site.slug ? ` and the live link /s/${site.slug} now shows the new version` : ''}. Reply in one or two sentences on what changed. Do not paste code.`;
+      } catch (e: any) {
+        return `The app was NOT changed: ${String(e?.message || 'the builder failed')}. Tell the owner plainly and suggest what to try.`;
+      }
     }
     case 'use_connector':
       return runConnector(ctx.businessId, String(a.connector || ''), { tool: a.tool ? String(a.tool) : undefined, args: a.args });

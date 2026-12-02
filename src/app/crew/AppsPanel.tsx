@@ -5,6 +5,7 @@ import styles from './Crew.module.css';
 import type { CrewSite } from '@/lib/crew/sites-shared';
 import CodePanel from './CodePanel';
 import SiteStudio from './SiteStudio';
+import GitHubMark from './GitHubMark';
 
 type GetToken = () => Promise<string | null | undefined>;
 
@@ -59,6 +60,7 @@ export default function AppsPanel({ getToken, avatar }: { getToken: GetToken; av
         method: init?.method || 'GET',
         headers: { Authorization: `Bearer ${t || ''}`, ...(init?.body ? { 'Content-Type': 'application/json' } : {}) },
         body: init?.body ? JSON.stringify(init.body) : undefined,
+        cache: 'no-store',
       });
       const json = await res.json().catch(() => ({}));
       if (!res.ok) throw new Error(json.error || 'Something went wrong');
@@ -152,7 +154,9 @@ export default function AppsPanel({ getToken, avatar }: { getToken: GetToken; av
           Apps & sites
         </button>
         <button type="button" role="tab" aria-selected={mode === 'code'} className={`${styles.segBtn} ${mode === 'code' ? styles.segOn : ''}`} onClick={() => setMode('code')}>
-          Code on GitHub
+          <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
+            <GitHubMark size={14} /> Code on GitHub
+          </span>
         </button>
       </div>
 
@@ -262,11 +266,11 @@ export default function AppsPanel({ getToken, avatar }: { getToken: GetToken; av
                   }}
                   disabled={!!busy}
                 >
-                  {current.github_repo ? 'Push update to GitHub' : 'Push to GitHub'}
+                  <GitHubMark size={14} /> {current.github_repo ? 'Push update to GitHub' : 'Push to GitHub'}
                 </button>
                 {current.github_repo && (
                   <a className={styles.appsLink} href={`https://github.com/${current.github_repo}`} target="_blank" rel="noopener noreferrer">
-                    github.com/{current.github_repo}
+                    <GitHubMark size={13} /> github.com/{current.github_repo}
                   </a>
                 )}
               </div>
@@ -305,7 +309,7 @@ export default function AppsPanel({ getToken, avatar }: { getToken: GetToken; av
                   </p>
                   <div style={{ display: 'flex', gap: 8 }}>
                     <button type="submit" className={`${styles.btnSm} ${styles.btnPrimary}`} disabled={!!busy || !ghToken.trim() || !ghRepo.trim()}>
-                      {busy === 'github' ? 'Pushing…' : 'Push code'}
+                      <GitHubMark size={14} /> {busy === 'github' ? 'Pushing…' : 'Push code'}
                     </button>
                     <button type="button" className={`${styles.btnSm} ${styles.btnGhost}`} onClick={() => { setGhOpen(false); setGhToken(''); }}>
                       Cancel

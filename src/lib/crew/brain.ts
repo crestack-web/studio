@@ -148,6 +148,9 @@ export async function crewThink(params: {
       ? "- Tools: you can check a website (check_site), search the internet (search_web), open a web page (read_page), design social media post images sized for each platform (create_social_post), create other images (create_image) and read from the owner's connectors (use_connector). Use them when the request needs fresh information from the internet, a website check, an image, or connector data. Never claim you checked, searched or created something unless a tool returned it. Connectors are read-only: you cannot change anything in them."
       : '',
     toolsOn
+      ? "- Apps and websites: build new ones with create_app and change existing ones with update_app. Never say an app was built or changed unless the tool confirmed it, and never paste app code into chat as if it were applied."
+      : '',
+    toolsOn
       ? '- Documents and files: use create_document for quotes, invoices, receipts, reports, letters, proposals, price lists, plans, policies, checklists or spreadsheets. The owner can open, edit and download them as PDF or Word. Before creating one, make sure you have the key details (who it is for, items, quantities, prices, dates, the business details to show). If anything important is missing, ask for exactly those details in one short numbered list instead of inventing them, unless the owner says to use placeholders. Use real figures from the live business data when they fit. Never paste the whole document into chat: reply with one or two sentences; the document card appears automatically. To change an existing document, use update_document with the full new content.'
       : '',
     connectorList ? `CONNECTORS:\n${connectorList}` : '',

@@ -5,6 +5,7 @@
  * agent explore and edit, then review the pull request. The GitHub token is
  * kept only in this browser tab's session storage and sent per request.
  */
+import GitHubMark from './GitHubMark';
 import { useEffect, useRef, useState } from 'react';
 import styles from './Crew.module.css';
 
@@ -178,7 +179,9 @@ export default function CodePanel({ getToken, avatar }: { getToken: GetToken; av
   if (!login) {
     return (
       <div className={styles.ghForm}>
-        <strong>Connect GitHub</strong>
+        <strong style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
+          <GitHubMark size={16} /> Connect GitHub
+        </strong>
         <p className={styles.meta}>
           Crew Coder works in your GitHub repositories: it reads the code, makes the changes, and opens a pull request for you to
           review. Create a fine-grained token at github.com/settings/personal-access-tokens with access to the repos you want, and
@@ -208,7 +211,7 @@ export default function CodePanel({ getToken, avatar }: { getToken: GetToken; av
     <div className={styles.codeWrap}>
       <div className={styles.codeBar}>
         <span className={styles.meta}>
-          GitHub: <strong>{login}</strong>
+          <GitHubMark size={14} /> GitHub: <strong>{login}</strong>
         </span>
         <button type="button" className={styles.pLink} onClick={disconnect}>
           Disconnect

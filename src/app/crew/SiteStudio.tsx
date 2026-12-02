@@ -168,7 +168,7 @@ export default function SiteStudio({
               className={`${styles.studioDevice} ${device === 'phone' ? styles.studioPhone : ''}`}
               style={width ? { width, maxWidth: '100%' } : { width: '100%' }}
             >
-              <iframe key={reloadKey} title={title} srcDoc={html} sandbox="allow-scripts allow-forms allow-modals" />
+              <iframe key={`${version}-${html.length}-${reloadKey}`} title={title} srcDoc={html} sandbox="allow-scripts allow-forms allow-modals" />
             </div>
           </div>
         ) : (

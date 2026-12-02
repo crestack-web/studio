@@ -28,16 +28,20 @@ const SYSTEM = [
   '- Output only the HTML document. No explanations.',
 ].join('\n');
 
-async function callModel(messages: Array<{ role: string; content: string }>): Promise<string> {
+async function callModel(messages: Array<{ role: string; content: string }>, opts: { maxTokens?: number; requireEnd?: boolean } = {}): Promise<string> {
   if (!process.env.MISTRAL_API_KEY) throw new Error('The AI service is not configured.');
   const mistral = getMistralClient();
   let lastError = 'The AI did not return an app.';
   for (const model of ['codestral-latest', DEFAULT_MODEL, ...FALLBACK_MODELS]) {
     try {
-      const result = await mistral.chat.complete({ model, messages: messages as any, temperature: 0.2, maxTokens: 8000 } as any);
+      const result = await mistral.chat.complete({ model, messages: messages as any, temperature: 0.2, maxTokens: opts.maxTokens || 8000 } as any);
       const content: any = (result as any)?.choices?.[0]?.message?.content;
       const text = typeof content === 'string' ? content : Array.isArray(content) ? content.map((c: any) => c?.text || '').join('') : '';
       const html = extractHtml(text);
+      if (html && opts.requireEnd && !/<\/html>\s*$/i.test(html)) {
+        lastError = 'The update was cut off before the end of the app. Try a smaller change.';
+        continue;
+      }
       if (html) {
         if (new TextEncoder().encode(html).length > MAX_HTML_BYTES) throw new Error('The generated app is too large. Ask for something simpler.');
         return html;
@@ -77,8 +81,11 @@ export async function generateSite(businessId: string, userId: string, input: { 
     if (!current?.html) throw new Error('App not found.');
     const html = await callModel([
       { role: 'system', content: SYSTEM },
-      { role: 'user', content: `Here is the current app:\n\n${current.html}\n\nChange it as follows and return the full updated HTML document:\n${prompt}` },
-    ]);
+      { role: 'user', content: `Here is the current app:\n\n${current.html}\n\nChange it as follows and return the full updated HTML document with the change applied (keep everything else):\n${prompt}` },
+    ], { maxTokens: 16000, requireEnd: /<\/html>/i.test(current.html) });
+    if (html.replace(/\s+/g, '') === current.html.replace(/\s+/g, '')) {
+      throw new Error('The app came back unchanged. Say exactly what to change, e.g. which button, section, text or colour.');
+    }
     const { data, error } = await admin
       .from('crew_sites')
       .update({ html, title: titleFrom(html, current.title), version: current.version + 1, updated_at: new Date().toISOString() })
