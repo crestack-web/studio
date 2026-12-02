@@ -17,12 +17,14 @@ import CrewDirectory from './CrewDirectory';
 import InstallCrew from './InstallCrew';
 import ConnectorsPanel from './ConnectorsPanel';
 import RichText from './RichText';
+import DocumentPanel from './DocumentPanel';
+import DocumentsList from './DocumentsList';
 import { isHireId, hireAgentId, type CrewHire } from '@/lib/crew/hires-shared';
 import { CHARACTERS } from '@/lib/crew/identity-shared';
 import { resolveIdentity, type CrewIdentity } from '@/lib/crew/identity-shared';
 import TalkMode, { VOICE_ENABLED, primeTalkAudio, TalkGlyph } from './TalkMode';
 
-type Tab = 'home' | 'chat' | 'tasks' | 'routines' | 'memory' | 'apps' | 'crew' | 'connectors' | 'activity' | 'settings';
+type Tab = 'home' | 'chat' | 'tasks' | 'routines' | 'memory' | 'apps' | 'crew' | 'connectors' | 'docs' | 'activity' | 'settings';
 type Msg = { from: string; text: string; fresh?: boolean; at?: number; files?: string[] };
 type Session = { id: string; room: string; title: string; active?: boolean; threadId?: string; kind?: 'chat' | 'routine' };
 type AuthPhase = 'checking' | 'gate' | 'ready';
@@ -50,6 +52,13 @@ function Icon({ name }: { name: string }) {
       return (
         <svg {...common}>
           <path d="M8 9l-4 3 4 3M16 9l4 3-4 3M13.5 6l-3 12" />
+        </svg>
+      );
+    case 'doc':
+      return (
+        <svg {...common}>
+          <path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z" />
+          <path d="M14 3v5h5M8.5 13h7M8.5 16.5h5" />
         </svg>
       );
     case 'plug':
@@ -284,6 +293,8 @@ export default function CrewApp() {
   const [showOnboarding, setShowOnboarding] = useState(false);
   const [taskFilter, setTaskFilter] = useState<'needs' | 'active' | 'done'>('needs');
   const [talkOpen, setTalkOpen] = useState(false);
+  const [openDocId, setOpenDocId] = useState<string | null>(null);
+  const [docsVersion, setDocsVersion] = useState(0);
   const [team, setTeam] = useState<string[] | null>(null);
   const [hires, setHires] = useState<CrewHire[]>([]);
   const [hiresAvailable, setHiresAvailable] = useState(false);
@@ -659,6 +670,16 @@ export default function CrewApp() {
     void loadMessages(key);
   }
 
+  // Document cards in chat/Talk open the document panel.
+  useEffect(() => {
+    const onOpen = (e: Event) => {
+      const id = (e as CustomEvent).detail?.id;
+      if (id) setOpenDocId(String(id));
+    };
+    window.addEventListener('crew:open-doc', onOpen);
+    return () => window.removeEventListener('crew:open-doc', onOpen);
+  }, []);
+
   // Stop iOS from rubber-banding the whole page (the header used to drift apart).
   useEffect(() => {
     const html = document.documentElement;
@@ -971,6 +992,15 @@ export default function CrewApp() {
           >
             <Icon name="plug" />
             <span>Tools &amp; connectors</span>
+          </button>
+          <button
+            type="button"
+            className={`${styles.sbItem} ${tab === 'docs' ? styles.sbItemAct : ''}`}
+            onClick={() => goTab('docs')}
+            aria-current={tab === 'docs' ? 'page' : undefined}
+          >
+            <Icon name="doc" />
+            <span>Documents</span>
           </button>
           <button
             type="button"
@@ -1496,6 +1526,32 @@ export default function CrewApp() {
           {tab === 'memory' && <MemoryPanel getToken={token} />}
 
           {tab === 'apps' && <AppsPanel getToken={token} avatar={avatarFor('spark')} />}
+
+          {openDocId && (
+            <DocumentPanel
+              id={openDocId}
+              getToken={token}
+              theme={theme}
+              nameFor={(id) => (id === 'mo' ? 'Mo' : displayName(id))}
+              onClose={() => {
+                setOpenDocId(null);
+                setDocsVersion((v) => v + 1);
+              }}
+            />
+          )}
+
+          {tab === 'docs' && (
+            <DocumentsList
+              getToken={token}
+              refreshKey={docsVersion}
+              onOpen={setOpenDocId}
+              nameFor={(id) => (id === 'mo' ? 'Mo' : displayName(id))}
+              onAsk={(q) => {
+                setDraft(q);
+                openAgent('mo');
+              }}
+            />
+          )}
 
           {tab === 'connectors' && (
             <ConnectorsPanel

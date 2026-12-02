@@ -6,6 +6,7 @@
 import { getMistralClient, DEFAULT_MODEL, FALLBACK_MODELS } from '@/ai/mistral';
 import { CREW_TOOLS, runCrewTool, withArtifacts, type ToolArtifacts } from './crew-tools';
 import { connectorsForPrompt } from './connectors';
+import { documentsForPrompt } from './documents';
 import { CREW_AGENTS, getAgent, voiceFor } from './agents';
 import { loadCrewBrief, type CrewBrief } from './tools';
 import { listMemories } from './memory';
@@ -108,7 +109,12 @@ export async function crewThink(params: {
   });
 
   const toolsOn = process.env.CREW_TOOLS !== 'off';
-  const connectorList = toolsOn ? await connectorsForPrompt(params.businessId).catch(() => '') : '';
+  const [connectorList, recentDocs] = toolsOn
+    ? await Promise.all([
+        connectorsForPrompt(params.businessId).catch(() => ''),
+        documentsForPrompt(params.businessId).catch(() => ''),
+      ])
+    : ['', ''];
 
   const system = [
     `You are ${me.name}, the ${me.role} on Busmo Crew, the AI team that works alongside ${params.businessName} on Busmo. ${me.blurb}`,
@@ -131,7 +137,11 @@ export async function crewThink(params: {
     toolsOn
       ? "- Tools: you can check a website (check_site), search the internet (search_web), open a web page (read_page), create images (create_image) and read from the owner's connectors (use_connector). Use them when the request needs fresh information from the internet, a website check, an image, or connector data. Never claim you checked, searched or created something unless a tool returned it. Connectors are read-only: you cannot change anything in them."
       : '',
+    toolsOn
+      ? '- Documents and files: use create_document for quotes, invoices, receipts, reports, letters, proposals, price lists, plans, policies, checklists or spreadsheets. The owner can open, edit and download them as PDF or Word. Before creating one, make sure you have the key details (who it is for, items, quantities, prices, dates, the business details to show). If anything important is missing, ask for exactly those details in one short numbered list instead of inventing them, unless the owner says to use placeholders. Use real figures from the live business data when they fit. Never paste the whole document into chat: reply with one or two sentences; the document card appears automatically. To change an existing document, use update_document with the full new content.'
+      : '',
     connectorList ? `CONNECTORS:\n${connectorList}` : '',
+    recentDocs ? `RECENT DOCUMENTS:\n${recentDocs}` : '',
     '',
     'LIVE BUSINESS DATA:',
     briefToText(brief),
@@ -162,7 +172,7 @@ export async function crewThink(params: {
           model,
           messages: convo as any,
           temperature: 0.3,
-          maxTokens: params.voice ? 220 : 800,
+          maxTokens: params.voice ? 1200 : 3000,
           ...(allowTools ? { tools: CREW_TOOLS as any, toolChoice: 'auto' } : {}),
         } as any);
         const msg: any = result?.choices?.[0]?.message || {};
@@ -191,7 +201,7 @@ export async function crewThink(params: {
           }
           let out: string;
           try {
-            out = await runCrewTool(name, args, { businessId: params.businessId, artifacts });
+            out = await runCrewTool(name, args, { businessId: params.businessId, artifacts, agentId: params.agentId });
           } catch (e: any) {
             out = `The ${name} tool failed: ${String(e?.message || 'unknown error').slice(0, 200)}`;
           }
@@ -201,7 +211,7 @@ export async function crewThink(params: {
           convo.push({ role: 'tool', name: String(extra?.function?.name || ''), toolCallId: extra.id, content: 'Skipped: at most 3 tools per step.' });
         }
       }
-      if (artifacts.images.length) return withArtifacts('Here it is.', artifacts, params.voice);
+      if (artifacts.images.length || artifacts.docs?.length) return withArtifacts('Here it is.', artifacts, params.voice);
     } catch (e: any) {
       console.warn('[crew] model failed', model, e?.message);
     }
@@ -219,7 +229,7 @@ const ROUTABLE: Record<string, string> = {
   shift: 'staff, rotas, schedules, team checklists, payday reminders',
   pulse: 'overall business health, risks, weekly check-ups, key numbers',
   nib: 'explaining ideas, learning, coaching, guides and quizzes',
-  brief: 'documents, quotes, proposals, reports, letters, policies',
+  brief: 'documents, PDFs, quotes, invoices, proposals, reports, letters, policies, spreadsheets',
   host: 'customers, bookings, appointments, front-desk replies',
   kobo: 'personal budgets, personal spending, savings goals, ajo',
   sage: 'planning the day or week, priorities, reminders',

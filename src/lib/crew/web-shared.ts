@@ -207,17 +207,22 @@ export function formatSiteReport(r: SiteReport): string {
 }
 
 /** Split chat text into plain text, images and links for safe rendering. */
-export type RichPart = { type: 'text'; text: string } | { type: 'image'; alt: string; url: string } | { type: 'link'; text: string; url: string };
+export type RichPart =
+  | { type: 'text'; text: string }
+  | { type: 'image'; alt: string; url: string }
+  | { type: 'link'; text: string; url: string }
+  | { type: 'doc'; id: string; title: string };
 export function splitRich(text: string): RichPart[] {
   const parts: RichPart[] = [];
-  const re = /!\[([^\]]*)\]\((https:\/\/[^)\s]+)\)|\[([^\]]+)\]\((https?:\/\/[^)\s]+)\)/g;
+  const re = /\[\[doc:([0-9a-f-]{36})\|([^\]]{1,160})\]\]|!\[([^\]]*)\]\((https:\/\/[^)\s]+)\)|\[([^\]]+)\]\((https?:\/\/[^)\s]+)\)/gi;
   let last = 0;
   let m: RegExpExecArray | null;
   const src = String(text || '');
   while ((m = re.exec(src))) {
     if (m.index > last) parts.push({ type: 'text', text: src.slice(last, m.index) });
-    if (m[2]) parts.push({ type: 'image', alt: m[1] || 'Image', url: m[2] });
-    else parts.push({ type: 'link', text: m[3], url: m[4] });
+    if (m[1]) parts.push({ type: 'doc', id: m[1], title: m[2] });
+    else if (m[4]) parts.push({ type: 'image', alt: m[3] || 'Image', url: m[4] });
+    else parts.push({ type: 'link', text: m[5], url: m[6] });
     last = m.index + m[0].length;
   }
   if (last < src.length) parts.push({ type: 'text', text: src.slice(last) });

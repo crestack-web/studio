@@ -1754,3 +1754,92 @@
 .connField { display: flex; flex-direction: column; gap: 4px; font-size: 13px; color: var(--crew-text-2); }
 .connField input { height: 42px; padding: 0 12px; border-radius: 12px; border: 1px solid var(--crew-border-strong); background: var(--crew-surface); color: var(--crew-text); font: inherit; font-size: 15px; }
 .connSubmit { align-self: flex-start; height: 40px; padding: 0 18px; }
+
+/* ---------- Talk orb: the orb itself blooms (no outer ring) ---------- */
+.talkOrb::after { content: none; display: none; }
+.talkOrb {
+  transform: scale(calc(0.92 + var(--lv) * 0.5));
+  box-shadow:
+    0 0 calc(14px + var(--lv) * 70px) calc(var(--lv) * 20px) color-mix(in srgb, var(--crew-accent) 50%, transparent),
+    0 12px 30px color-mix(in srgb, var(--crew-accent) 28%, transparent);
+  transition: transform 0.08s ease-out, box-shadow 0.08s ease-out, filter 0.3s ease, background 0.4s ease;
+  will-change: transform, border-radius;
+}
+.orb_listening { animation: orbMorph 5s ease-in-out infinite, orbIdle 2.8s ease-in-out infinite; }
+.orb_speaking { animation: orbMorph 2.6s ease-in-out infinite, talkBreath 1.2s ease-in-out infinite; }
+@keyframes orbMorph {
+  0%, 100% { border-radius: 50% 50% 50% 50% / 50% 50% 50% 50%; }
+  25% { border-radius: 55% 45% 52% 48% / 47% 55% 45% 53%; }
+  50% { border-radius: 46% 54% 45% 55% / 55% 46% 54% 45%; }
+  75% { border-radius: 52% 48% 56% 44% / 45% 52% 48% 55%; }
+}
+@keyframes orbIdle { 0%, 100% { scale: 1; } 50% { scale: 1.05; } }
+@media (prefers-reduced-motion: reduce) { .orb_listening, .orb_speaking { animation: none; } }
+
+/* ---------- Documents (Town-style panel, Busmo theme) ---------- */
+.docCard { display: flex; align-items: center; gap: 12px; width: 100%; max-width: 420px; margin: 10px 0 4px; padding: 12px 14px; border-radius: 16px; border: 1px solid var(--crew-border); background: var(--crew-surface); color: var(--crew-text); font: inherit; text-align: left; cursor: pointer; box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04); transition: border-color 0.15s ease, box-shadow 0.15s ease, transform 0.15s ease; }
+.docCard:hover { border-color: color-mix(in srgb, var(--crew-accent) 45%, var(--crew-border)); box-shadow: 0 6px 18px rgba(0, 0, 0, 0.07); transform: translateY(-1px); }
+.docIcon { width: 38px; height: 38px; flex-shrink: 0; border-radius: 11px; display: grid; place-items: center; color: var(--crew-accent); background: color-mix(in srgb, var(--crew-accent) 12%, var(--crew-surface)); }
+.docCardText { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px; }
+.docCardText strong { font-size: 14px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.docCardText span { font-size: 12px; color: var(--crew-muted); }
+.docCardArrow { color: var(--crew-muted); flex-shrink: 0; }
+.docWrap { position: fixed; inset: 0; z-index: 1100; display: flex; justify-content: flex-end; background: rgba(15, 23, 42, 0.32); animation: talkIn 0.18s ease both; }
+.docPanel { position: relative; width: min(760px, 100vw); height: 100dvh; display: flex; flex-direction: column; background: var(--crew-bg, var(--crew-surface-2)); color: var(--crew-text); box-shadow: -18px 0 40px rgba(0, 0, 0, 0.14); animation: docSlide 0.22s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+@keyframes docSlide { from { transform: translateX(28px); opacity: 0.6; } to { transform: none; opacity: 1; } }
+.docHead { display: flex; align-items: center; gap: 12px; padding: calc(12px + env(safe-area-inset-top)) 16px 12px; border-bottom: 1px solid var(--crew-border); background: var(--crew-surface); }
+.docTitleBox { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.docTitle { font-size: 15px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.docTitleInput { height: 34px; padding: 0 10px; border-radius: 10px; border: 1px solid var(--crew-border-strong); background: var(--crew-surface); color: var(--crew-text); font: inherit; font-size: 15px; font-weight: 700; }
+.docMeta { font-size: 12px; color: var(--crew-muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.docActions { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+.docMenuWrap { position: relative; }
+.docMenu { position: absolute; right: 0; top: calc(100% + 6px); z-index: 5; min-width: 220px; padding: 6px; border-radius: 14px; border: 1px solid var(--crew-border); background: var(--crew-surface); box-shadow: 0 16px 40px rgba(0, 0, 0, 0.16); display: flex; flex-direction: column; }
+.docMenu button { display: flex; flex-direction: column; align-items: flex-start; gap: 1px; padding: 9px 10px; border: 0; border-radius: 10px; background: none; color: var(--crew-text); font: inherit; text-align: left; cursor: pointer; }
+.docMenu button:hover { background: var(--crew-surface-2); }
+.docMenu strong { font-size: 14px; }
+.docMenu span { font-size: 12px; color: var(--crew-muted); }
+.docMenu hr { width: 100%; margin: 4px 0; border: 0; border-top: 1px solid var(--crew-border); }
+.docDanger strong { color: var(--crew-danger); }
+.docScroll { flex: 1; min-height: 0; overflow-y: auto; padding: 22px 16px 40px; overscroll-behavior: contain; }
+.docPage { max-width: 680px; margin: 0 auto; padding: 40px 44px; border-radius: 6px; background: var(--crew-surface); border: 1px solid var(--crew-border); box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05), 0 12px 32px rgba(0, 0, 0, 0.05); }
+.docProse { font-size: 15px; line-height: 1.65; color: var(--crew-text); word-break: break-word; }
+.docProse h1 { margin: 0 0 6px; font-size: 26px; line-height: 1.25; letter-spacing: -0.01em; }
+.docProse h1::after { content: ''; display: block; width: 44px; height: 3px; margin-top: 12px; border-radius: 2px; background: var(--crew-accent); }
+.docProse h2 { margin: 26px 0 8px; font-size: 19px; line-height: 1.3; }
+.docProse h3 { margin: 20px 0 6px; font-size: 16px; }
+.docProse p { margin: 0 0 12px; }
+.docProse ul, .docProse ol { margin: 0 0 12px; padding-left: 22px; }
+.docProse li { margin: 3px 0; }
+.docProse li::marker { color: var(--crew-accent); }
+.docProse blockquote { margin: 0 0 12px; padding: 4px 0 4px 14px; border-left: 3px solid var(--crew-accent); color: var(--crew-text-2); }
+.docProse hr { margin: 20px 0; border: 0; border-top: 1px solid var(--crew-border); }
+.docProse a { color: var(--crew-accent); }
+.docProse code { font-size: 13px; padding: 1px 5px; border-radius: 5px; background: var(--crew-surface-2); }
+.docProse pre { padding: 12px; border-radius: 10px; background: var(--crew-surface-2); overflow-x: auto; }
+.docProse table, .docSheet { width: 100%; margin: 6px 0 16px; border-collapse: collapse; font-size: 14px; }
+.docProse th, .docProse td, .docSheet th, .docSheet td { padding: 8px 10px; border-bottom: 1px solid var(--crew-border); text-align: left; vertical-align: top; }
+.docProse th, .docSheet th { font-weight: 700; background: color-mix(in srgb, var(--crew-accent) 8%, var(--crew-surface)); }
+.docSheetWrap { overflow-x: auto; margin: -8px -12px; }
+.docSheet { margin: 0; white-space: nowrap; }
+.docEditor { display: block; width: 100%; max-width: 680px; min-height: 64vh; margin: 0 auto; padding: 24px; border-radius: 6px; border: 1px solid var(--crew-border-strong); background: var(--crew-surface); color: var(--crew-text); font: 14px/1.6 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; resize: vertical; }
+.docHint { margin: 0; padding: 8px 16px calc(10px + env(safe-area-inset-bottom)); font-size: 12px; color: var(--crew-muted); border-top: 1px solid var(--crew-border); background: var(--crew-surface); }
+.docError { max-width: 680px; margin: 40px auto; text-align: center; color: var(--crew-danger); }
+.docSkel { height: 14px; margin: 0 0 14px; border-radius: 6px; background: linear-gradient(90deg, var(--crew-surface-2), var(--crew-border), var(--crew-surface-2)); background-size: 200% 100%; animation: docShimmer 1.2s linear infinite; }
+@keyframes docShimmer { to { background-position: -200% 0; } }
+.docToast { position: absolute; left: 50%; bottom: calc(24px + env(safe-area-inset-bottom)); transform: translateX(-50%); padding: 9px 16px; border-radius: 999px; background: var(--crew-text); color: var(--crew-surface); font-size: 13px; font-weight: 600; box-shadow: 0 8px 24px rgba(0, 0, 0, 0.2); animation: talkIn 0.18s ease both; }
+.docIdeas { display: flex; flex-wrap: wrap; gap: 8px; }
+.docSearch { height: 42px; padding: 0 14px; border-radius: 12px; border: 1px solid var(--crew-border-strong); background: var(--crew-surface); color: var(--crew-text); font: inherit; font-size: 15px; }
+.docList { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.docRow { display: flex; align-items: center; gap: 12px; width: 100%; padding: 12px 14px; border-radius: 16px; border: 1px solid var(--crew-border); background: var(--crew-surface); color: var(--crew-text); font: inherit; text-align: left; cursor: pointer; }
+.docRow:hover { border-color: color-mix(in srgb, var(--crew-accent) 40%, var(--crew-border)); }
+.docRowText { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.docRowText strong { font-size: 14px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.docRowText span { font-size: 12px; color: var(--crew-muted); }
+@media (max-width: 720px) {
+  .docPanel { width: 100vw; box-shadow: none; }
+  .docScroll { padding: 12px 10px 32px; }
+  .docPage { padding: 24px 18px; border-radius: 12px; }
+  .docProse h1 { font-size: 22px; }
+  .docActions .btnGhost { padding: 0 10px; }
+}

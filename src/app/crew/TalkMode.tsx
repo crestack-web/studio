@@ -153,6 +153,7 @@ export default function TalkMode({
   const turnStartRef = useRef(0);
   const listenStartRef = useRef(0);
   const floorRef = useRef(0.006);
+  const levelRef = useRef(0);
   const bargeRef = useRef(0);
   const partialRef = useRef('');
   const committedRef = useRef<string[]>([]);
@@ -309,7 +310,9 @@ export default function TalkMode({
       setLevel(0);
       return;
     }
-    setLevel(lv);
+    // Smooth the level so the orb blooms instead of flickering.
+    levelRef.current = levelRef.current * 0.6 + lv * 0.4;
+    setLevel(levelRef.current);
 
     if (p === 'listening') {
       const pcm = downsampleTo16k(data, rate);
@@ -736,7 +739,7 @@ export default function TalkMode({
         ? 'Your voice is transcribed by Mistral. Audio isn’t saved; the transcript is saved to this chat.'
         : 'Your browser transcribes your voice (Chrome sends it to Google). The transcript is saved to this chat.';
 
-  const lv = Math.min(1, level * 9);
+  const lv = phase === 'listening' ? Math.min(1, level * 10) : 0;
 
   const voiceLabel = voiceChoice === 'crew' ? 'Crew voices' : TALK_VOICES.find((x) => x.id === voiceChoice)?.name || 'Voice';
 

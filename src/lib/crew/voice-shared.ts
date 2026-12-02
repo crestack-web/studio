@@ -20,6 +20,7 @@ export const MAX_TURN_SECONDS = 60;
 export function speakableText(text: string): string {
   return String(text || '')
     .replace(/```[\s\S]*?```/g, ' ')
+    .replace(/\[\[doc:[0-9a-f-]{36}\|([^\]]+)\]\]/gi, 'the document $1')
     .replace(/!\[[^\]]*\]\([^)]*\)/g, '')
     .replace(/\[(.+?)\]\((.+?)\)/g, '$1')
     .replace(/https?:\/\/\S+/g, 'the link')

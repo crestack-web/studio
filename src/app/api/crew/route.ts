@@ -28,6 +28,7 @@ import { listSites, getSite, generateSite, publishSite, unpublishSite, deleteSit
 import { logActivity } from '@/lib/crew/manager';
 import { listTeam, hireAgents, releaseAgent } from '@/lib/crew/team';
 import { listConnectors, addConnector, deleteConnector, testConnector } from '@/lib/crew/connectors';
+import { listDocuments, getDocument, updateDocument, deleteDocument } from '@/lib/crew/documents';
 import { listHires, createHire, updateHire, deleteHire, getHire } from '@/lib/crew/hires';
 import { JOB_TEMPLATES, sanitizeSchedule, hireAgentId } from '@/lib/crew/hires-shared';
 
@@ -63,6 +64,15 @@ export async function GET(req: NextRequest) {
   if (!business) return NextResponse.json({ error: 'No business found for this account' }, { status: 404 });
 
   const view = req.nextUrl.searchParams.get('view') || 'home';
+  if (view === 'documents') {
+    const out = await listDocuments(business.id);
+    return NextResponse.json({ ok: true, ...out });
+  }
+  if (view === 'document') {
+    const doc = await getDocument(business.id, String(req.nextUrl.searchParams.get('id') || ''));
+    if (!doc) return NextResponse.json({ error: 'Document not found' }, { status: 404 });
+    return NextResponse.json({ ok: true, document: doc });
+  }
   if (view === 'connectors') {
     const out = await listConnectors(business.id);
     return NextResponse.json({ ok: true, ...out });
@@ -163,6 +173,25 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ ok: true, ...result });
   }
 
+  if (action === 'document_update') {
+    try {
+      const document = await updateDocument(business.id, String(body.id || ''), {
+        title: typeof body.title === 'string' ? body.title : undefined,
+        content: typeof body.content === 'string' ? body.content : undefined,
+      });
+      return NextResponse.json({ ok: true, document });
+    } catch (e: any) {
+      return NextResponse.json({ error: String(e?.message || 'Could not save').slice(0, 300) }, { status: 400 });
+    }
+  }
+  if (action === 'document_delete') {
+    try {
+      const out = await deleteDocument(business.id, String(body.id || ''));
+      return NextResponse.json({ ok: true, ...out });
+    } catch (e: any) {
+      return NextResponse.json({ error: String(e?.message || 'Could not delete').slice(0, 300) }, { status: 400 });
+    }
+  }
   if (action === 'connector_add' || action === 'connector_delete' || action === 'connector_test') {
     try {
       const out =

@@ -6,8 +6,15 @@ import { checkSite, readPage } from './web';
 import { formatSiteReport } from './web-shared';
 import { webSearch, generateImage, type WebSource } from './mistral-tools';
 import { runConnector, websiteConnectorUrl } from './connectors';
+import { createDocument, updateDocument, getDocument } from './documents';
+import { docMarker } from './doc-shared';
 
-export type ToolArtifacts = { images: Array<{ url: string; caption: string }>; sources: WebSource[]; used: string[] };
+export type ToolArtifacts = {
+  images: Array<{ url: string; caption: string }>;
+  sources: WebSource[];
+  used: string[];
+  docs?: Array<{ id: string; title: string }>;
+};
 
 export const CREW_TOOLS = [
   {
@@ -50,6 +57,39 @@ export const CREW_TOOLS = [
   {
     type: 'function',
     function: {
+      name: 'create_document',
+      description:
+        'Create a document or spreadsheet the owner can open, edit and download as PDF or Word: quotes, invoices, receipts, reports, letters, proposals, price lists, plans, policies, checklists, CVs. Only call this when you have the key details.',
+      parameters: {
+        type: 'object',
+        properties: {
+          title: { type: 'string', description: 'Clear title, e.g. "Quote for Ada Stores, 2 Dec 2026"' },
+          kind: { type: 'string', enum: ['document', 'spreadsheet'] },
+          content: {
+            type: 'string',
+            description:
+              'The full document. For a document: Markdown with ## headings, short paragraphs, bullet lists and | tables | for line items and totals. For a spreadsheet: CSV with a header row.',
+          },
+        },
+        required: ['title', 'content'],
+      },
+    },
+  },
+  {
+    type: 'function',
+    function: {
+      name: 'update_document',
+      description: 'Replace an existing document with a full new version (use the id from RECENT DOCUMENTS).',
+      parameters: {
+        type: 'object',
+        properties: { id: { type: 'string' }, title: { type: 'string' }, content: { type: 'string', description: 'The complete new content' } },
+        required: ['id', 'content'],
+      },
+    },
+  },
+  {
+    type: 'function',
+    function: {
       name: 'use_connector',
       description:
         "Read from one of the owner's connectors. Website: runs a site check. Feed: latest posts. API: fetches its data. MCP server: leave tool empty to list its tools, then call a read-only tool with args.",
@@ -72,12 +112,14 @@ export const TOOL_LABELS: Record<string, string> = {
   read_page: 'Read a web page',
   create_image: 'Created an image',
   use_connector: 'Used a connector',
+  create_document: 'Created a document',
+  update_document: 'Updated a document',
 };
 
 export async function runCrewTool(
   name: string,
   args: any,
-  ctx: { businessId: string; artifacts: ToolArtifacts }
+  ctx: { businessId: string; artifacts: ToolArtifacts; agentId?: string }
 ): Promise<string> {
   const a = args && typeof args === 'object' ? args : {};
   ctx.artifacts.used.push(name);
@@ -103,6 +145,27 @@ export async function runCrewTool(
       ctx.artifacts.images.push(img);
       return `Image created and already shown to the owner below your reply. Do not paste its link. Describe it in one short sentence.`;
     }
+    case 'create_document': {
+      const docs = (ctx.artifacts.docs ||= []);
+      if (docs.length >= 3) return 'Document limit reached for this reply (3).';
+      const d = await createDocument(ctx.businessId, {
+        title: String(a.title || ''),
+        kind: a.kind === 'spreadsheet' ? 'spreadsheet' : 'document',
+        content: String(a.content || ''),
+        agent: ctx.agentId,
+      });
+      docs.push({ id: d.id, title: d.title });
+      return `Document "${d.title}" saved (id ${d.id}). A card that opens it is shown to the owner automatically. Do not paste the document into chat: reply with one or two sentences on what it contains and anything they should check.`;
+    }
+    case 'update_document': {
+      const id = String(a.id || '');
+      const existing = await getDocument(ctx.businessId, id);
+      if (!existing) return 'No document with that id. Create a new one instead.';
+      const d = await updateDocument(ctx.businessId, id, { title: a.title ? String(a.title) : undefined, content: String(a.content || '') });
+      const docs = (ctx.artifacts.docs ||= []);
+      if (!docs.some((x) => x.id === d.id)) docs.push({ id: d.id, title: d.title });
+      return `Document "${d.title}" updated. The owner sees the new version on its card.`;
+    }
     case 'use_connector':
       return runConnector(ctx.businessId, String(a.connector || ''), { tool: a.tool ? String(a.tool) : undefined, args: a.args });
     default:
@@ -113,6 +176,7 @@ export async function runCrewTool(
 /** Add created images and sources to the reply text (rendered as images/links in chat). */
 export function withArtifacts(text: string, artifacts: ToolArtifacts, voice = false): string {
   let out = text.trim();
+  if (artifacts.docs?.length) out += '\n\n' + artifacts.docs.map((d) => docMarker(d.id, d.title)).join('\n');
   if (artifacts.images.length) out += '\n\n' + artifacts.images.map((i) => `![${i.caption.replace(/[\[\]]/g, '')}](${i.url})`).join('\n');
   if (!voice && artifacts.sources.length) {
     const fresh = artifacts.sources.filter((s) => !out.includes(s.url)).slice(0, 5);
