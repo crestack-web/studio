@@ -43,7 +43,7 @@ export default function BottomNav({
 }: {
   tab: NavTab;
   onTab: (t: NavTab) => void;
-  onAssign: () => void;
+  onAssign?: () => void;
   waiting: number;
 }) {
   const item = (id: NavTab, label: string, icon: string, badge?: number) => (
@@ -52,13 +52,13 @@ export default function BottomNav({
       className={`${styles.bnItem} ${tab === id ? styles.bnItemActive : ''}`}
       onClick={() => onTab(id)}
       aria-label={label}
+      title={label}
       aria-current={tab === id ? 'page' : undefined}
     >
       <span className={styles.bnIcon}>
         {ICONS[icon]}
         {badge ? <span className={styles.bnBadge}>{badge > 9 ? '9+' : badge}</span> : null}
       </span>
-      <span className={styles.bnLabel}>{label}</span>
     </button>
   );
 
@@ -67,9 +67,6 @@ export default function BottomNav({
       <div className={styles.bnGlass}>
         {item('home', 'Home', 'home')}
         {item('chat', 'HQ', 'chat')}
-        <button type="button" className={styles.bnFab} onClick={onAssign} aria-label="Assign a job">
-          {ICONS.plus}
-        </button>
         {item('tasks', 'Tasks', 'tasks', waiting)}
         {item('routines', 'Routines', 'routines')}
       </div>
