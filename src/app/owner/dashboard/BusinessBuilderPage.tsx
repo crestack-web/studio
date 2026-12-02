@@ -221,7 +221,7 @@ export default function BusinessBuilderPage() {
           const raw = String(json.error || '');
           if (/custom_features|schema cache|does not exist|MISSING_CUSTOM_FEATURES/i.test(raw)) {
             throw new Error(
-              'Business Builder is almost ready — run migration 0020_custom_features_foundation.sql in Supabase, then try again.'
+              'Business Builder is being set up. Please try again in a few minutes.'
             );
           }
           throw new Error(raw || 'Could not plan this feature.');
@@ -281,7 +281,7 @@ export default function BusinessBuilderPage() {
         const raw = String(json.error || '');
         if (/custom_features|schema cache|does not exist|MISSING_CUSTOM_FEATURES/i.test(raw)) {
           throw new Error(
-            'Business Builder is almost ready — run migration 0020_custom_features_foundation.sql in Supabase, then try again.'
+            'Business Builder is being set up. Please try again in a few minutes.'
           );
         }
         throw new Error(raw || 'Could not build this feature.');

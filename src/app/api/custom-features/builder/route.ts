@@ -38,7 +38,7 @@ function errRes(e: unknown) {
     return NextResponse.json(
       {
         error:
-          'Custom features tables are not installed yet. Run supabase/migrations/0020_custom_features_foundation.sql in the Supabase SQL editor, then reload the schema cache (or wait a minute).',
+          'Business Builder is being set up. Please try again in a few minutes.',
         code: 'MISSING_CUSTOM_FEATURES_TABLE',
       },
       { status: 503 }

@@ -121,7 +121,7 @@ export async function POST(req: NextRequest) {
       phone_display: displayPhone || null,
       metadata: meta,
       updated_at: now,
-      onboarding_error: share.ok ? null : share.error || 'Infobip WABA share failed',
+      onboarding_error: share.ok ? null : share.error || 'WhatsApp account connection failed',
     };
 
     if (phoneDigits) {
@@ -163,7 +163,7 @@ export async function POST(req: NextRequest) {
       status: share.ok ? 'sender_registration_pending' : 'failed',
       error: share.ok ? null : share.error,
       message: share.ok
-        ? 'WhatsApp registration submitted to Infobip. You will see Connected when the sender is ready.'
+        ? 'WhatsApp registration submitted. You will see Connected when your number is ready.'
         : share.error || 'Registration failed',
     });
   } catch (e: any) {

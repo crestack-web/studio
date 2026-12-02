@@ -172,13 +172,13 @@ export function siteIssues(r: SiteReport): string[] {
   const s = r.signals;
   if (s) {
     if (!s.title) out.push('Missing page title.');
-    else if (s.title.length > 65) out.push('Page title is long (over 65 characters) and may be cut off in Google.');
-    if (!s.description) out.push('Missing meta description (the text Google shows under your link).');
+    else if (s.title.length > 65) out.push('Page title is long (over 65 characters) and may be cut off in search results.');
+    if (!s.description) out.push('Missing meta description (the text search engines show under your link).');
     if (!s.viewport) out.push('No mobile viewport tag: the site may look tiny on phones.');
     if (s.h1Count === 0) out.push('No main heading (H1) on the page.');
     if (s.h1Count > 1) out.push(`${s.h1Count} main headings (H1); one is best.`);
     if (!s.ogImage) out.push('No share image (og:image) for WhatsApp, Facebook and X previews.');
-    if (s.noindex) out.push('Page is set to "noindex": Google will not list it.');
+    if (s.noindex) out.push('Page is set to "noindex": search engines will not list it.');
     if (s.imagesMissingAlt > 0) out.push(`${s.imagesMissingAlt} image(s) without alt text.`);
     if (!s.lang) out.push('Page language is not set.');
   }

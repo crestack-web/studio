@@ -1437,7 +1437,7 @@ export default function MoSalesPage() {
                       return;
                     }
 
-                    setOnboardingPhase('Registering WhatsApp sender with Infobip…');
+                    setOnboardingPhase('Registering your WhatsApp number…');
                     const cbRes = await fetch('/api/mo-sales/whatsapp/onboarding/callback', {
                       method: 'POST',
                       headers,
@@ -1465,7 +1465,7 @@ export default function MoSalesPage() {
                       setOnboardingHint(
                         cbJson.message ||
                           cbJson.error ||
-                          'Infobip registration failed. Please try again or contact support.'
+                          'WhatsApp registration failed. Please try again or contact support.'
                       );
                       return;
                     }

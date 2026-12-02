@@ -731,13 +731,7 @@ export default function TalkMode({
                   ? 'Listening… pause when you’re done'
                   : `Go ahead, ${agentName} is listening`;
 
-  const privacy = !cfg
-    ? ''
-    : cfg.live === 'elevenlabs'
-      ? 'Your voice is transcribed by ElevenLabs. Audio isn’t saved; the transcript is saved to this chat.'
-      : cfg.stt === 'mistral'
-        ? 'Your voice is transcribed by Mistral. Audio isn’t saved; the transcript is saved to this chat.'
-        : 'Your browser transcribes your voice (Chrome sends it to Google). The transcript is saved to this chat.';
+  const privacy = cfg ? 'Audio isn’t saved. The transcript is saved to this chat.' : '';
 
   const lv = phase === 'listening' ? Math.min(1, level * 10) : 0;
 

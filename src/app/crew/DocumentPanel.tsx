@@ -139,7 +139,7 @@ export default function DocumentPanel({
         flash('PDF downloaded');
       } else if (kind === 'word') {
         download(`${name}.doc`, wordHtml(editing ? title : doc.title, content, doc.kind), 'application/msword');
-        flash('Word file downloaded');
+        flash('Document downloaded');
       } else {
         download(`${name}.${doc.kind === 'spreadsheet' ? 'csv' : 'md'}`, content, doc.kind === 'spreadsheet' ? 'text/csv' : 'text/markdown');
         flash('Downloaded');
@@ -218,12 +218,12 @@ export default function DocumentPanel({
                           <span>Ready to send or print</span>
                         </button>
                         <button type="button" role="menuitem" onClick={() => exportAs('word')}>
-                          <strong>Word</strong>
-                          <span>Edit in Word or Google Docs</span>
+                          <strong>Editable document (.doc)</strong>
+                          <span>Opens in any word processor</span>
                         </button>
                         <button type="button" role="menuitem" onClick={() => exportAs('text')}>
                           <strong>{doc.kind === 'spreadsheet' ? 'CSV' : 'Markdown'}</strong>
-                          <span>{doc.kind === 'spreadsheet' ? 'Open in Excel or Sheets' : 'Plain text'}</span>
+                          <span>{doc.kind === 'spreadsheet' ? 'Opens in any spreadsheet app' : 'Plain text'}</span>
                         </button>
                         <hr />
                         <button type="button" role="menuitem" onClick={copy}>

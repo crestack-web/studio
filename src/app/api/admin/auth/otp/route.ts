@@ -177,7 +177,7 @@ export async function POST(request: Request) {
 
       return NextResponse.json({
         success: true,
-        message: 'OTP sent to your email via Resend',
+        message: 'OTP sent to your email',
         // Never return OTP in production responses
       });
     } catch (sendErr: any) {

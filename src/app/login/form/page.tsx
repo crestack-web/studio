@@ -299,7 +299,7 @@ function BusmoLoginInner() {
       const redirectTo = getOAuthCallbackUrl(safeNext || "/owner");
       if (typeof window !== "undefined" && /localhost|127\.0\.0\.1/i.test(redirectTo)) {
         throw new Error(
-          "Google sign-in is misconfigured (redirect points to localhost). Set NEXT_PUBLIC_APP_URL=https://www.busmo.io and Supabase Site URL to https://www.busmo.io, then try again."
+          "Sign-in isn't available right now. Please try again shortly or contact support."
         );
       }
       const { error: authError } = await supabase.auth.signInWithOAuth({

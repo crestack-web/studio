@@ -276,7 +276,7 @@ export async function POST(req: NextRequest) {
 
     if (!result?.id) {
       return NextResponse.json(
-        { error: 'Resend did not return a message id' },
+        { error: 'The alert email could not be sent' },
         { status: 502 }
       );
     }

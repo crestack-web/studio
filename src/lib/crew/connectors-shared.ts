@@ -5,7 +5,7 @@ export const CONNECTOR_KINDS: Array<{ kind: ConnectorKind; label: string; hint: 
   { kind: 'website', label: 'Website', hint: 'Your site. Crew can run checks on it.', needsToken: false },
   { kind: 'rss', label: 'News or blog feed', hint: 'An RSS/Atom feed. Crew can read the latest posts.', needsToken: false },
   { kind: 'api', label: 'API (read-only)', hint: 'A JSON endpoint your crew can read, with an optional key.', needsToken: false },
-  { kind: 'mcp', label: 'MCP server', hint: 'Any MCP server URL (Notion, Stripe, Shopify and more). Read tools only.', needsToken: false },
+  { kind: 'mcp', label: 'MCP server', hint: 'Connect other business tools through their MCP server address. Read-only.', needsToken: false },
 ];
 
 export type PublicConnector = {

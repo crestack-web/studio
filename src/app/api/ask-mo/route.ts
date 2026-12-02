@@ -979,7 +979,7 @@ KNOWN BUSINESS PROFILE (from onboarding — DO NOT ask again):
       // Fallback response if no API key
       return NextResponse.json({
         answer: 'I apologize, but the AI service is not properly configured. Please contact support.',
-        error: 'Mistral API key is not configured',
+        error: 'Mo is not available right now',
         timestamp: new Date().toISOString()
       }, { status: 500 });
     }
@@ -1275,7 +1275,7 @@ If NO action was executed, you MUST follow these rules:
     for (let attempt = 1; attempt <= maxRetries; attempt++) {
       try {
         const timeoutPromise = new Promise((_, reject) => {
-          setTimeout(() => reject(new Error('Mistral AI API timeout after 30 seconds')), 30000);
+          setTimeout(() => reject(new Error('AI request timed out after 30 seconds')), 30000);
         });
 
         const userContent: any[] = [{ type: 'text', text: message }];
@@ -1370,8 +1370,8 @@ If NO action was executed, you MUST follow these rules:
     if (errorMessage.includes('404') || errorMessage.includes('Not Found')) {
       return NextResponse.json(
         { 
-          error: 'Mistral AI model not found or API key issue',
-          message: 'The Mistral API key may not have access to the requested model. Please check that your MISTRAL_API_KEY is valid.',
+          error: 'Mo is not available right now',
+          message: 'Mo could not answer just now. Please try again shortly.',
           details: errorMessage
         },
         { status: 500 }
@@ -1381,8 +1381,8 @@ If NO action was executed, you MUST follow these rules:
     if (errorMessage.includes('API key') || errorMessage.includes('MISTRAL_API_KEY')) {
       return NextResponse.json(
         { 
-          error: 'Mistral AI API key configuration error',
-          message: 'The Mistral API key is not configured or invalid. Please check your environment variables.',
+          error: 'Mo is not available right now',
+          message: 'Mo could not answer just now. Please try again shortly.',
           details: errorMessage
         },
         { status: 500 }
@@ -1393,7 +1393,7 @@ If NO action was executed, you MUST follow these rules:
       return NextResponse.json(
         { 
           error: 'Request timeout',
-          message: 'The request to Mistral AI timed out. Please try again.',
+          message: 'Mo took too long to answer. Please try again.',
           details: errorMessage
         },
         { status: 500 }

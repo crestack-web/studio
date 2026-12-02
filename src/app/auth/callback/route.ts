@@ -82,7 +82,7 @@ export async function GET(request: Request) {
 
   if (/localhost|127\.0\.0\.1/i.test(new URL(request.url).hostname)) {
     return loginError(
-      'Sign-in returned to localhost. Set Supabase Site URL to https://www.busmo.io'
+      'Sign-in isn\'t available right now. Please try again shortly or contact support.'
     );
   }
 
@@ -100,7 +100,7 @@ export async function GET(request: Request) {
         /code verifier|pkce|code_verifier/i.test(error.message)
           ? 'Sign-in session expired. Close other tabs and try Google once more from https://www.busmo.io'
           : /exchange external code/i.test(error.message)
-            ? 'Google could not complete sign-in. In Supabase → Authentication → Providers → Google, confirm Client ID and Secret match Google Cloud (Web client), and Authorized redirect URI is https://YOUR_PROJECT.supabase.co/auth/v1/callback'
+            ? 'We couldn\'t complete sign-in. Please try again or use email sign-in.'
             : error.message || 'Google sign-in failed';
       return loginError(hint);
     }

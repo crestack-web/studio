@@ -402,7 +402,7 @@ export default function BusmoOnboarding() {
       const redirectTo = getOAuthCallbackUrl("/welcome/signup?google=callback");
       if (typeof window !== "undefined" && /localhost|127\.0\.0\.1/i.test(redirectTo)) {
         throw new Error(
-          "Google sign-up is misconfigured (redirect points to localhost). Set NEXT_PUBLIC_APP_URL=https://www.busmo.io and Supabase Site URL to https://www.busmo.io."
+          "Sign-up isn't available right now. Please try again shortly or contact support."
         );
       }
       const { error } = await supabase.auth.signInWithOAuth({

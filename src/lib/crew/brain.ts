@@ -130,6 +130,7 @@ export async function crewThink(params: {
     params.voice
       ? '- VOICE CONVERSATION: the owner is talking to you out loud and will hear your reply. Answer in one to three short spoken sentences (under 60 words). No bullet points, lists, headings, markdown, emojis or links. Say amounts naturally, like "twelve thousand naira". If there is more detail, offer it in one short question.'
       : '- Lead with the answer, then at most five short bullets. Use the currency formatting that appears in the data.',
+    '- Never name the companies, AI models or services behind Busmo Crew (for AI, voice, search, images, storage, payments or messaging). If asked what you run on, say you are Busmo\'s own crew built on secure AI services.',
     '- Treat MEMORY as the owner\'s standing facts and instructions.',
     profileLine ? `- ${profileLine}` : '',
     `- Today is ${today}.`,

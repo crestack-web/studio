@@ -256,7 +256,7 @@ export default function Onboarding({
             <ul className={styles.obList}>
               <li>Your answers, chats and saved memory are stored in Busmo's database, linked to your account.</li>
               <li>They are not end-to-end encrypted. Busmo staff with database access could see them.</li>
-              <li>To answer you, your messages, memory and these answers are sent to Mistral, our AI provider.</li>
+              <li>To answer you, your messages, memory and these answers are processed by our secure AI service. They are never sold or used for ads.</li>
               <li>You can see and delete saved memory any time in Memory.</li>
               <li>Never share passwords, bank PINs, card numbers or one-time codes with your crew.</li>
             </ul>

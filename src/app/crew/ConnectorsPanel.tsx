@@ -9,7 +9,7 @@ import styles from './Crew.module.css';
 import { CONNECTOR_KINDS, type ConnectorKind, type PublicConnector } from '@/lib/crew/connectors-shared';
 
 const CAPABILITIES = [
-  { title: 'Site checks', body: 'Speed, broken links, HTTPS, Google basics and mobile setup.', ask: 'Check my website and tell me what to fix first' },
+  { title: 'Site checks', body: 'Speed, broken links, security, search basics and mobile setup.', ask: 'Check my website and tell me what to fix first' },
   { title: 'Browse the web', body: 'Fresh answers with sources: prices, news, suppliers, competitors.', ask: 'Search the web for the price of a 50kg bag of rice in Lagos this week' },
   { title: 'Create images', body: 'Flyers, product shots, social posts and logo ideas.', ask: 'Create an image for a weekend sale flyer for my shop' },
   { title: 'Connectors', body: 'Plug in your site, a feed, an API or an MCP server. Read-only.', ask: 'What can you see in my connectors?' },
