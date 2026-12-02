@@ -115,7 +115,7 @@ export default function HireWizard({
             <h2 className={styles.obTitle}>What's the job?</h2>
             <label className={styles.idLabel}>
               Job title
-              <input className={styles.renameInput} value={title} maxLength={40} onChange={(e) => setTitle(e.target.value)} placeholder="e.g. Morning sales reporter" />
+              <input className={styles.renameInput} value={title} maxLength={40} onChange={(e) => setTitle(e.target.value)} placeholder="e.g. Morning briefing" />
             </label>
             <label className={styles.idLabel}>
               What should they do?

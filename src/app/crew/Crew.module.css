@@ -1358,3 +1358,47 @@
 .thinkLine { display: inline-flex; align-items: center; gap: 10px; padding: 10px 14px; min-height: 40px; border-radius: 999px; background: var(--crew-surface); border: 1px solid var(--crew-border); max-width: 100%; }
 .thinkText { font-size: 14px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; animation: thinkSwap 0.35s ease both, thinkShimmer 2.2s linear infinite; }
 @media (prefers-reduced-motion: reduce) { .thinkText { animation: none; } }
+
+/* ---------- Clean chat (Town-inspired, Busmo teal) ---------- */
+.chatHeader { position: sticky; top: 0; z-index: 5; display: flex; align-items: center; gap: 10px; padding: 10px 4px 12px; margin-bottom: 4px; background: var(--crew-bg); border-bottom: 1px solid var(--crew-border); }
+.chatHeader img { width: 30px; height: 30px; object-fit: contain; animation: none; }
+.chatHeader strong { font-size: 15px; font-weight: 700; }
+.chatHeader span { font-size: 12px; color: var(--crew-muted); }
+.tChat { display: flex; flex-direction: column; gap: 22px; padding: 16px 2px 8px; max-width: 720px; margin: 0 auto; width: 100%; }
+.tRow { display: flex; align-items: flex-start; gap: 12px; }
+.tAvatar { width: 34px; height: 34px; object-fit: contain; flex-shrink: 0; border-radius: 10px; }
+.tMe { width: 34px; height: 34px; flex-shrink: 0; border-radius: 10px; display: grid; place-items: center; font-weight: 700; font-size: 15px; color: #fff; background: var(--crew-accent); }
+.tBody { flex: 1; min-width: 0; }
+.tHead { display: flex; align-items: baseline; gap: 8px; margin-bottom: 2px; }
+.tHead strong { font-size: 15px; font-weight: 700; color: var(--crew-text); }
+.tHead time { font-size: 12px; color: var(--crew-muted); }
+.tText { font-size: 16px; line-height: 1.55; color: var(--crew-text); white-space: pre-wrap; overflow-wrap: anywhere; }
+.tChat .thinkLine { background: none; border: 0; padding: 6px 0; min-height: 0; }
+.tComposer { flex-direction: column !important; align-items: stretch !important; gap: 8px; padding: 12px 12px 10px !important; border-radius: 20px !important; border: 1px solid var(--crew-border-strong) !important; background: var(--crew-surface) !important; box-shadow: 0 8px 28px var(--crew-shadow); }
+.tComposer input { width: 100%; font-size: 16px !important; padding: 4px 4px !important; background: transparent; border: 0; outline: none; }
+.tBar { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.tHint { font-size: 12px; color: var(--crew-muted); padding-left: 4px; }
+.tActions { display: flex; align-items: center; gap: 8px; }
+.tActions .sendBtn { width: 36px; height: 36px; border-radius: 50%; background: var(--crew-accent); color: #fff; }
+
+/* ---------- Simple home ---------- */
+.hHome { display: flex; flex-direction: column; gap: 22px; padding-top: 12px; animation: pRise 0.4s ease both; }
+.hHead { display: flex; flex-direction: column; gap: 4px; }
+.hDate { margin: 0; font-size: 13px; color: var(--crew-muted); }
+.hTitle { margin: 0; font-size: clamp(26px, 6vw, 34px); font-weight: 700; letter-spacing: -0.025em; color: var(--crew-text); }
+.hSub { margin: 0; font-size: 16px; color: var(--crew-text-2); }
+.hAsk { display: flex; align-items: center; gap: 8px; padding: 8px 8px 8px 16px; border-radius: 20px; background: var(--crew-surface); border: 1px solid var(--crew-border-strong); box-shadow: 0 8px 28px var(--crew-shadow); }
+.hAsk input { flex: 1; min-width: 0; border: 0; outline: none; background: transparent; color: var(--crew-text); font: inherit; font-size: 16px; padding: 8px 0; }
+.hAsk .sendBtn { width: 38px; height: 38px; border-radius: 50%; background: var(--crew-accent); color: #fff; flex-shrink: 0; }
+.hIdeas { display: flex; flex-wrap: wrap; gap: 8px; margin-top: -8px; }
+.hIdea { border: 1px solid var(--crew-border-strong); background: transparent; color: var(--crew-text-2); font: inherit; font-size: 14px; padding: 8px 14px; border-radius: 999px; cursor: pointer; transition: border-color 0.15s ease, color 0.15s ease; }
+.hIdea:hover:not(:disabled) { border-color: var(--crew-accent); color: var(--crew-accent); }
+.hLabel { display: flex; align-items: center; justify-content: space-between; font-size: 12px; font-weight: 600; letter-spacing: 0.05em; text-transform: uppercase; color: var(--crew-muted); margin-bottom: 10px; }
+.hCrew { display: flex; gap: 16px; overflow-x: auto; padding-bottom: 4px; scrollbar-width: none; }
+.hCrew::-webkit-scrollbar { display: none; }
+.hMember { display: flex; flex-direction: column; align-items: center; gap: 6px; min-width: 56px; border: 0; background: none; color: var(--crew-text); font: inherit; font-size: 13px; cursor: pointer; }
+.hMember img { width: 48px; height: 48px; object-fit: contain; transition: transform 0.15s ease; }
+.hMember:hover img { transform: translateY(-2px); }
+.hHire { color: var(--crew-accent); }
+.hPlus { width: 48px; height: 48px; border-radius: 50%; display: grid; place-items: center; font-size: 22px; border: 1.5px dashed var(--crew-accent); }
+.hNext { margin: 0; font-size: 13px; color: var(--crew-muted); }

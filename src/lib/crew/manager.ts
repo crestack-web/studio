@@ -373,8 +373,10 @@ async function runCrewHQ(params: {
 
   const replies: CrewReply[] = [{ agent: 'mo', text: dispatch.ack }];
   if (!dispatch.assignments.length) {
+    // General or personal request: Mo answers fully himself.
+    const full = await crewThink({ businessId, businessName, agentId: 'mo', message, history }).catch(() => null);
     await logActivity(businessId, 'mo', 'chat', message.slice(0, 120), { source: 'hq' });
-    return { replies };
+    return { replies: full ? [{ agent: 'mo', text: full }] : replies };
   }
 
   const brief = await loadCrewBrief(businessId, businessName);

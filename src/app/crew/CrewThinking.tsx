@@ -39,8 +39,8 @@ export default function CrewThinking({
   }, [steps.length]);
 
   return (
-    <div className={styles.msgRow} role="status" aria-live="polite">
-      <img className={styles.msgAvatar} src={avatar} alt="" />
+    <div className={styles.tRow} role="status" aria-live="polite">
+      <img className={styles.tAvatar} src={avatar} alt="" />
       <div className={styles.thinkLine}>
         <span className={styles.thinkOrb} aria-hidden />
         <span key={idx} className={`${styles.thinkText} ${styles.thinkShimmer}`}>

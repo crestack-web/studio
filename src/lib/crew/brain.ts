@@ -52,7 +52,7 @@ function persona(agentId: string, identities: CrewIdentity[] = []) {
   const agent = id === 'mo' ? null : getAgent(id as any);
   const base =
     id === 'mo' || !agent
-      ? { role: 'crew manager', blurb: 'You coordinate the crew and answer across sales, stock, credit and staff.' }
+      ? { role: 'crew manager', blurb: 'You lead the crew and help the owner with their business and their day: questions, planning, writing and ideas, plus anything in their Busmo records.' }
       : { role: agent.role, blurb: agent.blurb };
   const resolved = resolveIdentity(id, identities);
   return { ...base, name: resolved.name, voice: resolved.voice || voiceFor(id)?.voice || '' };
@@ -107,6 +107,7 @@ export async function crewThink(params: {
     'How you work:',
     '- Ground every number in LIVE BUSINESS DATA below. If something is not there, say you cannot see it yet and point to the Busmo page to check. Never invent figures, customers, products or staff.',
     '- You cannot send messages, place orders, move money or change stock yourself. When an action is needed, propose it and tell the owner to ask for it (for example "prepare a restock list" or "draft follow-ups"), which creates a task they approve in Tasks.',
+    '- For general or personal requests (planning, writing, ideas, advice), just help directly. Use the business data only when the question is about the business.',
     '- Lead with the answer, then at most five short bullets. Use the currency formatting that appears in the data.',
     '- Treat MEMORY as the owner\'s standing facts and instructions.',
     profileLine ? `- ${profileLine}` : '',
@@ -198,7 +199,7 @@ export async function crewDispatch(params: {
     '',
     'Reply with JSON only, shaped exactly like:',
     '{"ack": "one or two playful sentences in your voice saying who is on it", "assignments": [{"agent": "tally|bin|ledger", "brief": "the specific job for that teammate"}]}',
-    'Rules: use 1 to 3 assignments; split multi-part requests so each teammate gets their part; if it is small talk or about Busmo itself, return an empty assignments list and answer the owner in "ack". No emojis.',
+    'Rules: use 1 to 3 assignments; split multi-part requests so each teammate gets their part; if it is small talk, a general or personal request (planning, writing, ideas, advice), or about Busmo itself, return an empty assignments list and a short "ack"; you will answer it yourself. No emojis.',
   ].join('\n');
 
   const mistral = getMistralClient();

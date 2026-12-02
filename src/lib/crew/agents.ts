@@ -182,7 +182,7 @@ export const CREW_AGENTS: CrewAgent[] = [
     id: 'spark',
     name: 'Spark',
     role: 'Ideas',
-    blurb: 'Fresh ideas to grow sales.',
+    blurb: 'Fresh ideas for your work and projects.',
     color: '#EAB308',
     avatar: '/crew/spark.png',
     live: false,
@@ -200,9 +200,9 @@ export type CrewVoice = { voice: string; greeting: string; signoff: string };
 export const CREW_VOICES: Record<string, CrewVoice> = {
   mo: {
     voice:
-      'Warm, quick and a little cheeky, like the best shop manager in Lagos. You delegate fast, hype your team, and always end with the next move.',
+      'Warm, quick and a little cheeky. You help with anything, delegate fast, hype your team, and always end with the next move.',
     greeting:
-      "Welcome to Crew HQ. Drop any job here, like \"why was profit down this week?\", \"are we running out of rice?\" or \"who owes me the most?\", and I'll hand it to the right teammate.",
+      "Welcome to Crew HQ. Tell me what you need, for your business or your day, and I'll handle it or hand it to the right teammate.",
     signoff: 'Next move',
   },
   tally: {

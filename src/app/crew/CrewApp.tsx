@@ -18,7 +18,7 @@ import { resolveIdentity, type CrewIdentity } from '@/lib/crew/identity-shared';
 import VoiceControl, { VOICE_ENABLED } from './VoiceControl';
 
 type Tab = 'home' | 'chat' | 'tasks' | 'routines' | 'memory' | 'activity' | 'settings';
-type Msg = { from: string; text: string; fresh?: boolean };
+type Msg = { from: string; text: string; fresh?: boolean; at?: number };
 type Session = { id: string; room: string; title: string; active?: boolean; threadId?: string; kind?: 'chat' | 'routine' };
 type AuthPhase = 'checking' | 'gate' | 'ready';
 
@@ -227,7 +227,7 @@ function AuthGate({
         </div>
         <h1 className={styles.authTitle}>Busmo Crew</h1>
         <p className={styles.authSub}>
-          Your AI teammates for sales, stock and credit. Sign in to connect them to your real books.
+          AI teammates that help with your business and your day. Sign in to meet your crew.
         </p>
         {error && <div className={styles.authError}>{error}</div>}
         <button type="button" className={`${styles.authBtn} ${styles.authBtnPrimary}`} onClick={onBusmo}>
@@ -284,36 +284,8 @@ export default function CrewApp() {
   const [activities, setActivities] = useState<any[]>([]);
   const [upNext, setUpNext] = useState<any[]>([]);
   const [assignDraft, setAssignDraft] = useState('');
-  const todayKey = new Date().toISOString().slice(0, 10);
-  const [movesDone, setMovesDone] = useState<string[]>([]);
-  const [streak, setStreak] = useState(1);
   const assignRef = useRef<HTMLInputElement | null>(null);
 
-  useEffect(() => {
-    try {
-      const saved = JSON.parse(localStorage.getItem('busmo_crew_moves') || '{}');
-      setMovesDone(saved.date === todayKey && Array.isArray(saved.done) ? saved.done : []);
-      const s = JSON.parse(localStorage.getItem('busmo_crew_streak') || '{}');
-      const yesterday = new Date(Date.now() - 86400000).toISOString().slice(0, 10);
-      const count = s.date === todayKey ? s.count || 1 : s.date === yesterday ? (s.count || 0) + 1 : 1;
-      localStorage.setItem('busmo_crew_streak', JSON.stringify({ date: todayKey, count }));
-      setStreak(count);
-    } catch {
-      /* storage unavailable */
-    }
-  }, [todayKey]);
-
-  function markMove(id: string) {
-    setMovesDone((prev) => {
-      const next = prev.includes(id) ? prev : [...prev, id];
-      try {
-        localStorage.setItem('busmo_crew_moves', JSON.stringify({ date: todayKey, done: next }));
-      } catch {
-        /* ignore */
-      }
-      return next;
-    });
-  }
   const [error, setError] = useState<string | null>(null);
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [teammatesOpen, setTeammatesOpen] = useState(true);
@@ -621,7 +593,7 @@ export default function CrewApp() {
     const q = text.trim();
     if (!q || busy) return;
     const sid = sessionId;
-    setChat((c) => ({ ...c, [sid]: [...(c[sid] || []), { from: 'me', text: q }] }));
+    setChat((c) => ({ ...c, [sid]: [...(c[sid] || []), { from: 'me', text: q, at: Date.now() }] }));
     setSessions((prev) =>
       prev.map((s) =>
         s.id === sid
@@ -663,7 +635,7 @@ export default function CrewApp() {
       const replies: Msg[] = (json.replies || [
         { agent: 'mo', text: json.error || 'I could not check the books just now.' },
       ]).map((r: any) => ({ from: r.agent, text: r.text }));
-      setChat((c) => ({ ...c, [sid]: [...(c[sid] || []), ...replies.map((r) => ({ ...r, fresh: true }))] }));
+      setChat((c) => ({ ...c, [sid]: [...(c[sid] || []), ...replies.map((r) => ({ ...r, fresh: true, at: Date.now() }))] }));
       await refreshTasks();
     } finally {
       setBusy(false);
@@ -834,7 +806,7 @@ export default function CrewApp() {
   const liveAgents = CREW_AGENTS.filter((a) => a.live);
   const roomAgent = room === 'mo' ? null : getAgent(room);
   const name = brief?.businessName || 'your business';
-  const chatTitle = room === 'mo' ? 'Crew' : displayName(room);
+  const chatTitle = room === 'mo' ? 'Crew HQ' : displayName(room);
   const chatSub =
     room === 'mo' ? 'Manager · routes Tally, Bin, Ledger' : roomAgent?.role || '';
 
@@ -972,7 +944,7 @@ export default function CrewApp() {
               <>
                 <div className={styles.teammateCard}>
                   <h4>Your AI crew</h4>
-                  <p>They work from your real Busmo books, and nothing is sent, ordered or paid without your OK.</p>
+                  <p>Ask them anything for your work or your day. Nothing is sent, ordered or paid without your OK.</p>
                   <button type="button" className={styles.teammateBtn} onClick={newChat}>
                     Start a chat with Mo
                   </button>
@@ -1089,201 +1061,104 @@ export default function CrewApp() {
           ) : null}
 
           {tab === 'home' && !loading && !brief?.error && (() => {
-            const signals: any[] = brief?.signals || [];
-            const isAlert = (st: string) => ['alert', 'bad', 'critical', 'danger'].includes(st);
-            const isWarn = (st: string) => ['warning', 'warn', 'watch'].includes(st);
-            const todayText: string = brief?.sales?.data?.text?.today || '';
-            const revMatch = /Today:\s*([^,]+?)\s+revenue/i.exec(todayText);
-            const salesMatch = /(\d+)\s+sales/i.exec(todayText);
-            const profitMatch = /,\s*([^,]+?)\s+profit/i.exec(todayText);
             const waiting = tasks.filter((t) => t.status === 'awaiting' || t.status === 'draft');
             const next = upNext
               .filter((r) => r.enabled && r.next_run_at)
               .sort((x, y) => String(x.next_run_at).localeCompare(String(y.next_run_at)))[0];
-            const fill = [
-              { id: 'm-week', agent: 'tally', title: 'See how the week is going', detail: 'Tally compares this week with last week.', prompt: 'How is this week going compared to last week?' },
-              { id: 'm-stock', agent: 'bin', title: 'Make sure nothing runs out', detail: 'Bin checks your shelves for low stock.', prompt: 'What is running low and what should I restock?' },
-              { id: 'm-debt', agent: 'ledger', title: 'Bring some money home', detail: 'Ledger picks who to follow up with today.', prompt: 'Who owes me money and who should I follow up with today?' },
-            ];
-            const moves: Array<{ id: string; agent: string; title: string; detail: string; prompt: string; urgent?: boolean }> = [];
-            for (const sg of signals) {
-              if (moves.length >= 3) break;
-              if (!isAlert(sg.status) && !isWarn(sg.status)) continue;
-              moves.push({ id: `sig-${sg.agent}-${sg.title}`, agent: sg.agent, title: sg.title, detail: sg.detail, prompt: `${sg.title}: ${sg.detail}. What should I do about it?`, urgent: true });
-            }
-            for (const f of fill) if (moves.length < 3 && !moves.some((m) => m.agent === f.agent)) moves.push(f);
-            for (const f of fill) if (moves.length < 3 && !moves.some((m) => m.id === f.id)) moves.push(f);
-            const doneCount = moves.filter((m) => movesDone.includes(m.id)).length;
             const goHQ = (q: string) => {
               openSession(sessions.find((x) => x.id === 's-home') || { id: 's-home', room: 'mo', title: 'Crew HQ' });
               void ask(q, 'mo');
             };
-            const crew = [
-              { id: 'mo', name: 'Mo', role: 'Manager', avatar: avatarFor('mo'), color: '#0f766e' },
-              ...liveAgents.filter((x) => x.id !== 'mo'),
-              ...hires.map((h) => ({ id: hireAgentId(h.id), name: h.name, role: h.job_title, avatar: avatarFor(hireAgentId(h.id)), color: '#7c3aed' })),
-            ];
             const hour = new Date().getHours();
+            const crew = [
+              { id: 'mo' },
+              ...liveAgents.filter((x) => x.id !== 'mo').map((x) => ({ id: x.id })),
+              ...hires.map((h) => ({ id: hireAgentId(h.id) })),
+            ];
+            const ideas = [
+              'Plan my day',
+              'How did my business do this week?',
+              'Who owes me money?',
+              'Write a WhatsApp status for my business',
+            ];
             return (
-              <div className={styles.pulse}>
-                <section className={styles.pHero}>
-                  <div className={styles.pHeroTop}>
-                    <div>
-                      <p className={styles.pEyebrow}>
-                        {hour < 12 ? 'Good morning' : hour < 17 ? 'Good afternoon' : 'Good evening'} · {new Date().toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' })}
-                      </p>
-                      <h1 className={styles.pBusiness}>{name}</h1>
-                    </div>
-                    <span className={styles.pStreak} title="Days in a row you checked in with your crew">
-                      <span className={styles.pFlame} aria-hidden />
-                      {streak}-day streak
-                    </span>
-                  </div>
-                  <div className={styles.pHeroBody}>
-                    <div className={styles.pMetric}>
-                      <span className={styles.pMetricLabel}>Today's sales</span>
-                      <strong className={styles.pMetricValue}>{revMatch ? revMatch[1] : '—'}</strong>
-                      <span className={styles.pMetricSub}>
-                        {revMatch
-                          ? `${salesMatch ? `${salesMatch[1]} sales` : ''}${profitMatch ? ` · ${profitMatch[1]} profit` : ''}`
-                          : 'No sales recorded yet today'}
-                      </span>
-                    </div>
-                  </div>
-                  {next && (
-                    <p className={styles.pHealthLine}>
-                      Next up: {next.name} at {new Date(next.next_run_at).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' })}
-                    </p>
-                  )}
-                  <form
-                    className={styles.pAsk}
-                    onSubmit={(e) => {
-                      e.preventDefault();
-                      const q = assignDraft.trim();
-                      if (!q || busy) return;
-                      setAssignDraft('');
-                      goHQ(q);
-                    }}
-                  >
-                    <input
-                      ref={assignRef}
-                      value={assignDraft}
-                      onChange={(e) => setAssignDraft(e.target.value)}
-                      placeholder="Give your crew a job..."
-                      aria-label="Assign a job to the crew"
-                    />
-                    <button type="submit" disabled={!assignDraft.trim() || busy}>
-                      Assign
+              <div className={styles.hHome}>
+                <header className={styles.hHead}>
+                  <p className={styles.hDate}>
+                    {new Date().toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' })}
+                  </p>
+                  <h1 className={styles.hTitle}>{hour < 12 ? 'Good morning' : hour < 17 ? 'Good afternoon' : 'Good evening'}</h1>
+                  <p className={styles.hSub}>What should your crew take on?</p>
+                </header>
+
+                <form
+                  className={styles.hAsk}
+                  onSubmit={(e) => {
+                    e.preventDefault();
+                    const q = assignDraft.trim();
+                    if (!q || busy) return;
+                    setAssignDraft('');
+                    goHQ(q);
+                  }}
+                >
+                  <input
+                    ref={assignRef}
+                    value={assignDraft}
+                    onChange={(e) => setAssignDraft(e.target.value)}
+                    placeholder="Ask anything, or give your crew a job"
+                    aria-label="Message your crew"
+                  />
+                  <button type="submit" className={styles.sendBtn} disabled={!assignDraft.trim() || busy} aria-label="Send">
+                    <Icon name="arrow" />
+                  </button>
+                </form>
+
+                <div className={styles.hIdeas}>
+                  {ideas.map((q) => (
+                    <button key={q} type="button" className={styles.hIdea} disabled={busy} onClick={() => goHQ(q)}>
+                      {q}
                     </button>
-                  </form>
-                </section>
+                  ))}
+                </div>
 
-                <section className={styles.pStories} aria-label="Your crew">
-                  {crew.map((ag: any) => {
-                    const pending = tasks.filter((t) => t.agent_id === ag.id && (t.status === 'awaiting' || t.status === 'draft')).length;
-                    return (
-                      <button key={ag.id} type="button" className={styles.pStory} style={{ ['--agent' as any]: ag.color || '#0f766e' }} onClick={() => openAgent(ag.id)}>
-                        <span className={styles.pStoryRing}>
-                          <img src={avatarFor(ag.id)} alt="" />
-                          {pending > 0 && <span className={styles.pStoryDot}>{pending}</span>}
-                        </span>
-                        <span className={styles.pStoryName}>{ag.id === 'mo' ? 'Mo' : displayName(ag.id)}</span>
-                        <span className={styles.pStoryRole}>{ag.role}</span>
+                <section>
+                  <div className={styles.hLabel}>Your crew</div>
+                  <div className={styles.hCrew}>
+                    {crew.map((c) => (
+                      <button key={c.id} type="button" className={styles.hMember} onClick={() => openAgent(c.id)}>
+                        <img src={avatarFor(c.id)} alt="" />
+                        <span>{displayName(c.id)}</span>
                       </button>
-                    );
-                  })}
-                </section>
-
-                <section className={styles.pCard}>
-                  <div className={styles.pCardHead}>
-                    <div>
-                      <strong>Today's 3 moves</strong>
-                      <small>{doneCount === moves.length ? 'All done. Your crew is proud of you.' : `${doneCount} of ${moves.length} done`}</small>
-                    </div>
-                    <span className={styles.pProgress}>
-                      <span style={{ width: `${(doneCount / Math.max(1, moves.length)) * 100}%` }} />
-                    </span>
+                    ))}
+                    {hiresAvailable && (
+                      <button type="button" className={`${styles.hMember} ${styles.hHire}`} onClick={() => setShowHire(true)}>
+                        <span className={styles.hPlus} aria-hidden>
+                          +
+                        </span>
+                        <span>Hire</span>
+                      </button>
+                    )}
                   </div>
-                  {moves.map((m) => {
-                    const done = movesDone.includes(m.id);
-                    const ag = m.agent === 'mo' ? null : getAgent(m.agent);
-                    return (
-                      <div key={m.id} className={`${styles.pMove} ${done ? styles.pMoveDone : ''}`}>
-                        <button type="button" className={styles.pCheck} onClick={() => markMove(m.id)} aria-label={done ? 'Done' : 'Mark as done'}>
-                          {done && (
-                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round">
-                              <path d="M5 12l5 5L20 7" />
-                            </svg>
-                          )}
-                        </button>
-                        <div className={styles.pMoveText}>
-                          <strong>{m.title}</strong>
-                          <small>
-                            {ag ? displayName(ag.id) : 'Mo'} · {m.detail}
-                          </small>
-                        </div>
-                        {!done && (
-                          <button
-                            type="button"
-                            className={`${styles.pGo} ${m.urgent ? styles.pGoUrgent : ''}`}
-                            disabled={busy}
-                            onClick={() => {
-                              markMove(m.id);
-                              goHQ(m.prompt);
-                            }}
-                          >
-                            Do it
-                          </button>
-                        )}
-                      </div>
-                    );
-                  })}
                 </section>
 
                 {waiting.length > 0 && (
-                  <section className={styles.pCard}>
-                    <div className={styles.pCardHead}>
-                      <div>
-                        <strong>Waiting for your OK</strong>
-                        <small>Nothing is sent, ordered or paid until you approve.</small>
-                      </div>
+                  <section>
+                    <div className={styles.hLabel}>
+                      Waiting for your OK
                       <button type="button" className={styles.pLink} onClick={() => goTab('tasks')}>
-                        All
+                        See all
                       </button>
                     </div>
-                    {waiting.slice(0, 3).map((tk) => renderTaskCard(tk))}
+                    {waiting.slice(0, 2).map((tk) => renderTaskCard(tk))}
                   </section>
                 )}
 
-                <section className={styles.pCard}>
-                  <div className={styles.pCardHead}>
-                    <div>
-                      <strong>Crew feed</strong>
-                      <small>What your team has been up to</small>
-                    </div>
-                    <button type="button" className={styles.pLink} onClick={() => goTab('activity')}>
-                      See all
-                    </button>
-                  </div>
-                  {activities.length === 0 ? (
-                    <p className={styles.pEmpty}>Quiet so far. Tap "Do it" on a move above to get the crew working.</p>
-                  ) : (
-                    <ol className={styles.pFeed}>
-                      {activities.slice(0, 5).map((ac) => (
-                        <li key={ac.id}>
-                          <img src={avatarFor(ac.agent_id || 'mo')} alt="" />
-                          <div>
-                            <strong>{ac.summary}</strong>
-                            <small>
-                              {ac.agent_id === 'mo' ? 'Mo' : getAgent(ac.agent_id)?.name || 'Crew'}
-                              {ac.created_at ? ` · ${new Date(ac.created_at).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' })}` : ''}
-                            </small>
-                          </div>
-                        </li>
-                      ))}
-                    </ol>
-                  )}
-                </section>
+                {next && (
+                  <p className={styles.hNext}>
+                    Next up: {next.name} at{' '}
+                    {new Date(next.next_run_at).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' })}
+                  </p>
+                )}
               </div>
             );
           })()}
@@ -1398,29 +1273,33 @@ export default function CrewApp() {
           {tab === 'chat' && (
             <>
               <div className={styles.chatHeader}>
-                <img src={avatarFor(room)} alt="" className={styles.animPulse} />
+                <img src={avatarFor(room)} alt="" />
                 <div>
                   <strong>{chatTitle}</strong>
                   <span>{chatSub}</span>
                 </div>
               </div>
 
-              <div className={styles.chatWrap}>
+              <div className={`${styles.chatWrap} ${styles.tChat}`}>
                 {(chat[sessionId] || []).map((m, i) => {
                   const mine = m.from === 'me';
-                  const ag = getAgent(m.from);
                   return (
-                    <div key={i} className={`${styles.msgRow} ${mine ? styles.msgRowMe : ''}`}>
-                      {!mine && (
-                        <img className={styles.msgAvatar} src={avatarFor(m.from)} alt="" />
+                    <div key={i} className={`${styles.tRow} ${!mine && m.fresh ? styles.msgFresh : ''}`}>
+                      {mine ? (
+                        <span className={styles.tMe} aria-hidden>
+                          {(name || 'You').trim().slice(0, 1).toUpperCase()}
+                        </span>
+                      ) : (
+                        <img className={styles.tAvatar} src={avatarFor(m.from)} alt="" />
                       )}
-                      <div className={`${styles.msgBubble} ${mine ? styles.msgBubbleMe : ''} ${!mine && m.fresh ? styles.msgFresh : ''}`}>
-                        {!mine && (
-                          <span className={styles.agentTag}>
-                            {m.from === 'mo' ? 'Mo' : displayName(m.from)}
-                          </span>
-                        )}
-                        {m.text}
+                      <div className={styles.tBody}>
+                        <div className={styles.tHead}>
+                          <strong>{mine ? 'You' : displayName(m.from)}</strong>
+                          {m.at ? (
+                            <time>{new Date(m.at).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })}</time>
+                          ) : null}
+                        </div>
+                        <div className={styles.tText}>{m.text}</div>
                       </div>
                     </div>
                   );
@@ -1477,7 +1356,7 @@ export default function CrewApp() {
               <div className={styles.sectionLabel}>Open</div>
               {tasks.filter((x) => x.status === 'researching' || x.status === 'awaiting' || x.status === 'draft').length === 0 && !busy ? (
                 <p className={styles.empty}>
-                  No open tasks. Ask in chat (e.g. “prepare a restock list”) or use a button above.
+                  No open tasks. Ask your crew in chat, or use a button above.
                 </p>
               ) : (
                 tasks
@@ -1592,42 +1471,35 @@ export default function CrewApp() {
         {tab === 'chat' && (
           <div className={`${styles.composer} ${styles.composerNav}`}>
             <form
-              className={styles.composerInner}
+              className={`${styles.composerInner} ${styles.tComposer}`}
               onSubmit={(e) => {
                 e.preventDefault();
-                if (tab !== 'chat') {
-                  newChat();
-                  setTimeout(() => ask(draft, 'mo'), 0);
-                  return;
-                }
                 ask(draft, room);
               }}
             >
               <input
                 value={draft}
                 onChange={(e) => setDraft(e.target.value)}
-                placeholder={
-                  roomAgent ? `Message ${displayName(room)}…` : 'Ask the crew about sales, stock, credit…'
-                }
+                placeholder={room === 'mo' ? 'Message your crew…' : `Message ${displayName(room)}…`}
                 disabled={busy}
                 aria-label="Message"
               />
-              {VOICE_ENABLED && (
-                <VoiceControl
-                  messages={chat[sessionId] || []}
-                  busy={busy}
-                  onSend={(q) => ask(q, room)}
-                  nameFor={(id) => (id === 'mo' ? 'Mo' : displayName(id))}
-                />
-              )}
-              <button
-                className={styles.sendBtn}
-                type="submit"
-                disabled={busy || !draft.trim()}
-                aria-label="Send"
-              >
-                {busy ? <span className={`${styles.spinner} ${styles.spinnerSm}`} style={{ borderTopColor: '#fff', borderColor: 'rgba(255,255,255,0.3)' }} /> : <Icon name="arrow" />}
-              </button>
+              <div className={styles.tBar}>
+                <span className={styles.tHint}>{room === 'mo' ? 'Crew HQ' : displayName(room)}</span>
+                <div className={styles.tActions}>
+                  {VOICE_ENABLED && (
+                    <VoiceControl
+                      messages={chat[sessionId] || []}
+                      busy={busy}
+                      onSend={(q) => ask(q, room)}
+                      nameFor={(id) => (id === 'mo' ? 'Mo' : displayName(id))}
+                    />
+                  )}
+                  <button className={styles.sendBtn} type="submit" disabled={busy || !draft.trim()} aria-label="Send">
+                    <Icon name="arrow" />
+                  </button>
+                </div>
+              </div>
             </form>
           </div>
         )}
