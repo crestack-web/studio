@@ -1902,3 +1902,9 @@
   /* 16px keeps iPhones from zooming into the message box */
   .composerInner input, .composerInner textarea { font-size: 16px; }
 }
+
+/* Composer sits above the floating bottom nav on phones (nav: 16px offset + 58px bar). */
+.composerNav { padding-bottom: calc(84px + env(safe-area-inset-bottom)); }
+@media (min-width: 861px) {
+  .composerNav { padding-bottom: calc(10px + env(safe-area-inset-bottom)); }
+}
