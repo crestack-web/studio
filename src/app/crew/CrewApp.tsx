@@ -28,7 +28,7 @@ import TalkMode, { VOICE_ENABLED, primeTalkAudio, TalkGlyph } from './TalkMode';
 
 type Tab = 'home' | 'chat' | 'tasks' | 'routines' | 'memory' | 'apps' | 'crew' | 'connectors' | 'docs' | 'activity' | 'settings';
 type Msg = { from: string; text: string; fresh?: boolean; at?: number; files?: string[]; images?: string[] };
-type Attachment = { name: string; text: string; image?: string };
+type Attachment = { name: string; text: string; image?: string; size?: number };
 
 /** Shrink a photo on the device before sending (max 1600px JPEG). */
 async function shrinkPhoto(file: File, max = 1600): Promise<string> {
@@ -349,6 +349,9 @@ export default function CrewApp() {
   const [attachments, setAttachments] = useState<Attachment[]>([]);
   const [attachError, setAttachError] = useState<string | null>(null);
   const fileRef = useRef<HTMLInputElement | null>(null);
+  const photoRef = useRef<HTMLInputElement | null>(null);
+  const cameraRef = useRef<HTMLInputElement | null>(null);
+  const [attachMenu, setAttachMenu] = useState(false);
 
   async function addFiles(list: FileList | null) {
     setAttachError(null);
@@ -361,7 +364,7 @@ export default function CrewApp() {
           continue;
         }
         try {
-          next.push({ name: f.name || 'photo.jpg', text: '', image: await shrinkPhoto(f) });
+          next.push({ name: f.name || `photo-${Date.now()}.jpg`, text: '', image: await shrinkPhoto(f), size: f.size });
         } catch {
           setAttachError(`Couldn't read ${f.name || 'that photo'}. Try a JPG or PNG.`);
         }
@@ -376,10 +379,10 @@ export default function CrewApp() {
         setAttachError(`${f.name} is too big. Keep files under 200 KB.`);
         continue;
       }
-      next.push({ name: f.name, text: await f.text() });
+      next.push({ name: f.name, text: await f.text(), size: f.size });
     }
     setAttachments((prev) => [...prev, ...next].slice(0, 3));
-    if (fileRef.current) fileRef.current.value = '';
+    for (const r of [fileRef, photoRef, cameraRef]) if (r.current) r.current.value = '';
   }
   const assignRef = useRef<HTMLInputElement | null>(null);
 
@@ -1762,16 +1765,36 @@ export default function CrewApp() {
               }}
             >
               {(attachments.length > 0 || attachError) && (
-                <div className={styles.tFiles}>
-                  {attachments.map((f) => (
-                    <span key={f.name} className={styles.tFile}>
-                      {f.image ? <img src={f.image} alt="" className={styles.tFileThumb} /> : null}
-                      {f.name}
-                      <button type="button" aria-label={`Remove ${f.name}`} onClick={() => setAttachments((prev) => prev.filter((x) => x.name !== f.name))}>
-                        ×
-                      </button>
-                    </span>
-                  ))}
+                <div className={styles.attPreview} aria-label="Attachments to send">
+                  {attachments.map((f, idx) =>
+                    f.image ? (
+                      <div key={`${f.name}-${idx}`} className={styles.attImg}>
+                        <img src={f.image} alt={f.name} />
+                        <button type="button" className={styles.attRemove} aria-label={`Remove ${f.name}`} onClick={() => setAttachments((prev) => prev.filter((_, i) => i !== idx))}>
+                          ×
+                        </button>
+                      </div>
+                    ) : (
+                      <div key={`${f.name}-${idx}`} className={styles.attDoc}>
+                        <span className={styles.attDocIcon} aria-hidden>
+                          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round">
+                            <path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z" />
+                            <path d="M14 3v5h5M8.5 13h7M8.5 16.5h5" />
+                          </svg>
+                        </span>
+                        <span className={styles.attDocText}>
+                          <strong>{f.name}</strong>
+                          <span>
+                            {(f.name.split('.').pop() || 'file').toUpperCase()}
+                            {f.size ? ` · ${f.size < 1024 ? `${f.size} B` : `${Math.round(f.size / 1024)} KB`}` : ''}
+                          </span>
+                        </span>
+                        <button type="button" className={styles.attRemove} aria-label={`Remove ${f.name}`} onClick={() => setAttachments((prev) => prev.filter((_, i) => i !== idx))}>
+                          ×
+                        </button>
+                      </div>
+                    )
+                  )}
                   {attachError && <span className={styles.tFileErr}>{attachError}</span>}
                 </div>
               )}
@@ -1787,16 +1810,62 @@ export default function CrewApp() {
                   <input
                     ref={fileRef}
                     type="file"
-                    accept="image/*,.txt,.csv,.md,.json,.tsv,text/plain,text/csv,application/json"
+                    accept=".txt,.csv,.md,.json,.tsv,text/plain,text/csv,application/json"
                     multiple
                     hidden
                     onChange={(e) => void addFiles(e.target.files)}
                   />
-                  <button type="button" className={styles.tIconBtn} onClick={() => fileRef.current?.click()} aria-label="Attach a photo or file" title="Attach a photo or file" disabled={busy}>
-                    <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                      <path d="M21.44 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48" />
-                    </svg>
-                  </button>
+                  <input ref={photoRef} type="file" accept="image/*" multiple hidden onChange={(e) => void addFiles(e.target.files)} />
+                  <input ref={cameraRef} type="file" accept="image/*" capture="environment" hidden onChange={(e) => void addFiles(e.target.files)} />
+                  <div className={styles.attWrap}>
+                    <button
+                      type="button"
+                      className={`${styles.tIconBtn} ${attachMenu ? styles.tIconOn : ''}`}
+                      onClick={() => setAttachMenu((m) => !m)}
+                      aria-label="Add a photo or file"
+                      aria-expanded={attachMenu}
+                      title="Add a photo or file"
+                      disabled={busy || attachments.length >= 3}
+                    >
+                      <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                        <path d="M21.44 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48" />
+                      </svg>
+                    </button>
+                    {attachMenu && (
+                      <>
+                        <div className={styles.attScrim} onClick={() => setAttachMenu(false)} aria-hidden />
+                        <div className={styles.attMenu} role="menu">
+                          {(
+                            [
+                              ['Photo library', 'Choose photos', photoRef, 'M4 5h16v14H4zM4 15l4-4 4 4 3-3 5 5M15.5 9.5h.01'],
+                              ['Take photo', 'Use your camera', cameraRef, 'M4 8h3l2-3h6l2 3h3v11H4zM12 17a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7z'],
+                              ['Files', 'Text or spreadsheet (CSV)', fileRef, 'M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8zM14 3v5h5'],
+                            ] as const
+                          ).map(([label, sub, ref, d]) => (
+                            <button
+                              key={label}
+                              type="button"
+                              role="menuitem"
+                              onClick={() => {
+                                setAttachMenu(false);
+                                ref.current?.click();
+                              }}
+                            >
+                              <span className={styles.attMenuIcon} aria-hidden>
+                                <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round">
+                                  <path d={d} />
+                                </svg>
+                              </span>
+                              <span className={styles.attMenuText}>
+                                <strong>{label}</strong>
+                                <span>{sub}</span>
+                              </span>
+                            </button>
+                          ))}
+                        </div>
+                      </>
+                    )}
+                  </div>
                   <span className={styles.tHint}>{room === 'mo' ? 'Crew HQ' : displayName(room)}</span>
                 </div>
                 <div className={styles.tActions}>
