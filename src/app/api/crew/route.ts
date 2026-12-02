@@ -26,6 +26,7 @@ import { PERSONALITIES, CHARACTERS, CUSTOMIZABLE_AGENTS } from '@/lib/crew/ident
 import { getProfile, saveProfile } from '@/lib/crew/profile';
 import { listSites, getSite, generateSite, publishSite, unpublishSite, deleteSite, pushSiteToGitHub } from '@/lib/crew/sites';
 import { logActivity } from '@/lib/crew/manager';
+import { listTeam, hireAgents, releaseAgent } from '@/lib/crew/team';
 import { listHires, createHire, updateHire, deleteHire, getHire } from '@/lib/crew/hires';
 import { JOB_TEMPLATES, sanitizeSchedule, hireAgentId } from '@/lib/crew/hires-shared';
 
@@ -95,6 +96,10 @@ export async function GET(req: NextRequest) {
   if (view === 'hires') {
     const result = await listHires(business.id);
     return NextResponse.json({ ok: true, ...result, templates: JOB_TEMPLATES });
+  }
+  if (view === 'team') {
+    const result = await listTeam(business.id);
+    return NextResponse.json({ ok: true, ...result });
   }
   if (view === 'sites') {
     const result = await listSites(business.id);
@@ -293,6 +298,17 @@ export async function POST(req: NextRequest) {
         return NextResponse.json({ ok: true });
       } catch (e: any) {
         return NextResponse.json({ error: e?.message || 'Something went wrong' }, { status: 400 });
+      }
+    }
+    if (action === 'team_hire' || action === 'team_release') {
+      try {
+        const result =
+          action === 'team_hire'
+            ? await hireAgents(business.id, user.id, body.agentIds)
+            : await releaseAgent(business.id, String(body.agentId || ''));
+        return NextResponse.json({ ok: true, ...result });
+      } catch (e: any) {
+        return NextResponse.json({ error: e?.message || 'Could not update your crew' }, { status: 400 });
       }
     }
     if (action === 'profile_save') {

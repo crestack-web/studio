@@ -3,7 +3,7 @@
 import type { ReactNode } from 'react';
 import styles from './Crew.module.css';
 
-type NavTab = 'home' | 'chat' | 'tasks' | 'routines' | 'memory' | 'apps' | 'activity' | 'settings';
+type NavTab = 'home' | 'chat' | 'tasks' | 'routines' | 'memory' | 'apps' | 'crew' | 'activity' | 'settings';
 
 const ICONS: Record<string, ReactNode> = {
   home: (

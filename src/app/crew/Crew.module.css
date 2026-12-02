@@ -1575,3 +1575,31 @@
 .memForget { flex-shrink: 0; border: 0; background: none; padding: 4px 6px; border-radius: 8px; font: inherit; font-size: 13px; font-weight: 600; color: var(--crew-muted); cursor: pointer; opacity: 0.7; transition: opacity 0.15s ease, color 0.15s ease, background 0.15s ease; }
 .memRow:hover .memForget, .memForget:focus-visible { opacity: 1; }
 .memForget:hover { color: var(--crew-danger); background: var(--crew-surface-2); }
+
+/* ---------- Crew directory & hiring ---------- */
+.dirSummary { display: flex; flex-direction: column; gap: 2px; font-size: 14px; color: var(--crew-text-2); }
+.dirSummary small { font-size: 12px; color: var(--crew-muted); }
+.dirGrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 12px; }
+.dirCard { display: flex; flex-direction: column; gap: 8px; padding: 14px; border-radius: 18px; border: 1px solid var(--crew-border); background: var(--crew-surface); }
+.dirHired { border-color: color-mix(in srgb, var(--crew-accent) 45%, var(--crew-border)); }
+.dirTop { display: flex; align-items: center; gap: 10px; }
+.dirTop img { width: 44px; height: 44px; object-fit: contain; }
+.dirTop div { display: flex; flex-direction: column; line-height: 1.2; }
+.dirTop strong { font-size: 15px; }
+.dirTop span { font-size: 12px; color: var(--crew-muted); }
+.dirBlurb { margin: 0; font-size: 13px; color: var(--crew-text-2); }
+.dirBest { margin: 0; padding-left: 16px; font-size: 13px; color: var(--crew-text-2); display: flex; flex-direction: column; gap: 2px; }
+.dirFoot { display: flex; align-items: center; justify-content: space-between; margin-top: auto; padding-top: 6px; }
+.dirFee { font-size: 13px; font-weight: 700; color: var(--crew-text); }
+.dirRelease { border: 0; background: none; font: inherit; font-size: 13px; font-weight: 600; color: var(--crew-muted); cursor: pointer; padding: 4px 6px; border-radius: 8px; }
+.dirRelease:hover { color: var(--crew-danger); background: var(--crew-surface-2); }
+.obPicks { display: flex; flex-direction: column; gap: 6px; max-height: 46vh; overflow-y: auto; }
+.obPick { display: flex; align-items: center; gap: 10px; width: 100%; padding: 10px 12px; border-radius: 14px; border: 1.5px solid var(--crew-border); background: var(--crew-surface); color: inherit; font: inherit; text-align: left; cursor: pointer; transition: border-color 0.15s ease, background 0.15s ease; }
+.obPick img { width: 36px; height: 36px; object-fit: contain; flex-shrink: 0; }
+.obPickOn { border-color: var(--crew-accent); background: color-mix(in srgb, var(--crew-accent) 7%, var(--crew-surface)); }
+.obPickText { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.obPickText strong { font-size: 14px; }
+.obPickText em { font-style: normal; font-size: 11px; font-weight: 700; color: var(--crew-accent); margin-left: 6px; }
+.obPickText small { font-size: 12px; color: var(--crew-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.obPickFee { font-size: 13px; font-weight: 700; flex-shrink: 0; }
+.obTotal { display: flex; align-items: center; justify-content: space-between; padding: 10px 12px; border-radius: 12px; background: var(--crew-surface-2); font-size: 14px; }

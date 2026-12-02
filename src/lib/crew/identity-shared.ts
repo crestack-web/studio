@@ -8,7 +8,7 @@
  * sanitised display name of at most 24 characters.
  */
 
-export const CUSTOMIZABLE_AGENTS = ['mo', 'tally', 'bin', 'ledger'] as const;
+export const CUSTOMIZABLE_AGENTS = ['mo', 'tally', 'bin', 'ledger', 'shift', 'pulse', 'nib', 'brief', 'host', 'kobo', 'sage', 'echo', 'scout', 'nest', 'juno', 'pilot', 'spark'] as const;
 export type CustomizableAgent = (typeof CUSTOMIZABLE_AGENTS)[number];
 
 export const DEFAULT_NAMES: Record<string, string> = {
@@ -21,6 +21,14 @@ export const DEFAULT_NAMES: Record<string, string> = {
   nib: 'Nib',
   brief: 'Brief',
   host: 'Host',
+  kobo: 'Kobo',
+  sage: 'Sage',
+  echo: 'Echo',
+  scout: 'Scout',
+  nest: 'Nest',
+  juno: 'Juno',
+  pilot: 'Pilot',
+  spark: 'Spark',
 };
 
 export type PersonalityKey = 'warm' | 'precise' | 'straight' | 'hype' | 'patient';

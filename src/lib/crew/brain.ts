@@ -12,6 +12,7 @@ import { resolveIdentity, type CrewIdentity } from './identity-shared';
 import { getProfile } from './profile';
 import { profileToPrompt } from './profile-shared';
 import { getHire } from './hires';
+import { listTeam } from './team';
 import { isHireId, hireIdFrom } from './hires-shared';
 import { PERSONALITIES, isPersonality } from './identity-shared';
 
@@ -165,6 +166,19 @@ const ROUTABLE: Record<string, string> = {
   tally: 'sales, revenue, cash, profit, expenses, margins, best sellers',
   bin: 'stock levels, low or expired items, suppliers, restock lists, purchase planning',
   ledger: 'credit sales, debts, who owes the business, payment follow-ups',
+  shift: 'staff, rotas, schedules, team checklists, payday reminders',
+  pulse: 'overall business health, risks, weekly check-ups, key numbers',
+  nib: 'explaining ideas, learning, coaching, guides and quizzes',
+  brief: 'documents, quotes, proposals, reports, letters, policies',
+  host: 'customers, bookings, appointments, front-desk replies',
+  kobo: 'personal budgets, personal spending, savings goals, ajo',
+  sage: 'planning the day or week, priorities, reminders',
+  echo: 'social posts, captions, WhatsApp status, promos, content plans',
+  scout: 'growth ideas, pricing, bundles, winning back customers',
+  nest: 'home, family plans, shopping lists, errands',
+  juno: 'drafting replies and message templates, fixing tone',
+  pilot: 'deliveries, logistics, dispatch, pickups, routes',
+  spark: 'apps, websites, code, technical questions',
 };
 
 /** Keyword routing used when no model is available. */
@@ -191,7 +205,10 @@ export async function crewDispatch(params: {
 }): Promise<CrewDispatch | null> {
   if (!process.env.MISTRAL_API_KEY) return null;
   const identities = params.businessId ? await listIdentities(params.businessId).catch(() => [] as CrewIdentity[]) : [];
+  const team = params.businessId ? (await listTeam(params.businessId).catch(() => null))?.agentIds : null;
+  const onDuty = (id: string) => !team || team.includes(id);
   const roster = Object.entries(ROUTABLE)
+    .filter(([id]) => onDuty(id))
     .map(([id, scope]) => `- ${id} (${resolveIdentity(id, identities).name}): ${scope}`)
     .join('\n');
   const system = [
@@ -201,7 +218,7 @@ export async function crewDispatch(params: {
     roster,
     '',
     'Reply with JSON only, shaped exactly like:',
-    '{"ack": "one or two playful sentences in your voice saying who is on it", "assignments": [{"agent": "tally|bin|ledger", "brief": "the specific job for that teammate"}]}',
+    '{"ack": "one or two playful sentences in your voice saying who is on it", "assignments": [{"agent": "<teammate id from the list>", "brief": "the specific job for that teammate"}]}',
     'Rules: use 1 to 3 assignments; split multi-part requests so each teammate gets their part; if it is small talk, a general or personal request (planning, writing, ideas, advice), or about Busmo itself, return an empty assignments list and a short "ack"; you will answer it yourself. No emojis.',
   ].join('\n');
 
@@ -226,7 +243,7 @@ export async function crewDispatch(params: {
       const parsed = JSON.parse(match[0]);
       const assignments: CrewAssignment[] = (Array.isArray(parsed.assignments) ? parsed.assignments : [])
         .map((a: any) => ({ agent: String(a?.agent || '').toLowerCase().trim(), brief: String(a?.brief || '').trim() }))
-        .filter((a: CrewAssignment) => a.agent in ROUTABLE && a.brief)
+        .filter((a: CrewAssignment) => a.agent in ROUTABLE && onDuty(a.agent) && a.brief)
         .slice(0, 3);
       const ack = String(parsed.ack || '').trim();
       if (!ack && !assignments.length) continue;

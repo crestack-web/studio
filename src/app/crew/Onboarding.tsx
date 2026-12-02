@@ -20,6 +20,8 @@ import {
   type CrewProfile,
 } from '@/lib/crew/profile-shared';
 import { PERSONALITIES, PERSONALITY_KEYS, type PersonalityKey } from '@/lib/crew/identity-shared';
+import { CREW_AGENTS, getAgent } from '@/lib/crew/agents';
+import { feeFor, formatFee, totalFee, BILLING_LIVE } from '@/lib/crew/pricing';
 
 type GetToken = () => Promise<string | null | undefined>;
 const STEPS = ['welcome', 'you', 'crew', 'mo', 'privacy', 'done'] as const;
@@ -30,6 +32,7 @@ export default function Onboarding({
   nameFor,
   roleFor,
   onIdentitySaved,
+  onTeamSaved,
   onDone,
   onSkip,
 }: {
@@ -38,6 +41,7 @@ export default function Onboarding({
   nameFor: (id: string) => string;
   roleFor: (id: string) => string;
   onIdentitySaved: (identity: any) => void;
+  onTeamSaved?: (agentIds: string[]) => void;
   onDone: (profile: CrewProfile, firstJob?: string) => void;
   onSkip: () => void;
 }) {
@@ -52,7 +56,9 @@ export default function Onboarding({
   const [error, setError] = useState<string | null>(null);
   const [saved, setSaved] = useState<CrewProfile | null>(null);
 
-  const crew = useMemo(() => recommendCrew(focus), [focus]);
+  const crew = useMemo(() => recommendCrew(focus, useType), [focus, useType]);
+  const [picked, setPicked] = useState<string[] | null>(null);
+  const chosen = picked ?? crew;
   const concepts = useMemo(() => relevantConcepts(focus), [focus]);
   const jobs = useMemo(() => suggestedJobs(focus), [focus]);
 
@@ -75,6 +81,14 @@ export default function Onboarding({
       if ((moName.trim() && moName.trim() !== 'Mo') || moPersonality) {
         const r = await post({ action: 'identity_save', agentId: 'mo', displayName: moName, personality: moPersonality });
         onIdentitySaved(r.identity);
+      }
+      if (chosen.length) {
+        try {
+          const t = await post({ action: 'team_hire', agentIds: chosen });
+          if (Array.isArray(t.agentIds)) onTeamSaved?.(t.agentIds);
+        } catch {
+          /* hiring needs database update 0043; setup still completes */
+        }
       }
       const r = await post({ action: 'profile_save', useType, focusAreas: focus, wantedCharacters: wanted, privacyAck: ack });
       setSaved(r.profile);
@@ -168,43 +182,41 @@ export default function Onboarding({
 
         {id === 'crew' && (
           <div className={styles.obBody}>
-            <h2 className={styles.obTitle}>Meet your crew</h2>
-            <div className={styles.obCrew}>
-              {crew.map((a) => (
-                <div key={a} className={styles.obMember}>
-                  <img src={avatarFor(a)} alt="" />
-                  <strong>{nameFor(a)}</strong>
-                  <small>{roleFor(a)}</small>
-                  <span className={styles.rosterLive}>On duty</span>
-                </div>
-              ))}
+            <h2 className={styles.obTitle}>Suggested crew for you</h2>
+            <p className={styles.obSub}>Based on what you told us. Mo leads them and is included. Tap to add or remove.</p>
+            <div className={styles.obPicks}>
+              {[...crew, ...CREW_AGENTS.map((a) => a.id).filter((x) => !crew.includes(x))].map((aid) => {
+                const ag = getAgent(aid);
+                if (!ag) return null;
+                const on = chosen.includes(aid);
+                return (
+                  <button
+                    key={aid}
+                    type="button"
+                    className={`${styles.obPick} ${on ? styles.obPickOn : ''}`}
+                    onClick={() => setPicked(on ? chosen.filter((x) => x !== aid) : [...chosen, aid])}
+                    aria-pressed={on}
+                  >
+                    <img src={avatarFor(aid)} alt="" />
+                    <span className={styles.obPickText}>
+                      <strong>
+                        {ag.name} · {ag.role}
+                        {crew.includes(aid) && <em>Suggested</em>}
+                      </strong>
+                      <small>Best at: {ag.bestAt.join(', ').toLowerCase()}</small>
+                    </span>
+                    <span className={styles.obPickFee}>{formatFee(feeFor(aid))}</span>
+                  </button>
+                );
+              })}
             </div>
-            {(concepts.length > 0 || true) && (
-              <>
-                <h3 className={styles.obH3}>Joining later. Want them?</h3>
-                <div className={styles.obCrew}>
-                  {(concepts.length ? concepts : Object.keys(CONCEPT_CHARACTERS)).map((c) => {
-                    const cc = CONCEPT_CHARACTERS[c];
-                    const on = wanted.includes(c);
-                    return (
-                      <button
-                        key={c}
-                        type="button"
-                        className={`${styles.obMember} ${styles.obConcept} ${on ? styles.obConceptOn : ''}`}
-                        style={{ ['--agent' as any]: cc.color }}
-                        onClick={() => setWanted(toggle(wanted, c))}
-                        aria-pressed={on}
-                      >
-                        <img src={cc.src} alt="" />
-                        <strong>{cc.name}</strong>
-                        <small>{cc.role}</small>
-                        <span className={styles.soonTag}>{on ? 'Wanted' : 'Soon'}</span>
-                      </button>
-                    );
-                  })}
-                </div>
-              </>
-            )}
+            <div className={styles.obTotal}>
+              <span>
+                {chosen.length} crew member{chosen.length === 1 ? '' : 's'} + Mo
+              </span>
+              <strong>{totalFee(chosen) ? formatFee(totalFee(chosen)) : '\u20a60/mo'}</strong>
+            </div>
+            {!BILLING_LIVE && <p className={styles.obNote}>Prices are shown for planning. You won&apos;t be charged yet.</p>}
           </div>
         )}
 

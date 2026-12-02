@@ -13,12 +13,13 @@ import IdentityEditor from './IdentityEditor';
 import Onboarding from './Onboarding';
 import HireWizard from './HireWizard';
 import AppsPanel from './AppsPanel';
+import CrewDirectory from './CrewDirectory';
 import { isHireId, hireAgentId, type CrewHire } from '@/lib/crew/hires-shared';
 import { CHARACTERS } from '@/lib/crew/identity-shared';
 import { resolveIdentity, type CrewIdentity } from '@/lib/crew/identity-shared';
 import VoiceControl, { VOICE_ENABLED } from './VoiceControl';
 
-type Tab = 'home' | 'chat' | 'tasks' | 'routines' | 'memory' | 'apps' | 'activity' | 'settings';
+type Tab = 'home' | 'chat' | 'tasks' | 'routines' | 'memory' | 'apps' | 'crew' | 'activity' | 'settings';
 type Msg = { from: string; text: string; fresh?: boolean; at?: number; files?: string[] };
 type Session = { id: string; room: string; title: string; active?: boolean; threadId?: string; kind?: 'chat' | 'routine' };
 type AuthPhase = 'checking' | 'gate' | 'ready';
@@ -46,6 +47,13 @@ function Icon({ name }: { name: string }) {
       return (
         <svg {...common}>
           <path d="M8 9l-4 3 4 3M16 9l4 3-4 3M13.5 6l-3 12" />
+        </svg>
+      );
+    case 'users':
+      return (
+        <svg {...common}>
+          <circle cx="9" cy="8" r="3.5" />
+          <path d="M2.5 20a6.5 6.5 0 0 1 13 0M16 4.5a3.5 3.5 0 0 1 0 7M18 14a6 6 0 0 1 3.5 6" />
         </svg>
       );
     case 'clock':
@@ -266,6 +274,7 @@ export default function CrewApp() {
   const [identities, setIdentities] = useState<CrewIdentity[]>([]);
   const [showOnboarding, setShowOnboarding] = useState(false);
   const [taskFilter, setTaskFilter] = useState<'needs' | 'active' | 'done'>('needs');
+  const [team, setTeam] = useState<string[] | null>(null);
   const [hires, setHires] = useState<CrewHire[]>([]);
   const [hiresAvailable, setHiresAvailable] = useState(false);
   const [showHire, setShowHire] = useState(false);
@@ -349,6 +358,18 @@ export default function CrewApp() {
       try { localStorage.setItem('busmo_crew_theme', next); } catch { /* ignore */ }
       return next;
     });
+  }
+
+  async function teamAction(action: 'team_hire' | 'team_release', ids: string[]) {
+    const t = await token();
+    const res = await fetch('/api/crew', {
+      method: 'POST',
+      headers: { Authorization: `Bearer ${t}`, 'Content-Type': 'application/json' },
+      body: JSON.stringify(action === 'team_hire' ? { action, agentIds: ids } : { action, agentId: ids[0] }),
+    });
+    const j = await res.json().catch(() => ({}));
+    if (res.ok && Array.isArray(j.agentIds)) setTeam(j.agentIds);
+    else if (!res.ok) window.alert(j.error || 'Could not update your crew.');
   }
 
   function hireFor(id: string) {
@@ -456,6 +477,14 @@ export default function CrewApp() {
           })
           .catch(() => {
             /* onboarding is optional */
+          });
+        fetch('/api/crew?view=team', { headers: { Authorization: `Bearer ${t}` } })
+          .then((r) => r.json())
+          .then((j) => {
+            if (Array.isArray(j?.agentIds)) setTeam(j.agentIds);
+          })
+          .catch(() => {
+            /* team is optional */
           });
         fetch('/api/crew?view=hires', { headers: { Authorization: `Bearer ${t}` } })
           .then((r) => r.json())
@@ -848,7 +877,7 @@ export default function CrewApp() {
     );
   }
 
-  const liveAgents = CREW_AGENTS.filter((a) => a.live);
+  const liveAgents = CREW_AGENTS.filter((a) => a.live && (!team || team.includes(a.id)));
   const roomAgent = room === 'mo' ? null : getAgent(room);
   const name = brief?.businessName || 'your business';
   const chatTitle = room === 'mo' ? 'Crew HQ' : displayName(room);
@@ -899,6 +928,15 @@ export default function CrewApp() {
           >
             <Icon name="chat" />
             <span>Crew HQ</span>
+          </button>
+          <button
+            type="button"
+            className={`${styles.sbItem} ${tab === 'crew' ? styles.sbItemAct : ''}`}
+            onClick={() => goTab('crew')}
+            aria-current={tab === 'crew' ? 'page' : undefined}
+          >
+            <Icon name="users" />
+            <span>Hire crew</span>
           </button>
           <button
             type="button"
@@ -957,7 +995,7 @@ export default function CrewApp() {
                 </button>
               )}
             </div>
-            {[...CREW_AGENTS.filter((x) => x.live).map((x) => x.id), ...hires.map((h) => hireAgentId(h.id))].map((id) => (
+            {[...liveAgents.map((x) => x.id), ...hires.map((h) => hireAgentId(h.id))].map((id) => (
               <button
                 key={id}
                 type="button"
@@ -975,22 +1013,10 @@ export default function CrewApp() {
                 <span>{displayName('mo')}</span>
               </button>
             )}
-            {CREW_AGENTS.some((x) => !x.live) && (
-              <>
-                <button type="button" className={styles.sbMore} onClick={() => setTeammatesOpen((v) => !v)} aria-expanded={teammatesOpen}>
-                  {teammatesOpen ? 'Hide' : `${CREW_AGENTS.filter((x) => !x.live).length} joining soon`}
-                  <Icon name={teammatesOpen ? 'chevUp' : 'chevDown'} />
-                </button>
-                {teammatesOpen &&
-                  CREW_AGENTS.filter((x) => !x.live).map((x) => (
-                    <div key={x.id} className={`${styles.sbPerson} ${styles.sbSoon}`} title={x.blurb}>
-                      <img src={x.avatar} alt="" />
-                      <span>{x.name}</span>
-                      <small>Soon</small>
-                    </div>
-                  ))}
-              </>
-            )}
+            <button type="button" className={styles.sbMore} onClick={() => goTab('crew')}>
+              Browse all crew
+              <Icon name="arrow" />
+            </button>
           </div>
 
           {sessions.length > 0 && (
@@ -1433,6 +1459,17 @@ export default function CrewApp() {
 
           {tab === 'apps' && <AppsPanel getToken={token} avatar={avatarFor('spark')} />}
 
+          {tab === 'crew' && (
+            <CrewDirectory
+              team={team || liveAgents.map((a) => a.id)}
+              avatarFor={avatarFor}
+              nameFor={displayName}
+              onChat={(id) => openAgent(id)}
+              onHire={(id) => teamAction('team_hire', [id])}
+              onRelease={(id) => teamAction('team_release', [id])}
+            />
+          )}
+
           {tab === 'activity' && (
             <>
               <div className={styles.hero} style={{ paddingTop: 8 }}>
@@ -1484,6 +1521,7 @@ export default function CrewApp() {
             avatarFor={avatarFor}
             nameFor={(id) => displayName(id)}
             roleFor={(id) => (id === 'mo' ? 'Crew lead' : getAgent(id)?.role || '')}
+            onTeamSaved={(ids) => setTeam(ids)}
             onIdentitySaved={(identity) => {
               if (identity) setIdentities((prev) => [...prev.filter((i) => i.agent_id !== identity.agent_id), identity]);
             }}

@@ -88,14 +88,33 @@ export function sanitizeProfile(input: {
   return { use_type: input.useType, focus_areas: focus, wanted_characters: wanted };
 }
 
-/** Live crew members worth meeting first, based on chosen areas. Mo always leads. */
-export function recommendCrew(focus: FocusKey[]): string[] {
-  const picks = new Set<string>(['mo']);
-  for (const f of focus) {
-    const a = FOCUS_AREAS[f]?.agent;
-    if (a && (LIVE_AGENTS as readonly string[]).includes(a)) picks.add(a);
-  }
-  return Array.from(picks);
+const FOCUS_TO_CREW: Record<FocusKey, string[]> = {
+  sales_cash: ['tally', 'pulse'],
+  stock: ['bin', 'pilot'],
+  debts: ['ledger', 'juno'],
+  customers: ['host', 'scout', 'juno'],
+  content: ['echo'],
+  plan_day: ['sage'],
+  spending: ['kobo'],
+  savings: ['kobo'],
+  home: ['nest'],
+};
+
+/**
+ * Crew members to suggest hiring, best first, based on how the owner uses Crew
+ * and what they want help with. Mo (the lead) is always included and not listed.
+ */
+export function recommendCrew(focus: FocusKey[], useType: UseType | null = null, max = 6): string[] {
+  const picks: string[] = [];
+  const add = (id: string) => {
+    if (!picks.includes(id)) picks.push(id);
+  };
+  for (const f of focus) (FOCUS_TO_CREW[f] || []).slice(0, 1).forEach(add);
+  for (const f of focus) (FOCUS_TO_CREW[f] || []).slice(1).forEach(add);
+  if (useType === 'business') ['pulse', 'brief'].forEach(add);
+  if (useType === 'side_hustle') ['echo', 'kobo'].forEach(add);
+  if (useType === 'personal') ['sage', 'kobo'].forEach(add);
+  return picks.slice(0, max);
 }
 
 /** Concept characters relevant to chosen areas (for the "coming soon" row). */
