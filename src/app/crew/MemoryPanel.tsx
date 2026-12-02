@@ -107,8 +107,10 @@ export default function MemoryPanel({ getToken }: { getToken: GetToken }) {
 
       <div className={styles.sectionLabel}>What the crew knows</div>
       {loading ? (
-        <div className={styles.loadingCenter} style={{ padding: 16 }}>
-          <span className={styles.spinner} />
+        <div aria-busy="true">
+          <div className={`${styles.skeleton} ${styles.skelRow}`} />
+          <div className={`${styles.skeleton} ${styles.skelRow}`} style={{ width: '90%' }} />
+          <div className={`${styles.skeleton} ${styles.skelRow}`} style={{ width: '75%' }} />
         </div>
       ) : memories.length === 0 ? (
         <p className={styles.empty}>Nothing saved yet.</p>

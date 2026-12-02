@@ -8,6 +8,7 @@ import styles from './Crew.module.css';
 import RoutinesPanel from './RoutinesPanel';
 import MemoryPanel from './MemoryPanel';
 import BottomNav from './BottomNav';
+import CrewThinking from './CrewThinking';
 import IdentityEditor from './IdentityEditor';
 import Onboarding from './Onboarding';
 import HireWizard from './HireWizard';
@@ -17,7 +18,7 @@ import { resolveIdentity, type CrewIdentity } from '@/lib/crew/identity-shared';
 import VoiceControl, { VOICE_ENABLED } from './VoiceControl';
 
 type Tab = 'home' | 'chat' | 'tasks' | 'routines' | 'memory' | 'activity' | 'settings';
-type Msg = { from: string; text: string };
+type Msg = { from: string; text: string; fresh?: boolean };
 type Session = { id: string; room: string; title: string; active?: boolean; threadId?: string; kind?: 'chat' | 'routine' };
 type AuthPhase = 'checking' | 'gate' | 'ready';
 
@@ -197,15 +198,6 @@ function sessionTitle(room: string, firstUserMsg?: string) {
   return getAgent(room)?.name || 'Chat';
 }
 
-function TypingDots() {
-  return (
-    <span className={styles.typing} aria-label="Thinking">
-      <span />
-      <span />
-      <span />
-    </span>
-  );
-}
 
 function AuthGate({
   onBusmo,
@@ -671,7 +663,7 @@ export default function CrewApp() {
       const replies: Msg[] = (json.replies || [
         { agent: 'mo', text: json.error || 'I could not check the books just now.' },
       ]).map((r: any) => ({ from: r.agent, text: r.text }));
-      setChat((c) => ({ ...c, [sid]: [...(c[sid] || []), ...replies] }));
+      setChat((c) => ({ ...c, [sid]: [...(c[sid] || []), ...replies.map((r) => ({ ...r, fresh: true }))] }));
       await refreshTasks();
     } finally {
       setBusy(false);
@@ -820,8 +812,7 @@ export default function CrewApp() {
               />
             ))}
           </div>
-          <span className={styles.spinner} />
-          <span>Waking the crew…</span>
+          <span className={styles.thinkShimmer} style={{ fontWeight: 600 }}>Waking the crew...</span>
         </div>
       </div>
     );
@@ -1079,25 +1070,19 @@ export default function CrewApp() {
           {error && <div className={styles.error}>{error}</div>}
 
           {loading ? (
-            <div className={styles.loadingCenter}>
-              <div className={styles.authAvatars}>
-                {liveAgents.map((a, i) => (
-                  <img
-                    key={a.id}
-                    src={a.avatar}
-                    alt=""
-                    className={styles.animFloat}
-                    style={{ animationDelay: `${i * 0.12}s`, width: 44, height: 44 }}
-                  />
+            <div className={styles.skelHome} aria-busy="true" aria-label="Loading your crew">
+              <div className={`${styles.skeleton} ${styles.skelHero}`} />
+              <div className={styles.skelStories}>
+                {[0, 1, 2, 3, 4].map((i) => (
+                  <div key={i} className={styles.skelStory}>
+                    <div className={`${styles.skeleton} ${styles.skelCircle}`} />
+                    <div className={`${styles.skeleton} ${styles.skelLine}`} style={{ width: 44 }} />
+                  </div>
                 ))}
               </div>
-              <span className={styles.spinner} />
-              <span>Loading your books…</span>
-              <div style={{ width: '100%', maxWidth: 360, marginTop: 8 }}>
-                <div className={`${styles.skeleton} ${styles.skelCard}`} />
-                <div className={`${styles.skeleton} ${styles.skelLine}`} style={{ width: '80%' }} />
-                <div className={`${styles.skeleton} ${styles.skelLine}`} style={{ width: '60%' }} />
-              </div>
+              <div className={`${styles.skeleton} ${styles.skelBlock}`} />
+              <div className={`${styles.skeleton} ${styles.skelBlock}`} style={{ height: 120 }} />
+              <p className={styles.skelCaption}>Your crew is opening the books...</p>
             </div>
           ) : brief?.error ? (
             <div className={styles.error}>{brief.error}</div>
@@ -1429,7 +1414,7 @@ export default function CrewApp() {
                       {!mine && (
                         <img className={styles.msgAvatar} src={avatarFor(m.from)} alt="" />
                       )}
-                      <div className={`${styles.msgBubble} ${mine ? styles.msgBubbleMe : ''}`}>
+                      <div className={`${styles.msgBubble} ${mine ? styles.msgBubbleMe : ''} ${!mine && m.fresh ? styles.msgFresh : ''}`}>
                         {!mine && (
                           <span className={styles.agentTag}>
                             {m.from === 'mo' ? 'Mo' : displayName(m.from)}
@@ -1441,16 +1426,12 @@ export default function CrewApp() {
                   );
                 })}
                 {busy && (
-                  <div className={styles.msgRow}>
-                    <img
-                      className={`${styles.msgAvatar} ${styles.animBob}`}
-                      src={avatarFor(room)}
-                      alt=""
-                    />
-                    <div className={styles.msgBubble}>
-                      <TypingDots />
-                    </div>
-                  </div>
+                  <CrewThinking
+                    room={room}
+                    question={[...(chat[sessionId] || [])].reverse().find((x) => x.from === 'me')?.text || ''}
+                    name={displayName(room === 'crew' ? 'mo' : room)}
+                    avatar={avatarFor(room)}
+                  />
                 )}
               </div>
             </>
@@ -1486,9 +1467,10 @@ export default function CrewApp() {
                 </button>
               </div>
               {busy && (
-                <div className={styles.loadingCenter} style={{ padding: 16 }}>
-                  <span className={styles.spinner} />
-                  <span>Researching your books…</span>
+                <div aria-busy="true" style={{ padding: '8px 0' }}>
+                  <div className={`${styles.skeleton} ${styles.skelRow}`} />
+                  <div className={`${styles.skeleton} ${styles.skelRow}`} style={{ width: '85%' }} />
+                  <p className={styles.skelCaption}>Your crew is researching your books...</p>
                 </div>
               )}
 
