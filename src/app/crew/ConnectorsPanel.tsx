@@ -4,10 +4,20 @@
  * Tools & connectors: what the crew can do beyond chat (site checks, web search,
  * images) and the owner's connectors (website, feed, read-only API, MCP server).
  */
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import styles from './Crew.module.css';
 import { CONNECTOR_KINDS, type ConnectorKind, type PublicConnector } from '@/lib/crew/connectors-shared';
 import BrandKit from './BrandKit';
+import ConnectorIcon from './ConnectorIcon';
+import {
+  CONNECTOR_CATALOG,
+  CONNECTOR_CATEGORIES,
+  basicToken,
+  catalogFor,
+  unfilledParts,
+  type CatalogEntry,
+  type ConnectorCategory,
+} from '@/lib/crew/connector-catalog';
 
 const CAPABILITIES = [
   { title: 'Site checks', body: 'Speed, broken links, security, search basics and mobile setup.', ask: 'Check my website and tell me what to fix first' },
@@ -29,6 +39,32 @@ export default function ConnectorsPanel({ getToken, onTry }: { getToken: () => P
     token: '',
     headerName: '',
   });
+  const [preset, setPreset] = useState<CatalogEntry | null>(null);
+  const [query, setQuery] = useState('');
+  const [cat, setCat] = useState<ConnectorCategory | 'all' | 'africa'>('all');
+  const [soonNote, setSoonNote] = useState<string | null>(null);
+  const formRef = useRef<HTMLFormElement>(null);
+
+  const shown = useMemo(() => {
+    const q = query.trim().toLowerCase();
+    return CONNECTOR_CATALOG.filter(
+      (e) =>
+        (cat === 'all' || (cat === 'africa' ? e.african : e.category === cat)) &&
+        (!q || `${e.name} ${e.blurb} ${e.category}`.toLowerCase().includes(q))
+    ).sort((a, b) => (a.status === b.status ? 0 : a.status === 'ready' ? -1 : 1));
+  }, [query, cat]);
+
+  function pick(e: CatalogEntry) {
+    if (e.status !== 'ready' || !e.kind) {
+      setSoonNote(`${e.name} is coming soon. It needs ${/sign-in/.test(e.blurb) ? e.blurb.replace('Needs ', '').toLowerCase() : 'a direct sign-in or write access'} first.`);
+      return;
+    }
+    setSoonNote(null);
+    setError(null);
+    setPreset(e);
+    setForm({ kind: e.kind, name: ['website', 'rss', 'api', 'mcp'].includes(e.id) ? '' : e.name, url: e.url || '', token: '', headerName: e.headerName || '' });
+    window.setTimeout(() => formRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 30);
+  }
 
   async function call(init?: { action: string; [k: string]: unknown }) {
     const t = await getToken();
@@ -55,10 +91,17 @@ export default function ConnectorsPanel({ getToken, onTry }: { getToken: () => P
   async function add(e: React.FormEvent) {
     e.preventDefault();
     setError(null);
+    const missing = unfilledParts(form.url);
+    if (missing.length) {
+      setError(`Replace ${missing.join(', ')} in the address first.`);
+      return;
+    }
     setBusy('add');
     try {
-      await call({ action: 'connector_add', ...form });
+      const token = preset?.keyFormat === 'basic' ? basicToken(form.token, (x) => btoa(x)) : form.token;
+      await call({ action: 'connector_add', ...form, token });
       setForm((f) => ({ ...f, name: '', url: '', token: '', headerName: '' }));
+      setPreset(null);
     } catch (err: any) {
       setError(err.message);
     } finally {
@@ -103,6 +146,35 @@ export default function ConnectorsPanel({ getToken, onTry }: { getToken: () => P
       <BrandKit getToken={getToken} />
 
       <section className={styles.connSection}>
+        <h2 className={styles.connH}>Connect your tools</h2>
+        <p className={styles.connMuted}>Pick a service to set it up. Your crew can only read from connectors for now.</p>
+        <div className={styles.ciSearchRow}>
+          <input className={styles.ciSearch} value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search Paystack, Shopify, YouTube…" aria-label="Search connectors" />
+        </div>
+        <div className={styles.ciChips} role="tablist" aria-label="Connector categories">
+          {[{ id: 'all', label: 'All' }, { id: 'africa', label: 'Built for Africa' }, ...CONNECTOR_CATEGORIES].map((c) => (
+            <button key={c.id} type="button" role="tab" aria-selected={cat === c.id} className={cat === c.id ? styles.ciChipOn : ''} onClick={() => setCat(c.id as typeof cat)}>
+              {c.label}
+            </button>
+          ))}
+        </div>
+        {soonNote && <p className={styles.ciSoonNote}>{soonNote}</p>}
+        <div className={styles.ciGrid}>
+          {shown.map((e) => (
+            <button key={e.id} type="button" className={`${styles.ciCard} ${e.status === 'soon' ? styles.ciCardSoon : ''} ${preset?.id === e.id ? styles.ciCardOn : ''}`} onClick={() => pick(e)}>
+              <ConnectorIcon entry={e} />
+              <span className={styles.ciText}>
+                <strong>{e.name}</strong>
+                <span>{e.blurb}</span>
+              </span>
+              {e.status === 'soon' && <span className={styles.ciSoon}>Soon</span>}
+            </button>
+          ))}
+          {shown.length === 0 && <p className={styles.connMuted}>Nothing matches. Try “Any JSON API” or “Any MCP server”.</p>}
+        </div>
+      </section>
+
+      <section className={styles.connSection}>
         <h2 className={styles.connH}>Your connectors</h2>
         {!available && <p className={styles.connWarn}>Connectors need database update 0044 before they can be saved.</p>}
         {loading ? (
@@ -113,9 +185,11 @@ export default function ConnectorsPanel({ getToken, onTry }: { getToken: () => P
           <ul className={styles.connList}>
             {list.map((c) => (
               <li key={c.id} className={styles.connRow}>
-                <span className={`${styles.connDot} ${c.status === 'ok' ? styles.connDotOk : styles.connDotBad}`} aria-hidden />
+                <ConnectorIcon entry={catalogFor(c)} size={32} />
                 <div className={styles.connInfo}>
-                  <strong>{c.name}</strong>
+                  <strong>
+                    <span className={`${styles.connDot} ${c.status === 'ok' ? styles.connDotOk : styles.connDotBad}`} aria-hidden /> {c.name}
+                  </strong>
                   <span>
                     {CONNECTOR_KINDS.find((k) => k.kind === c.kind)?.label} · {c.url.replace(/^https?:\/\//, '').slice(0, 48)}
                     {c.hasSecret ? ' · key saved' : ''}
@@ -134,8 +208,21 @@ export default function ConnectorsPanel({ getToken, onTry }: { getToken: () => P
         )}
       </section>
 
-      <form className={styles.connForm} onSubmit={add}>
-        <h2 className={styles.connH}>Add a connector</h2>
+      <form ref={formRef} className={styles.connForm} onSubmit={add}>
+        {preset ? (
+          <div className={styles.ciPresetHead}>
+            <ConnectorIcon entry={preset} size={40} />
+            <div>
+              <h2 className={styles.connH}>Connect {preset.name}</h2>
+              {preset.help && <p className={styles.connMuted}>{preset.help}</p>}
+            </div>
+            <button type="button" className={`${styles.btnSm} ${styles.btnGhost}`} onClick={() => setPreset(null)}>
+              Custom
+            </button>
+          </div>
+        ) : (
+          <h2 className={styles.connH}>Add a connector</h2>
+        )}
         <div className={styles.seg} role="tablist" aria-label="Connector type">
           {CONNECTOR_KINDS.map((k) => (
             <button
@@ -144,7 +231,10 @@ export default function ConnectorsPanel({ getToken, onTry }: { getToken: () => P
               role="tab"
               aria-selected={form.kind === k.kind}
               className={`${styles.segBtn} ${form.kind === k.kind ? styles.segOn : ''}`}
-              onClick={() => setForm((f) => ({ ...f, kind: k.kind }))}
+              onClick={() => {
+                setPreset(null);
+                setForm((f) => ({ ...f, kind: k.kind }));
+              }}
             >
               {k.label}
             </button>
@@ -169,7 +259,7 @@ export default function ConnectorsPanel({ getToken, onTry }: { getToken: () => P
         {showToken && (
           <>
             <label className={styles.connField}>
-              <span>{form.kind === 'mcp' ? 'Access token (optional)' : 'API key (optional)'}</span>
+              <span>{preset?.keyLabel || (form.kind === 'mcp' ? 'Access token (optional)' : 'API key (optional)')}</span>
               <input type="password" value={form.token} onChange={(e) => setForm((f) => ({ ...f, token: e.target.value }))} autoComplete="off" />
             </label>
             {form.kind === 'api' && (
