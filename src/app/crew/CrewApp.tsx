@@ -117,7 +117,7 @@ function Icon({ name }: { name: string }) {
     case 'menu':
       return (
         <svg {...common}>
-          <path d="M4 6h16M4 12h16M4 18h16" />
+          <path d="M4 8h16M4 16h10" />
         </svg>
       );
     case 'plus':
@@ -1053,15 +1053,29 @@ export default function CrewApp() {
 
       <div className={styles.stage}>
         <div className={styles.mobileBar}>
-          <button
-            type="button"
-            className={styles.menuBtn}
-            onClick={() => setSidebarOpen(true)}
-            aria-label="Open menu"
-          >
+          <button type="button" className={styles.menuBtn} onClick={() => setSidebarOpen(true)} aria-label="Open menu">
             <Icon name="menu" />
           </button>
-          <strong style={{ flex: 1, fontSize: 15 }}>{tab === 'chat' ? chatTitle : 'Busmo Crew'}</strong>
+          <div className={styles.hdrTitle}>
+            <img src={avatarFor(tab === 'chat' ? room : 'mo')} alt="" />
+            <div>
+              <strong>{tab === 'chat' ? chatTitle : 'Busmo Crew'}</strong>
+              {tab === 'chat' && chatSub ? <span>{chatSub}</span> : null}
+            </div>
+          </div>
+          {awaitingCount > 0 && (
+            <button
+              type="button"
+              className={styles.menuBtn}
+              onClick={() => goTab('tasks')}
+              aria-label={`Approvals, ${awaitingCount} waiting`}
+              title="Approvals"
+              style={{ position: 'relative' }}
+            >
+              <Icon name="bell" />
+              <span className={styles.headBadge}>{awaitingCount > 9 ? '9+' : awaitingCount}</span>
+            </button>
+          )}
           <button type="button" className={styles.menuBtn} onClick={newChat} aria-label="New chat" title="New chat">
             <Icon name="compose" />
           </button>

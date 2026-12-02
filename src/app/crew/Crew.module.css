@@ -1436,3 +1436,21 @@
 .vBarsRec span { background: #e11d48; }
 .vBarsSay span { background: var(--crew-accent); }
 @media (prefers-reduced-motion: reduce) { .vBars span, .vPanel { animation: none; } }
+
+/* ---------- Clean dashboard header (mobile) ---------- */
+.mobileBar { min-height: 56px; gap: 6px; padding: 8px 10px; background: color-mix(in srgb, var(--crew-bg) 88%, transparent); backdrop-filter: saturate(160%) blur(16px); -webkit-backdrop-filter: saturate(160%) blur(16px); border-bottom: 1px solid color-mix(in srgb, var(--crew-border) 70%, transparent); }
+.menuBtn { width: 40px; height: 40px; border: 0; border-radius: 12px; background: transparent; color: var(--crew-text); transition: background 0.15s ease, transform 0.1s ease; }
+.menuBtn:hover { background: var(--crew-surface-2); }
+.menuBtn:active { transform: scale(0.94); }
+.menuBtn svg { width: 22px; height: 22px; }
+.hdrTitle { flex: 1; min-width: 0; display: flex; align-items: center; gap: 10px; padding-left: 2px; }
+.hdrTitle img { width: 28px; height: 28px; object-fit: contain; flex-shrink: 0; }
+.hdrTitle div { display: flex; flex-direction: column; min-width: 0; line-height: 1.2; }
+.hdrTitle strong { font-size: 16px; font-weight: 700; letter-spacing: -0.01em; color: var(--crew-text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.hdrTitle span { font-size: 12px; color: var(--crew-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.shell[data-theme='dark'] .menuBtn { background: transparent; color: var(--crew-text); }
+.shell[data-theme='dark'] .menuBtn:hover { background: var(--crew-surface-2); }
+@media (max-width: 860px) {
+  /* The top bar already shows who you're chatting with. */
+  .chatHeader { display: none; }
+}
