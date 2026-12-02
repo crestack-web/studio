@@ -47,7 +47,8 @@ export async function POST(req: NextRequest) {
     const text = String(body.text || '').trim().slice(0, 700);
     if (!text) return NextResponse.json({ error: 'No text' }, { status: 400 });
     const agentId = String(body.agentId || 'mo').slice(0, 64);
-    const audio = await synthesizeSpeech(text, agentId);
+    const choice = String(body.voice || 'crew').replace(/[^a-z]/gi, '').slice(0, 24);
+    const audio = await synthesizeSpeech(text, agentId, choice);
     if (!audio) return new NextResponse(null, { status: 204 });
     return new NextResponse(audio.body, { headers: { 'Content-Type': audio.type, 'Cache-Control': 'no-store' } });
   }

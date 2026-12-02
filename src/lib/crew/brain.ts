@@ -70,6 +70,8 @@ export async function crewThink(params: {
   history?: ChatTurn[];
   brief?: CrewBrief;
   purpose?: 'chat' | 'routine';
+  /** Talk mode: the reply is read aloud. */
+  voice?: boolean;
 }): Promise<string | null> {
   if (!process.env.MISTRAL_API_KEY) return null;
 
@@ -112,7 +114,9 @@ export async function crewThink(params: {
     '- Ground every number in LIVE BUSINESS DATA below. If something is not there, say you cannot see it yet and point to the Busmo page to check. Never invent figures, customers, products or staff.',
     '- You cannot send messages, place orders, move money or change stock yourself. When an action is needed, propose it and tell the owner to ask for it (for example "prepare a restock list" or "draft follow-ups"), which creates a task they approve in Tasks.',
     '- For general or personal requests (planning, writing, ideas, advice), just help directly. Use the business data only when the question is about the business.',
-    '- Lead with the answer, then at most five short bullets. Use the currency formatting that appears in the data.',
+    params.voice
+      ? '- VOICE CONVERSATION: the owner is talking to you out loud and will hear your reply. Answer in one to three short spoken sentences (under 60 words). No bullet points, lists, headings, markdown, emojis or links. Say amounts naturally, like "twelve thousand naira". If there is more detail, offer it in one short question.'
+      : '- Lead with the answer, then at most five short bullets. Use the currency formatting that appears in the data.',
     '- Treat MEMORY as the owner\'s standing facts and instructions.',
     profileLine ? `- ${profileLine}` : '',
     `- Today is ${today}.`,
@@ -136,13 +140,16 @@ export async function crewThink(params: {
   ];
 
   const mistral = getMistralClient();
-  for (const model of [DEFAULT_MODEL, ...FALLBACK_MODELS]) {
+  const models = params.voice
+    ? Array.from(new Set([process.env.CREW_VOICE_MODEL || 'mistral-small-latest', DEFAULT_MODEL, ...FALLBACK_MODELS]))
+    : [DEFAULT_MODEL, ...FALLBACK_MODELS];
+  for (const model of models) {
     try {
       const result = await mistral.chat.complete({
         model,
         messages: messages as any,
         temperature: 0.3,
-        maxTokens: 800,
+        maxTokens: params.voice ? 220 : 800,
       });
       const content: any = (result as any)?.choices?.[0]?.message?.content;
       const text =

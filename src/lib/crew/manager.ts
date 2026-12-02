@@ -26,6 +26,8 @@ export type ManagerChatInput = {
   /** Client session key; when set, the conversation is persisted as a thread. */
   threadKey?: string;
   title?: string;
+  /** Talk mode: short spoken replies, no extra routing call. */
+  voice?: boolean;
 };
 
 function textFromTool(brief: CrewBrief, agent: string): string {
@@ -312,7 +314,7 @@ export async function handleChat(
       result = { replies: [{ agent: agentId, text: `I couldn't save that: ${e?.message || 'error'}.` }] };
     }
   } else if (room.startsWith('hire:')) {
-    const ai = await crewThink({ businessId, businessName, agentId, message, history }).catch(() => null);
+    const ai = await crewThink({ businessId, businessName, agentId, message, history, voice: input.voice }).catch(() => null);
     result = {
       replies: [
         {
@@ -325,12 +327,12 @@ export async function handleChat(
   } else if (detectTaskFromMessage(room, message)) {
     result = await handleChatCore(input);
   } else if (agentId === 'mo') {
-    result = await runCrewHQ({ businessId, businessName, userId, message, history }).catch(async (e) => {
+    result = await runCrewHQ({ businessId, businessName, userId, message, history, voice: input.voice }).catch(async (e) => {
       console.warn('[crew] HQ failed', e?.message);
       return handleChatCore(input);
     });
   } else {
-    const ai = await crewThink({ businessId, businessName, agentId, message, history }).catch(() => null);
+    const ai = await crewThink({ businessId, businessName, agentId, message, history, voice: input.voice }).catch(() => null);
     if (ai) {
       result = { replies: [{ agent: agentId, text: ai }] };
       await logActivity(businessId, agentId, 'chat', message.slice(0, 120), { room, source: 'ai' });
@@ -359,14 +361,17 @@ async function runCrewHQ(params: {
   userId: string;
   message: string;
   history: ChatTurn[];
+  voice?: boolean;
 }): Promise<{ replies: CrewReply[]; task?: any }> {
-  const { businessId, businessName, userId, message, history } = params;
-  const dispatch =
-    (await crewDispatch({ businessId, businessName, message, history }).catch(() => null)) ||
-    (process.env.MISTRAL_API_KEY ? null : keywordDispatch(message));
+  const { businessId, businessName, userId, message, history, voice } = params;
+  // In Talk, skip the extra routing call unless the request clearly names a job.
+  const dispatch = voice
+    ? keywordDispatch(message)
+    : (await crewDispatch({ businessId, businessName, message, history }).catch(() => null)) ||
+      (process.env.MISTRAL_API_KEY ? null : keywordDispatch(message));
 
   if (!dispatch) {
-    const ai = await crewThink({ businessId, businessName, agentId: 'mo', message, history }).catch(() => null);
+    const ai = await crewThink({ businessId, businessName, agentId: 'mo', message, history, voice }).catch(() => null);
     if (!ai) throw new Error('No model reply');
     return { replies: [{ agent: 'mo', text: ai }] };
   }
@@ -374,7 +379,7 @@ async function runCrewHQ(params: {
   const replies: CrewReply[] = [{ agent: 'mo', text: dispatch.ack }];
   if (!dispatch.assignments.length) {
     // General or personal request: Mo answers fully himself.
-    const full = await crewThink({ businessId, businessName, agentId: 'mo', message, history }).catch(() => null);
+    const full = await crewThink({ businessId, businessName, agentId: 'mo', message, history, voice }).catch(() => null);
     await logActivity(businessId, 'mo', 'chat', message.slice(0, 120), { source: 'hq' });
     return { replies: full ? [{ agent: 'mo', text: full }] : replies };
   }
@@ -389,6 +394,7 @@ async function runCrewHQ(params: {
         message: `Mo assigned you this job: ${a.brief}\n\nThe owner's original request: "${message}"\n\nDo your part and report back to the owner directly.`,
         history,
         brief,
+        voice,
       }).catch(() => null);
       const text = ai || textFromTool(brief, a.agent);
       return { assignment: a, text };

@@ -149,3 +149,31 @@ export function formatClock(totalSeconds: number): string {
   const s = Math.max(0, Math.floor(totalSeconds));
   return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
 }
+
+/** Voices offered in Talk. Mistral Voxtral 3 presets, with ElevenLabs equivalents. */
+export type TalkVoice = { id: string; name: string; note: string; mistral: string; eleven: string };
+export const TALK_VOICES: TalkVoice[] = [
+  { id: 'david', name: 'David', note: 'British, calm', mistral: 'voice_1788', eleven: 'pNInz6obpgDQGcFmaJgB' },
+  { id: 'mary', name: 'Mary', note: 'British, warm', mistral: 'voice_1787', eleven: '21m00Tcm4TlvDq8ikWAM' },
+  { id: 'hugo', name: 'Hugo', note: 'British, bright', mistral: 'voice_3149', eleven: 'ErXwobaYiN019PkySvjV' },
+  { id: 'sky', name: 'Sky', note: 'British, friendly', mistral: 'voice_1786', eleven: 'EXAVITQu4vr4xnSDxMaL' },
+  { id: 'rob', name: 'Rob', note: 'American, relaxed', mistral: 'voice_485', eleven: 'TxGEqnHWrfWFTfGW9XAX' },
+  { id: 'sheila', name: 'Sheila', note: 'American, upbeat', mistral: 'voice_478', eleven: 'MF3mGyEYCl7XYWbV9V6O' },
+  { id: 'james', name: 'James', note: 'American, steady', mistral: 'voice_3150', eleven: 'VR6AewLTigWG4xSOukaG' },
+  { id: 'margaret', name: 'Margaret', note: 'American, clear', mistral: 'voice_447', eleven: 'AZnzlk1XvdvUeBnXmlld' },
+];
+
+/** "Crew voices": each crew member sounds different. */
+export const CREW_VOICE_DEFAULTS: Record<string, string> = {
+  mo: 'david', tally: 'sheila', bin: 'rob', ledger: 'hugo', shift: 'margaret', pulse: 'mary', nib: 'sky', brief: 'james',
+  host: 'sky', kobo: 'rob', sage: 'mary', echo: 'sheila', scout: 'james', nest: 'margaret', juno: 'sky', pilot: 'rob', spark: 'hugo',
+};
+
+export function resolveTalkVoice(choice: string | undefined | null, agentId: string): TalkVoice {
+  if (choice && choice !== 'crew') {
+    const picked = TALK_VOICES.find((v) => v.id === choice);
+    if (picked) return picked;
+  }
+  const id = CREW_VOICE_DEFAULTS[String(agentId || 'mo').toLowerCase()] || 'david';
+  return TALK_VOICES.find((v) => v.id === id) || TALK_VOICES[0];
+}

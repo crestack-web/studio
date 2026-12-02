@@ -1664,3 +1664,65 @@
 .appInline { display: inline-block; vertical-align: -3px; margin: 0 4px; color: #2563eb; }
 .appNote { margin: 0; font-size: 12px; color: var(--crew-muted); text-align: center; }
 .appDone { width: 100%; height: 44px; }
+
+/* ---------- Talk: theme vars for the portal (Talk renders outside .shell) ---------- */
+.talkRoot {
+  --crew-bg: #f7f8fa;
+  --crew-surface: #ffffff;
+  --crew-surface-2: #f7f8fa;
+  --crew-border: #eef0f3;
+  --crew-border-strong: #e2e8f0;
+  --crew-text: #0f172a;
+  --crew-text-2: #1e293b;
+  --crew-muted: #64748b;
+  --crew-muted-2: #94a3b8;
+  --crew-nav-hover: #f7f8fa;
+  --crew-nav-active: #f1f5f9;
+  --crew-accent: #0f766e;
+  --crew-accent-hover: #0d9488;
+  --crew-danger-bg: #fef2f2;
+  --crew-danger: #b91c1c;
+  --crew-live-bg: #ecfdf5;
+  --crew-live: #15803d;
+  --crew-shadow: rgba(15, 23, 42, 0.06);
+  --crew-composer-bg: linear-gradient(180deg, transparent, #f7f8fa 28%);
+  font-family: 'DM Sans', system-ui, -apple-system, sans-serif;
+}
+.talkRoot[data-theme='dark'] {
+  --crew-bg: #0b0f14;
+  --crew-surface: #12181f;
+  --crew-surface-2: #1a222c;
+  --crew-border: #1e2732;
+  --crew-border-strong: #2a3544;
+  --crew-text: #f1f5f9;
+  --crew-text-2: #e2e8f0;
+  --crew-muted: #94a3b8;
+  --crew-muted-2: #64748b;
+  --crew-nav-hover: #1a222c;
+  --crew-nav-active: #1e2732;
+  --crew-accent: #14b8a6;
+  --crew-accent-hover: #2dd4bf;
+  --crew-danger-bg: #3f1d1d;
+  --crew-danger: #fca5a5;
+  --crew-live-bg: #052e1c;
+  --crew-live: #4ade80;
+  --crew-shadow: rgba(0, 0, 0, 0.35);
+  --crew-composer-bg: linear-gradient(180deg, transparent, #0b0f14 28%);
+  color-scheme: dark;
+}
+.talk { z-index: 1000; top: 0; height: 100dvh; overscroll-behavior: contain; -webkit-tap-highlight-color: transparent; }
+.talkHead { padding-top: calc(10px + env(safe-area-inset-top)); }
+.talkHeadBtns { display: flex; align-items: center; gap: 8px; }
+.talkVoiceBtn { height: 34px; padding: 0 12px; border-radius: 999px; border: 1px solid var(--crew-border-strong); background: var(--crew-surface); color: var(--crew-text); font: inherit; font-size: 13px; font-weight: 600; display: inline-flex; align-items: center; gap: 6px; cursor: pointer; }
+.talkVoices { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 8px; padding: 12px 16px; border-bottom: 1px solid var(--crew-border); background: var(--crew-surface-2); max-height: 42vh; overflow-y: auto; animation: talkIn 0.18s ease both; }
+.talkVoice { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; padding: 10px 12px; border-radius: 14px; border: 1.5px solid var(--crew-border-strong); background: var(--crew-surface); color: var(--crew-text); font: inherit; text-align: left; cursor: pointer; }
+.talkVoice strong { font-size: 14px; }
+.talkVoice span { font-size: 12px; color: var(--crew-muted); }
+.talkVoiceOn { border-color: var(--crew-accent); background: color-mix(in srgb, var(--crew-accent) 8%, var(--crew-surface)); }
+.talkVoiceNote { grid-column: 1 / -1; margin: 0; font-size: 12px; color: var(--crew-muted); }
+
+/* ---------- Mobile: pin the app to the screen so the header never drifts ---------- */
+@media (max-width: 860px) {
+  .shell { position: fixed; inset: 0; height: 100dvh; overflow: hidden; }
+  .mobileBar { padding-top: max(8px, env(safe-area-inset-top)); }
+}

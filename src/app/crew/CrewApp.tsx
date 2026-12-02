@@ -651,7 +651,20 @@ export default function CrewApp() {
     void loadMessages(key);
   }
 
-  async function ask(text: string, whichRoom = room, files: Array<{ name: string; text: string }> = []): Promise<Msg[]> {
+  // Stop iOS from rubber-banding the whole page (the header used to drift apart).
+  useEffect(() => {
+    const html = document.documentElement;
+    const body = document.body;
+    const prev = [html.style.overscrollBehavior, body.style.overscrollBehavior];
+    html.style.overscrollBehavior = 'none';
+    body.style.overscrollBehavior = 'none';
+    return () => {
+      html.style.overscrollBehavior = prev[0];
+      body.style.overscrollBehavior = prev[1];
+    };
+  }, []);
+
+  async function ask(text: string, whichRoom = room, files: Array<{ name: string; text: string }> = [], opts: { voice?: boolean } = {}): Promise<Msg[]> {
     const q = text.trim() || (files.length ? 'Take a look at the attached file.' : '');
     if (!q || busy) return [];
     const sid = sessionId;
@@ -691,6 +704,7 @@ export default function CrewApp() {
           room: whichRoom,
           message: q + fileBlock,
           threadKey: sid,
+          voice: opts.voice === true,
           title: (() => {
             const current = sessions.find((s) => s.id === sid);
             return !current || current.title === 'New chat'
@@ -1644,8 +1658,9 @@ export default function CrewApp() {
                 avatarFor={avatarFor}
                 nameFor={(id) => (id === 'mo' ? 'Mo' : displayName(id))}
                 getToken={token}
-                onSend={(q) => ask(q, room)}
+                onSend={(q) => ask(q, room, [], { voice: true })}
                 onClose={() => setTalkOpen(false)}
+                theme={theme}
               />
             )}
           </div>

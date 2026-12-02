@@ -17,6 +17,7 @@
  * On by default; set NEXT_PUBLIC_CREW_VOICE=0 to hide Talk.
  */
 import { useEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import styles from './Crew.module.css';
 import {
   speakableText,
@@ -29,6 +30,7 @@ import {
   formatClock,
   MAX_TURN_SECONDS,
   TALK_SAMPLE_RATE,
+  TALK_VOICES,
   type VoiceConfig,
 } from '@/lib/crew/voice-shared';
 
@@ -38,7 +40,7 @@ type Reply = { from: string; text: string };
 type Turn = { id: number; who: string; text: string };
 type Phase = 'starting' | 'listening' | 'thinking' | 'speaking' | 'paused' | 'error';
 
-const SILENCE_MS = 1000;
+const SILENCE_MS = 750;
 const IDLE_PAUSE_MS = 120_000;
 const SILENT_WAV = 'data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAIA+AAACABAAZGF0YQAAAAA=';
 
@@ -98,6 +100,7 @@ export default function TalkMode({
   getToken,
   onSend,
   onClose,
+  theme,
 }: {
   agentId: string;
   agentName: string;
@@ -106,6 +109,7 @@ export default function TalkMode({
   getToken: () => Promise<string>;
   onSend: (text: string) => Promise<Reply[]>;
   onClose: () => void;
+  theme?: string;
 }) {
   const [phase, setPhase] = useState<Phase>('starting');
   const [turns, setTurns] = useState<Turn[]>([]);
@@ -117,6 +121,16 @@ export default function TalkMode({
   const [elapsed, setElapsed] = useState(0);
   const [cfg, setCfg] = useState<VoiceConfig | null>(null);
   const [speaking, setSpeaking] = useState<{ id: number; who: string } | null>(null);
+  const [voiceChoice, setVoiceChoice] = useState<string>(() => {
+    try {
+      return localStorage.getItem('crew_talk_voice') || 'crew';
+    } catch {
+      return 'crew';
+    }
+  });
+  const [voiceMenu, setVoiceMenu] = useState(false);
+  const voiceRef = useRef(voiceChoice);
+  voiceRef.current = voiceChoice;
 
   const phaseRef = useRef<Phase>('starting');
   const aliveRef = useRef(true);
@@ -146,8 +160,8 @@ export default function TalkMode({
   const idRef = useRef(0);
   const logRef = useRef<HTMLDivElement | null>(null);
 
-  const props = useRef({ agentId, getToken, onSend, onClose });
-  props.current = { agentId, getToken, onSend, onClose };
+  const props = useRef({ agentId, agentName, getToken, onSend, onClose });
+  props.current = { agentId, agentName, getToken, onSend, onClose };
 
   function go(p: Phase) {
     phaseRef.current = p;
@@ -175,7 +189,10 @@ export default function TalkMode({
       if (e.key === 'Escape') close();
     };
     window.addEventListener('keydown', onKey);
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
     return () => {
+      document.body.style.overflow = prevOverflow;
       window.clearInterval(timer);
       window.removeEventListener('keydown', onKey);
       aliveRef.current = false;
@@ -496,8 +513,11 @@ export default function TalkMode({
       commitWaiterRef.current = null;
       text = [...committedRef.current, partialRef.current].join(' ').replace(/\s+/g, ' ').trim();
     }
+    // Fastest first: words the device already recognised, then Mistral.
+    const quick = browserTextRef.current.trim();
+    if (!text && quick.split(/\s+/).length >= 2) text = quick;
     if (!text && cfgRef.current?.stt === 'mistral') text = await transcribe(chunks).catch(() => '');
-    if (!text) text = browserTextRef.current.trim();
+    if (!text) text = quick;
     if (!aliveRef.current) return;
     setLive('');
 
@@ -534,7 +554,7 @@ export default function TalkMode({
       const res = await fetch('/api/crew/voice', {
         method: 'POST',
         headers: { ...(await authHeaders()), 'Content-Type': 'application/json' },
-        body: JSON.stringify({ op: 'speak', text, agentId: agent }),
+        body: JSON.stringify({ op: 'speak', text, agentId: agent, voice: voiceRef.current }),
       });
       if (res.status === 204 || (!res.ok && res.status !== 429)) {
         ttsOffRef.current = true;
@@ -642,6 +662,30 @@ export default function TalkMode({
   }
 
   // ---------- controls ----------
+  async function chooseVoice(id: string) {
+    setVoiceChoice(id);
+    voiceRef.current = id;
+    try {
+      localStorage.setItem('crew_talk_voice', id);
+    } catch {
+      /* ignore */
+    }
+    setVoiceMenu(false);
+    const p = phaseRef.current;
+    if (p !== 'listening' && p !== 'paused') return;
+    ttsOffRef.current = false;
+    const token = ++speakTokenRef.current;
+    stopBrowserRec();
+    go('speaking');
+    const sample = `Hi, it's ${props.current.agentName}. This is how I'll sound.`;
+    const blob = await fetchSpeech(sample, props.current.agentId);
+    if (speakTokenRef.current === token) {
+      if (blob) await playBlob(blob);
+      else await speakBrowser(sample);
+    }
+    if (speakTokenRef.current === token && aliveRef.current) startListening();
+  }
+
   function tapOrb() {
     const p = phaseRef.current;
     if (p === 'speaking') interrupt();
@@ -693,8 +737,10 @@ export default function TalkMode({
 
   const lv = Math.min(1, level * 9);
 
-  return (
-    <div className={styles.talk} role="dialog" aria-modal="true" aria-label={`Talk with ${agentName}`}>
+  const voiceLabel = voiceChoice === 'crew' ? 'Crew voices' : TALK_VOICES.find((x) => x.id === voiceChoice)?.name || 'Voice';
+
+  const ui = (
+    <div className={`${styles.talkRoot} ${styles.talk}`} data-theme={theme} role="dialog" aria-modal="true" aria-label={`Talk with ${agentName}`}>
       <header className={styles.talkHead}>
         <div className={styles.talkWho}>
           <img src={avatarFor(agentId)} alt="" />
@@ -705,12 +751,47 @@ export default function TalkMode({
             </span>
           </div>
         </div>
+        <div className={styles.talkHeadBtns}>
+          <button type="button" className={styles.talkVoiceBtn} onClick={() => setVoiceMenu((m) => !m)} aria-expanded={voiceMenu} aria-label="Choose a voice">
+            <TalkGlyph size={14} />
+            <span>{voiceLabel}</span>
+          </button>
         <button type="button" className={styles.talkClose} onClick={close} aria-label="End talk">
           <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden>
             <path d="M6 6l12 12M18 6L6 18" />
           </svg>
         </button>
+        </div>
       </header>
+
+      {voiceMenu && (
+        <div className={styles.talkVoices} role="listbox" aria-label="Choose a voice">
+          <button
+            type="button"
+            role="option"
+            aria-selected={voiceChoice === 'crew'}
+            className={`${styles.talkVoice} ${voiceChoice === 'crew' ? styles.talkVoiceOn : ''}`}
+            onClick={() => void chooseVoice('crew')}
+          >
+            <strong>Crew voices</strong>
+            <span>Each crew member sounds different</span>
+          </button>
+          {TALK_VOICES.map((x) => (
+            <button
+              key={x.id}
+              type="button"
+              role="option"
+              aria-selected={voiceChoice === x.id}
+              className={`${styles.talkVoice} ${voiceChoice === x.id ? styles.talkVoiceOn : ''}`}
+              onClick={() => void chooseVoice(x.id)}
+            >
+              <strong>{x.name}</strong>
+              <span>{x.note}</span>
+            </button>
+          ))}
+          {cfg?.tts === 'browser' && <p className={styles.talkVoiceNote}>Natural voices aren&apos;t switched on yet, so your phone&apos;s voice is used.</p>}
+        </div>
+      )}
 
       <div className={styles.talkLog} ref={logRef} aria-live="polite">
         {turns.length === 0 && !live && (
@@ -767,4 +848,7 @@ export default function TalkMode({
       </footer>
     </div>
   );
+
+  if (typeof document === 'undefined') return null;
+  return createPortal(ui, document.body);
 }

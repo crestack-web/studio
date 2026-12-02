@@ -153,6 +153,7 @@ export async function POST(req: NextRequest) {
       message,
       threadKey: body.threadKey ? String(body.threadKey).slice(0, 120) : undefined,
       title: body.title ? String(body.title).slice(0, 120) : undefined,
+      voice: body.voice === true,
     });
     return NextResponse.json({ ok: true, ...result });
   }
