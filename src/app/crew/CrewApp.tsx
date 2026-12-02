@@ -12,12 +12,13 @@ import CrewThinking from './CrewThinking';
 import IdentityEditor from './IdentityEditor';
 import Onboarding from './Onboarding';
 import HireWizard from './HireWizard';
+import AppsPanel from './AppsPanel';
 import { isHireId, hireAgentId, type CrewHire } from '@/lib/crew/hires-shared';
 import { CHARACTERS } from '@/lib/crew/identity-shared';
 import { resolveIdentity, type CrewIdentity } from '@/lib/crew/identity-shared';
 import VoiceControl, { VOICE_ENABLED } from './VoiceControl';
 
-type Tab = 'home' | 'chat' | 'tasks' | 'routines' | 'memory' | 'activity' | 'settings';
+type Tab = 'home' | 'chat' | 'tasks' | 'routines' | 'memory' | 'apps' | 'activity' | 'settings';
 type Msg = { from: string; text: string; fresh?: boolean; at?: number; files?: string[] };
 type Session = { id: string; room: string; title: string; active?: boolean; threadId?: string; kind?: 'chat' | 'routine' };
 type AuthPhase = 'checking' | 'gate' | 'ready';
@@ -39,6 +40,12 @@ function Icon({ name }: { name: string }) {
         <svg {...common}>
           <path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z" />
           <circle cx="12" cy="12" r="3" />
+        </svg>
+      );
+    case 'code':
+      return (
+        <svg {...common}>
+          <path d="M8 9l-4 3 4 3M16 9l4 3-4 3M13.5 6l-3 12" />
         </svg>
       );
     case 'clock':
@@ -258,6 +265,7 @@ export default function CrewApp() {
   const [botNames, setBotNames] = useState<Record<string, string>>({});
   const [identities, setIdentities] = useState<CrewIdentity[]>([]);
   const [showOnboarding, setShowOnboarding] = useState(false);
+  const [taskFilter, setTaskFilter] = useState<'needs' | 'active' | 'done'>('needs');
   const [hires, setHires] = useState<CrewHire[]>([]);
   const [hiresAvailable, setHiresAvailable] = useState(false);
   const [showHire, setShowHire] = useState(false);
@@ -748,47 +756,55 @@ export default function CrewApp() {
     if (Array.isArray(home.tasks)) setTasks(home.tasks);
   }
 
+  function timeAgo(iso?: string) {
+    if (!iso) return '';
+    const mins = Math.max(0, Math.round((Date.now() - new Date(iso).getTime()) / 60000));
+    if (mins < 1) return 'just now';
+    if (mins < 60) return `${mins}m ago`;
+    const h = Math.round(mins / 60);
+    if (h < 24) return `${h}h ago`;
+    return new Date(iso).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' });
+  }
+
   function renderTaskCard(tk: any) {
-    const a = getAgent(tk.agent_id);
     const payload = tk.payload && typeof tk.payload === 'object' ? tk.payload : {};
     const findings = payload.findings || {};
-    const detail = findings.detail || payload.summary || '';
-    const stage =
+    const detail = String(findings.detail || payload.summary || '');
+    const waiting = tk.status === 'awaiting' || tk.status === 'draft';
+    const status =
       tk.status === 'researching'
-        ? 'Researching'
-        : tk.status === 'awaiting' || tk.status === 'draft'
-          ? 'Needs your approval'
+        ? { label: 'Working', tone: styles.tkWorking }
+        : waiting
+          ? { label: 'Needs you', tone: styles.tkNeeds }
           : tk.status === 'approved'
-            ? 'Approved'
+            ? { label: 'Approved', tone: styles.tkDone }
             : tk.status === 'rejected'
-              ? 'Rejected'
-              : 'Done';
+              ? { label: 'Rejected', tone: styles.tkMuted }
+              : { label: 'Done', tone: styles.tkDone };
     return (
-      <div key={tk.id} className={styles.taskCard}>
-        <div style={{ display: 'flex', gap: 10, alignItems: 'center', marginBottom: 6 }}>
-          <img src={avatarFor(tk.agent_id)} alt="" style={{ width: 36, height: 36, objectFit: 'contain' }} />
-          <div style={{ flex: 1 }}>
+      <div key={tk.id} className={`${styles.tkRow} ${waiting ? styles.tkRowNeeds : ''}`}>
+        <img src={avatarFor(tk.agent_id)} alt="" className={styles.tAvatar} />
+        <div className={styles.tBody}>
+          <div className={styles.tkHead}>
             <strong>{tk.title}</strong>
-            <div className={styles.meta}>
-              {displayName(tk.agent_id)} · {stage}
+            <span className={`${styles.tkPill} ${status.tone}`}>{status.label}</span>
+          </div>
+          <div className={styles.tkMeta}>
+            {displayName(tk.agent_id)}
+            {tk.updated_at || tk.created_at ? ` · ${timeAgo(tk.updated_at || tk.created_at)}` : ''}
+          </div>
+          {detail && <p className={styles.tkDetail}>{detail}</p>}
+          {waiting && (
+            <div className={styles.tkActions}>
+              <button type="button" className={`${styles.btnSm} ${styles.btnPrimary}`} onClick={() => setTaskStatus(tk.id, 'approved')}>
+                Approve
+              </button>
+              <button type="button" className={`${styles.btnSm} ${styles.btnGhost}`} onClick={() => setTaskStatus(tk.id, 'rejected')}>
+                Not now
+              </button>
             </div>
-          </div>
+          )}
         </div>
-        {detail && (
-          <pre style={{ whiteSpace: 'pre-wrap', fontSize: 13, margin: '8px 0', fontFamily: 'inherit', color: 'var(--crew-text-2, #334155)' }}>
-            {detail}
-          </pre>
-        )}
-        {(tk.status === 'awaiting' || tk.status === 'draft') && (
-          <div className={styles.rowActions}>
-            <button type="button" className={`${styles.btnSm} ${styles.btnPrimary}`} onClick={() => setTaskStatus(tk.id, 'approved')}>
-              Approve
-            </button>
-            <button type="button" className={`${styles.btnSm} ${styles.btnGhost}`} onClick={() => setTaskStatus(tk.id, 'rejected')}>
-              Reject
-            </button>
-          </div>
-        )}
       </div>
     );
   }
@@ -926,6 +942,17 @@ export default function CrewApp() {
               <Icon name="clock" />
             </span>
             Routines
+          </button>
+          <button
+            type="button"
+            className={`${styles.navItem} ${tab === 'apps' ? styles.navItemAct : ''}`}
+            onClick={() => goTab('apps')}
+            aria-current={tab === 'apps' ? 'page' : undefined}
+          >
+            <span className={styles.navIcon}>
+              <Icon name="code" />
+            </span>
+            Apps
           </button>
           <button
             type="button"
@@ -1368,68 +1395,88 @@ export default function CrewApp() {
             </>
           )}
 
-          {tab === 'tasks' && (
-            <>
-              <div className={styles.hero} style={{ paddingTop: 8 }}>
-                <h1 className={styles.heroTitle} style={{ fontSize: 20 }}>
-                  Tasks
-                </h1>
-                <p className={styles.heroSub}>
-                  Research runs on your real books. Anything that sends messages or changes stock waits for your approval.
-                </p>
-              </div>
+          {tab === 'tasks' && (() => {
+            const needs = tasks.filter((x) => x.status === 'awaiting' || x.status === 'draft');
+            const active = tasks.filter((x) => x.status === 'researching');
+            const done = tasks.filter((x) => x.status === 'done' || x.status === 'approved' || x.status === 'rejected');
+            const lists = { needs, active, done };
+            const shown = lists[taskFilter];
+            const asks: Array<[string, string, string]> = [
+              ['Check stock', 'bin', 'stock_check'],
+              ['Plan a restock', 'bin', 'restock_research'],
+              ['Who owes me', 'ledger', 'credit_check'],
+              ['Draft follow-ups', 'ledger', 'debt_followups'],
+              ['Review sales', 'tally', 'sales_review'],
+            ];
+            return (
+              <div className={styles.hHome}>
+                <header className={styles.hHead}>
+                  <h1 className={styles.hTitle}>Tasks</h1>
+                  <p className={styles.hSub}>What your crew is working on, and anything waiting for your OK.</p>
+                </header>
 
-              <div className={styles.sectionLabel}>Start a task</div>
-              <div className={styles.chips} style={{ justifyContent: 'flex-start', marginBottom: 8 }}>
-                <button type="button" className={styles.chip} disabled={busy} onClick={() => runTask('bin', 'stock_check')}>
-                  Stock check
-                </button>
-                <button type="button" className={styles.chip} disabled={busy} onClick={() => runTask('bin', 'restock_research')}>
-                  Restock research
-                </button>
-                <button type="button" className={styles.chip} disabled={busy} onClick={() => runTask('ledger', 'credit_check')}>
-                  Who owes me
-                </button>
-                <button type="button" className={styles.chip} disabled={busy} onClick={() => runTask('ledger', 'debt_followups')}>
-                  Draft follow-ups
-                </button>
-                <button type="button" className={styles.chip} disabled={busy} onClick={() => runTask('tally', 'sales_review')}>
-                  Sales review
-                </button>
-              </div>
-              {busy && (
-                <div aria-busy="true" style={{ padding: '8px 0' }}>
-                  <div className={`${styles.skeleton} ${styles.skelRow}`} />
-                  <div className={`${styles.skeleton} ${styles.skelRow}`} style={{ width: '85%' }} />
-                  <p className={styles.skelCaption}>Your crew is researching your books...</p>
+                <div className={styles.seg} role="tablist" aria-label="Filter tasks">
+                  {(
+                    [
+                      ['needs', 'Needs you', needs.length],
+                      ['active', 'In progress', active.length],
+                      ['done', 'Done', done.length],
+                    ] as const
+                  ).map(([key, label, count]) => (
+                    <button
+                      key={key}
+                      type="button"
+                      role="tab"
+                      aria-selected={taskFilter === key}
+                      className={`${styles.segBtn} ${taskFilter === key ? styles.segOn : ''}`}
+                      onClick={() => setTaskFilter(key)}
+                    >
+                      {label}
+                      {count > 0 && <span className={styles.segCount}>{count}</span>}
+                    </button>
+                  ))}
                 </div>
-              )}
 
-              <div className={styles.sectionLabel}>Open</div>
-              {tasks.filter((x) => x.status === 'researching' || x.status === 'awaiting' || x.status === 'draft').length === 0 && !busy ? (
-                <p className={styles.empty}>
-                  No open tasks. Ask your crew in chat, or use a button above.
-                </p>
-              ) : (
-                tasks
-                  .filter((x) => x.status === 'researching' || x.status === 'awaiting' || x.status === 'draft')
-                  .map((tk) => renderTaskCard(tk))
-              )}
+                {busy && (
+                  <div className={styles.thinkLine} role="status" style={{ alignSelf: 'flex-start' }}>
+                    <span className={styles.thinkOrb} aria-hidden />
+                    <span className={`${styles.thinkText} ${styles.thinkShimmer}`}>Your crew is on it</span>
+                  </div>
+                )}
 
-              <div className={styles.sectionLabel}>Done</div>
-              {tasks.filter((x) => x.status === 'done' || x.status === 'approved' || x.status === 'rejected').length === 0 ? (
-                <p className={styles.empty}>Nothing completed yet.</p>
-              ) : (
-                tasks
-                  .filter((x) => x.status === 'done' || x.status === 'approved' || x.status === 'rejected')
-                  .map((tk) => renderTaskCard(tk))
-              )}
-            </>
-          )}
+                <div className={styles.tkList}>
+                  {shown.length === 0 ? (
+                    <p className={styles.tkEmpty}>
+                      {taskFilter === 'needs'
+                        ? "You're all caught up. Nothing is waiting for your OK."
+                        : taskFilter === 'active'
+                          ? 'Nothing in progress right now.'
+                          : 'Finished tasks will show up here.'}
+                    </p>
+                  ) : (
+                    shown.map((tk) => renderTaskCard(tk))
+                  )}
+                </div>
+
+                <section>
+                  <div className={styles.hLabel}>Ask the crew</div>
+                  <div className={styles.hIdeas}>
+                    {asks.map(([label, agent, kind]) => (
+                      <button key={kind} type="button" className={styles.hIdea} disabled={busy} onClick={() => runTask(agent, kind as any)}>
+                        {label}
+                      </button>
+                    ))}
+                  </div>
+                </section>
+              </div>
+            );
+          })()}
 
           {tab === 'routines' && <RoutinesPanel getToken={token} onOpenThread={openThreadKey} />}
 
           {tab === 'memory' && <MemoryPanel getToken={token} />}
+
+          {tab === 'apps' && <AppsPanel getToken={token} avatar={avatarFor('spark')} />}
 
           {tab === 'activity' && (
             <>

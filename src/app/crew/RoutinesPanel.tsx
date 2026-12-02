@@ -151,68 +151,45 @@ export default function RoutinesPanel({
     }
   }
 
+  const avatar = (id: string) =>
+    id === 'mo' ? '/crew/mo.png' : CREW_AGENTS.find((a) => a.id === id)?.avatar || '/crew/mo.png';
+  const who = (id: string) => (id.startsWith('hire:') ? 'Hired crew member' : agentName(id));
+
   return (
-    <>
-      <div className={styles.hero} style={{ paddingTop: 8 }}>
-        <h1 className={styles.heroTitle} style={{ fontSize: 20 }}>
-          Routines
-        </h1>
-        <p className={styles.heroSub}>
-          Jobs your crew runs on a schedule from your live books. Results land in their own chat, and anything that sends,
-          orders or pays still waits for your approval.
-        </p>
-      </div>
+    <div className={styles.hHome}>
+      <header className={styles.rtHead}>
+        <div className={styles.hHead}>
+          <h1 className={styles.hTitle}>Routines</h1>
+          <p className={styles.hSub}>Jobs your crew runs on a schedule. Results land in their chat.</p>
+        </div>
+        {!form && (
+          <button
+            type="button"
+            className={`${styles.btnSm} ${styles.btnPrimary}`}
+            onClick={() => {
+              setEditingId(null);
+              setForm({ ...blank, whatsapp_to: ownerPhone });
+            }}
+          >
+            New routine
+          </button>
+        )}
+      </header>
 
-      {error && <p className={styles.empty} style={{ color: '#E11D48' }}>{error}</p>}
-
-      {!form && (
-        <>
-          <div className={styles.sectionLabel}>Start from a template</div>
-          <div className={styles.chips} style={{ justifyContent: 'flex-start', marginBottom: 8 }}>
-            {templates.map((t) => (
-              <button
-                key={t.name}
-                type="button"
-                className={styles.chip}
-                onClick={() => {
-                  setEditingId(null);
-                  setForm({ ...blank, ...t, whatsapp_to: ownerPhone });
-                }}
-              >
-                {t.name}
-              </button>
-            ))}
-            <button
-              type="button"
-              className={styles.chip}
-              onClick={() => {
-                setEditingId(null);
-                setForm({ ...blank, whatsapp_to: ownerPhone });
-              }}
-            >
-              + Custom routine
-            </button>
-          </div>
-        </>
-      )}
+      {error && <p className={styles.idError}>{error}</p>}
 
       {form && (
-        <div className={styles.actCard} style={{ display: 'grid', gap: 10 }}>
+        <div className={styles.rtForm}>
           <strong>{editingId ? 'Edit routine' : 'New routine'}</strong>
-          <input
-            style={field}
-            placeholder="Name, e.g. Morning brief"
-            value={form.name}
-            onChange={(e) => setForm({ ...form, name: e.target.value })}
-          />
+          <input style={field} placeholder="Name, e.g. Morning brief" value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} />
           <textarea
             style={{ ...field, minHeight: 90, resize: 'vertical' }}
             placeholder="What should the crew do each time?"
             value={form.instructions}
             onChange={(e) => setForm({ ...form, instructions: e.target.value })}
           />
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(140px, 1fr))', gap: 10 }}>
-            <label style={{ display: 'grid', gap: 4, fontSize: 13 }}>
+          <div className={styles.rtGrid}>
+            <label className={styles.idLabel}>
               Who runs it
               <select style={field} value={form.agent_id} onChange={(e) => setForm({ ...form, agent_id: e.target.value })}>
                 {AGENTS.map((a) => (
@@ -222,26 +199,18 @@ export default function RoutinesPanel({
                 ))}
               </select>
             </label>
-            <label style={{ display: 'grid', gap: 4, fontSize: 13 }}>
+            <label className={styles.idLabel}>
               How often
-              <select
-                style={field}
-                value={form.cadence}
-                onChange={(e) => setForm({ ...form, cadence: e.target.value as Routine['cadence'] })}
-              >
+              <select style={field} value={form.cadence} onChange={(e) => setForm({ ...form, cadence: e.target.value as Routine['cadence'] })}>
                 <option value="hourly">Every hour</option>
                 <option value="daily">Daily</option>
                 <option value="weekly">Weekly</option>
               </select>
             </label>
             {form.cadence === 'weekly' && (
-              <label style={{ display: 'grid', gap: 4, fontSize: 13 }}>
+              <label className={styles.idLabel}>
                 Day
-                <select
-                  style={field}
-                  value={form.run_weekday}
-                  onChange={(e) => setForm({ ...form, run_weekday: Number(e.target.value) })}
-                >
+                <select style={field} value={form.run_weekday} onChange={(e) => setForm({ ...form, run_weekday: Number(e.target.value) })}>
                   {DAYS.map((d, i) => (
                     <option key={d} value={i}>
                       {d}
@@ -251,13 +220,9 @@ export default function RoutinesPanel({
               </label>
             )}
             {form.cadence !== 'hourly' && (
-              <label style={{ display: 'grid', gap: 4, fontSize: 13 }}>
+              <label className={styles.idLabel}>
                 Time
-                <select
-                  style={field}
-                  value={form.run_hour}
-                  onChange={(e) => setForm({ ...form, run_hour: Number(e.target.value) })}
-                >
+                <select style={field} value={form.run_hour} onChange={(e) => setForm({ ...form, run_hour: Number(e.target.value) })}>
                   {Array.from({ length: 24 }, (_, h) => (
                     <option key={h} value={h}>
                       {hourLabel(h)}
@@ -267,12 +232,8 @@ export default function RoutinesPanel({
               </label>
             )}
           </div>
-          <label style={{ display: 'flex', gap: 8, alignItems: 'center', fontSize: 14 }}>
-            <input
-              type="checkbox"
-              checked={form.deliver_whatsapp}
-              onChange={(e) => setForm({ ...form, deliver_whatsapp: e.target.checked })}
-            />
+          <label className={styles.rtCheck}>
+            <input type="checkbox" checked={form.deliver_whatsapp} onChange={(e) => setForm({ ...form, deliver_whatsapp: e.target.checked })} />
             Also send the result to WhatsApp
           </label>
           {form.deliver_whatsapp && (
@@ -284,18 +245,16 @@ export default function RoutinesPanel({
                 value={form.whatsapp_to}
                 onChange={(e) => setForm({ ...form, whatsapp_to: e.target.value })}
               />
-              <span className={styles.meta}>
-                WhatsApp only delivers these if you have messaged the Busmo number in the last 24 hours.
-              </span>
+              <span className={styles.meta}>WhatsApp only delivers these if you messaged the Busmo number in the last 24 hours.</span>
             </div>
           )}
-          <div className={styles.chips} style={{ justifyContent: 'flex-start' }}>
-            <button type="button" className={styles.chip} disabled={busyId === 'form'} onClick={save}>
-              {busyId === 'form' ? 'Saving...' : editingId ? 'Save changes' : 'Create routine'}
+          <div style={{ display: 'flex', gap: 8 }}>
+            <button type="button" className={`${styles.btnSm} ${styles.btnPrimary}`} disabled={busyId === 'form'} onClick={save}>
+              {busyId === 'form' ? 'Saving…' : editingId ? 'Save changes' : 'Create routine'}
             </button>
             <button
               type="button"
-              className={styles.chip}
+              className={`${styles.btnSm} ${styles.btnGhost}`}
               onClick={() => {
                 setForm(null);
                 setEditingId(null);
@@ -307,85 +266,112 @@ export default function RoutinesPanel({
         </div>
       )}
 
-      <div className={styles.sectionLabel}>Your routines</div>
       {loading ? (
         <div aria-busy="true">
           <div className={`${styles.skeleton} ${styles.skelRow}`} />
           <div className={`${styles.skeleton} ${styles.skelRow}`} style={{ width: '90%' }} />
-          <div className={`${styles.skeleton} ${styles.skelRow}`} style={{ width: '75%' }} />
         </div>
       ) : routines.length === 0 ? (
-        <p className={styles.empty}>No routines yet. Pick a template above to give your crew its first job.</p>
+        <p className={styles.tkEmpty}>No routines yet. Start with one of the ideas below.</p>
       ) : (
-        routines.map((r) => (
-          <div key={r.id} className={styles.actCard} style={{ opacity: r.enabled ? 1 : 0.6 }}>
-            <strong>{r.name}</strong>
-            <div className={styles.meta}>
-              {agentName(r.agent_id)} · {scheduleLabel(r)} · {r.enabled ? 'On' : 'Paused'}
-              {r.last_run_at ? ` · Last run ${new Date(r.last_run_at).toLocaleString()}` : ' · Not run yet'}
-              {r.enabled && r.next_run_at ? ` · Next ${new Date(r.next_run_at).toLocaleString()}` : ''}
-              {r.deliver_whatsapp ? ` · WhatsApp ${r.last_delivery_status === 'sent' ? 'delivered' : r.last_delivery_status ? 'failed' : 'on'}` : ''}
+        <div className={styles.tkList}>
+          {routines.map((r) => (
+            <div key={r.id} className={`${styles.tkRow} ${r.enabled ? '' : styles.rtOff}`}>
+              <img src={avatar(r.agent_id)} alt="" className={styles.tAvatar} />
+              <div className={styles.tBody}>
+                <div className={styles.tkHead}>
+                  <strong>{r.name}</strong>
+                  <button
+                    type="button"
+                    role="switch"
+                    aria-checked={r.enabled}
+                    aria-label={r.enabled ? `Pause ${r.name}` : `Turn on ${r.name}`}
+                    className={`${styles.rtSwitch} ${r.enabled ? styles.rtSwitchOn : ''}`}
+                    disabled={busyId === r.id}
+                    onClick={() => act(r.id, { action: 'routine_update', routine: { enabled: !r.enabled } })}
+                  >
+                    <span />
+                  </button>
+                </div>
+                <div className={styles.tkMeta}>
+                  {who(r.agent_id)} · {scheduleLabel(r)}
+                  {r.deliver_whatsapp ? ' · WhatsApp' : ''}
+                  {r.last_run_at ? ` · last ran ${new Date(r.last_run_at).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })}` : ''}
+                </div>
+                <p className={styles.tkDetail}>{r.instructions}</p>
+                <div className={styles.rtLinks}>
+                  <button
+                    type="button"
+                    disabled={busyId === r.id}
+                    onClick={() =>
+                      act(r.id, { action: 'routine_run' }, (json) => {
+                        if (json.threadKey) onOpenThread(json.threadKey, r.name, r.agent_id);
+                      })
+                    }
+                  >
+                    {busyId === r.id ? 'Running…' : 'Run now'}
+                  </button>
+                  {r.last_run_at && (
+                    <button type="button" onClick={() => onOpenThread(`routine-${r.id}`, r.name, r.agent_id)}>
+                      Results
+                    </button>
+                  )}
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setEditingId(r.id);
+                      setForm({
+                        agent_id: r.agent_id,
+                        name: r.name,
+                        instructions: r.instructions,
+                        cadence: r.cadence,
+                        run_hour: r.run_hour,
+                        run_weekday: r.run_weekday,
+                        deliver_whatsapp: Boolean(r.deliver_whatsapp),
+                        whatsapp_to: r.whatsapp_to || ownerPhone,
+                      });
+                    }}
+                  >
+                    Edit
+                  </button>
+                  <button
+                    type="button"
+                    disabled={busyId === r.id}
+                    onClick={() => {
+                      if (window.confirm(`Delete the "${r.name}" routine?`)) void act(r.id, { action: 'routine_delete' });
+                    }}
+                  >
+                    Delete
+                  </button>
+                </div>
+              </div>
             </div>
-            <p style={{ margin: '8px 0', fontSize: 14 }}>{r.instructions}</p>
-            <div className={styles.chips} style={{ justifyContent: 'flex-start' }}>
-              <button
-                type="button"
-                className={styles.chip}
-                disabled={busyId === r.id}
-                onClick={() =>
-                  act(r.id, { action: 'routine_run' }, (json) => {
-                    if (json.threadKey) onOpenThread(json.threadKey, r.name, r.agent_id);
-                  })
-                }
-              >
-                {busyId === r.id ? 'Running...' : 'Run now'}
-              </button>
-              {r.last_run_at && (
-                <button type="button" className={styles.chip} onClick={() => onOpenThread(`routine-${r.id}`, r.name, r.agent_id)}>
-                  View results
-                </button>
-              )}
-              <button
-                type="button"
-                className={styles.chip}
-                disabled={busyId === r.id}
-                onClick={() => act(r.id, { action: 'routine_update', routine: { enabled: !r.enabled } })}
-              >
-                {r.enabled ? 'Pause' : 'Resume'}
-              </button>
-              <button
-                type="button"
-                className={styles.chip}
-                onClick={() => {
-                  setEditingId(r.id);
-                  setForm({
-                    agent_id: r.agent_id,
-                    name: r.name,
-                    instructions: r.instructions,
-                    cadence: r.cadence,
-                    run_hour: r.run_hour,
-                    run_weekday: r.run_weekday,
-                    deliver_whatsapp: Boolean(r.deliver_whatsapp),
-                    whatsapp_to: r.whatsapp_to || ownerPhone,
-                  });
-                }}
-              >
-                Edit
-              </button>
-              <button
-                type="button"
-                className={styles.chip}
-                disabled={busyId === r.id}
-                onClick={() => {
-                  if (window.confirm(`Delete the "${r.name}" routine?`)) void act(r.id, { action: 'routine_delete' });
-                }}
-              >
-                Delete
-              </button>
-            </div>
-          </div>
-        ))
+          ))}
+        </div>
       )}
-    </>
+
+      {!form && templates.length > 0 && (
+        <section>
+          <div className={styles.hLabel}>Ideas</div>
+          <div className={styles.rtIdeas}>
+            {templates.map((t) => (
+              <button
+                key={t.name}
+                type="button"
+                className={styles.rtIdea}
+                onClick={() => {
+                  setEditingId(null);
+                  setForm({ ...blank, ...t, whatsapp_to: ownerPhone });
+                }}
+              >
+                <img src={avatar(t.agent_id)} alt="" />
+                <strong>{t.name}</strong>
+                <small>{scheduleLabel(t)}</small>
+              </button>
+            ))}
+          </div>
+        </section>
+      )}
+    </div>
   );
 }
