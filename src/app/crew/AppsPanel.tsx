@@ -4,6 +4,7 @@ import { useCallback, useEffect, useState } from 'react';
 import styles from './Crew.module.css';
 import type { CrewSite } from '@/lib/crew/sites-shared';
 import CodePanel from './CodePanel';
+import SiteStudio from './SiteStudio';
 
 type GetToken = () => Promise<string | null | undefined>;
 
@@ -15,7 +16,7 @@ const IDEAS = [
 ];
 
 export default function AppsPanel({ getToken, avatar }: { getToken: GetToken; avatar: string }) {
-  const [mode, setMode] = useState<'code' | 'quick'>('code');
+  const [mode, setMode] = useState<'code' | 'quick'>('quick');
   const [sites, setSites] = useState<CrewSite[]>([]);
   const [available, setAvailable] = useState(true);
   const [loading, setLoading] = useState(true);
@@ -147,11 +148,11 @@ export default function AppsPanel({ getToken, avatar }: { getToken: GetToken; av
       </header>
 
       <div className={styles.seg} role="tablist" aria-label="Build mode">
+        <button type="button" role="tab" aria-selected={mode === 'quick'} className={`${styles.segBtn} ${mode === 'quick' ? styles.segOn : ''}`} onClick={() => setMode('quick')}>
+          Apps & sites
+        </button>
         <button type="button" role="tab" aria-selected={mode === 'code'} className={`${styles.segBtn} ${mode === 'code' ? styles.segOn : ''}`} onClick={() => setMode('code')}>
           Code on GitHub
-        </button>
-        <button type="button" role="tab" aria-selected={mode === 'quick'} className={`${styles.segBtn} ${mode === 'quick' ? styles.segOn : ''}`} onClick={() => setMode('quick')}>
-          Quick app
         </button>
       </div>
 
@@ -217,9 +218,14 @@ export default function AppsPanel({ getToken, avatar }: { getToken: GetToken; av
 
           {current?.html && (
             <>
-              <div className={styles.appsFrame}>
-                <iframe title={current.title} srcDoc={current.html} sandbox="allow-scripts allow-forms allow-modals" />
-              </div>
+              <SiteStudio
+                html={current.html}
+                title={current.title}
+                version={current.version}
+                link={link || undefined}
+                slug={current.slug}
+                building={busy === 'build'}
+              />
               <div className={styles.appsPublish}>
                 {current.published && link ? (
                   <>

@@ -1992,3 +1992,61 @@
 .codeHead button { display: inline-flex; align-items: center; gap: 5px; height: 26px; padding: 0 9px; border: 0; border-radius: 8px; background: none; color: var(--crew-text-2); font: inherit; font-size: 12px; font-weight: 600; cursor: pointer; }
 .codeHead button:hover { background: var(--crew-surface); color: var(--crew-text); }
 .codePre { margin: 0; padding: 10px 12px; overflow-x: auto; font: 12.5px/1.55 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; white-space: pre-wrap; overflow-wrap: anywhere; color: var(--crew-text); }
+
+/* ---------- App studio: code + preview ---------- */
+.studio { position: relative; display: flex; flex-direction: column; border-radius: 14px; overflow: hidden; border: 1px solid var(--crew-border-strong); background: var(--crew-surface); box-shadow: 0 8px 28px var(--crew-shadow); }
+.studioFull { position: fixed; inset: 0; z-index: 80; border-radius: 0; border: 0; }
+.studioBar { display: flex; align-items: center; gap: 8px; padding: 6px 8px; border-bottom: 1px solid var(--crew-border-strong); background: var(--crew-surface-2); min-height: 44px; }
+.studioSeg { display: inline-flex; padding: 2px; border-radius: 9px; background: var(--crew-nav-active); flex-shrink: 0; }
+.studioSeg button { display: inline-flex; align-items: center; gap: 5px; height: 28px; padding: 0 10px; border: 0; border-radius: 7px; background: transparent; color: var(--crew-muted); font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; }
+.studioSeg button.studioSegOn { background: var(--crew-surface); color: var(--crew-text); box-shadow: 0 1px 2px var(--crew-shadow); }
+.studioUrl { flex: 1; min-width: 0; display: flex; align-items: center; gap: 7px; height: 30px; padding: 0 10px; border-radius: 8px; background: var(--crew-surface); border: 1px solid var(--crew-border); color: var(--crew-text-2); font-size: 12.5px; }
+.studioUrl > span:not(.studioDot) { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.studioMuted { color: var(--crew-muted-2); margin-left: auto; flex-shrink: 0; }
+.studioDot { width: 7px; height: 7px; border-radius: 50%; background: var(--crew-muted-2); flex-shrink: 0; }
+.studioDot[data-live='yes'] { background: var(--crew-live); }
+.studioIcons { display: inline-flex; align-items: center; gap: 2px; flex-shrink: 0; }
+.studioIcons button, .studioIcons a { display: inline-flex; align-items: center; justify-content: center; gap: 4px; min-width: 30px; height: 30px; padding: 0 6px; border: 0; border-radius: 7px; background: transparent; color: var(--crew-muted); font: inherit; font-size: 12.5px; font-weight: 600; cursor: pointer; text-decoration: none; }
+.studioIcons button:hover, .studioIcons a:hover { background: var(--crew-nav-hover); color: var(--crew-text); }
+.studioIcons button.studioIconOn { background: var(--crew-nav-active); color: var(--crew-text); }
+.studioSep { width: 1px; height: 18px; margin: 0 4px; background: var(--crew-border-strong); }
+.studioBody { position: relative; height: min(72vh, 680px); }
+.studioFull .studioBody { height: auto; flex: 1; }
+.studioStage { height: 100%; overflow: auto; display: flex; justify-content: center; padding: 0; background: var(--crew-surface-2); background-image: radial-gradient(var(--crew-border-strong) 1px, transparent 1px); background-size: 16px 16px; }
+.studioDevice { height: 100%; background: #fff; transition: width 0.2s ease; }
+.studioDevice:not([style*='100%']) { margin: 14px auto; height: calc(100% - 28px); border-radius: 12px; overflow: hidden; border: 1px solid var(--crew-border-strong); box-shadow: 0 10px 30px var(--crew-shadow); }
+.studioPhone { border-radius: 28px !important; border: 8px solid #111 !important; }
+.studioDevice iframe { display: block; width: 100%; height: 100%; border: 0; background: #fff; }
+.studioCode { display: flex; height: 100%; background: #0d1117; color: #e6edf3; }
+.studioFiles { width: 168px; flex-shrink: 0; padding: 8px 6px; border-right: 1px solid #21262d; background: #010409; overflow-y: auto; }
+.studioFilesHead { padding: 4px 8px 8px; font-size: 11px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: #7d8590; }
+.studioFiles button { display: flex; align-items: center; gap: 8px; width: 100%; padding: 6px 8px; border: 0; border-radius: 6px; background: transparent; color: #c9d1d9; font: inherit; font-size: 13px; text-align: left; cursor: pointer; }
+.studioFiles button:hover { background: #161b22; }
+.studioFiles button.studioFileOn { background: #1f2937; color: #fff; }
+.studioLang { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+.studioPre { flex: 1; min-width: 0; margin: 0; padding: 10px 0; overflow: auto; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace; font-size: 12.5px; line-height: 1.6; tab-size: 2; }
+.studioPre code { display: block; min-width: max-content; }
+.studioLine { display: flex; padding-right: 16px; white-space: pre; }
+.studioLine:hover { background: #161b22; }
+.studioLn { width: 44px; flex-shrink: 0; padding-right: 14px; text-align: right; color: #6e7681; user-select: none; }
+.hl_com { color: #8b949e; font-style: italic; }
+.hl_str { color: #a5d6ff; }
+.hl_kw { color: #ff7b72; }
+.hl_num { color: #79c0ff; }
+.hl_tag { color: #7ee787; }
+.hl_attr { color: #79c0ff; }
+.hl_fn { color: #d2a8ff; }
+.hl_prop { color: #79c0ff; }
+.hl_punct { color: #c9d1d9; }
+.studioBuilding { position: absolute; left: 50%; bottom: 16px; transform: translateX(-50%); display: inline-flex; align-items: center; gap: 8px; padding: 8px 14px; border-radius: 999px; background: var(--crew-surface); border: 1px solid var(--crew-border-strong); box-shadow: 0 8px 24px var(--crew-shadow); }
+@media (max-width: 700px) {
+  .studioBar { flex-wrap: wrap; }
+  .studioUrl { order: 3; flex-basis: 100%; }
+  .studioBtnText { display: none; }
+  .studioCode { flex-direction: column; }
+  .studioFiles { width: auto; display: flex; gap: 4px; padding: 6px; border-right: 0; border-bottom: 1px solid #21262d; overflow-x: auto; }
+  .studioFilesHead { display: none; }
+  .studioFiles button { width: auto; white-space: nowrap; }
+  .studioPre { font-size: 12px; }
+  .studioLn { width: 36px; padding-right: 10px; }
+}
