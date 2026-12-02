@@ -1055,10 +1055,6 @@ export default function CrewApp() {
             const signals: any[] = brief?.signals || [];
             const isAlert = (st: string) => ['alert', 'bad', 'critical', 'danger'].includes(st);
             const isWarn = (st: string) => ['warning', 'warn', 'watch'].includes(st);
-            const alerts = signals.filter((x) => isAlert(x.status)).length;
-            const warns = signals.filter((x) => isWarn(x.status)).length;
-            const health = Math.max(35, 100 - alerts * 18 - warns * 8);
-            const healthLabel = health >= 85 ? 'Looking strong' : health >= 65 ? 'A few things to fix' : 'Needs attention';
             const todayText: string = brief?.sales?.data?.text?.today || '';
             const revMatch = /Today:\s*([^,]+?)\s+revenue/i.exec(todayText);
             const salesMatch = /(\d+)\s+sales/i.exec(todayText);
@@ -1112,21 +1108,12 @@ export default function CrewApp() {
                           : 'No sales recorded yet today'}
                       </span>
                     </div>
-                    <div className={styles.pRing} aria-label={`Business health ${health} out of 100`}>
-                      <svg viewBox="0 0 42 42">
-                        <circle cx="21" cy="21" r="17" className={styles.pRingTrack} />
-                        <circle cx="21" cy="21" r="17" className={styles.pRingFill} strokeDasharray={`${(health / 100) * 106.8} 106.8`} />
-                      </svg>
-                      <div className={styles.pRingText}>
-                        <strong>{health}</strong>
-                        <small>health</small>
-                      </div>
-                    </div>
                   </div>
-                  <p className={styles.pHealthLine}>
-                    {healthLabel}
-                    {next ? ` · Next up: ${next.name} at ${new Date(next.next_run_at).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' })}` : ''}
-                  </p>
+                  {next && (
+                    <p className={styles.pHealthLine}>
+                      Next up: {next.name} at {new Date(next.next_run_at).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' })}
+                    </p>
+                  )}
                   <form
                     className={styles.pAsk}
                     onSubmit={(e) => {
