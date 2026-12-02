@@ -31,8 +31,8 @@ type AuthPhase = 'checking' | 'gate' | 'ready';
 
 function Icon({ name }: { name: string }) {
   const common = {
-    width: 18,
-    height: 18,
+    width: 16,
+    height: 16,
     viewBox: '0 0 24 24',
     fill: 'none',
     stroke: 'currentColor',
@@ -680,6 +680,29 @@ export default function CrewApp() {
     return () => window.removeEventListener('crew:open-doc', onOpen);
   }, []);
 
+  // Keep the newest message in view: jump when a chat opens, glide when you send
+  // or while the crew is thinking, and show the start of long replies.
+  const mainRef = useRef<HTMLElement | null>(null);
+  const scrolledSessionRef = useRef<string | null>(null);
+  const chatLen = (chat[sessionId] || []).length;
+  useEffect(() => {
+    if (tab !== 'chat') return;
+    const main = mainRef.current;
+    if (!main) return;
+    const jump = scrolledSessionRef.current !== sessionId;
+    scrolledSessionRef.current = sessionId;
+    const raf = requestAnimationFrame(() => {
+      const rows = main.querySelectorAll<HTMLElement>('[data-msg]');
+      const last = rows[rows.length - 1];
+      let top = main.scrollHeight;
+      if (!jump && !busy && last && last.dataset.msg === 'crew' && last.offsetHeight > main.clientHeight * 0.6) {
+        top = main.scrollTop + last.getBoundingClientRect().top - main.getBoundingClientRect().top - 64;
+      }
+      main.scrollTo({ top, behavior: jump ? 'auto' : 'smooth' });
+    });
+    return () => cancelAnimationFrame(raf);
+  }, [tab, sessionId, chatLen, busy]);
+
   // Stop iOS from rubber-banding the whole page (the header used to drift apart).
   useEffect(() => {
     const html = document.documentElement;
@@ -1153,7 +1176,7 @@ export default function CrewApp() {
           </button>
         </div>
 
-        <main className={`${styles.main} ${styles.mainNav} ${tab === 'home' ? styles.mainWide : ''}`}>
+        <main ref={mainRef} className={`${styles.main} ${styles.mainNav} ${tab === 'home' ? styles.mainWide : ''}`}>
           {error && <div className={styles.error}>{error}</div>}
 
           {loading ? (
@@ -1401,7 +1424,7 @@ export default function CrewApp() {
                 {(chat[sessionId] || []).map((m, i) => {
                   const mine = m.from === 'me';
                   return (
-                    <div key={i} className={`${styles.tRow} ${!mine && m.fresh ? styles.msgFresh : ''}`}>
+                    <div key={i} data-msg={mine ? 'me' : 'crew'} className={`${styles.tRow} ${!mine && m.fresh ? styles.msgFresh : ''}`}>
                       {mine ? (
                         <span className={styles.tMe} aria-hidden>
                           {(name || 'You').trim().slice(0, 1).toUpperCase()}

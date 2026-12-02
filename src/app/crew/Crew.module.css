@@ -1843,3 +1843,62 @@
   .docProse h1 { font-size: 22px; }
   .docActions .btnGhost { padding: 0 10px; }
 }
+
+/* ---------- Compact, Town-like sizing ---------- */
+.tChat { gap: 16px; padding-top: 10px; }
+.tRow { gap: 10px; }
+.tAvatar { width: 26px; height: 26px; border-radius: 8px; }
+.tMe { width: 26px; height: 26px; border-radius: 8px; font-size: 12px; }
+.tHead { margin-bottom: 1px; }
+.tHead strong { font-size: 13px; font-weight: 600; }
+.tHead time { font-size: 11px; }
+.tText { font-size: 14px; line-height: 1.6; }
+.tFile { font-size: 11px; padding: 3px 8px; }
+.chatHeader { padding: 8px 4px 10px; }
+.chatHeader img { width: 24px; height: 24px; }
+.chatHeader strong { font-size: 14px; font-weight: 600; }
+.chatHeader span { font-size: 11px; }
+.composer { padding: 10px 14px calc(10px + env(safe-area-inset-bottom)); }
+.composerInner { gap: 6px; padding: 4px 4px 4px 14px; box-shadow: 0 4px 16px var(--crew-shadow); }
+.composerInner input, .composerInner textarea { font-size: 14px; }
+.sendBtn { width: 32px; height: 32px; font-size: 14px; }
+.sendBtn svg { width: 15px; height: 15px; }
+.talkPill { height: 32px; padding: 0 12px 0 10px; gap: 5px; font-size: 13px; }
+.talkPill svg { width: 15px; height: 15px; }
+.hHome { gap: 16px; }
+.hTitle { font-size: clamp(20px, 4.4vw, 24px); font-weight: 650; letter-spacing: -0.015em; }
+.hSub { font-size: 14px; }
+.hIdea { font-size: 13px; padding: 6px 12px; }
+.seg { border-radius: 12px; }
+.segBtn { height: 30px; padding: 0 11px; font-size: 13px; }
+.meta { font-size: 12px; }
+.sbItem, .sbPerson, .sbChat { height: 32px; gap: 9px; padding: 0 9px; font-size: 13px; }
+.sbItem svg { width: 16px; height: 16px; }
+.sbPerson img { width: 20px; height: 20px; }
+.sbLabel { height: 24px; font-size: 10.5px; }
+.mobileBar { min-height: 50px; padding-top: max(6px, env(safe-area-inset-top)); padding-bottom: 6px; }
+.bnItem { height: 42px; }
+.bnIcon { width: 20px; height: 20px; }
+.dirTop img { width: 34px; height: 34px; }
+.dirTop strong { font-size: 14px; }
+.dirBlurb, .dirBest { font-size: 12.5px; }
+.capCard strong, .connInfo strong, .docRowText strong { font-size: 13.5px; }
+.capCard span { font-size: 12.5px; }
+.connH { font-size: 15px; }
+.appCard img { width: 36px; height: 36px; }
+.docIcon { width: 32px; height: 32px; border-radius: 9px; }
+.docCardText strong { font-size: 13px; }
+.docProse { font-size: 14px; }
+.docProse h1 { font-size: 22px; }
+.docProse h2 { font-size: 17px; }
+.docProse h3 { font-size: 15px; }
+.talkWho img { width: 32px; height: 32px; }
+.talkWho strong { font-size: 14px; }
+.talkMe, .talkCrew p { font-size: 14px; }
+.talkStatus { font-size: 13px; }
+.talkOrb { width: 72px; height: 72px; }
+.talkCtl, .talkEnd { height: 40px; font-size: 13px; }
+@media (max-width: 860px) {
+  /* 16px keeps iPhones from zooming into the message box */
+  .composerInner input, .composerInner textarea { font-size: 16px; }
+}
