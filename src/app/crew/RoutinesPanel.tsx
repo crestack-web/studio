@@ -309,8 +309,10 @@ export default function RoutinesPanel({
 
       <div className={styles.sectionLabel}>Your routines</div>
       {loading ? (
-        <div className={styles.loadingCenter} style={{ padding: 16 }}>
-          <span className={styles.spinner} />
+        <div aria-busy="true">
+          <div className={`${styles.skeleton} ${styles.skelRow}`} />
+          <div className={`${styles.skeleton} ${styles.skelRow}`} style={{ width: '90%' }} />
+          <div className={`${styles.skeleton} ${styles.skelRow}`} style={{ width: '75%' }} />
         </div>
       ) : routines.length === 0 ? (
         <p className={styles.empty}>No routines yet. Pick a template above to give your crew its first job.</p>
