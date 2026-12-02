@@ -17,7 +17,7 @@ import CrewDirectory from './CrewDirectory';
 import { isHireId, hireAgentId, type CrewHire } from '@/lib/crew/hires-shared';
 import { CHARACTERS } from '@/lib/crew/identity-shared';
 import { resolveIdentity, type CrewIdentity } from '@/lib/crew/identity-shared';
-import VoiceControl, { VOICE_ENABLED } from './VoiceControl';
+import TalkMode, { VOICE_ENABLED, primeTalkAudio, TalkGlyph } from './TalkMode';
 
 type Tab = 'home' | 'chat' | 'tasks' | 'routines' | 'memory' | 'apps' | 'crew' | 'activity' | 'settings';
 type Msg = { from: string; text: string; fresh?: boolean; at?: number; files?: string[] };
@@ -274,6 +274,7 @@ export default function CrewApp() {
   const [identities, setIdentities] = useState<CrewIdentity[]>([]);
   const [showOnboarding, setShowOnboarding] = useState(false);
   const [taskFilter, setTaskFilter] = useState<'needs' | 'active' | 'done'>('needs');
+  const [talkOpen, setTalkOpen] = useState(false);
   const [team, setTeam] = useState<string[] | null>(null);
   const [hires, setHires] = useState<CrewHire[]>([]);
   const [hiresAvailable, setHiresAvailable] = useState(false);
@@ -649,9 +650,9 @@ export default function CrewApp() {
     void loadMessages(key);
   }
 
-  async function ask(text: string, whichRoom = room, files: Array<{ name: string; text: string }> = []) {
+  async function ask(text: string, whichRoom = room, files: Array<{ name: string; text: string }> = []): Promise<Msg[]> {
     const q = text.trim() || (files.length ? 'Take a look at the attached file.' : '');
-    if (!q || busy) return;
+    if (!q || busy) return [];
     const sid = sessionId;
     const fileBlock = files
       .map((f) => `\n\n[Attached file: ${f.name}]\n${f.text.slice(0, Math.floor(12000 / files.length))}`)
@@ -702,7 +703,8 @@ export default function CrewApp() {
         { agent: 'mo', text: json.error || 'I could not check the books just now.' },
       ]).map((r: any) => ({ from: r.agent, text: r.text }));
       setChat((c) => ({ ...c, [sid]: [...(c[sid] || []), ...replies.map((r) => ({ ...r, fresh: true, at: Date.now() }))] }));
-      await refreshTasks();
+      await refreshTasks().catch(() => undefined);
+      return replies;
     } finally {
       setBusy(false);
     }
@@ -1609,21 +1611,40 @@ export default function CrewApp() {
                   <span className={styles.tHint}>{room === 'mo' ? 'Crew HQ' : displayName(room)}</span>
                 </div>
                 <div className={styles.tActions}>
-                  {VOICE_ENABLED && (
-                    <VoiceControl
-                      messages={chat[sessionId] || []}
-                      busy={busy}
-                      onSend={(q) => ask(q, room)}
-                      nameFor={(id) => (id === 'mo' ? 'Mo' : displayName(id))}
-                      targetName={room === 'mo' ? 'Crew HQ' : displayName(room)}
-                    />
+                  {VOICE_ENABLED && !draft.trim() && attachments.length === 0 ? (
+                    <button
+                      type="button"
+                      className={styles.talkPill}
+                      disabled={busy}
+                      onClick={() => {
+                        primeTalkAudio();
+                        setTalkOpen(true);
+                      }}
+                      aria-label={`Talk to ${room === 'mo' ? 'your crew' : displayName(room)}`}
+                      title={`Talk to ${room === 'mo' ? 'your crew' : displayName(room)}`}
+                    >
+                      <TalkGlyph />
+                      <span>Talk</span>
+                    </button>
+                  ) : (
+                    <button className={styles.sendBtn} type="submit" disabled={busy || (!draft.trim() && attachments.length === 0)} aria-label="Send">
+                      <Icon name="arrow" />
+                    </button>
                   )}
-                  <button className={styles.sendBtn} type="submit" disabled={busy || (!draft.trim() && attachments.length === 0)} aria-label="Send">
-                    <Icon name="arrow" />
-                  </button>
                 </div>
               </div>
             </form>
+            {talkOpen && (
+              <TalkMode
+                agentId={room}
+                agentName={room === 'mo' ? 'Mo' : displayName(room)}
+                avatarFor={avatarFor}
+                nameFor={(id) => (id === 'mo' ? 'Mo' : displayName(id))}
+                getToken={token}
+                onSend={(q) => ask(q, room)}
+                onClose={() => setTalkOpen(false)}
+              />
+            )}
           </div>
         )}
       </div>
