@@ -8,6 +8,7 @@ import { webSearch, generateImage, type WebSource } from './mistral-tools';
 import { runConnector, websiteConnectorUrl } from './connectors';
 import { createDocument, updateDocument, getDocument } from './documents';
 import { docMarker } from './doc-shared';
+import { SOCIAL_FORMATS, buildSocialPrompt, socialFormat } from './social-shared';
 
 export type ToolArtifacts = {
   images: Array<{ url: string; caption: string }>;
@@ -51,6 +52,28 @@ export const CREW_TOOLS = [
         type: 'object',
         properties: { prompt: { type: 'string', description: 'Detailed description: subject, style, colours, layout, mood.' } },
         required: ['prompt'],
+      },
+    },
+  },
+  {
+    type: 'function',
+    function: {
+      name: 'create_social_post',
+      description:
+        'Design a social media post image sized exactly for the platform (Instagram post/portrait/story, WhatsApp status, Facebook, X, LinkedIn, TikTok/Reels cover, flyer, YouTube thumbnail). Use this instead of create_image for anything meant to be posted. After it returns, write the caption and hashtags yourself.',
+      parameters: {
+        type: 'object',
+        properties: {
+          platform: { type: 'string', enum: SOCIAL_FORMATS.map((f) => f.id) },
+          subject: { type: 'string', description: 'What to show: the product, scene, people, setting, with concrete visual detail' },
+          goal: { type: 'string', description: 'e.g. weekend sale, new arrival, announcement, holiday greeting, testimonial' },
+          headline: { type: 'string', description: 'Optional text on the image, 2 to 6 words (e.g. "50% OFF THIS WEEKEND"). Leave empty for no text.' },
+          offer: { type: 'string', description: 'Offer or price to convey, exactly as the owner said' },
+          style: { type: 'string', enum: ['photo', 'lifestyle', 'bold', 'minimal', 'luxury', 'playful', 'illustration', '3d'] },
+          colors: { type: 'string', description: 'Brand colours, e.g. "teal and white"' },
+          mood: { type: 'string' },
+        },
+        required: ['platform', 'subject'],
       },
     },
   },
@@ -113,13 +136,14 @@ export const TOOL_LABELS: Record<string, string> = {
   create_image: 'Created an image',
   use_connector: 'Used a connector',
   create_document: 'Created a document',
+  create_social_post: 'Designed a social post',
   update_document: 'Updated a document',
 };
 
 export async function runCrewTool(
   name: string,
   args: any,
-  ctx: { businessId: string; artifacts: ToolArtifacts; agentId?: string }
+  ctx: { businessId: string; artifacts: ToolArtifacts; agentId?: string; businessName?: string }
 ): Promise<string> {
   const a = args && typeof args === 'object' ? args : {};
   ctx.artifacts.used.push(name);
@@ -144,6 +168,20 @@ export async function runCrewTool(
       const img = await generateImage(String(a.prompt || ''), ctx.businessId);
       ctx.artifacts.images.push(img);
       return `Image created and already shown to the owner below your reply. Do not paste its link. Describe it in one short sentence.`;
+    }
+    case 'create_social_post': {
+      if (ctx.artifacts.images.length >= 2) return 'Image limit reached for this reply (2).';
+      const f = socialFormat(String(a.platform || ''));
+      const prompt = buildSocialPrompt(a, ctx.businessName || '');
+      const img = await generateImage(prompt, ctx.businessId, { width: f.width, height: f.height });
+      ctx.artifacts.images.push({ url: img.url, caption: `${f.label}: ${String(a.goal || a.subject || '').slice(0, 60)}` });
+      return [
+        `${f.label} image created at ${f.width}x${f.height} and shown to the owner below your reply. Do not paste its link.`,
+        a.headline ? `It should carry the headline "${String(a.headline)}"; ask the owner to check the spelling on the image.` : '',
+        'Now write, ready to copy: 1) the caption (hook first line, one to three short lines, a clear call to action), 2) 5 to 10 hashtags mixing broad, niche and local, 3) the best time to post in Lagos time. Remind them they post it themselves.',
+      ]
+        .filter(Boolean)
+        .join(' ');
     }
     case 'create_document': {
       const docs = (ctx.artifacts.docs ||= []);

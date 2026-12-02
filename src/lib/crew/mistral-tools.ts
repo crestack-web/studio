@@ -84,8 +84,12 @@ async function storeImage(businessId: string, bytes: Buffer, ext: string): Promi
   return admin.storage.from(MEDIA_BUCKET).getPublicUrl(path).data.publicUrl;
 }
 
-export async function generateImage(prompt: string, businessId: string): Promise<{ url: string; caption: string }> {
-  const p = String(prompt || '').trim().slice(0, 1500);
+export async function generateImage(
+  prompt: string,
+  businessId: string,
+  size?: { width: number; height: number }
+): Promise<{ url: string; caption: string }> {
+  const p = String(prompt || '').trim().slice(0, 2500);
   if (!p) throw new Error('Describe the image to create.');
   const json = await converse(
     `Generate one image. Do not add text to the image unless asked. Image: ${p}`,
@@ -94,8 +98,21 @@ export async function generateImage(prompt: string, businessId: string): Promise
   );
   const file = chunksOf(json).find((c) => c?.type === 'tool_file' && c.file_id);
   if (!file) throw new Error('The image service did not return an image. Try describing it differently.');
-  const bytes = await downloadFile(String(file.file_id));
-  const ext = String(file.file_type || 'png').toLowerCase().replace(/[^a-z]/g, '') || 'png';
+  let bytes = await downloadFile(String(file.file_id));
+  let ext = String(file.file_type || 'png').toLowerCase().replace(/[^a-z]/g, '') || 'png';
+  if (size) {
+    // Crop to the exact platform size, keeping the most interesting part.
+    try {
+      const sharp = (await import('sharp')).default;
+      bytes = await sharp(bytes)
+        .resize(size.width, size.height, { fit: 'cover', position: sharp.strategy.attention })
+        .jpeg({ quality: 90, mozjpeg: true })
+        .toBuffer();
+      ext = 'jpg';
+    } catch (e: any) {
+      console.warn('[crew] image resize failed', e?.message);
+    }
+  }
   const url = await storeImage(businessId, bytes, ext);
   return { url, caption: p.slice(0, 80) };
 }

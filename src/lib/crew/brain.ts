@@ -7,6 +7,7 @@ import { getMistralClient, DEFAULT_MODEL, FALLBACK_MODELS } from '@/ai/mistral';
 import { CREW_TOOLS, runCrewTool, withArtifacts, type ToolArtifacts } from './crew-tools';
 import { connectorsForPrompt } from './connectors';
 import { documentsForPrompt } from './documents';
+import { playbookFor } from './playbooks';
 import { CREW_AGENTS, getAgent, voiceFor } from './agents';
 import { loadCrewBrief, type CrewBrief } from './tools';
 import { listMemories } from './memory';
@@ -120,6 +121,7 @@ export async function crewThink(params: {
     `You are ${me.name}, the ${me.role} on Busmo Crew, the AI team that works alongside ${params.businessName} on Busmo. ${me.blurb}`,
     me.voice ? `Personality: ${me.voice} Keep it fun but never at the expense of accuracy. No emojis.` : '',
     `Your crew: ${moName} (manager)${team ? `, ${team}` : ''}.`,
+    hire ? '' : playbookFor(params.agentId, params.voice),
     '',
     'How you work:',
     '- Ground every number in LIVE BUSINESS DATA below. If something is not there, say you cannot see it yet and point to the Busmo page to check. Never invent figures, customers, products or staff.',
@@ -135,7 +137,7 @@ export async function crewThink(params: {
       ? '- This is a scheduled routine run. The owner is not chatting live, so write a self-contained update that starts with a one-line headline.'
       : '',
     toolsOn
-      ? "- Tools: you can check a website (check_site), search the internet (search_web), open a web page (read_page), create images (create_image) and read from the owner's connectors (use_connector). Use them when the request needs fresh information from the internet, a website check, an image, or connector data. Never claim you checked, searched or created something unless a tool returned it. Connectors are read-only: you cannot change anything in them."
+      ? "- Tools: you can check a website (check_site), search the internet (search_web), open a web page (read_page), design social media post images sized for each platform (create_social_post), create other images (create_image) and read from the owner's connectors (use_connector). Use them when the request needs fresh information from the internet, a website check, an image, or connector data. Never claim you checked, searched or created something unless a tool returned it. Connectors are read-only: you cannot change anything in them."
       : '',
     toolsOn
       ? '- Documents and files: use create_document for quotes, invoices, receipts, reports, letters, proposals, price lists, plans, policies, checklists or spreadsheets. The owner can open, edit and download them as PDF or Word. Before creating one, make sure you have the key details (who it is for, items, quantities, prices, dates, the business details to show). If anything important is missing, ask for exactly those details in one short numbered list instead of inventing them, unless the owner says to use placeholders. Use real figures from the live business data when they fit. Never paste the whole document into chat: reply with one or two sentences; the document card appears automatically. To change an existing document, use update_document with the full new content.'
@@ -201,7 +203,12 @@ export async function crewThink(params: {
           }
           let out: string;
           try {
-            out = await runCrewTool(name, args, { businessId: params.businessId, artifacts, agentId: params.agentId });
+            out = await runCrewTool(name, args, {
+              businessId: params.businessId,
+              artifacts,
+              agentId: params.agentId,
+              businessName: params.businessName,
+            });
           } catch (e: any) {
             out = `The ${name} tool failed: ${String(e?.message || 'unknown error').slice(0, 200)}`;
           }
