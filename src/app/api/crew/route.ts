@@ -27,6 +27,7 @@ import { getProfile, saveProfile } from '@/lib/crew/profile';
 import { listSites, getSite, generateSite, publishSite, unpublishSite, deleteSite, pushSiteToGitHub } from '@/lib/crew/sites';
 import { logActivity } from '@/lib/crew/manager';
 import { listTeam, hireAgents, releaseAgent } from '@/lib/crew/team';
+import { listConnectors, addConnector, deleteConnector, testConnector } from '@/lib/crew/connectors';
 import { listHires, createHire, updateHire, deleteHire, getHire } from '@/lib/crew/hires';
 import { JOB_TEMPLATES, sanitizeSchedule, hireAgentId } from '@/lib/crew/hires-shared';
 
@@ -62,6 +63,10 @@ export async function GET(req: NextRequest) {
   if (!business) return NextResponse.json({ error: 'No business found for this account' }, { status: 404 });
 
   const view = req.nextUrl.searchParams.get('view') || 'home';
+  if (view === 'connectors') {
+    const out = await listConnectors(business.id);
+    return NextResponse.json({ ok: true, ...out });
+  }
   if (view === 'tasks') {
     const tasks = await listTasks(business.id);
     return NextResponse.json({ ok: true, businessId: business.id, tasks });
@@ -156,6 +161,26 @@ export async function POST(req: NextRequest) {
       voice: body.voice === true,
     });
     return NextResponse.json({ ok: true, ...result });
+  }
+
+  if (action === 'connector_add' || action === 'connector_delete' || action === 'connector_test') {
+    try {
+      const out =
+        action === 'connector_add'
+          ? await addConnector(business.id, user.id, {
+              kind: body.kind,
+              name: body.name,
+              url: body.url,
+              token: body.token,
+              headerName: body.headerName,
+            })
+          : action === 'connector_delete'
+            ? await deleteConnector(business.id, String(body.id || ''))
+            : await testConnector(business.id, String(body.id || ''));
+      return NextResponse.json({ ok: true, ...out });
+    } catch (e: any) {
+      return NextResponse.json({ error: String(e?.message || 'Connector failed').slice(0, 300) }, { status: 400 });
+    }
   }
 
   if (action === 'create_task') {

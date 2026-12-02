@@ -15,12 +15,14 @@ import HireWizard from './HireWizard';
 import AppsPanel from './AppsPanel';
 import CrewDirectory from './CrewDirectory';
 import InstallCrew from './InstallCrew';
+import ConnectorsPanel from './ConnectorsPanel';
+import RichText from './RichText';
 import { isHireId, hireAgentId, type CrewHire } from '@/lib/crew/hires-shared';
 import { CHARACTERS } from '@/lib/crew/identity-shared';
 import { resolveIdentity, type CrewIdentity } from '@/lib/crew/identity-shared';
 import TalkMode, { VOICE_ENABLED, primeTalkAudio, TalkGlyph } from './TalkMode';
 
-type Tab = 'home' | 'chat' | 'tasks' | 'routines' | 'memory' | 'apps' | 'crew' | 'activity' | 'settings';
+type Tab = 'home' | 'chat' | 'tasks' | 'routines' | 'memory' | 'apps' | 'crew' | 'connectors' | 'activity' | 'settings';
 type Msg = { from: string; text: string; fresh?: boolean; at?: number; files?: string[] };
 type Session = { id: string; room: string; title: string; active?: boolean; threadId?: string; kind?: 'chat' | 'routine' };
 type AuthPhase = 'checking' | 'gate' | 'ready';
@@ -48,6 +50,12 @@ function Icon({ name }: { name: string }) {
       return (
         <svg {...common}>
           <path d="M8 9l-4 3 4 3M16 9l4 3-4 3M13.5 6l-3 12" />
+        </svg>
+      );
+    case 'plug':
+      return (
+        <svg {...common}>
+          <path d="M9 2v5M15 2v5M6 7h12v4a6 6 0 0 1-12 0V7zM12 17v5" />
         </svg>
       );
     case 'users':
@@ -957,6 +965,15 @@ export default function CrewApp() {
           </button>
           <button
             type="button"
+            className={`${styles.sbItem} ${tab === 'connectors' ? styles.sbItemAct : ''}`}
+            onClick={() => goTab('connectors')}
+            aria-current={tab === 'connectors' ? 'page' : undefined}
+          >
+            <Icon name="plug" />
+            <span>Tools &amp; connectors</span>
+          </button>
+          <button
+            type="button"
             className={`${styles.sbItem} ${tab === 'tasks' ? styles.sbItemAct : ''}`}
             onClick={() => goTab('tasks')}
             aria-current={tab === 'tasks' ? 'page' : undefined}
@@ -1369,7 +1386,9 @@ export default function CrewApp() {
                             <time>{new Date(m.at).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })}</time>
                           ) : null}
                         </div>
-                        <div className={styles.tText}>{m.text}</div>
+                        <div className={styles.tText}>
+                          <RichText text={m.text} />
+                        </div>
                         {m.files && m.files.length > 0 && (
                           <div className={styles.tFiles}>
                             {m.files.map((f) => (
@@ -1477,6 +1496,16 @@ export default function CrewApp() {
           {tab === 'memory' && <MemoryPanel getToken={token} />}
 
           {tab === 'apps' && <AppsPanel getToken={token} avatar={avatarFor('spark')} />}
+
+          {tab === 'connectors' && (
+            <ConnectorsPanel
+              getToken={token}
+              onTry={(q) => {
+                setDraft(q);
+                openAgent('mo');
+              }}
+            />
+          )}
 
           {tab === 'crew' && (
             <CrewDirectory

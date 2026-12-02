@@ -4,6 +4,8 @@
  * can fall back to the rule-based crew.
  */
 import { getMistralClient, DEFAULT_MODEL, FALLBACK_MODELS } from '@/ai/mistral';
+import { CREW_TOOLS, runCrewTool, withArtifacts, type ToolArtifacts } from './crew-tools';
+import { connectorsForPrompt } from './connectors';
 import { CREW_AGENTS, getAgent, voiceFor } from './agents';
 import { loadCrewBrief, type CrewBrief } from './tools';
 import { listMemories } from './memory';
@@ -105,6 +107,9 @@ export async function crewThink(params: {
     timeZone: 'Africa/Lagos',
   });
 
+  const toolsOn = process.env.CREW_TOOLS !== 'off';
+  const connectorList = toolsOn ? await connectorsForPrompt(params.businessId).catch(() => '') : '';
+
   const system = [
     `You are ${me.name}, the ${me.role} on Busmo Crew, the AI team that works alongside ${params.businessName} on Busmo. ${me.blurb}`,
     me.voice ? `Personality: ${me.voice} Keep it fun but never at the expense of accuracy. No emojis.` : '',
@@ -123,6 +128,10 @@ export async function crewThink(params: {
     params.purpose === 'routine'
       ? '- This is a scheduled routine run. The owner is not chatting live, so write a self-contained update that starts with a one-line headline.'
       : '',
+    toolsOn
+      ? "- Tools: you can check a website (check_site), search the internet (search_web), open a web page (read_page), create images (create_image) and read from the owner's connectors (use_connector). Use them when the request needs fresh information from the internet, a website check, an image, or connector data. Never claim you checked, searched or created something unless a tool returned it. Connectors are read-only: you cannot change anything in them."
+      : '',
+    connectorList ? `CONNECTORS:\n${connectorList}` : '',
     '',
     'LIVE BUSINESS DATA:',
     briefToText(brief),
@@ -143,22 +152,56 @@ export async function crewThink(params: {
   const models = params.voice
     ? Array.from(new Set([process.env.CREW_VOICE_MODEL || 'mistral-small-latest', DEFAULT_MODEL, ...FALLBACK_MODELS]))
     : [DEFAULT_MODEL, ...FALLBACK_MODELS];
+  const artifacts: ToolArtifacts = { images: [], sources: [], used: [] };
   for (const model of models) {
     try {
-      const result = await mistral.chat.complete({
-        model,
-        messages: messages as any,
-        temperature: 0.3,
-        maxTokens: params.voice ? 220 : 800,
-      });
-      const content: any = (result as any)?.choices?.[0]?.message?.content;
-      const text =
-        typeof content === 'string'
-          ? content
-          : Array.isArray(content)
-            ? content.map((c: any) => c?.text || '').join('')
-            : '';
-      if (text.trim()) return text.trim();
+      const convo: any[] = [...messages];
+      for (let step = 0; step < 5; step++) {
+        const allowTools = toolsOn && step < 4;
+        const result: any = await mistral.chat.complete({
+          model,
+          messages: convo as any,
+          temperature: 0.3,
+          maxTokens: params.voice ? 220 : 800,
+          ...(allowTools ? { tools: CREW_TOOLS as any, toolChoice: 'auto' } : {}),
+        } as any);
+        const msg: any = result?.choices?.[0]?.message || {};
+        const content: any = msg.content;
+        const text =
+          typeof content === 'string'
+            ? content
+            : Array.isArray(content)
+              ? content.map((c: any) => c?.text || '').join('')
+              : '';
+        const calls: any[] = msg.toolCalls || msg.tool_calls || [];
+        if (!calls.length) {
+          if (text.trim()) return withArtifacts(text, artifacts, params.voice);
+          break;
+        }
+        convo.push({ role: 'assistant', content: text || '', toolCalls: calls });
+        for (const call of calls.slice(0, 3)) {
+          const name = String(call?.function?.name || '');
+          let args: any = call?.function?.arguments;
+          if (typeof args === 'string') {
+            try {
+              args = JSON.parse(args || '{}');
+            } catch {
+              args = {};
+            }
+          }
+          let out: string;
+          try {
+            out = await runCrewTool(name, args, { businessId: params.businessId, artifacts });
+          } catch (e: any) {
+            out = `The ${name} tool failed: ${String(e?.message || 'unknown error').slice(0, 200)}`;
+          }
+          convo.push({ role: 'tool', name, toolCallId: call.id, content: String(out).slice(0, 9000) });
+        }
+        for (const extra of calls.slice(3)) {
+          convo.push({ role: 'tool', name: String(extra?.function?.name || ''), toolCallId: extra.id, content: 'Skipped: at most 3 tools per step.' });
+        }
+      }
+      if (artifacts.images.length) return withArtifacts('Here it is.', artifacts, params.voice);
     } catch (e: any) {
       console.warn('[crew] model failed', model, e?.message);
     }
@@ -180,12 +223,12 @@ const ROUTABLE: Record<string, string> = {
   host: 'customers, bookings, appointments, front-desk replies',
   kobo: 'personal budgets, personal spending, savings goals, ajo',
   sage: 'planning the day or week, priorities, reminders',
-  echo: 'social posts, captions, WhatsApp status, promos, content plans',
-  scout: 'growth ideas, pricing, bundles, winning back customers',
+  echo: 'social posts, captions, WhatsApp status, promos, content plans, images, flyers and social graphics',
+  scout: 'growth ideas, pricing, bundles, winning back customers, researching competitors, prices and suppliers online',
   nest: 'home, family plans, shopping lists, errands',
   juno: 'drafting replies and message templates, fixing tone',
   pilot: 'deliveries, logistics, dispatch, pickups, routes',
-  spark: 'apps, websites, code, technical questions',
+  spark: 'apps, websites, website checks, code, technical questions, connectors',
 };
 
 /** Keyword routing used when no model is available. */

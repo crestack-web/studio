@@ -19,6 +19,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import styles from './Crew.module.css';
+import RichText from './RichText';
 import {
   speakableText,
   splitForSpeech,
@@ -810,7 +811,9 @@ export default function TalkMode({
               <img src={avatarFor(t.who)} alt="" />
               <div>
                 <span className={styles.talkName}>{nameFor(t.who)}</span>
-                <p>{t.text}</p>
+                <p>
+                  <RichText text={t.text} />
+                </p>
               </div>
             </div>
           )
