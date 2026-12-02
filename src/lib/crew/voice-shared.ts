@@ -178,3 +178,28 @@ export function resolveTalkVoice(choice: string | undefined | null, agentId: str
   const id = CREW_VOICE_DEFAULTS[String(agentId || 'mo').toLowerCase()] || 'david';
   return TALK_VOICES.find((v) => v.id === id) || TALK_VOICES[0];
 }
+
+/** The owner probably isn't done yet ("...and", "so", "um", trailing comma): wait longer. */
+export function trailingIncomplete(text: string): boolean {
+  return /(,|\b(and|but|so|or|because|cos|um+|uh+|er+|like|then|also|with|the|a|an|to|of|for|my|is|are|if|when|that))\s*$/i.test(String(text || '').trim());
+}
+
+/** Drop our own backchannels if the mic picked them up. */
+export function cleanBackchannel(text: string): string {
+  const raw = String(text || '').trim();
+  const c = raw.replace(/\b(mm+-?hmm+|mhm+|uh-?huh)\b[.,!]?/gi, ' ').replace(/\s+/g, ' ').trim();
+  return c || raw;
+}
+
+export const ACK_PHRASES = ['Mm-hmm.', 'Okay.', 'Got it.', 'Okay, let me check.', 'Sure, one moment.', 'One sec.'] as const;
+
+/** A short human acknowledgement while the crew works (not every time). */
+export function pickAck(text: string, r: number): string | null {
+  const t = String(text || '').trim().toLowerCase();
+  if (t.split(/\s+/).length <= 2) return null;
+  if (/\b(check|how much|how many|show|find|search|look up|make|create|draft|design|write|send|list|who owes|sales|stock|profit|invoice|post)\b/.test(t)) {
+    return r < 0.5 ? 'Okay, let me check.' : 'Sure, one moment.';
+  }
+  if (r < 0.25) return null;
+  return r < 0.6 ? 'Mm-hmm.' : r < 0.85 ? 'Okay.' : 'Got it.';
+}

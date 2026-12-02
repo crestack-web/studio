@@ -32,6 +32,10 @@ import {
   MAX_TURN_SECONDS,
   TALK_SAMPLE_RATE,
   TALK_VOICES,
+  trailingIncomplete,
+  cleanBackchannel,
+  pickAck,
+  ACK_PHRASES,
   type VoiceConfig,
 } from '@/lib/crew/voice-shared';
 
@@ -108,13 +112,14 @@ export default function TalkMode({
   avatarFor: (id: string) => string;
   nameFor: (id: string) => string;
   getToken: () => Promise<string>;
-  onSend: (text: string) => Promise<Reply[]>;
+  onSend: (text: string, signal?: AbortSignal) => Promise<Reply[]>;
   onClose: () => void;
   theme?: string;
 }) {
   const [phase, setPhase] = useState<Phase>('starting');
   const [turns, setTurns] = useState<Turn[]>([]);
   const [live, setLive] = useState('');
+  const [carry, setCarry] = useState('');
   const [heard, setHeard] = useState(false);
   const [muted, setMuted] = useState(false);
   const [level, setLevel] = useState(0);
@@ -154,6 +159,18 @@ export default function TalkMode({
   const listenStartRef = useRef(0);
   const floorRef = useRef(0.006);
   const levelRef = useRef(0);
+  // Interruptions and human touches
+  const thinkTokenRef = useRef(0);
+  const thinkBargeRef = useRef(0);
+  const sendAbortRef = useRef<AbortController | null>(null);
+  const pendingTextRef = useRef('');
+  const pendingChunksRef = useRef<Int16Array[]>([]);
+  const carryRef = useRef('');
+  const ackCacheRef = useRef<Map<string, Blob>>(new Map());
+  const ackPromiseRef = useRef<Promise<void> | null>(null);
+  const ackBusyUntilRef = useRef(0);
+  const lastBackchannelRef = useRef(0);
+  const lateTimerRef = useRef<number | null>(null);
   const bargeRef = useRef(0);
   const partialRef = useRef('');
   const committedRef = useRef<string[]>([]);
@@ -249,6 +266,7 @@ export default function TalkMode({
 
       if (c.live === 'elevenlabs') void openLive();
       startListening();
+      void preloadAcks();
     } catch (e: any) {
       fail(
         e?.name === 'NotAllowedError' || e?.name === 'SecurityError'
@@ -326,7 +344,10 @@ export default function TalkMode({
         }
       }
       const threshold = Math.max(0.012, floorRef.current * 3);
-      if (lv > threshold) markVoice(now);
+      if (now < ackBusyUntilRef.current) {
+        // our own "mm-hmm" is playing: don't treat it as the owner, don't end the turn
+        if (heardRef.current) lastVoiceRef.current = now;
+      } else if (lv > threshold) markVoice(now);
       else if (!heardRef.current) floorRef.current = floorRef.current * 0.95 + lv * 0.05;
 
       if (!heardRef.current) {
@@ -335,8 +356,23 @@ export default function TalkMode({
         if (now - listenStartRef.current > IDLE_PAUSE_MS) pause();
         return;
       }
-      if (now - lastVoiceRef.current > SILENCE_MS) void endTurn();
+      const spoken = [...committedRef.current, partialRef.current].join(' ').trim() || browserTextRef.current;
+      const quiet = now - lastVoiceRef.current;
+      // Wait longer when they trail off mid-thought ("...and", "so", "um").
+      const need = trailingIncomplete(spoken) ? 1500 : SILENCE_MS;
+      if (quiet > need) void endTurn();
       else if (now - turnStartRef.current > MAX_TURN_SECONDS * 1000) void endTurn();
+      else if (
+        quiet > 380 &&
+        quiet < 600 &&
+        now - turnStartRef.current > 6500 &&
+        now - lastBackchannelRef.current > 7000 &&
+        ackCacheRef.current.has('Mm-hmm.')
+      ) {
+        // Long story: a soft "mm-hmm" in a short pause, like a real listener.
+        lastBackchannelRef.current = now;
+        void playAck('Mm-hmm.');
+      }
     } else if (p === 'speaking') {
       // barge-in: the user starts talking over the crew
       const t = Math.max(0.05, floorRef.current * 8);
@@ -344,6 +380,20 @@ export default function TalkMode({
         bargeRef.current += data.length / rate;
         if (bargeRef.current > 0.35) interrupt();
       } else bargeRef.current = 0;
+    } else if (p === 'thinking') {
+      // The owner keeps talking while Mo is thinking: stop and keep listening.
+      if (now < ackBusyUntilRef.current) {
+        thinkBargeRef.current = 0;
+        return;
+      }
+      const t = Math.max(0.025, floorRef.current * 4);
+      if (lv > t) {
+        thinkBargeRef.current += data.length / rate;
+        if (thinkBargeRef.current > 0.3) {
+          thinkBargeRef.current = 0;
+          resumeFromThinking();
+        }
+      } else thinkBargeRef.current = 0;
     }
   }
 
@@ -495,9 +545,12 @@ export default function TalkMode({
   async function endTurn() {
     if (phaseRef.current !== 'listening') return;
     go('thinking');
+    const myTurn = ++thinkTokenRef.current;
     stopBrowserRec();
     const chunks = pcmRef.current;
     pcmRef.current = [];
+    pendingChunksRef.current = chunks;
+    pendingTextRef.current = '';
     let text = '';
 
     const ws = wsRef.current;
@@ -517,31 +570,53 @@ export default function TalkMode({
       commitWaiterRef.current = null;
       text = [...committedRef.current, partialRef.current].join(' ').replace(/\s+/g, ' ').trim();
     }
-    // Fastest first: words the device already recognised, then Mistral.
+    // Fastest first: words the device already recognised, then the transcription service.
     const quick = browserTextRef.current.trim();
     if (!text && quick.split(/\s+/).length >= 2) text = quick;
     if (!text && cfgRef.current?.stt === 'mistral') text = await transcribe(chunks).catch(() => '');
     if (!text) text = quick;
-    if (!aliveRef.current) return;
+    if (!aliveRef.current || myTurn !== thinkTokenRef.current) return;
     setLive('');
 
+    text = cleanBackchannel(text);
+    if (carryRef.current) text = `${carryRef.current} ${text}`.trim();
     if (!text) {
       startListening();
       return;
     }
+    carryRef.current = '';
+    setCarry('');
     if (isStopPhrase(text)) {
       close();
       return;
     }
+    pendingTextRef.current = text;
     addTurn('me', text);
 
+    // A quick human acknowledgement while the crew works, and a filler if it's slow.
+    ackPromiseRef.current = null;
+    const ack = pickAck(text, Math.random());
+    if (ack && ackCacheRef.current.has(ack)) ackPromiseRef.current = playAck(ack);
+    if (lateTimerRef.current) window.clearTimeout(lateTimerRef.current);
+    lateTimerRef.current = window.setTimeout(() => {
+      if (thinkTokenRef.current === myTurn && phaseRef.current === 'thinking' && !ackPromiseRef.current && ackCacheRef.current.has('One sec.')) {
+        ackPromiseRef.current = playAck('One sec.');
+      }
+    }, 3500);
+
+    const ctrl = new AbortController();
+    sendAbortRef.current = ctrl;
     let replies: Reply[] = [];
     try {
-      replies = await props.current.onSend(text);
+      replies = await props.current.onSend(text, ctrl.signal);
     } catch {
       replies = [];
     }
-    if (!aliveRef.current) return;
+    if (lateTimerRef.current) window.clearTimeout(lateTimerRef.current);
+    if (!aliveRef.current || myTurn !== thinkTokenRef.current || ctrl.signal.aborted) return;
+    sendAbortRef.current = null;
+    pendingTextRef.current = '';
+    pendingChunksRef.current = [];
     if (!replies.length) {
       addTurn(props.current.agentId, 'Sorry, I couldn’t answer that just now. Try again?');
       startListening();
@@ -549,6 +624,60 @@ export default function TalkMode({
     }
     await speakReplies(replies);
     if (aliveRef.current && (phaseRef.current as Phase) === 'speaking') startListening();
+  }
+
+  /** The owner kept talking while Mo was thinking: drop that reply and keep listening. */
+  function resumeFromThinking() {
+    thinkTokenRef.current++;
+    sendAbortRef.current?.abort();
+    sendAbortRef.current = null;
+    if (lateTimerRef.current) window.clearTimeout(lateTimerRef.current);
+    ackPromiseRef.current = null;
+    stopPlayRef.current?.();
+    try {
+      window.speechSynthesis?.cancel();
+    } catch {
+      /* ignore */
+    }
+    const prevText = pendingTextRef.current;
+    const prevChunks = pendingChunksRef.current;
+    pendingTextRef.current = '';
+    pendingChunksRef.current = [];
+    if (prevText) {
+      carryRef.current = prevText;
+      setCarry(prevText);
+      setTurns((list) => {
+        const i = list.map((x) => x.who).lastIndexOf('me');
+        return i >= 0 ? list.filter((_, k) => k !== i) : list;
+      });
+    }
+    startListening();
+    // Still transcribing the first part: keep that audio so nothing is lost.
+    if (!prevText && prevChunks.length) pcmRef.current = [...prevChunks];
+    const now = performance.now();
+    heardRef.current = true;
+    setHeard(true);
+    turnStartRef.current = now;
+    lastVoiceRef.current = now;
+  }
+
+  function playAck(phrase: string): Promise<void> {
+    const blob = ackCacheRef.current.get(phrase);
+    if (!blob) return Promise.resolve();
+    ackBusyUntilRef.current = performance.now() + 1500;
+    return playBlob(blob).finally(() => {
+      ackBusyUntilRef.current = performance.now() + 250;
+    });
+  }
+
+  async function preloadAcks() {
+    if (cfgRef.current?.tts === 'browser') return;
+    for (const phrase of ACK_PHRASES) {
+      if (!aliveRef.current || ackCacheRef.current.has(phrase)) continue;
+      const blob = await fetchSpeech(phrase, props.current.agentId);
+      if (blob) ackCacheRef.current.set(phrase, blob);
+      else if (ttsOffRef.current) return;
+    }
   }
 
   // ---------- crew voice ----------
@@ -634,6 +763,10 @@ export default function TalkMode({
   async function speakReplies(replies: Reply[]) {
     const token = ++speakTokenRef.current;
     go('speaking');
+    if (ackPromiseRef.current) {
+      await ackPromiseRef.current;
+      ackPromiseRef.current = null;
+    }
     for (const r of replies) {
       if (speakTokenRef.current !== token || !aliveRef.current) return;
       const id = addTurn(r.from, r.text);
@@ -675,6 +808,8 @@ export default function TalkMode({
       /* ignore */
     }
     setVoiceMenu(false);
+    ackCacheRef.current.clear();
+    void preloadAcks();
     const p = phaseRef.current;
     if (p !== 'listening' && p !== 'paused') return;
     ttsOffRef.current = false;
@@ -815,7 +950,7 @@ export default function TalkMode({
             </div>
           )
         )}
-        {live && <div className={`${styles.talkMe} ${styles.talkLive}`}>{live}</div>}
+        {(carry || live) && <div className={`${styles.talkMe} ${styles.talkLive}`}>{[carry, live].filter(Boolean).join(' ')}</div>}
       </div>
 
       <footer className={styles.talkFoot}>

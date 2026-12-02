@@ -755,7 +755,7 @@ export default function CrewApp() {
     };
   }, []);
 
-  async function ask(text: string, whichRoom = room, files: Attachment[] = [], opts: { voice?: boolean } = {}): Promise<Msg[]> {
+  async function ask(text: string, whichRoom = room, files: Attachment[] = [], opts: { voice?: boolean; signal?: AbortSignal } = {}): Promise<Msg[]> {
     const imgs = files.filter((f) => f.image).map((f) => f.image as string);
     const texts = files.filter((f) => !f.image);
     const q = text.trim() || (imgs.length ? 'Take a look at this photo.' : texts.length ? 'Take a look at the attached file.' : '');
@@ -792,6 +792,7 @@ export default function CrewApp() {
           Authorization: `Bearer ${t}`,
           'Content-Type': 'application/json',
         },
+        signal: opts.signal,
         body: JSON.stringify({
           action: 'chat',
           room: whichRoom,
@@ -814,6 +815,17 @@ export default function CrewApp() {
       setChat((c) => ({ ...c, [sid]: [...(c[sid] || []), ...replies.map((r) => ({ ...r, fresh: true, at: Date.now() }))] }));
       await refreshTasks().catch(() => undefined);
       return replies;
+    } catch (e: any) {
+      if (opts.signal?.aborted || e?.name === 'AbortError') {
+        // Talk: the owner kept speaking, so drop this half-finished turn.
+        setChat((c) => {
+          const list = c[sid] || [];
+          const i = list.map((m) => m.from).lastIndexOf('me');
+          return i >= 0 ? { ...c, [sid]: list.filter((_, k) => k !== i) } : c;
+        });
+        return [];
+      }
+      throw e;
     } finally {
       setBusy(false);
     }
@@ -1905,7 +1917,7 @@ export default function CrewApp() {
                 avatarFor={avatarFor}
                 nameFor={(id) => (id === 'mo' ? 'Mo' : displayName(id))}
                 getToken={token}
-                onSend={(q) => ask(q, room, [], { voice: true })}
+                onSend={(q, signal) => ask(q, room, [], { voice: true, signal })}
                 onClose={() => setTalkOpen(false)}
                 theme={theme}
               />
