@@ -10,6 +10,13 @@ function isLight(hex: string) {
 
 /** Brand tile: logo on its brand colour, or a monogram tile. */
 export default function ConnectorIcon({ entry, size = 36 }: { entry?: CatalogEntry; size?: number }) {
+  if (entry?.image) {
+    return (
+      <span className={styles.ciTile} style={{ width: size, height: size, background: '#fff', borderRadius: Math.round(size * 0.28), overflow: 'hidden' }} aria-hidden>
+        <img src={entry.image} alt="" width={size} height={size} style={{ width: '100%', height: '100%', objectFit: 'contain' }} />
+      </span>
+    );
+  }
   const brand = entry?.icon ? BRAND_ICONS[entry.icon] : undefined;
   const bg = brand?.hex || entry?.color || '#64748B';
   const fg = isLight(bg) ? '#111827' : '#FFFFFF';

@@ -243,6 +243,8 @@ export async function POST(req: NextRequest) {
               url: body.url,
               token: body.token,
               headerName: body.headerName,
+              queryParam: body.queryParam,
+              extraHeaders: body.extraHeaders,
             })
           : action === 'connector_delete'
             ? await deleteConnector(business.id, String(body.id || ''))

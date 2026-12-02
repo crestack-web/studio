@@ -40,8 +40,16 @@ export type CatalogEntry = {
   /** Address template; UPPER_CASE parts must be replaced by the owner. */
   url?: string;
   headerName?: string;
-  /** 'basic': owner pastes "id:secret", we send it as HTTP Basic. */
-  keyFormat?: 'basic';
+  /** 'basic': owner pastes "id:secret"; 'basic-key': owner pastes just the key. Sent as HTTP Basic. */
+  keyFormat?: 'basic' | 'basic-key';
+  /** Send the key as this query parameter instead of a header. */
+  queryParam?: string;
+  /** Fixed extra headers the service needs (e.g. Notion-Version). */
+  extraHeaders?: Record<string, string>;
+  /** Our own logo file (for services without a public brand mark). */
+  image?: string;
+  /** Connected through Busmo's own integration rather than a key. */
+  native?: 'mosell';
   keyLabel?: string;
   help?: string;
   /** Hostnames used to show the right icon on saved connectors. */
@@ -63,13 +71,14 @@ export const CONNECTOR_CATALOG: CatalogEntry[] = [
   { id: 'mpesa', name: 'M-Pesa', category: 'payments', african: true, status: 'soon', monogram: 'M', color: '#4CAF50', blurb: 'Mobile money (Daraja)' },
 
   // Selling
+  { id: 'mosell', name: 'mo-sell', category: 'selling', african: true, status: 'ready', native: 'mosell', image: '/connectors/mo-sell.png', color: '#EE2E2A', monogram: 'm', hosts: ['mo-sell.store'], help: 'Links your mo-sell store to Busmo. You sign in on mo-sell and confirm.', blurb: 'Your mo-sell store: orders and sales' },
   { id: 'shopify', name: 'Shopify', category: 'selling', status: 'ready', icon: 'shopify', kind: 'api', url: 'https://YOUR-STORE.myshopify.com/admin/api/2024-10/orders.json?status=any', headerName: 'X-Shopify-Access-Token', keyLabel: 'Admin API access token', help: 'Shopify admin → Settings → Apps → Develop apps → create an app with read_orders and read_products → install → copy the Admin API access token. Replace YOUR-STORE in the address.', hosts: ['myshopify.com'], blurb: 'Orders, products and customers' },
   { id: 'woocommerce', name: 'WooCommerce', category: 'selling', status: 'ready', icon: 'woocommerce', kind: 'api', url: 'https://YOUR-SHOP.COM/wp-json/wc/v3/orders', keyFormat: 'basic', keyLabel: 'consumer_key:consumer_secret', help: 'WooCommerce → Settings → Advanced → REST API → add a key with Read permission. Paste it as consumer_key:consumer_secret. Replace YOUR-SHOP.COM.', hosts: ['wc/v3'], blurb: 'Orders and products on WordPress' },
   { id: 'bigcommerce', name: 'BigCommerce', category: 'selling', status: 'ready', icon: 'bigcommerce', kind: 'api', url: 'https://api.bigcommerce.com/stores/STORE_HASH/v2/orders', headerName: 'X-Auth-Token', keyLabel: 'API account token', help: 'BigCommerce → Settings → API accounts → create a read-only store token. Replace STORE_HASH with the code from its API path.', hosts: ['api.bigcommerce.com'], blurb: 'Orders and catalogue' },
   { id: 'bumpa', name: 'Bumpa', category: 'selling', african: true, status: 'soon', monogram: 'B', color: '#5D3FD3', blurb: 'Sales, stock and customers' },
   { id: 'selar', name: 'Selar', category: 'selling', african: true, status: 'soon', monogram: 'S', color: '#FF6B00', blurb: 'Digital product sales' },
   { id: 'jumia', name: 'Jumia', category: 'selling', african: true, status: 'soon', monogram: 'J', color: '#F68B1E', blurb: 'Marketplace orders' },
-  { id: 'etsy', name: 'Etsy', category: 'selling', status: 'soon', icon: 'etsy', blurb: 'Needs Etsy sign-in' },
+  { id: 'etsy', name: 'Etsy', category: 'selling', status: 'ready', icon: 'etsy', kind: 'api', url: 'https://openapi.etsy.com/v3/application/shops/SHOP_ID/listings/active', headerName: 'x-api-key', keyLabel: 'Keystring', help: 'etsy.com/developers → create an app → copy the keystring. Replace SHOP_ID with your shop number.', hosts: ['openapi.etsy.com'], blurb: 'Active listings' },
 
   // Website & content
   { id: 'website', name: 'Any website', category: 'content', status: 'ready', monogram: 'W', color: '#334155', kind: 'website', url: '', help: 'Your crew can check speed, broken links, security and search basics.', blurb: 'Site checks and monitoring' },
@@ -87,14 +96,14 @@ export const CONNECTOR_CATALOG: CatalogEntry[] = [
 
   // Social & messaging
   { id: 'whatsapp', name: 'WhatsApp Business', category: 'social', status: 'soon', icon: 'whatsapp', blurb: 'Messages and customer replies' },
-  { id: 'instagram', name: 'Instagram', category: 'social', status: 'soon', icon: 'instagram', blurb: 'Posts, comments and DMs' },
-  { id: 'facebook', name: 'Facebook Page', category: 'social', status: 'soon', icon: 'facebook', blurb: 'Posts and messages' },
+  { id: 'instagram', name: 'Instagram', category: 'social', status: 'ready', icon: 'instagram', kind: 'api', url: 'https://graph.facebook.com/v21.0/IG_USER_ID/media?fields=caption,like_count,comments_count,timestamp,permalink', keyLabel: 'Access token', help: 'Needs an Instagram business account linked to a Facebook Page. In Meta for Developers, create an app, generate a long-lived token with instagram_basic, and replace IG_USER_ID with your Instagram account ID.', hosts: ['graph.facebook.com/v21.0/ig'], blurb: 'Posts, likes and comments' },
+  { id: 'facebook', name: 'Facebook Page', category: 'social', status: 'ready', icon: 'facebook', kind: 'api', url: 'https://graph.facebook.com/v21.0/PAGE_ID/posts?fields=message,created_time,permalink_url', keyLabel: 'Page access token', help: 'Meta for Developers → Graph API Explorer → choose your Page → generate a Page token with pages_read_engagement. Replace PAGE_ID.', hosts: ['graph.facebook.com'], blurb: 'Page posts' },
   { id: 'tiktok', name: 'TikTok', category: 'social', status: 'soon', icon: 'tiktok', blurb: 'Videos and stats' },
   { id: 'x', name: 'X', category: 'social', status: 'soon', icon: 'x', blurb: 'Posts and mentions' },
   { id: 'linkedin', name: 'LinkedIn', category: 'social', status: 'soon', icon: 'linkedin', blurb: 'Company page posts' },
-  { id: 'threads', name: 'Threads', category: 'social', status: 'soon', icon: 'threads', blurb: 'Posts' },
-  { id: 'pinterest', name: 'Pinterest', category: 'social', status: 'soon', icon: 'pinterest', blurb: 'Pins and boards' },
-  { id: 'telegram', name: 'Telegram', category: 'social', status: 'soon', icon: 'telegram', blurb: 'Bot and channel' },
+  { id: 'threads', name: 'Threads', category: 'social', status: 'ready', icon: 'threads', kind: 'api', url: 'https://graph.threads.net/v1.0/me/threads?fields=text,timestamp,permalink', keyLabel: 'Access token', help: 'Meta for Developers → a Threads app → generate a token with threads_basic.', hosts: ['graph.threads.net'], blurb: 'Your posts' },
+  { id: 'pinterest', name: 'Pinterest', category: 'social', status: 'ready', icon: 'pinterest', kind: 'api', url: 'https://api.pinterest.com/v5/boards', keyLabel: 'Access token', help: 'developers.pinterest.com → My apps → generate an access token with boards:read and pins:read.', hosts: ['api.pinterest.com'], blurb: 'Boards and pins' },
+  { id: 'telegram', name: 'Telegram bot', category: 'social', status: 'ready', icon: 'telegram', kind: 'api', url: 'https://api.telegram.org/bot{key}/getUpdates', keyLabel: 'Bot token', help: 'In Telegram, message @BotFather → /newbot → copy the token. Your crew reads messages sent to the bot.', hosts: ['api.telegram.org'], blurb: 'Messages to your bot' },
   { id: 'gmail', name: 'Gmail', category: 'social', status: 'soon', icon: 'gmail', blurb: 'Needs Google sign-in' },
 
   // Productivity
@@ -102,12 +111,12 @@ export const CONNECTOR_CATALOG: CatalogEntry[] = [
   { id: 'asana', name: 'Asana', category: 'productivity', status: 'ready', icon: 'asana', kind: 'api', url: 'https://app.asana.com/api/1.0/projects', keyLabel: 'Personal access token', help: 'Asana → My settings → Apps → Developer apps → Personal access token.', hosts: ['app.asana.com'], blurb: 'Projects and tasks' },
   { id: 'calendly', name: 'Calendly', category: 'productivity', status: 'ready', icon: 'calendly', kind: 'api', url: 'https://api.calendly.com/users/me', keyLabel: 'Personal access token', help: 'Calendly → Integrations → API & webhooks → Personal access token.', hosts: ['api.calendly.com'], blurb: 'Bookings' },
   { id: 'typeform', name: 'Typeform', category: 'productivity', status: 'ready', icon: 'typeform', kind: 'api', url: 'https://api.typeform.com/forms', keyLabel: 'Personal token', help: 'Typeform → Account → Personal tokens.', hosts: ['api.typeform.com'], blurb: 'Forms and responses' },
-  { id: 'sheets', name: 'Google Sheets', category: 'productivity', status: 'soon', icon: 'googlesheets', blurb: 'Needs Google sign-in' },
+  { id: 'sheets', name: 'Google Sheets', category: 'productivity', status: 'ready', icon: 'googlesheets', kind: 'api', url: 'https://sheets.googleapis.com/v4/spreadsheets/SHEET_ID/values/A1:Z500', queryParam: 'key', keyLabel: 'API key', help: 'Works for sheets shared as "Anyone with the link". Google Cloud console → APIs & Services → enable Sheets API → Credentials → API key. Replace SHEET_ID with the code in the sheet link.', hosts: ['sheets.googleapis.com'], blurb: 'Sheets shared by link' },
   { id: 'drive', name: 'Google Drive', category: 'productivity', status: 'soon', icon: 'googledrive', blurb: 'Needs Google sign-in' },
   { id: 'calendar', name: 'Google Calendar', category: 'productivity', status: 'soon', icon: 'googlecalendar', blurb: 'Needs Google sign-in' },
-  { id: 'notion', name: 'Notion', category: 'productivity', status: 'soon', icon: 'notion', blurb: 'Needs Notion sign-in' },
-  { id: 'trello', name: 'Trello', category: 'productivity', status: 'soon', icon: 'trello', blurb: 'Boards and cards' },
-  { id: 'slack', name: 'Slack', category: 'productivity', status: 'soon', icon: 'slack', blurb: 'Needs Slack sign-in' },
+  { id: 'notion', name: 'Notion', category: 'productivity', status: 'ready', icon: 'notion', kind: 'api', url: 'https://api.notion.com/v1/blocks/PAGE_ID/children', extraHeaders: { 'Notion-Version': '2022-06-28' }, keyLabel: 'Integration secret', help: 'notion.so/my-integrations → new internal integration → copy the secret. On the page, ••• → Connections → add it. Replace PAGE_ID with the 32-character code at the end of the page link.', hosts: ['api.notion.com'], blurb: 'Read a page or doc' },
+  { id: 'trello', name: 'Trello', category: 'productivity', status: 'ready', icon: 'trello', kind: 'api', url: 'https://api.trello.com/1/members/me/boards?key=YOUR_API_KEY&token={key}', keyLabel: 'Token', help: 'trello.com/power-ups/admin → new Power-Up → API key → generate a token. Replace YOUR_API_KEY in the address and paste the token below.', hosts: ['api.trello.com'], blurb: 'Boards and cards' },
+  { id: 'slack', name: 'Slack', category: 'productivity', status: 'ready', icon: 'slack', kind: 'api', url: 'https://slack.com/api/conversations.list', keyLabel: 'Bot token (xoxb-…)', help: 'api.slack.com/apps → create an app → OAuth & Permissions → add channels:read → install → copy the Bot User OAuth Token.', hosts: ['slack.com/api'], blurb: 'Channels' },
   { id: 'dropbox', name: 'Dropbox', category: 'productivity', status: 'soon', icon: 'dropbox', blurb: 'Files' },
 
   // Customers & support
@@ -115,10 +124,10 @@ export const CONNECTOR_CATALOG: CatalogEntry[] = [
   { id: 'brevo', name: 'Brevo', category: 'crm', status: 'ready', icon: 'brevo', kind: 'api', url: 'https://api.brevo.com/v3/contacts', headerName: 'api-key', keyLabel: 'API key', help: 'Brevo → SMTP & API → API keys → generate a key.', hosts: ['api.brevo.com'], blurb: 'Email contacts and lists' },
   { id: 'intercom', name: 'Intercom', category: 'crm', status: 'ready', icon: 'intercom', kind: 'api', url: 'https://api.intercom.io/contacts', keyLabel: 'Access token', help: 'Intercom Developer Hub → your app → Authentication → Access token.', hosts: ['api.intercom.io'], blurb: 'Customer chats' },
   { id: 'twilio', name: 'Twilio', category: 'crm', status: 'ready', icon: 'twilio', kind: 'api', url: 'https://api.twilio.com/2010-04-01/Accounts/ACCOUNT_SID/Messages.json', keyFormat: 'basic', keyLabel: 'ACCOUNT_SID:AUTH_TOKEN', help: 'Twilio Console → Account info. Paste as ACCOUNT_SID:AUTH_TOKEN and replace ACCOUNT_SID in the address.', hosts: ['api.twilio.com'], blurb: 'SMS history' },
-  { id: 'mailchimp', name: 'Mailchimp', category: 'crm', status: 'soon', icon: 'mailchimp', blurb: 'Audiences and campaigns' },
-  { id: 'zendesk', name: 'Zendesk', category: 'crm', status: 'soon', icon: 'zendesk', blurb: 'Support tickets' },
-  { id: 'termii', name: 'Termii', category: 'crm', african: true, status: 'soon', monogram: 'T', color: '#0A78E8', blurb: 'SMS and OTP' },
-  { id: 'africastalking', name: "Africa's Talking", category: 'crm', african: true, status: 'soon', monogram: 'AT', color: '#F59E0B', blurb: 'SMS, voice and USSD' },
+  { id: 'mailchimp', name: 'Mailchimp', category: 'crm', status: 'ready', icon: 'mailchimp', kind: 'api', url: 'https://YOUR-DC.api.mailchimp.com/3.0/lists', keyFormat: 'basic-key', keyLabel: 'API key', help: 'Mailchimp → Profile → Extras → API keys. Replace YOUR-DC with the part after the dash in your key (e.g. us21).', hosts: ['api.mailchimp.com'], blurb: 'Audiences and campaigns' },
+  { id: 'zendesk', name: 'Zendesk', category: 'crm', status: 'ready', icon: 'zendesk', kind: 'api', url: 'https://YOUR-SUBDOMAIN.zendesk.com/api/v2/tickets.json', keyFormat: 'basic', keyLabel: 'you@email.com/token:API_TOKEN', help: 'Zendesk Admin Center → Apps and integrations → Zendesk API → add a token. Paste as you@email.com/token:YOUR_TOKEN and replace YOUR-SUBDOMAIN.', hosts: ['zendesk.com'], blurb: 'Support tickets' },
+  { id: 'termii', name: 'Termii', category: 'crm', african: true, status: 'ready', monogram: 'T', color: '#0A78E8', kind: 'api', url: 'https://api.ng.termii.com/api/get-balance', queryParam: 'api_key', keyLabel: 'API key', help: 'Termii dashboard → API settings → copy your API key.', hosts: ['termii.com'], blurb: 'SMS balance and history' },
+  { id: 'africastalking', name: "Africa's Talking", category: 'crm', african: true, status: 'ready', monogram: 'AT', color: '#F59E0B', kind: 'api', url: 'https://api.africastalking.com/version1/user?username=YOUR_USERNAME', headerName: 'apiKey', keyLabel: 'API key', help: "Africa's Talking dashboard → Settings → API key. Replace YOUR_USERNAME with your app username.", hosts: ['africastalking.com'], blurb: 'SMS, voice and airtime balance' },
 
   // Accounting
   { id: 'quickbooks', name: 'QuickBooks', category: 'accounting', status: 'soon', icon: 'quickbooks', blurb: 'Needs QuickBooks sign-in' },
@@ -133,7 +142,7 @@ export const CONNECTOR_CATALOG: CatalogEntry[] = [
   { id: 'mcp', name: 'Any MCP server', category: 'developer', status: 'ready', monogram: 'MCP', color: '#111827', kind: 'mcp', url: '', help: 'Paste the server address. Your crew can use its read-only tools.', blurb: 'Any tool with an MCP server' },
   { id: 'api', name: 'Any JSON API', category: 'developer', status: 'ready', monogram: '{ }', color: '#475569', kind: 'api', url: '', help: 'A JSON address your crew can read, with an optional key.', blurb: 'Read-only API' },
   { id: 'make', name: 'Make', category: 'developer', status: 'soon', icon: 'make', blurb: 'Scenarios via MCP' },
-  { id: 'jira', name: 'Jira', category: 'developer', status: 'soon', icon: 'jira', blurb: 'Issues and sprints' },
+  { id: 'jira', name: 'Jira', category: 'developer', status: 'ready', icon: 'jira', kind: 'api', url: 'https://YOUR-SITE.atlassian.net/rest/api/3/project/search', keyFormat: 'basic', keyLabel: 'you@email.com:API_TOKEN', help: 'id.atlassian.com → Security → API tokens. Paste as you@email.com:token and replace YOUR-SITE.', hosts: ['atlassian.net'], blurb: 'Projects and issues' },
 ];
 
 /** Placeholder parts the owner still has to replace (YOUR-STORE, BASE_ID…). */
@@ -142,8 +151,9 @@ export function unfilledParts(url: string): string[] {
 }
 
 /** "id:secret" → "Basic base64", leaves anything already prefixed alone. */
-export function basicToken(raw: string, encode: (s: string) => string): string {
+export function basicToken(raw: string, encode: (s: string) => string, keyOnly = false): string {
   const t = String(raw || '').trim();
+  if (keyOnly) return !t || /^(basic|bearer|token)\s/i.test(t) ? t : `Basic ${encode(`busmo:${t}`)}`;
   if (!t || /^(basic|bearer|token)\s/i.test(t) || !t.includes(':')) return t;
   return `Basic ${encode(t)}`;
 }

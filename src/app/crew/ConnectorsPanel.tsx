@@ -40,6 +40,7 @@ export default function ConnectorsPanel({ getToken, onTry }: { getToken: () => P
     headerName: '',
   });
   const [preset, setPreset] = useState<CatalogEntry | null>(null);
+  const [moSell, setMoSell] = useState<{ linked: boolean; storeUrl: string | null; connectUrl: string } | null>(null);
   const [query, setQuery] = useState('');
   const [cat, setCat] = useState<ConnectorCategory | 'all' | 'africa'>('all');
   const [soonNote, setSoonNote] = useState<string | null>(null);
@@ -55,6 +56,18 @@ export default function ConnectorsPanel({ getToken, onTry }: { getToken: () => P
   }, [query, cat]);
 
   function pick(e: CatalogEntry) {
+    if (e.native === 'mosell') {
+      setPreset(null);
+      if (moSell?.linked) {
+        setSoonNote(`mo-sell is connected${moSell.storeUrl ? ` (${moSell.storeUrl.replace(/^https?:\/\//, '')})` : ''}. Ask any crew member about your store orders and sales.`);
+      } else if (moSell?.connectUrl) {
+        setSoonNote('Opening mo-sell to link your store…');
+        window.location.href = moSell.connectUrl;
+      } else {
+        setSoonNote('Could not load the mo-sell link. Refresh the page and try again.');
+      }
+      return;
+    }
     if (e.status !== 'ready' || !e.kind) {
       setSoonNote(`${e.name} is coming soon. It needs ${/sign-in/.test(e.blurb) ? e.blurb.replace('Needs ', '').toLowerCase() : 'a direct sign-in or write access'} first.`);
       return;
@@ -79,6 +92,7 @@ export default function ConnectorsPanel({ getToken, onTry }: { getToken: () => P
     if (!res.ok) throw new Error(j.error || 'Something went wrong.');
     if (Array.isArray(j.connectors)) setList(j.connectors);
     if (typeof j.available === 'boolean') setAvailable(j.available);
+    if (j.moSell) setMoSell(j.moSell);
     return j;
   }
 
@@ -98,8 +112,11 @@ export default function ConnectorsPanel({ getToken, onTry }: { getToken: () => P
     }
     setBusy('add');
     try {
-      const token = preset?.keyFormat === 'basic' ? basicToken(form.token, (x) => btoa(x)) : form.token;
-      await call({ action: 'connector_add', ...form, token });
+      const token =
+        preset?.keyFormat === 'basic' || preset?.keyFormat === 'basic-key'
+          ? basicToken(form.token, (x) => btoa(x), preset.keyFormat === 'basic-key')
+          : form.token;
+      await call({ action: 'connector_add', ...form, token, queryParam: preset?.queryParam, extraHeaders: preset?.extraHeaders });
       setForm((f) => ({ ...f, name: '', url: '', token: '', headerName: '' }));
       setPreset(null);
     } catch (err: any) {
@@ -168,6 +185,7 @@ export default function ConnectorsPanel({ getToken, onTry }: { getToken: () => P
                 <span>{e.blurb}</span>
               </span>
               {e.status === 'soon' && <span className={styles.ciSoon}>Soon</span>}
+              {e.native === 'mosell' && moSell?.linked && <span className={styles.ciLinked}>Connected</span>}
             </button>
           ))}
           {shown.length === 0 && <p className={styles.connMuted}>Nothing matches. Try “Any JSON API” or “Any MCP server”.</p>}
@@ -177,6 +195,17 @@ export default function ConnectorsPanel({ getToken, onTry }: { getToken: () => P
       <section className={styles.connSection}>
         <h2 className={styles.connH}>Your connectors</h2>
         {!available && <p className={styles.connWarn}>Connectors need database update 0044 before they can be saved.</p>}
+        {moSell?.linked && (
+          <div className={styles.connRow}>
+            <ConnectorIcon entry={CONNECTOR_CATALOG.find((x) => x.id === 'mosell')} size={32} />
+            <div className={styles.connInfo}>
+              <strong>
+                <span className={`${styles.connDot} ${styles.connDotOk}`} aria-hidden /> mo-sell
+              </strong>
+              <span>Linked store{moSell.storeUrl ? ` · ${moSell.storeUrl.replace(/^https?:\/\//, '')}` : ''}</span>
+            </div>
+          </div>
+        )}
         {loading ? (
           <p className={styles.connMuted}>Loading…</p>
         ) : list.length === 0 ? (

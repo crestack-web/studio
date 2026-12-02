@@ -257,6 +257,44 @@ function sessionTitle(room: string, firstUserMsg?: string) {
 }
 
 
+/** Swipeable row of crew characters on the sign-in screen (touch swipe, mouse drag, keyboard). */
+function AuthCrewStrip({ agents }: { agents: Array<{ id: string; name: string; avatar: string }> }) {
+  const ref = useRef<HTMLDivElement>(null);
+  const drag = useRef<{ x: number; left: number } | null>(null);
+  const end = () => {
+    drag.current = null;
+    if (ref.current) delete ref.current.dataset.drag;
+  };
+  return (
+    <div
+      ref={ref}
+      className={styles.authAvatars}
+      role="list"
+      aria-label="Meet the crew"
+      tabIndex={0}
+      onPointerDown={(e) => {
+        if (e.pointerType !== 'mouse' || !ref.current) return;
+        drag.current = { x: e.clientX, left: ref.current.scrollLeft };
+        ref.current.dataset.drag = '1';
+        ref.current.setPointerCapture(e.pointerId);
+      }}
+      onPointerMove={(e) => {
+        if (!drag.current || !ref.current) return;
+        ref.current.scrollLeft = drag.current.left - (e.clientX - drag.current.x);
+      }}
+      onPointerUp={end}
+      onPointerCancel={end}
+    >
+      {agents.map((a, i) => (
+        <div key={a.id} role="listitem" className={styles.authCrewItem}>
+          <img src={a.avatar} alt="" draggable={false} className={`${styles.animFloat} ${i % 3 === 1 ? styles.animDelay1 : ''} ${i % 3 === 2 ? styles.animDelay2 : ''}`} />
+          <span>{a.name}</span>
+        </div>
+      ))}
+    </div>
+  );
+}
+
 function AuthGate({
   onBusmo,
   onGoogle,
@@ -272,17 +310,8 @@ function AuthGate({
   return (
     <div className={styles.authShell}>
       <div className={styles.authCard}>
-        <div className={styles.authAvatars}>
-          {showcase.map((a, i) => (
-            <img
-              key={a.id}
-              src={a.avatar}
-              alt={a.name}
-              className={`${styles.animFloat} ${i === 1 ? styles.animDelay1 : ''} ${i === 2 ? styles.animDelay2 : ''}`}
-              style={{ width: i === 1 ? 64 : 48, height: i === 1 ? 64 : 48 }}
-            />
-          ))}
-        </div>
+        <AuthCrewStrip agents={showcase} />
+        {showcase.length > 5 && <p className={styles.authSwipeHint}>Swipe to meet the crew</p>}
         <h1 className={styles.authTitle}>Busmo Crew</h1>
         <p className={styles.authSub}>
           AI teammates that help with your business and your day. Sign in to meet your crew.
