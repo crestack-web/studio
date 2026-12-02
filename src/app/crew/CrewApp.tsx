@@ -25,6 +25,7 @@ import { isHireId, hireAgentId, type CrewHire } from '@/lib/crew/hires-shared';
 import { CHARACTERS } from '@/lib/crew/identity-shared';
 import { resolveIdentity, type CrewIdentity } from '@/lib/crew/identity-shared';
 import TalkMode, { VOICE_ENABLED, primeTalkAudio, TalkGlyph } from './TalkMode';
+import ApprovalModal from './ApprovalModal';
 
 type Tab = 'home' | 'chat' | 'tasks' | 'routines' | 'memory' | 'apps' | 'crew' | 'connectors' | 'docs' | 'activity' | 'settings';
 type Msg = { from: string; text: string; fresh?: boolean; at?: number; files?: string[]; images?: string[] };
@@ -897,6 +898,15 @@ export default function CrewApp() {
       setBusy(false);
     }
   }
+
+  // New approvals (from routines or other devices) show up without a reload.
+  useEffect(() => {
+    if (authPhase !== 'ready') return;
+    const id = window.setInterval(() => {
+      if (document.visibilityState === 'visible') void refreshTasks().catch(() => undefined);
+    }, 60_000);
+    return () => window.clearInterval(id);
+  }, [authPhase]); // eslint-disable-line react-hooks/exhaustive-deps
 
   async function refreshTasks() {
     const tkn = await token();
@@ -1925,6 +1935,14 @@ export default function CrewApp() {
           </div>
         )}
       </div>
+      <ApprovalModal
+        tasks={tasks}
+        suppressed={talkOpen || showOnboarding}
+        avatarFor={avatarFor}
+        nameFor={(id) => (id === 'mo' ? 'Mo' : displayName(id))}
+        onDecide={(id, status) => setTaskStatus(id, status)}
+        onOpenTasks={() => goTab('tasks')}
+      />
     </div>
   );
 }
