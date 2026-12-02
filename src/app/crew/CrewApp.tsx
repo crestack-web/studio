@@ -12,12 +12,13 @@ import CrewThinking from './CrewThinking';
 import IdentityEditor from './IdentityEditor';
 import Onboarding from './Onboarding';
 import HireWizard from './HireWizard';
+import AppsPanel from './AppsPanel';
 import { isHireId, hireAgentId, type CrewHire } from '@/lib/crew/hires-shared';
 import { CHARACTERS } from '@/lib/crew/identity-shared';
 import { resolveIdentity, type CrewIdentity } from '@/lib/crew/identity-shared';
 import VoiceControl, { VOICE_ENABLED } from './VoiceControl';
 
-type Tab = 'home' | 'chat' | 'tasks' | 'routines' | 'memory' | 'activity' | 'settings';
+type Tab = 'home' | 'chat' | 'tasks' | 'routines' | 'memory' | 'apps' | 'activity' | 'settings';
 type Msg = { from: string; text: string; fresh?: boolean; at?: number; files?: string[] };
 type Session = { id: string; room: string; title: string; active?: boolean; threadId?: string; kind?: 'chat' | 'routine' };
 type AuthPhase = 'checking' | 'gate' | 'ready';
@@ -39,6 +40,12 @@ function Icon({ name }: { name: string }) {
         <svg {...common}>
           <path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z" />
           <circle cx="12" cy="12" r="3" />
+        </svg>
+      );
+    case 'code':
+      return (
+        <svg {...common}>
+          <path d="M8 9l-4 3 4 3M16 9l4 3-4 3M13.5 6l-3 12" />
         </svg>
       );
     case 'clock':
@@ -929,6 +936,17 @@ export default function CrewApp() {
           </button>
           <button
             type="button"
+            className={`${styles.navItem} ${tab === 'apps' ? styles.navItemAct : ''}`}
+            onClick={() => goTab('apps')}
+            aria-current={tab === 'apps' ? 'page' : undefined}
+          >
+            <span className={styles.navIcon}>
+              <Icon name="code" />
+            </span>
+            Apps
+          </button>
+          <button
+            type="button"
             className={`${styles.navItem} ${tab === 'memory' ? styles.navItemAct : ''}`}
             onClick={() => goTab('memory')}
             aria-current={tab === 'memory' ? 'page' : undefined}
@@ -1430,6 +1448,8 @@ export default function CrewApp() {
           {tab === 'routines' && <RoutinesPanel getToken={token} onOpenThread={openThreadKey} />}
 
           {tab === 'memory' && <MemoryPanel getToken={token} />}
+
+          {tab === 'apps' && <AppsPanel getToken={token} avatar={avatarFor('spark')} />}
 
           {tab === 'activity' && (
             <>

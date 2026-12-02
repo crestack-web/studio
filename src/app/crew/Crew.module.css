@@ -1454,3 +1454,17 @@
   /* The top bar already shows who you're chatting with. */
   .chatHeader { display: none; }
 }
+
+/* ---------- Apps (builder) ---------- */
+.apps { display: flex; flex-direction: column; gap: 16px; padding-top: 12px; }
+.appsBar { display: flex; align-items: center; gap: 10px; }
+.appsBar strong { font-size: 16px; }
+.appsFrame { border-radius: 18px; overflow: hidden; border: 1px solid var(--crew-border-strong); background: #fff; box-shadow: 0 8px 28px var(--crew-shadow); }
+.appsFrame iframe { display: block; width: 100%; height: min(70vh, 640px); border: 0; }
+.appsPublish { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.appsLink { font-weight: 700; color: var(--crew-accent); text-decoration: none; word-break: break-all; }
+.appsItem { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; width: 100%; text-align: left; padding: 12px 14px; margin-bottom: 8px; border-radius: 14px; border: 1px solid var(--crew-border); background: var(--crew-surface); color: inherit; font: inherit; cursor: pointer; }
+.appsItem:hover { border-color: var(--crew-accent); }
+
+.ghForm { display: flex; flex-direction: column; gap: 10px; padding: 14px; border-radius: 16px; background: var(--crew-surface); border: 1px solid var(--crew-border-strong); }
+.ghDone { padding: 10px 14px; border-radius: 14px; background: var(--crew-surface-2); font-size: 14px; }

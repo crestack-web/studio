@@ -24,6 +24,8 @@ import { listMemories, addMemory, deleteMemory } from '@/lib/crew/memory';
 import { listIdentities, saveIdentity, resetIdentity } from '@/lib/crew/identity';
 import { PERSONALITIES, CHARACTERS, CUSTOMIZABLE_AGENTS } from '@/lib/crew/identity-shared';
 import { getProfile, saveProfile } from '@/lib/crew/profile';
+import { listSites, getSite, generateSite, publishSite, unpublishSite, deleteSite, pushSiteToGitHub } from '@/lib/crew/sites';
+import { logActivity } from '@/lib/crew/manager';
 import { listHires, createHire, updateHire, deleteHire, getHire } from '@/lib/crew/hires';
 import { JOB_TEMPLATES, sanitizeSchedule, hireAgentId } from '@/lib/crew/hires-shared';
 
@@ -93,6 +95,15 @@ export async function GET(req: NextRequest) {
   if (view === 'hires') {
     const result = await listHires(business.id);
     return NextResponse.json({ ok: true, ...result, templates: JOB_TEMPLATES });
+  }
+  if (view === 'sites') {
+    const result = await listSites(business.id);
+    return NextResponse.json({ ok: true, ...result });
+  }
+  if (view === 'site') {
+    const site = await getSite(business.id, req.nextUrl.searchParams.get('id') || '');
+    if (!site) return NextResponse.json({ error: 'App not found' }, { status: 404 });
+    return NextResponse.json({ ok: true, site });
   }
   if (view === 'profile') {
     const result = await getProfile(business.id);
@@ -250,6 +261,39 @@ export async function POST(req: NextRequest) {
       if (!(await getHire(business.id, id))) return NextResponse.json({ error: 'Crew member not found' }, { status: 404 });
       await deleteHire(business.id, id);
       return NextResponse.json({ ok: true });
+    }
+    if (action === 'site_generate' || action === 'site_publish' || action === 'site_unpublish' || action === 'site_delete' || action === 'site_push_github') {
+      try {
+        if (action === 'site_generate') {
+          const site = await generateSite(business.id, user.id, { id: body.id, prompt: body.prompt });
+          await logActivity(business.id, 'spark', 'app_built', site.title).catch(() => {});
+          return NextResponse.json({ ok: true, site });
+        }
+        const id = String(body.id || '');
+        if (action === 'site_publish') {
+          const site = await publishSite(business.id, id, body.slug);
+          await logActivity(business.id, 'spark', 'app_published', site.title).catch(() => {});
+          return NextResponse.json({ ok: true, site });
+        }
+        if (action === 'site_push_github') {
+          const result = await pushSiteToGitHub(business.id, id, {
+            token: body.token,
+            repo: body.repo,
+            createRepo: body.createRepo !== false,
+            makePublicWithPages: body.pages === true,
+          });
+          await logActivity(business.id, 'spark', 'app_pushed_github', result.repoUrl).catch(() => {});
+          return NextResponse.json({ ok: true, ...result });
+        }
+        if (action === 'site_unpublish') {
+          await unpublishSite(business.id, id);
+          return NextResponse.json({ ok: true });
+        }
+        await deleteSite(business.id, id);
+        return NextResponse.json({ ok: true });
+      } catch (e: any) {
+        return NextResponse.json({ error: e?.message || 'Something went wrong' }, { status: 400 });
+      }
     }
     if (action === 'profile_save') {
       try {
