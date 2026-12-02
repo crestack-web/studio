@@ -17,6 +17,8 @@ import CrewDirectory from './CrewDirectory';
 import InstallCrew from './InstallCrew';
 import ConnectorsPanel from './ConnectorsPanel';
 import RichText from './RichText';
+import MsgActions from './MsgActions';
+import { followUps } from '@/lib/crew/followups';
 import DocumentPanel from './DocumentPanel';
 import DocumentsList from './DocumentsList';
 import { isHireId, hireAgentId, type CrewHire } from '@/lib/crew/hires-shared';
@@ -25,7 +27,29 @@ import { resolveIdentity, type CrewIdentity } from '@/lib/crew/identity-shared';
 import TalkMode, { VOICE_ENABLED, primeTalkAudio, TalkGlyph } from './TalkMode';
 
 type Tab = 'home' | 'chat' | 'tasks' | 'routines' | 'memory' | 'apps' | 'crew' | 'connectors' | 'docs' | 'activity' | 'settings';
-type Msg = { from: string; text: string; fresh?: boolean; at?: number; files?: string[] };
+type Msg = { from: string; text: string; fresh?: boolean; at?: number; files?: string[]; images?: string[] };
+type Attachment = { name: string; text: string; image?: string };
+
+/** Shrink a photo on the device before sending (max 1600px JPEG). */
+async function shrinkPhoto(file: File, max = 1600): Promise<string> {
+  const url = URL.createObjectURL(file);
+  try {
+    const img = await new Promise<HTMLImageElement>((res, rej) => {
+      const i = new Image();
+      i.onload = () => res(i);
+      i.onerror = rej;
+      i.src = url;
+    });
+    const scale = Math.min(1, max / Math.max(img.naturalWidth, img.naturalHeight));
+    const c = document.createElement('canvas');
+    c.width = Math.max(1, Math.round(img.naturalWidth * scale));
+    c.height = Math.max(1, Math.round(img.naturalHeight * scale));
+    c.getContext('2d')!.drawImage(img, 0, 0, c.width, c.height);
+    return c.toDataURL('image/jpeg', 0.82);
+  } finally {
+    URL.revokeObjectURL(url);
+  }
+}
 type Session = { id: string; room: string; title: string; active?: boolean; threadId?: string; kind?: 'chat' | 'routine' };
 type AuthPhase = 'checking' | 'gate' | 'ready';
 
@@ -322,18 +346,30 @@ export default function CrewApp() {
   const [activities, setActivities] = useState<any[]>([]);
   const [upNext, setUpNext] = useState<any[]>([]);
   const [assignDraft, setAssignDraft] = useState('');
-  const [attachments, setAttachments] = useState<Array<{ name: string; text: string }>>([]);
+  const [attachments, setAttachments] = useState<Attachment[]>([]);
   const [attachError, setAttachError] = useState<string | null>(null);
   const fileRef = useRef<HTMLInputElement | null>(null);
 
   async function addFiles(list: FileList | null) {
     setAttachError(null);
     if (!list) return;
-    const next: Array<{ name: string; text: string }> = [];
+    const next: Attachment[] = [];
     for (const f of Array.from(list).slice(0, 3)) {
+      if (f.type.startsWith('image/')) {
+        if (f.size > 20_000_000) {
+          setAttachError(`${f.name} is too big.`);
+          continue;
+        }
+        try {
+          next.push({ name: f.name || 'photo.jpg', text: '', image: await shrinkPhoto(f) });
+        } catch {
+          setAttachError(`Couldn't read ${f.name || 'that photo'}. Try a JPG or PNG.`);
+        }
+        continue;
+      }
       const okType = /\.(txt|csv|md|json|tsv)$/i.test(f.name) || f.type.startsWith('text/') || f.type === 'application/json';
       if (!okType) {
-        setAttachError('For now you can attach text and spreadsheet (CSV) files. Images and PDFs are coming.');
+        setAttachError('You can attach photos, text and spreadsheet (CSV) files.');
         continue;
       }
       if (f.size > 200_000) {
@@ -716,16 +752,18 @@ export default function CrewApp() {
     };
   }, []);
 
-  async function ask(text: string, whichRoom = room, files: Array<{ name: string; text: string }> = [], opts: { voice?: boolean } = {}): Promise<Msg[]> {
-    const q = text.trim() || (files.length ? 'Take a look at the attached file.' : '');
+  async function ask(text: string, whichRoom = room, files: Attachment[] = [], opts: { voice?: boolean } = {}): Promise<Msg[]> {
+    const imgs = files.filter((f) => f.image).map((f) => f.image as string);
+    const texts = files.filter((f) => !f.image);
+    const q = text.trim() || (imgs.length ? 'Take a look at this photo.' : texts.length ? 'Take a look at the attached file.' : '');
     if (!q || busy) return [];
     const sid = sessionId;
-    const fileBlock = files
-      .map((f) => `\n\n[Attached file: ${f.name}]\n${f.text.slice(0, Math.floor(12000 / files.length))}`)
+    const fileBlock = texts
+      .map((f) => `\n\n[Attached file: ${f.name}]\n${f.text.slice(0, Math.floor(12000 / Math.max(1, texts.length)))}`)
       .join('');
     setChat((c) => ({
       ...c,
-      [sid]: [...(c[sid] || []), { from: 'me', text: q, at: Date.now(), files: files.map((f) => f.name) }],
+      [sid]: [...(c[sid] || []), { from: 'me', text: q, at: Date.now(), files: texts.map((f) => f.name), images: imgs }],
     }));
     setSessions((prev) =>
       prev.map((s) =>
@@ -757,6 +795,7 @@ export default function CrewApp() {
           message: q + fileBlock,
           threadKey: sid,
           voice: opts.voice === true,
+          images: imgs,
           title: (() => {
             const current = sessions.find((s) => s.id === sid);
             return !current || current.title === 'New chat'
@@ -1442,6 +1481,14 @@ export default function CrewApp() {
                         <div className={styles.tText}>
                           <RichText text={m.text} />
                         </div>
+                        {m.images && m.images.length > 0 && (
+                          <div className={styles.tPhotos}>
+                            {m.images.map((src, k) => (
+                              <img key={k} src={src} alt="Your photo" className={styles.tPhoto} />
+                            ))}
+                          </div>
+                        )}
+                        {!mine && i > 0 && <MsgActions agent={m.from} text={m.text} getToken={token} />}
                         {m.files && m.files.length > 0 && (
                           <div className={styles.tFiles}>
                             {m.files.map((f) => (
@@ -1455,6 +1502,22 @@ export default function CrewApp() {
                     </div>
                   );
                 })}
+                {!busy &&
+                  (() => {
+                    const list = chat[sessionId] || [];
+                    const last = list[list.length - 1];
+                    if (!last || last.from === 'me' || list.length < 2) return null;
+                    const chips = followUps(last.from, last.text);
+                    return chips.length ? (
+                      <div className={styles.tFollow}>
+                        {chips.map((c) => (
+                          <button key={c} type="button" className={styles.tFollowChip} onClick={() => ask(c, room)}>
+                            {c}
+                          </button>
+                        ))}
+                      </div>
+                    ) : null;
+                  })()}
                 {busy && (
                   <CrewThinking
                     room={room}
@@ -1702,6 +1765,7 @@ export default function CrewApp() {
                 <div className={styles.tFiles}>
                   {attachments.map((f) => (
                     <span key={f.name} className={styles.tFile}>
+                      {f.image ? <img src={f.image} alt="" className={styles.tFileThumb} /> : null}
                       {f.name}
                       <button type="button" aria-label={`Remove ${f.name}`} onClick={() => setAttachments((prev) => prev.filter((x) => x.name !== f.name))}>
                         ×
@@ -1723,12 +1787,12 @@ export default function CrewApp() {
                   <input
                     ref={fileRef}
                     type="file"
-                    accept=".txt,.csv,.md,.json,.tsv,text/plain,text/csv,application/json"
+                    accept="image/*,.txt,.csv,.md,.json,.tsv,text/plain,text/csv,application/json"
                     multiple
                     hidden
                     onChange={(e) => void addFiles(e.target.files)}
                   />
-                  <button type="button" className={styles.tIconBtn} onClick={() => fileRef.current?.click()} aria-label="Attach a file" title="Attach a file" disabled={busy}>
+                  <button type="button" className={styles.tIconBtn} onClick={() => fileRef.current?.click()} aria-label="Attach a photo or file" title="Attach a photo or file" disabled={busy}>
                     <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                       <path d="M21.44 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48" />
                     </svg>

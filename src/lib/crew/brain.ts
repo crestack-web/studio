@@ -8,6 +8,7 @@ import { CREW_TOOLS, runCrewTool, withArtifacts, type ToolArtifacts } from './cr
 import { connectorsForPrompt } from './connectors';
 import { documentsForPrompt } from './documents';
 import { playbookFor } from './playbooks';
+import { brandForPrompt } from './brand';
 import { CREW_AGENTS, getAgent, voiceFor } from './agents';
 import { loadCrewBrief, type CrewBrief } from './tools';
 import { listMemories } from './memory';
@@ -76,6 +77,8 @@ export async function crewThink(params: {
   purpose?: 'chat' | 'routine';
   /** Talk mode: the reply is read aloud. */
   voice?: boolean;
+  /** Photos the owner attached (public https URLs). */
+  images?: string[];
 }): Promise<string | null> {
   if (!process.env.MISTRAL_API_KEY) return null;
 
@@ -116,6 +119,7 @@ export async function crewThink(params: {
         documentsForPrompt(params.businessId).catch(() => ''),
       ])
     : ['', ''];
+  const brandText = await brandForPrompt(params.businessId).catch(() => '');
 
   const system = [
     `You are ${me.name}, the ${me.role} on Busmo Crew, the AI team that works alongside ${params.businessName} on Busmo. ${me.blurb}`,
@@ -145,6 +149,12 @@ export async function crewThink(params: {
       : '',
     connectorList ? `CONNECTORS:\n${connectorList}` : '',
     recentDocs ? `RECENT DOCUMENTS:\n${recentDocs}` : '',
+    brandText
+      ? `BRAND KIT (the owner's saved details: use them in posts, documents and invoices, including payment details on invoices, and do not ask for them again):\n${brandText}`
+      : '',
+    params.images?.length
+      ? `The owner attached ${params.images.length} photo(s). Look at them closely: read receipts, price tags, labels, screenshots or products, and use what you see. If it is a receipt or invoice, list the items and amounts you read and ask before recording anything.`
+      : '',
     '',
     'LIVE BUSINESS DATA:',
     briefToText(brief),
@@ -158,11 +168,18 @@ export async function crewThink(params: {
   const messages = [
     { role: 'system', content: system },
     ...(params.history || []).slice(-12),
-    { role: 'user', content: params.message },
+    {
+      role: 'user',
+      content: params.images?.length
+        ? [{ type: 'text', text: params.message }, ...params.images.slice(0, 3).map((u) => ({ type: 'image_url', imageUrl: u }))]
+        : params.message,
+    },
   ];
 
   const mistral = getMistralClient();
-  const models = params.voice
+  const models = params.images?.length
+    ? Array.from(new Set([process.env.CREW_VISION_MODEL || 'mistral-medium-latest', 'pixtral-large-latest']))
+    : params.voice
     ? Array.from(new Set([process.env.CREW_VOICE_MODEL || 'mistral-small-latest', DEFAULT_MODEL, ...FALLBACK_MODELS]))
     : [DEFAULT_MODEL, ...FALLBACK_MODELS];
   const artifacts: ToolArtifacts = { images: [], sources: [], used: [] };

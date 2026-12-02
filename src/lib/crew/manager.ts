@@ -28,6 +28,8 @@ export type ManagerChatInput = {
   title?: string;
   /** Talk mode: short spoken replies, no extra routing call. */
   voice?: boolean;
+  /** Photos the owner attached (public https URLs). */
+  images?: string[];
 };
 
 function textFromTool(brief: CrewBrief, agent: string): string {
@@ -314,7 +316,7 @@ export async function handleChat(
       result = { replies: [{ agent: agentId, text: `I couldn't save that: ${e?.message || 'error'}.` }] };
     }
   } else if (room.startsWith('hire:')) {
-    const ai = await crewThink({ businessId, businessName, agentId, message, history, voice: input.voice }).catch(() => null);
+    const ai = await crewThink({ businessId, businessName, agentId, message, history, voice: input.voice, images: input.images }).catch(() => null);
     result = {
       replies: [
         {
@@ -327,12 +329,12 @@ export async function handleChat(
   } else if (detectTaskFromMessage(room, message)) {
     result = await handleChatCore(input);
   } else if (agentId === 'mo') {
-    result = await runCrewHQ({ businessId, businessName, userId, message, history, voice: input.voice }).catch(async (e) => {
+    result = await runCrewHQ({ businessId, businessName, userId, message, history, voice: input.voice, images: input.images }).catch(async (e) => {
       console.warn('[crew] HQ failed', e?.message);
       return handleChatCore(input);
     });
   } else {
-    const ai = await crewThink({ businessId, businessName, agentId, message, history, voice: input.voice }).catch(() => null);
+    const ai = await crewThink({ businessId, businessName, agentId, message, history, voice: input.voice, images: input.images }).catch(() => null);
     if (ai) {
       result = { replies: [{ agent: agentId, text: ai }] };
       await logActivity(businessId, agentId, 'chat', message.slice(0, 120), { room, source: 'ai' });
@@ -362,12 +364,18 @@ async function runCrewHQ(params: {
   message: string;
   history: ChatTurn[];
   voice?: boolean;
+  images?: string[];
 }): Promise<{ replies: CrewReply[]; task?: any }> {
-  const { businessId, businessName, userId, message, history, voice } = params;
+  const { businessId, businessName, userId, message, history, voice, images } = params;
   // In Talk, use fast keyword routing; Mo answers himself when no job words match.
   const dispatch = voice
     ? keywordDispatch(message)
-    : (await crewDispatch({ businessId, businessName, message, history }).catch(() => null)) ||
+    : (await crewDispatch({
+        businessId,
+        businessName,
+        message: images?.length ? `${message}\n(The owner attached ${images.length} photo(s).)` : message,
+        history,
+      }).catch(() => null)) ||
       (process.env.MISTRAL_API_KEY ? null : keywordDispatch(message));
 
   // Mo needs one detail before he can hand this to the right teammate.
@@ -377,7 +385,7 @@ async function runCrewHQ(params: {
   }
 
   if (!dispatch) {
-    const ai = await crewThink({ businessId, businessName, agentId: 'mo', message, history, voice }).catch(() => null);
+    const ai = await crewThink({ businessId, businessName, agentId: 'mo', message, history, voice, images }).catch(() => null);
     if (!ai) throw new Error('No model reply');
     return { replies: [{ agent: 'mo', text: ai }] };
   }
@@ -385,7 +393,7 @@ async function runCrewHQ(params: {
   const replies: CrewReply[] = dispatch.ack ? [{ agent: 'mo', text: dispatch.ack }] : [];
   if (!dispatch.assignments.length) {
     // General or personal request: Mo answers fully himself.
-    const full = await crewThink({ businessId, businessName, agentId: 'mo', message, history, voice }).catch(() => null);
+    const full = await crewThink({ businessId, businessName, agentId: 'mo', message, history, voice, images }).catch(() => null);
     await logActivity(businessId, 'mo', 'chat', message.slice(0, 120), { source: 'hq' });
     return { replies: full ? [{ agent: 'mo', text: full }] : replies };
   }
@@ -401,6 +409,7 @@ async function runCrewHQ(params: {
         history,
         brief,
         voice,
+        images,
       }).catch(() => null);
       const text = ai || textFromTool(brief, a.agent);
       return { assignment: a, text };

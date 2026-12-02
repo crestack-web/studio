@@ -9,6 +9,8 @@ import { runConnector, websiteConnectorUrl } from './connectors';
 import { createDocument, updateDocument, getDocument } from './documents';
 import { docMarker } from './doc-shared';
 import { SOCIAL_FORMATS, buildSocialPrompt, socialFormat } from './social-shared';
+import { useQuota } from './usage';
+import { getBrand } from './brand';
 
 export type ToolArtifacts = {
   images: Array<{ url: string; caption: string }>;
@@ -154,6 +156,8 @@ export async function runCrewTool(
       return formatSiteReport(await checkSite(url));
     }
     case 'search_web': {
+      const quota = await useQuota(ctx.businessId, 'search');
+      if (!quota.ok) return `Daily web search limit reached (${quota.limit}). Tell the owner it resets tomorrow and answer from what you know, clearly marked as not freshly checked.`;
       const r = await webSearch(String(a.query || ''));
       ctx.artifacts.sources.push(...r.sources.filter((s) => !ctx.artifacts.sources.some((x) => x.url === s.url)));
       return `${r.text || 'No answer found.'}\n\nSources:\n${r.sources.map((s) => `- ${s.title}: ${s.url}`).join('\n') || '- none'}`;
@@ -165,14 +169,20 @@ export async function runCrewTool(
     }
     case 'create_image': {
       if (ctx.artifacts.images.length >= 2) return 'Image limit reached for this reply (2).';
+      const quota = await useQuota(ctx.businessId, 'image');
+      if (!quota.ok) return `Daily image limit reached (${quota.limit}). Tell the owner it resets tomorrow.`;
       const img = await generateImage(String(a.prompt || ''), ctx.businessId);
       ctx.artifacts.images.push(img);
       return `Image created and already shown to the owner below your reply. Do not paste its link. Describe it in one short sentence.`;
     }
     case 'create_social_post': {
       if (ctx.artifacts.images.length >= 2) return 'Image limit reached for this reply (2).';
+      const quota = await useQuota(ctx.businessId, 'image');
+      if (!quota.ok) return `Daily image limit reached (${quota.limit}). Tell the owner it resets tomorrow.`;
+      const { brand } = await getBrand(ctx.businessId).catch(() => ({ brand: {} as any }));
+      if (!a.colors && brand.colors) a.colors = brand.colors;
       const f = socialFormat(String(a.platform || ''));
-      const prompt = buildSocialPrompt(a, ctx.businessName || '');
+      const prompt = buildSocialPrompt(a, brand.name || ctx.businessName || '');
       const img = await generateImage(prompt, ctx.businessId, { width: f.width, height: f.height });
       ctx.artifacts.images.push({ url: img.url, caption: `${f.label}: ${String(a.goal || a.subject || '').slice(0, 60)}` });
       return [

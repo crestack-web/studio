@@ -25,10 +25,12 @@ import { listIdentities, saveIdentity, resetIdentity } from '@/lib/crew/identity
 import { PERSONALITIES, CHARACTERS, CUSTOMIZABLE_AGENTS } from '@/lib/crew/identity-shared';
 import { getProfile, saveProfile } from '@/lib/crew/profile';
 import { listSites, getSite, generateSite, publishSite, unpublishSite, deleteSite, pushSiteToGitHub } from '@/lib/crew/sites';
-import { logActivity } from '@/lib/crew/manager';
+import { logActivity, remember } from '@/lib/crew/manager';
 import { listTeam, hireAgents, releaseAgent } from '@/lib/crew/team';
 import { listConnectors, addConnector, deleteConnector, testConnector } from '@/lib/crew/connectors';
 import { listDocuments, getDocument, updateDocument, deleteDocument } from '@/lib/crew/documents';
+import { getBrand, saveBrand } from '@/lib/crew/brand';
+import { storeDataUrlImage } from '@/lib/crew/mistral-tools';
 import { listHires, createHire, updateHire, deleteHire, getHire } from '@/lib/crew/hires';
 import { JOB_TEMPLATES, sanitizeSchedule, hireAgentId } from '@/lib/crew/hires-shared';
 
@@ -64,6 +66,10 @@ export async function GET(req: NextRequest) {
   if (!business) return NextResponse.json({ error: 'No business found for this account' }, { status: 404 });
 
   const view = req.nextUrl.searchParams.get('view') || 'home';
+  if (view === 'brand') {
+    const out = await getBrand(business.id);
+    return NextResponse.json({ ok: true, ...out });
+  }
   if (view === 'documents') {
     const out = await listDocuments(business.id);
     return NextResponse.json({ ok: true, ...out });
@@ -158,14 +164,24 @@ export async function POST(req: NextRequest) {
   const action = String(body.action || 'chat');
 
   if (action === 'chat') {
-    const message = String(body.message || '').trim();
+    const rawImages: string[] = Array.isArray(body.images) ? body.images.filter((x: unknown) => typeof x === 'string').slice(0, 3) : [];
+    const message = String(body.message || '').trim() || (rawImages.length ? 'Take a look at this photo.' : '');
     if (!message) return NextResponse.json({ error: 'message required' }, { status: 400 });
+    let imageUrls: string[] = [];
+    if (rawImages.length) {
+      try {
+        imageUrls = await Promise.all(rawImages.map((d) => storeDataUrlImage(business.id, d)));
+      } catch (e: any) {
+        return NextResponse.json({ error: String(e?.message || 'Could not upload the photo').slice(0, 200) }, { status: 400 });
+      }
+    }
     const result = await handleChat({
       businessId: business.id,
       businessName: business.name,
       userId: user.id,
       room: String(body.room || 'mo'),
-      message,
+      message: imageUrls.length ? `${message}\n\n${imageUrls.map((u) => `![Photo](${u})`).join('\n')}` : message,
+      images: imageUrls,
       threadKey: body.threadKey ? String(body.threadKey).slice(0, 120) : undefined,
       title: body.title ? String(body.title).slice(0, 120) : undefined,
       voice: body.voice === true,
@@ -173,6 +189,31 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ ok: true, ...result });
   }
 
+  if (action === 'brand_save') {
+    try {
+      const input = body.brand && typeof body.brand === 'object' ? { ...body.brand } : {};
+      if (typeof body.logo === 'string' && body.logo.startsWith('data:image/')) input.logoUrl = await storeDataUrlImage(business.id, body.logo);
+      const brand = await saveBrand(business.id, input);
+      return NextResponse.json({ ok: true, brand });
+    } catch (e: any) {
+      return NextResponse.json({ error: String(e?.message || 'Could not save').slice(0, 300) }, { status: 400 });
+    }
+  }
+  if (action === 'feedback') {
+    const agent = String(body.agent || 'mo').replace(/[^a-z0-9:_-]/gi, '').slice(0, 60) || 'mo';
+    const excerpt = String(body.excerpt || '').replace(/\s+/g, ' ').trim().slice(0, 240);
+    const note = String(body.note || '').replace(/\s+/g, ' ').trim().slice(0, 300);
+    const up = body.rating === 'up';
+    await remember(
+      business.id,
+      agent,
+      up
+        ? `Owner liked this reply, keep doing this: "${excerpt}"`
+        : `Owner did not like this reply: "${excerpt}"${note ? `. What they wanted instead: ${note}` : ''}. Avoid repeating this.`,
+      'feedback'
+    );
+    return NextResponse.json({ ok: true });
+  }
   if (action === 'document_update') {
     try {
       const document = await updateDocument(business.id, String(body.id || ''), {

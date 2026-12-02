@@ -70,7 +70,7 @@ async function downloadFile(fileId: string): Promise<Buffer> {
   return Buffer.from(await res.arrayBuffer());
 }
 
-async function storeImage(businessId: string, bytes: Buffer, ext: string): Promise<string> {
+export async function storeImage(businessId: string, bytes: Buffer, ext: string): Promise<string> {
   const admin = getSupabaseAdmin();
   const safeBiz = String(businessId).replace(/[^a-zA-Z0-9_-]/g, '').slice(0, 64) || 'crew';
   const path = `${safeBiz}/${Date.now()}-${Math.random().toString(36).slice(2, 10)}.${ext}`;
@@ -115,4 +115,13 @@ export async function generateImage(
   }
   const url = await storeImage(businessId, bytes, ext);
   return { url, caption: p.slice(0, 80) };
+}
+
+/** Save a photo the owner attached in chat (data URL from the browser). */
+export async function storeDataUrlImage(businessId: string, dataUrl: string): Promise<string> {
+  const m = /^data:image\/(png|jpe?g|webp);base64,([A-Za-z0-9+/=]+)$/.exec(String(dataUrl || ''));
+  if (!m) throw new Error('That photo format is not supported. Use JPG, PNG or WebP.');
+  const bytes = Buffer.from(m[2], 'base64');
+  if (bytes.length > 3_000_000) throw new Error('That photo is too large.');
+  return storeImage(businessId, bytes, m[1] === 'jpeg' ? 'jpg' : m[1]);
 }

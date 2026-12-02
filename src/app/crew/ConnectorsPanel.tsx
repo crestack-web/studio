@@ -7,6 +7,7 @@
 import { useEffect, useState } from 'react';
 import styles from './Crew.module.css';
 import { CONNECTOR_KINDS, type ConnectorKind, type PublicConnector } from '@/lib/crew/connectors-shared';
+import BrandKit from './BrandKit';
 
 const CAPABILITIES = [
   { title: 'Site checks', body: 'Speed, broken links, security, search basics and mobile setup.', ask: 'Check my website and tell me what to fix first' },
@@ -98,6 +99,8 @@ export default function ConnectorsPanel({ getToken, onTry }: { getToken: () => P
           </div>
         ))}
       </div>
+
+      <BrandKit getToken={getToken} />
 
       <section className={styles.connSection}>
         <h2 className={styles.connH}>Your connectors</h2>
