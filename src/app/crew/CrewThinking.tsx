@@ -1,51 +1,73 @@
 'use client';
 
 /**
- * One-line "crew at work" status. Each step replaces the previous one with a
- * short fade/slide; nothing stacks. Steps mirror what the server does for a
- * request and advance on a timer; the last step holds until the reply lands.
+ * One-line "crew at work" status that describes the actual job: looking at a
+ * photo, designing a post, laying out an invoice, searching the web, checking
+ * a site, reading sales… Steps advance on their own timings; the last holds
+ * until the reply lands, with a gentle note if it takes a while.
  */
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import styles from './Crew.module.css';
-
-function topicStep(q: string): string {
-  const s = q.toLowerCase();
-  if (/owe|debt|credit|collect|follow.?up/.test(s)) return 'Going through who owes you';
-  if (/stock|restock|inventory|run(ning)? (low|out)|supplier/.test(s)) return 'Checking your stock';
-  if (/sale|sold|revenue|profit|cash|expense|spend|margin|week|month|today/.test(s)) return 'Reading your sales';
-  return 'Looking through your records';
-}
+import { planThinking, slowNote, predictAgent } from '@/lib/crew/thinking-shared';
 
 export default function CrewThinking({
   room,
   question,
-  name,
-  avatar,
+  photos = 0,
+  files = [],
+  nameFor,
+  avatarFor,
 }: {
   room: string;
   question: string;
-  name: string;
-  avatar: string;
+  photos?: number;
+  files?: string[];
+  nameFor: (id: string) => string;
+  avatarFor: (id: string) => string;
 }) {
-  const isHQ = room === 'mo' || room === 'crew';
-  const steps = isHQ
-    ? ['Thinking', `${name} is picking teammates`, topicStep(question), 'Writing your answer']
-    : ['Thinking', topicStep(question), 'Writing your answer'];
+  const steps = useMemo(() => planThinking({ question, photos, files, room, nameFor }), [question, photos, files.join('|'), room]); // eslint-disable-line react-hooks/exhaustive-deps
   const [idx, setIdx] = useState(0);
+  const [elapsed, setElapsed] = useState(0);
 
   useEffect(() => {
-    const t = window.setInterval(() => setIdx((i) => Math.min(i + 1, steps.length - 1)), 1800);
-    return () => window.clearInterval(t);
-  }, [steps.length]);
+    setIdx(0);
+    setElapsed(0);
+    const started = Date.now();
+    const tick = window.setInterval(() => setElapsed(Date.now() - started), 1000);
+    return () => window.clearInterval(tick);
+  }, [steps]);
+
+  useEffect(() => {
+    const ms = steps[idx]?.ms || 0;
+    if (!ms || idx >= steps.length - 1) return;
+    const t = window.setTimeout(() => setIdx((i) => Math.min(i + 1, steps.length - 1)), ms);
+    return () => window.clearTimeout(t);
+  }, [idx, steps]);
+
+  // Show the teammate who is most likely doing the work once Mo has handed it over.
+  const isHQ = room === 'mo' || room === 'crew';
+  const worker = isHQ && idx > 0 ? predictAgent(question) || 'mo' : isHQ ? 'mo' : room;
+  const note = slowNote(elapsed, steps);
 
   return (
     <div className={styles.tRow} role="status" aria-live="polite">
-      <img className={styles.tAvatar} src={avatar} alt="" />
-      <div className={styles.thinkLine}>
-        <span className={styles.thinkOrb} aria-hidden />
-        <span key={idx} className={`${styles.thinkText} ${styles.thinkShimmer}`}>
-          {steps[idx]}
-        </span>
+      <img key={worker} className={`${styles.tAvatar} ${styles.thinkAvatar}`} src={avatarFor(worker)} alt="" />
+      <div className={styles.thinkCol}>
+        <div className={styles.thinkLine}>
+          <span className={styles.thinkOrb} aria-hidden />
+          <span key={idx} className={`${styles.thinkText} ${styles.thinkShimmer}`}>
+            {steps[idx]?.text || 'Working on it'}
+          </span>
+        </div>
+        <div className={styles.thinkMeta}>
+          <span className={styles.thinkDots} aria-hidden>
+            {steps.map((_, i) => (
+              <i key={i} className={i < idx ? styles.thinkDone : i === idx ? styles.thinkNow : ''} />
+            ))}
+          </span>
+          {elapsed >= 4000 && <span>{Math.round(elapsed / 1000)}s</span>}
+          {note && <span>· {note}</span>}
+        </div>
       </div>
     </div>
   );

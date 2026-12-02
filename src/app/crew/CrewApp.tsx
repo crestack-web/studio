@@ -1521,14 +1521,20 @@ export default function CrewApp() {
                       </div>
                     ) : null;
                   })()}
-                {busy && (
-                  <CrewThinking
-                    room={room}
-                    question={[...(chat[sessionId] || [])].reverse().find((x) => x.from === 'me')?.text || ''}
-                    name={displayName(room === 'crew' ? 'mo' : room)}
-                    avatar={avatarFor(room)}
-                  />
-                )}
+                {busy &&
+                  (() => {
+                    const lastMine = [...(chat[sessionId] || [])].reverse().find((x) => x.from === 'me');
+                    return (
+                      <CrewThinking
+                        room={room}
+                        question={lastMine?.text || ''}
+                        photos={lastMine?.images?.length || 0}
+                        files={lastMine?.files || []}
+                        nameFor={(id) => (id === 'mo' ? 'Mo' : displayName(id))}
+                        avatarFor={avatarFor}
+                      />
+                    );
+                  })()}
               </div>
             </>
           )}

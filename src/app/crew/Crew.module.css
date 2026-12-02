@@ -1953,3 +1953,12 @@
 .attDocText span { font-size: 11px; color: var(--crew-muted); }
 .attRemove { position: absolute; top: -6px; right: -6px; width: 20px; height: 20px; border-radius: 50%; border: 2px solid var(--crew-surface); background: var(--crew-text); color: var(--crew-surface); font-size: 13px; line-height: 1; display: grid; place-items: center; cursor: pointer; padding: 0; }
 .attDoc .attRemove { top: 50%; right: 6px; transform: translateY(-50%); border: 0; background: var(--crew-border-strong); color: var(--crew-text); }
+
+/* ---------- Task-aware thinking line ---------- */
+.thinkCol { display: flex; flex-direction: column; gap: 4px; min-width: 0; padding-top: 3px; }
+.thinkAvatar { animation: talkIn 0.25s ease both; }
+.thinkMeta { display: flex; align-items: center; gap: 6px; font-size: 11px; color: var(--crew-muted); font-variant-numeric: tabular-nums; }
+.thinkDots { display: inline-flex; gap: 3px; }
+.thinkDots i { width: 12px; height: 3px; border-radius: 2px; background: var(--crew-border-strong); transition: background 0.3s ease, width 0.3s ease; }
+.thinkDots i.thinkDone { background: color-mix(in srgb, var(--crew-accent) 55%, var(--crew-border)); }
+.thinkDots i.thinkNow { width: 18px; background: var(--crew-accent); }
