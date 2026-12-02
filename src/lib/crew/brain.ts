@@ -228,7 +228,7 @@ export async function crewThink(params: {
 }
 
 export type CrewAssignment = { agent: string; brief: string };
-export type CrewDispatch = { ack: string; assignments: CrewAssignment[] };
+export type CrewDispatch = { ack: string; assignments: CrewAssignment[]; /** Mo needs this answered before assigning. */ question?: string };
 
 const ROUTABLE: Record<string, string> = {
   tally: 'sales, revenue, cash, profit, expenses, margins, best sellers',
@@ -249,16 +249,36 @@ const ROUTABLE: Record<string, string> = {
   spark: 'apps, websites, website checks, code, technical questions, connectors',
 };
 
-/** Keyword routing used when no model is available. */
-export function keywordDispatch(message: string): CrewDispatch {
-  const q = message.toLowerCase();
+/** Keyword routing (Talk and no-model fallback). Each crew member has clear job words. */
+const ROUTE_WORDS: Array<[string, RegExp]> = [
+  ['brief', /\b(invoice|quote|quotation|receipt|proposal|letter|report|policy|contract|cv|resume|document|pdf|word doc|spreadsheet|price ?list)\b/],
+  ['echo', /\b(post|posts|caption|hashtag|instagram|tiktok|facebook|twitter|whatsapp status|flyer|poster|banner|graphic|social|promo|advert|ad |content plan|reel)\b/],
+  ['ledger', /\b(owe|owes|owing|debt|debtor|credit sale|unpaid|outstanding|collect|remind .* to pay|follow ?up on payment)\b/],
+  ['bin', /\b(stock|restock|inventory|running out|run out|out of stock|expir|suppliers?|purchase order|reorder|shelf|shelves)\b/],
+  ['tally', /\b(sales|sold|revenue|profit|margin|expense|expenses|cash ?flow|takings|turnover|best ?seller|how much (did|have) (i|we) (make|made|sell|sold))\b/],
+  ['shift', /\b(staff|rota|roster|shift|schedule (the )?team|employee|attendance|payday|salary)\b/],
+  ['pulse', /\b(health check|how is (my|the) business|business health|risks?|weekly review|check-?up|kpi)\b/],
+  ['host', /\b(booking|bookings|appointment|reservation|guest|front desk|customer (reply|complaint|enquiry|inquiry))\b/],
+  ['scout', /\b(competitor|competition|market price|grow|growth|more customers|bundle|pricing strategy|research)\b/],
+  ['spark', /\b(website|site check|web ?site|app|code|bug|domain|seo|connector|api|mcp)\b/],
+  ['pilot', /\b(deliver|delivery|deliveries|dispatch|rider|pickup|pick-up|logistics|route)\b/],
+  ['juno', /\b(reply to|draft (a )?(message|reply|email|text)|respond to|rewrite|fix (the )?tone)\b/],
+  ['kobo', /\b(my budget|personal (money|budget|spending)|savings?|ajo|esusu|save money)\b/],
+  ['sage', /\b(plan my (day|week)|my priorities|to-?do|organi[sz]e my)\b/],
+  ['nest', /\b(groceries|grocery|shopping list|errand|family|home|meal plan)\b/],
+  ['nib', /\b(teach me|explain|how does|what is|learn|course|quiz|tutorial)\b/],
+];
+
+export function keywordDispatch(message: string, onDuty: (id: string) => boolean = () => true): CrewDispatch {
+  const q = ` ${String(message || '').toLowerCase()} `;
   const picks: CrewAssignment[] = [];
-  if (/sale|sold|revenue|profit|cash|money|expense|spend|margin|best.?sell/.test(q)) picks.push({ agent: 'tally', brief: message });
-  if (/stock|restock|inventory|run(ning)? out|supplier|order|shelf|product/.test(q)) picks.push({ agent: 'bin', brief: message });
-  if (/owe|debt|credit|customer.*pay|follow.?up|collect/.test(q)) picks.push({ agent: 'ledger', brief: message });
-  const assignments = picks.length ? picks : [{ agent: 'tally', brief: message }];
-  const names = assignments.map((a) => getAgent(a.agent)?.name || a.agent).join(' and ');
-  return { ack: `On it. ${names} ${assignments.length > 1 ? 'are' : 'is'} taking this one.`, assignments };
+  for (const [agent, re] of ROUTE_WORDS) {
+    if (picks.length >= 2) break;
+    if (re.test(q) && onDuty(agent)) picks.push({ agent, brief: message });
+  }
+  if (!picks.length) return { ack: '', assignments: [] }; // Mo handles it (or asks) himself
+  const names = picks.map((a) => getAgent(a.agent)?.name || a.agent).join(' and ');
+  return { ack: `On it. ${names} ${picks.length > 1 ? 'are' : 'is'} taking this one.`, assignments: picks };
 }
 
 /**
@@ -281,13 +301,20 @@ export async function crewDispatch(params: {
     .join('\n');
   const system = [
     `You are ${resolveIdentity('mo', identities).name}, manager of Busmo Crew for ${params.businessName}. ${resolveIdentity('mo', identities).voice || voiceFor('mo')?.voice || ''}`,
-    'The owner just posted in Crew HQ. Decide which teammates should handle it.',
+    'The owner just posted in Crew HQ. First work out what they actually need (the outcome they want), using the recent conversation. Then decide who should do it.',
     'Teammates on duty:',
     roster,
     '',
     'Reply with JSON only, shaped exactly like:',
-    '{"ack": "one or two playful sentences in your voice saying who is on it", "assignments": [{"agent": "<teammate id from the list>", "brief": "the specific job for that teammate"}]}',
-    'Rules: use 1 to 3 assignments; split multi-part requests so each teammate gets their part; if it is small talk, a general or personal request (planning, writing, ideas, advice), or about Busmo itself, return an empty assignments list and a short "ack"; you will answer it yourself. No emojis.',
+    '{"need": "one line: what the owner actually wants", "question": "", "ack": "one short sentence in your voice saying who is on it", "assignments": [{"agent": "<teammate id>", "brief": "the specific job, with every relevant detail from the conversation"}]}',
+    'Routing rules:',
+    '- Route by the OUTCOME the owner wants, not by words like money, product or customer. Example: "make a flyer for my rice sale" -> echo (not tally); "invoice Ada for 2 bags of rice" -> brief; "who still owes me" -> ledger; "how much did I make this week" -> tally; "what should I restock" -> bin; "check my website" -> spark; "find cheaper suppliers online" -> scout; "reply to this customer complaint" -> host or juno.',
+    '- Pick the single best teammate. Use 2 or 3 only when the request clearly has separate parts for different teammates.',
+    '- Only use teammates from the list above. If nobody on duty fits, leave assignments empty and you will handle it yourself.',
+    '- If the request is unclear in a way that changes who should do it or what they would produce, put ONE short clarifying question in "question" and leave assignments empty. Do not ask when you can reasonably infer the need.',
+    '- Small talk, general advice, planning, writing or questions about Busmo: assignments empty, you answer yourself.',
+    '- Each brief must stand on its own: restate the goal and include names, items, amounts, dates and platform mentioned earlier in the conversation.',
+    '- No emojis.',
   ].join('\n');
 
   const mistral = getMistralClient();
@@ -297,11 +324,11 @@ export async function crewDispatch(params: {
         model,
         messages: [
           { role: 'system', content: system },
-          ...(params.history || []).slice(-6),
+          ...(params.history || []).slice(-10),
           { role: 'user', content: params.message },
         ] as any,
-        temperature: 0.4,
-        maxTokens: 400,
+        temperature: 0.2,
+        maxTokens: 600,
         responseFormat: { type: 'json_object' },
       } as any);
       const content: any = (result as any)?.choices?.[0]?.message?.content;
@@ -314,8 +341,9 @@ export async function crewDispatch(params: {
         .filter((a: CrewAssignment) => a.agent in ROUTABLE && onDuty(a.agent) && a.brief)
         .slice(0, 3);
       const ack = String(parsed.ack || '').trim();
-      if (!ack && !assignments.length) continue;
-      return { ack: ack || 'On it.', assignments };
+      const question = String(parsed.question || '').trim().slice(0, 400);
+      if (question && !assignments.length) return { ack: '', assignments: [], question };
+      return { ack: ack || (assignments.length ? 'On it.' : ''), assignments };
     } catch (e: any) {
       console.warn('[crew] dispatch failed', model, e?.message);
     }

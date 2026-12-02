@@ -236,8 +236,8 @@ async function handleChatCore(input: ManagerChatInput): Promise<{ replies: CrewR
       text: 'Shift is still warming up. Staff attendance stays on the Staff page for now.',
     });
   } else {
-    const id = (['tally', 'bin', 'ledger'].includes(room) ? room : 'tally') as string;
-    replies.push({ agent: id, text: textFromTool(brief, id) });
+    if (['tally', 'bin', 'ledger'].includes(room)) replies.push({ agent: room, text: textFromTool(brief, room) });
+    else replies.push({ agent: 'mo', text: 'Tell me a bit more about what you need and I will get the right teammate on it.' });
   }
 
   await logActivity(businessId, room || 'mo', 'chat', message.slice(0, 120), {
@@ -364,11 +364,17 @@ async function runCrewHQ(params: {
   voice?: boolean;
 }): Promise<{ replies: CrewReply[]; task?: any }> {
   const { businessId, businessName, userId, message, history, voice } = params;
-  // In Talk, skip the extra routing call unless the request clearly names a job.
+  // In Talk, use fast keyword routing; Mo answers himself when no job words match.
   const dispatch = voice
     ? keywordDispatch(message)
     : (await crewDispatch({ businessId, businessName, message, history }).catch(() => null)) ||
       (process.env.MISTRAL_API_KEY ? null : keywordDispatch(message));
+
+  // Mo needs one detail before he can hand this to the right teammate.
+  if (dispatch?.question) {
+    await logActivity(businessId, 'mo', 'chat', message.slice(0, 120), { source: 'hq', clarify: true });
+    return { replies: [{ agent: 'mo', text: dispatch.question }] };
+  }
 
   if (!dispatch) {
     const ai = await crewThink({ businessId, businessName, agentId: 'mo', message, history, voice }).catch(() => null);
@@ -376,7 +382,7 @@ async function runCrewHQ(params: {
     return { replies: [{ agent: 'mo', text: ai }] };
   }
 
-  const replies: CrewReply[] = [{ agent: 'mo', text: dispatch.ack }];
+  const replies: CrewReply[] = dispatch.ack ? [{ agent: 'mo', text: dispatch.ack }] : [];
   if (!dispatch.assignments.length) {
     // General or personal request: Mo answers fully himself.
     const full = await crewThink({ businessId, businessName, agentId: 'mo', message, history, voice }).catch(() => null);
