@@ -311,6 +311,17 @@ export async function handleChat(
     } catch (e: any) {
       result = { replies: [{ agent: agentId, text: `I couldn't save that: ${e?.message || 'error'}.` }] };
     }
+  } else if (room.startsWith('hire:')) {
+    const ai = await crewThink({ businessId, businessName, agentId, message, history }).catch(() => null);
+    result = {
+      replies: [
+        {
+          agent: agentId,
+          text: ai || "I can't reach my brain right now (the AI service isn't responding). Please try again in a moment.",
+        },
+      ],
+    };
+    if (ai) await logActivity(businessId, agentId, 'chat', message.slice(0, 120), { room, source: 'ai' });
   } else if (detectTaskFromMessage(room, message)) {
     result = await handleChatCore(input);
   } else if (agentId === 'mo') {

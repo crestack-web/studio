@@ -24,6 +24,8 @@ import { listMemories, addMemory, deleteMemory } from '@/lib/crew/memory';
 import { listIdentities, saveIdentity, resetIdentity } from '@/lib/crew/identity';
 import { PERSONALITIES, CHARACTERS, CUSTOMIZABLE_AGENTS } from '@/lib/crew/identity-shared';
 import { getProfile, saveProfile } from '@/lib/crew/profile';
+import { listHires, createHire, updateHire, deleteHire, getHire } from '@/lib/crew/hires';
+import { JOB_TEMPLATES, sanitizeSchedule, hireAgentId } from '@/lib/crew/hires-shared';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -87,6 +89,10 @@ export async function GET(req: NextRequest) {
       templates: ROUTINE_TEMPLATES,
       ownerPhone: (owner as any)?.phone ? String((owner as any).phone) : '',
     });
+  }
+  if (view === 'hires') {
+    const result = await listHires(business.id);
+    return NextResponse.json({ ok: true, ...result, templates: JOB_TEMPLATES });
   }
   if (view === 'profile') {
     const result = await getProfile(business.id);
@@ -210,6 +216,41 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ ok: true, ...result });
     }
 
+    if (action === 'hire_create') {
+      try {
+        const hire = await createHire(business.id, user.id, body.hire || {});
+        const schedule = sanitizeSchedule(body.schedule);
+        let routine = null;
+        if (schedule.cadence !== 'none') {
+          routine = await createRoutine(business.id, user.id, {
+            agent_id: hireAgentId(hire.id),
+            name: `${hire.name}: ${hire.job_title}`.slice(0, 80),
+            instructions: hire.instructions,
+            cadence: schedule.cadence,
+            run_hour: schedule.run_hour,
+            run_weekday: schedule.run_weekday,
+            timezone: body.timezone,
+          }).catch((e: any) => ({ error: e?.message || 'Could not schedule' }));
+        }
+        return NextResponse.json({ ok: true, hire, routine });
+      } catch (e: any) {
+        return NextResponse.json({ error: e?.message || 'Could not hire' }, { status: 400 });
+      }
+    }
+    if (action === 'hire_update') {
+      try {
+        const hire = await updateHire(business.id, String(body.id || ''), body.hire || {});
+        return NextResponse.json({ ok: true, hire });
+      } catch (e: any) {
+        return NextResponse.json({ error: e?.message || 'Could not update' }, { status: 400 });
+      }
+    }
+    if (action === 'hire_delete') {
+      const id = String(body.id || '');
+      if (!(await getHire(business.id, id))) return NextResponse.json({ error: 'Crew member not found' }, { status: 404 });
+      await deleteHire(business.id, id);
+      return NextResponse.json({ ok: true });
+    }
     if (action === 'profile_save') {
       try {
         const profile = await saveProfile(business.id, user.id, body);
