@@ -28,6 +28,7 @@ export default function MemoryPanel({ getToken }: { getToken: GetToken }) {
   const [draft, setDraft] = useState('');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [query, setQuery] = useState('');
 
   const load = useCallback(async () => {
     try {
@@ -72,22 +73,20 @@ export default function MemoryPanel({ getToken }: { getToken: GetToken }) {
     }
   }
 
-  return (
-    <>
-      <div className={styles.hero} style={{ paddingTop: 8 }}>
-        <h1 className={styles.heroTitle} style={{ fontSize: 20 }}>
-          Memory
-        </h1>
-        <p className={styles.heroSub}>
-          Facts and standing instructions every crew member uses. Add them here, or say &quot;remember that...&quot; in chat.
-        </p>
-      </div>
+  const shown = query.trim()
+    ? memories.filter((m) => m.content.toLowerCase().includes(query.trim().toLowerCase()))
+    : memories;
+  const ideas = ['I prefer short, direct answers', 'We close at 9pm on Saturdays', 'My main supplier is in Ikeja', 'Call me by my first name'];
 
-      {error && <p className={styles.empty} style={{ color: '#E11D48' }}>{error}</p>}
+  return (
+    <div className={styles.hHome}>
+      <header className={styles.hHead}>
+        <h1 className={styles.hTitle}>Memory</h1>
+        <p className={styles.hSub}>What your crew knows about you and your business. Every teammate uses it when they answer.</p>
+      </header>
 
       <form
-        className={styles.actCard}
-        style={{ display: 'flex', gap: 8 }}
+        className={styles.hAsk}
         onSubmit={(e) => {
           e.preventDefault();
           void add();
@@ -96,37 +95,63 @@ export default function MemoryPanel({ getToken }: { getToken: GetToken }) {
         <input
           value={draft}
           onChange={(e) => setDraft(e.target.value)}
-          placeholder="e.g. We close at 9pm on Saturdays. Our main supplier is Dangote Depot, Ikeja."
-          style={{ flex: 1, padding: '10px 12px', borderRadius: 10, border: '1px solid rgba(0,0,0,0.12)', background: 'transparent', color: 'inherit', font: 'inherit' }}
+          placeholder="Teach your crew something to remember"
           aria-label="New memory"
+          maxLength={500}
         />
-        <button type="submit" className={styles.chip} disabled={busy || !draft.trim()}>
-          Save
+        <button type="submit" className={styles.sendBtn} disabled={busy || !draft.trim()} aria-label="Save memory">
+          +
         </button>
       </form>
+      <p className={styles.memTip}>Tip: you can also say “remember that…” in any chat.</p>
 
-      <div className={styles.sectionLabel}>What the crew knows</div>
+      {error && <p className={styles.idError}>{error}</p>}
+
       {loading ? (
         <div aria-busy="true">
           <div className={`${styles.skeleton} ${styles.skelRow}`} />
-          <div className={`${styles.skeleton} ${styles.skelRow}`} style={{ width: '90%' }} />
-          <div className={`${styles.skeleton} ${styles.skelRow}`} style={{ width: '75%' }} />
+          <div className={`${styles.skeleton} ${styles.skelRow}`} style={{ width: '85%' }} />
         </div>
       ) : memories.length === 0 ? (
-        <p className={styles.empty}>Nothing saved yet.</p>
-      ) : (
-        memories.map((m) => (
-          <div key={m.id} className={styles.actCard} style={{ display: 'flex', gap: 12, alignItems: 'flex-start' }}>
-            <div style={{ flex: 1 }}>
-              <strong style={{ fontWeight: 500 }}>{m.content}</strong>
-              <div className={styles.meta}>{m.created_at ? new Date(m.created_at).toLocaleDateString() : ''}</div>
-            </div>
-            <button type="button" className={styles.chip} disabled={busy} onClick={() => remove(m.id)}>
-              Forget
-            </button>
+        <div className={styles.tkEmpty}>
+          <p style={{ margin: '0 0 10px' }}>Nothing saved yet. Try one of these:</p>
+          <div className={styles.hIdeas} style={{ justifyContent: 'center', margin: 0 }}>
+            {ideas.map((t) => (
+              <button key={t} type="button" className={styles.hIdea} onClick={() => setDraft(t)}>
+                {t}
+              </button>
+            ))}
           </div>
-        ))
+        </div>
+      ) : (
+        <section>
+          <div className={styles.hLabel}>
+            <span>
+              {memories.length} thing{memories.length === 1 ? '' : 's'} remembered
+            </span>
+          </div>
+          {memories.length > 5 && (
+            <input className={styles.memSearch} value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search memory" aria-label="Search memory" />
+          )}
+          <div className={styles.tkList}>
+            {shown.map((m) => (
+              <div key={m.id} className={styles.memRow}>
+                <span className={styles.memDot} aria-hidden />
+                <div className={styles.tBody}>
+                  <div className={styles.memText}>{m.content}</div>
+                  <div className={styles.tkMeta}>
+                    {m.created_at ? new Date(m.created_at).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }) : ''}
+                  </div>
+                </div>
+                <button type="button" className={styles.memForget} disabled={busy} onClick={() => remove(m.id)} aria-label={`Forget: ${m.content}`}>
+                  Forget
+                </button>
+              </div>
+            ))}
+            {shown.length === 0 && <p className={styles.meta}>No memories match “{query}”.</p>}
+          </div>
+        </section>
       )}
-    </>
+    </div>
   );
 }

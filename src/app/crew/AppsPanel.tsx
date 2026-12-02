@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import styles from './Crew.module.css';
 import type { CrewSite } from '@/lib/crew/sites-shared';
+import CodePanel from './CodePanel';
 
 type GetToken = () => Promise<string | null | undefined>;
 
@@ -14,6 +15,7 @@ const IDEAS = [
 ];
 
 export default function AppsPanel({ getToken, avatar }: { getToken: GetToken; avatar: string }) {
+  const [mode, setMode] = useState<'code' | 'quick'>('code');
   const [sites, setSites] = useState<CrewSite[]>([]);
   const [available, setAvailable] = useState(true);
   const [loading, setLoading] = useState(true);
@@ -135,10 +137,28 @@ export default function AppsPanel({ getToken, avatar }: { getToken: GetToken; av
     <div className={styles.apps}>
       <header className={styles.hHead}>
         <h1 className={styles.hTitle} style={{ fontSize: 26 }}>
-          Apps
+          Build
         </h1>
-        <p className={styles.hSub}>Describe a simple app or web page. Your crew builds it, you preview it, then share it with a link.</p>
+        <p className={styles.hSub}>
+          {mode === 'code'
+            ? 'Crew Coder works in your GitHub repos like a developer: it reads the code, makes changes, and opens a pull request.'
+            : 'Describe a simple app or web page. Your crew builds it, you preview it, then share it with a link.'}
+        </p>
       </header>
+
+      <div className={styles.seg} role="tablist" aria-label="Build mode">
+        <button type="button" role="tab" aria-selected={mode === 'code'} className={`${styles.segBtn} ${mode === 'code' ? styles.segOn : ''}`} onClick={() => setMode('code')}>
+          Code on GitHub
+        </button>
+        <button type="button" role="tab" aria-selected={mode === 'quick'} className={`${styles.segBtn} ${mode === 'quick' ? styles.segOn : ''}`} onClick={() => setMode('quick')}>
+          Quick app
+        </button>
+      </div>
+
+      {mode === 'code' && <CodePanel getToken={getToken} avatar={avatar} />}
+
+      {mode === 'quick' && (
+      <>
 
       {!loading && !available && (
         <p className={styles.panelEmpty}>The app builder needs database update 0042 before it can be used.</p>
@@ -322,6 +342,8 @@ export default function AppsPanel({ getToken, avatar }: { getToken: GetToken; av
             </section>
           )}
         </>
+      )}
+      </>
       )}
     </div>
   );

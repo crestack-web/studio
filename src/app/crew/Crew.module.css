@@ -1552,3 +1552,26 @@
 .sbWho { min-width: 0; display: flex; flex-direction: column; line-height: 1.25; }
 .sbWho strong { font-size: 13px; font-weight: 600; color: var(--crew-text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .sbWho small { font-size: 12px; color: var(--crew-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+/* ---------- Crew Coder ---------- */
+.codeWrap { display: flex; flex-direction: column; gap: 14px; }
+.codeBar { display: flex; align-items: center; justify-content: space-between; }
+.codeAsk { display: flex; flex-direction: column; gap: 8px; padding: 12px; border-radius: 18px; border: 1px solid var(--crew-border-strong); background: var(--crew-surface); box-shadow: 0 8px 28px var(--crew-shadow); }
+.codeAsk textarea { min-height: 96px; resize: vertical; border: 0; outline: none; background: transparent; color: var(--crew-text); font: inherit; font-size: 15px; line-height: 1.5; }
+.codeRun { display: flex; flex-direction: column; gap: 6px; align-items: flex-start; }
+.codeResult { display: flex; flex-direction: column; gap: 10px; padding: 16px; border-radius: 18px; border: 1px solid var(--crew-border); background: var(--crew-surface); }
+.codeFiles { margin: 0; padding-left: 18px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 13px; color: var(--crew-text-2); }
+.codeLog { margin: 0; padding-left: 18px; max-height: 260px; overflow-y: auto; font-size: 13px; color: var(--crew-muted); }
+.rtLinks a { font-size: 13px; font-weight: 600; color: var(--crew-accent); text-decoration: none; }
+
+/* ---------- Memory (clean) ---------- */
+.memTip { margin: -12px 0 0; font-size: 12px; color: var(--crew-muted); }
+.memSearch { width: 100%; height: 38px; margin-bottom: 6px; padding: 0 12px; border-radius: 12px; border: 1px solid var(--crew-border-strong); background: var(--crew-surface); color: var(--crew-text); font: inherit; font-size: 14px; outline: none; }
+.memSearch:focus { border-color: var(--crew-accent); }
+.memRow { display: flex; align-items: flex-start; gap: 12px; padding: 12px 4px; border-bottom: 1px solid var(--crew-border); }
+.memRow:last-child { border-bottom: 0; }
+.memDot { width: 8px; height: 8px; margin-top: 8px; border-radius: 50%; background: var(--crew-accent); flex-shrink: 0; }
+.memText { font-size: 15px; line-height: 1.5; color: var(--crew-text); }
+.memForget { flex-shrink: 0; border: 0; background: none; padding: 4px 6px; border-radius: 8px; font: inherit; font-size: 13px; font-weight: 600; color: var(--crew-muted); cursor: pointer; opacity: 0.7; transition: opacity 0.15s ease, color 0.15s ease, background 0.15s ease; }
+.memRow:hover .memForget, .memForget:focus-visible { opacity: 1; }
+.memForget:hover { color: var(--crew-danger); background: var(--crew-surface-2); }
