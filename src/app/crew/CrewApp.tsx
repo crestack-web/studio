@@ -11,6 +11,9 @@ import BottomNav from './BottomNav';
 import CrewThinking from './CrewThinking';
 import IdentityEditor from './IdentityEditor';
 import Onboarding from './Onboarding';
+import HireWizard from './HireWizard';
+import { isHireId, hireAgentId, type CrewHire } from '@/lib/crew/hires-shared';
+import { CHARACTERS } from '@/lib/crew/identity-shared';
 import { resolveIdentity, type CrewIdentity } from '@/lib/crew/identity-shared';
 import VoiceControl, { VOICE_ENABLED } from './VoiceControl';
 
@@ -255,6 +258,9 @@ export default function CrewApp() {
   const [botNames, setBotNames] = useState<Record<string, string>>({});
   const [identities, setIdentities] = useState<CrewIdentity[]>([]);
   const [showOnboarding, setShowOnboarding] = useState(false);
+  const [hires, setHires] = useState<CrewHire[]>([]);
+  const [hiresAvailable, setHiresAvailable] = useState(false);
+  const [showHire, setShowHire] = useState(false);
   const [renamingId, setRenamingId] = useState<string | null>(null);
   const [renameDraft, setRenameDraft] = useState('');
   const [googleLoading, setGoogleLoading] = useState(false);
@@ -342,7 +348,13 @@ export default function CrewApp() {
     });
   }
 
+  function hireFor(id: string) {
+    return isHireId(id) ? hires.find((h) => hireAgentId(h.id) === id) : undefined;
+  }
+
   function displayName(id: string) {
+    const hired = hireFor(id);
+    if (hired) return hired.name;
     const saved = identities.find((i) => i.agent_id === (id === 'crew' ? 'mo' : id))?.display_name;
     if (saved) return saved;
     if (id === 'mo' || id === 'crew') return 'Mo';
@@ -355,6 +367,8 @@ export default function CrewApp() {
   }
 
   function avatarFor(id: string) {
+    const hired = hireFor(id);
+    if (hired) return CHARACTERS.find((c) => c.key === hired.character_key)?.src || '/crew/mo.png';
     return resolveIdentity(id, identities).avatar || defaultAvatar(id);
   }
 
@@ -439,6 +453,15 @@ export default function CrewApp() {
           })
           .catch(() => {
             /* onboarding is optional */
+          });
+        fetch('/api/crew?view=hires', { headers: { Authorization: `Bearer ${t}` } })
+          .then((r) => r.json())
+          .then((j) => {
+            setHiresAvailable(Boolean(j?.available));
+            if (Array.isArray(j?.hires)) setHires(j.hires);
+          })
+          .catch(() => {
+            /* hiring is optional */
           });
         fetch('/api/crew?view=identities', { headers: { Authorization: `Bearer ${t}` } })
           .then((r) => r.json())
@@ -671,7 +694,14 @@ export default function CrewApp() {
     setRoom(id);
     setChat((c) => ({
       ...c,
-      [sid]: [{ from: id, text: greetingFor(id) }],
+      [sid]: [
+        {
+          from: id,
+          text: hireFor(id)
+            ? `Hi, I'm ${hireFor(id)!.name}, your ${hireFor(id)!.job_title.toLowerCase()}. What would you like me to start with?`
+            : greetingFor(id),
+        },
+      ],
     }));
     setSessions((prev) => [
       { id: sid, room: id, title: displayName(id), active: true },
@@ -948,6 +978,28 @@ export default function CrewApp() {
                   </button>
                 </div>
 
+                {hiresAvailable && (
+                  <button type="button" className={styles.hireBtn} onClick={() => setShowHire(true)}>
+                    + Hire a crew member
+                  </button>
+                )}
+                {hires.map((h) => (
+                  <button
+                    key={h.id}
+                    type="button"
+                    className={`${styles.agentRow} ${room === hireAgentId(h.id) && tab === 'chat' ? styles.agentRowAct : ''}`}
+                    onClick={() => openAgent(hireAgentId(h.id))}
+                    title={`Chat with ${h.name}`}
+                  >
+                    <img src={avatarFor(hireAgentId(h.id))} alt="" />
+                    <div>
+                      <strong>{h.name}</strong>
+                      <span>{h.job_title}</span>
+                    </div>
+                    <span className={styles.liveDot} title="Hired" />
+                  </button>
+                ))}
+
                 {CREW_AGENTS.map((a) => (
                   <button
                     key={a.id}
@@ -1066,7 +1118,11 @@ export default function CrewApp() {
               openSession(sessions.find((x) => x.id === 's-home') || { id: 's-home', room: 'mo', title: 'Crew HQ' });
               void ask(q, 'mo');
             };
-            const crew = [{ id: 'mo', name: 'Mo', role: 'Manager', avatar: avatarFor('mo'), color: '#0f766e' }, ...liveAgents.filter((x) => x.id !== 'mo')];
+            const crew = [
+              { id: 'mo', name: 'Mo', role: 'Manager', avatar: avatarFor('mo'), color: '#0f766e' },
+              ...liveAgents.filter((x) => x.id !== 'mo'),
+              ...hires.map((h) => ({ id: hireAgentId(h.id), name: h.name, role: h.job_title, avatar: avatarFor(hireAgentId(h.id)), color: '#7c3aed' })),
+            ];
             const hour = new Date().getHours();
             return (
               <div className={styles.pulse}>
@@ -1288,6 +1344,38 @@ export default function CrewApp() {
                 </button>
               </div>
 
+              {hiresAvailable && (
+                <>
+                  <div className={styles.sectionLabel}>Hired crew</div>
+                  {hires.length === 0 && <p className={styles.meta}>No hires yet. Use "Hire a crew member" in the sidebar.</p>}
+                  {hires.map((h) => (
+                    <div key={h.id} className={styles.taskCard} style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 8 }}>
+                      <img src={avatarFor(hireAgentId(h.id))} alt="" style={{ width: 36, height: 36, objectFit: 'contain' }} />
+                      <div style={{ flex: 1, minWidth: 0 }}>
+                        <strong>{h.name}</strong>
+                        <div className={styles.meta}>{h.job_title}</div>
+                      </div>
+                      <button
+                        type="button"
+                        className={`${styles.btnSm} ${styles.btnGhost}`}
+                        onClick={async () => {
+                          if (!window.confirm(`Let ${h.name} go? Their scheduled routines will be removed. Chat history stays.`)) return;
+                          const t = await token();
+                          const res = await fetch('/api/crew', {
+                            method: 'POST',
+                            headers: { Authorization: `Bearer ${t}`, 'Content-Type': 'application/json' },
+                            body: JSON.stringify({ action: 'hire_delete', id: h.id }),
+                          });
+                          if (res.ok) setHires((prev) => prev.filter((x) => x.id !== h.id));
+                        }}
+                      >
+                        Remove
+                      </button>
+                    </div>
+                  ))}
+                </>
+              )}
+
               <div className={styles.sectionLabel}>Your crew</div>
               <p className={styles.meta} style={{ margin: '0 0 8px' }}>
                 Give each teammate a name, a look and a personality. Their job and the approval rules stay the same.
@@ -1437,6 +1525,26 @@ export default function CrewApp() {
           )}
         </main>
 
+        {showHire && (
+          <HireWizard
+            getToken={token}
+            onClose={() => setShowHire(false)}
+            onHired={(hire) => {
+              setHires((prev) => [...prev, hire]);
+              setShowHire(false);
+              const id = hireAgentId(hire.id);
+              const sid = `s-${id}-${Date.now()}`;
+              setSessionId(sid);
+              setRoom(id);
+              setChat((c) => ({
+                ...c,
+                [sid]: [{ from: id, text: `Hi, I'm ${hire.name}, your new ${hire.job_title.toLowerCase()}. Tell me anything I should know, or ask me to start now.` }],
+              }));
+              setSessions((prev) => [{ id: sid, room: id, title: hire.name, active: true }, ...prev.map((s) => ({ ...s, active: false }))]);
+              setTab('chat');
+            }}
+          />
+        )}
         {showOnboarding && (
           <Onboarding
             getToken={token}

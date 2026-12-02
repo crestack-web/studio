@@ -1308,6 +1308,17 @@
 }
 @media (prefers-reduced-motion: reduce) { .voiceBtnOn { animation: none; } }
 
+/* ---------- Hire a crew member ---------- */
+.hireBtn { width: 100%; margin: 6px 0 8px; padding: 10px 12px; border-radius: 12px; border: 1.5px dashed var(--crew-accent); background: transparent; color: var(--crew-accent); font: inherit; font-weight: 700; cursor: pointer; }
+.hireBtn:hover { background: rgba(15, 118, 110, 0.06); }
+.hireGrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; }
+.hireTpl { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; padding: 12px; border-radius: 14px; border: 1.5px solid var(--crew-border-strong); background: var(--crew-surface); color: inherit; font: inherit; text-align: left; cursor: pointer; transition: border-color 0.15s ease, transform 0.15s ease; }
+.hireTpl:hover { border-color: var(--crew-accent); transform: translateY(-1px); }
+.hireTpl img { width: 40px; height: 40px; object-fit: contain; }
+.hireTpl small { font-size: 11px; color: var(--crew-muted); }
+.hirePerms { padding: 12px 14px; border-radius: 14px; background: var(--crew-surface-2); font-size: 14px; }
+.hirePerms ul { margin: 4px 0 10px; padding-left: 18px; color: var(--crew-text-2); }
+
 /* ---------- Modern loading states ---------- */
 @keyframes thinkShimmer { from { background-position: 200% 0; } to { background-position: -200% 0; } }
 @keyframes thinkOrb { 0%, 100% { transform: scale(0.85); opacity: 0.6; } 50% { transform: scale(1.15); opacity: 1; } }

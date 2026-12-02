@@ -11,6 +11,9 @@ import { listIdentities } from './identity';
 import { resolveIdentity, type CrewIdentity } from './identity-shared';
 import { getProfile } from './profile';
 import { profileToPrompt } from './profile-shared';
+import { getHire } from './hires';
+import { isHireId, hireIdFrom } from './hires-shared';
+import { PERSONALITIES, isPersonality } from './identity-shared';
 
 export type ChatTurn = { role: 'user' | 'assistant'; content: string };
 
@@ -70,6 +73,18 @@ export async function crewThink(params: {
   const memories = await listMemories(params.businessId, 25).catch(() => []);
   const identities = await listIdentities(params.businessId).catch(() => [] as CrewIdentity[]);
   const me = persona(params.agentId, identities);
+  const hire = isHireId(params.agentId)
+    ? await getHire(params.businessId, hireIdFrom(params.agentId)).catch(() => null)
+    : null;
+  if (hire) {
+    me.name = hire.name;
+    me.role = hire.job_title;
+    me.blurb = `The owner hired you for this job, in their words: "${hire.instructions.replace(/"/g, "'")}". Do this job within the rules below.`;
+    me.voice =
+      hire.personality && isPersonality(hire.personality)
+        ? PERSONALITIES[hire.personality].voice
+        : 'Friendly, clear and practical.';
+  }
   const ownerProfile = await getProfile(params.businessId).catch(() => ({ available: false, profile: null }));
   const profileLine = profileToPrompt(ownerProfile.profile);
   const team = CREW_AGENTS.filter((a) => a.live && a.id !== 'mo')
