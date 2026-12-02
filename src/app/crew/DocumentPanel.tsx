@@ -120,6 +120,25 @@ export default function DocumentPanel({
     }
   }
 
+  /** Brand kit details for downloads (logo + contact line). */
+  async function brandForExport(): Promise<{ logoUrl?: string; footer: string; logo?: Uint8Array }> {
+    try {
+      const t = await getToken();
+      const res = await fetch('/api/crew?view=brand', { headers: { Authorization: `Bearer ${t}` } });
+      const j: any = await res.json().catch(() => ({}));
+      const b = j.brand || {};
+      const footer = [b.name, b.phone, b.email, b.website, b.address].filter(Boolean).join('  ·  ');
+      let logo: Uint8Array | undefined;
+      if (b.logoUrl) {
+        const r = await fetch(b.logoUrl).catch(() => null);
+        if (r && r.ok) logo = new Uint8Array(await r.arrayBuffer());
+      }
+      return { logoUrl: b.logoUrl, footer, logo };
+    } catch {
+      return { footer: '' };
+    }
+  }
+
   async function exportAs(kind: 'pdf' | 'word' | 'text') {
     if (!doc) return;
     setMenu(false);
@@ -128,8 +147,10 @@ export default function DocumentPanel({
     try {
       if (kind === 'pdf') {
         flash('Preparing PDF…');
-        const { buildPdf } = await import('@/lib/crew/doc-pdf');
+        const [{ buildPdf }, brand] = await Promise.all([import('@/lib/crew/doc-pdf'), brandForExport()]);
         const bytes = await buildPdf({
+          logo: brand.logo,
+          footer: brand.footer,
           title: editing ? title : doc.title,
           content,
           kind: doc.kind,
@@ -138,7 +159,8 @@ export default function DocumentPanel({
         download(`${name}.pdf`, bytes.slice().buffer as ArrayBuffer, 'application/pdf');
         flash('PDF downloaded');
       } else if (kind === 'word') {
-        download(`${name}.doc`, wordHtml(editing ? title : doc.title, content, doc.kind), 'application/msword');
+        const brand = await brandForExport();
+        download(`${name}.doc`, wordHtml(editing ? title : doc.title, content, doc.kind, { logoUrl: brand.logoUrl, footer: brand.footer }), 'application/msword');
         flash('Document downloaded');
       } else {
         download(`${name}.${doc.kind === 'spreadsheet' ? 'csv' : 'md'}`, content, doc.kind === 'spreadsheet' ? 'text/csv' : 'text/markdown');

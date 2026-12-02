@@ -193,7 +193,7 @@ function inlineHtml(text: string): string {
 }
 
 /** Word-compatible HTML (.doc) for a document or spreadsheet. */
-export function wordHtml(title: string, content: string, kind: DocKind): string {
+export function wordHtml(title: string, content: string, kind: DocKind, brand?: { logoUrl?: string; footer?: string }): string {
   const blocks: Block[] = kind === 'spreadsheet' ? (() => {
     const rows = parseCsv(content);
     return rows.length ? [{ type: 'table', head: rows[0], rows: rows.slice(1) } as Block] : [];
@@ -222,7 +222,7 @@ export function wordHtml(title: string, content: string, kind: DocKind): string 
     .join('\n');
   return `<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word"><head><meta charset="utf-8"><title>${esc(title)}</title>
 <style>body{font-family:Calibri,Arial,sans-serif;font-size:11pt;color:#111827;line-height:1.45}h1{font-size:20pt;color:#0f766e}h2{font-size:15pt}h3{font-size:12.5pt}table{border-collapse:collapse;width:100%}th,td{border:1px solid #d1d5db;padding:5pt 7pt;text-align:left;vertical-align:top}th{background:#eef6f5}blockquote{border-left:3pt solid #0f766e;margin-left:0;padding-left:10pt;color:#374151}pre{font-family:Consolas,monospace;background:#f3f4f6;padding:8pt}</style></head>
-<body><h1>${esc(title)}</h1>${body}</body></html>`;
+<body>${brand?.logoUrl && /^https:\/\//.test(brand.logoUrl) ? `<p style="text-align:right"><img src="${esc(brand.logoUrl)}" width="64" alt=""/></p>` : ''}<h1>${esc(title)}</h1>${body}${brand?.footer ? `<hr/><p style="font-size:9pt;color:#6b7280;text-align:center">${esc(brand.footer)}</p>` : ''}</body></html>`;
 }
 
 export function docWordCount(content: string): number {

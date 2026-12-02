@@ -14,7 +14,15 @@ const HEAD_FILL = rgb(0.93, 0.965, 0.96);
 type Fonts = { regular: PDFFont; bold: PDFFont; italic: PDFFont; boldItalic: PDFFont; mono: PDFFont };
 type Word = { text: string; font: PDFFont; size: number };
 
-export async function buildPdf(doc: { title: string; content: string; kind: DocKind; byline?: string }): Promise<Uint8Array> {
+export async function buildPdf(doc: {
+  title: string;
+  content: string;
+  kind: DocKind;
+  byline?: string;
+  /** Brand logo bytes (PNG or JPEG) and a contact line for the footer. */
+  logo?: Uint8Array;
+  footer?: string;
+}): Promise<Uint8Array> {
   const pdf = await PDFDocument.create();
   const title = pdfSafe(doc.title || 'Document');
   pdf.setTitle(title);
@@ -99,8 +107,24 @@ export async function buildPdf(doc: { title: string; content: string; kind: DocK
     }
   };
 
+  // Brand logo, top right
+  let logoW = 0;
+  if (doc.logo && doc.logo.length > 8) {
+    try {
+      const isPng = doc.logo[0] === 0x89 && doc.logo[1] === 0x50;
+      const img = isPng ? await pdf.embedPng(doc.logo) : await pdf.embedJpg(doc.logo);
+      const s = Math.min(54 / img.width, 54 / img.height);
+      const w = img.width * s;
+      const h = img.height * s;
+      page.drawImage(img, { x: size[0] - M - w, y: y - h + 4, width: w, height: h });
+      logoW = w + 12;
+    } catch {
+      /* unsupported image: skip the logo */
+    }
+  }
+
   // Title block
-  for (const ln of wrap(title, 21, maxW, 'bold')) {
+  for (const ln of wrap(title, 21, maxW - logoW, 'bold')) {
     ensure(28);
     let cx = M;
     for (const wd of ln) {
@@ -209,8 +233,13 @@ export async function buildPdf(doc: { title: string; content: string; kind: DocK
   }
 
   const pages = pdf.getPages();
+  const contact = pdfSafe(doc.footer || '').slice(0, 140);
   pages.forEach((p, i) => {
-    const label = `Busmo Crew  ·  ${title.slice(0, 60)}  ·  Page ${i + 1} of ${pages.length}`;
+    if (contact) {
+      const cw = fonts.regular.widthOfTextAtSize(contact, 8);
+      p.drawText(contact, { x: (p.getWidth() - cw) / 2, y: 38, size: 8, font: fonts.regular, color: MUTED });
+    }
+    const label = `${title.slice(0, 60)}  ·  Page ${i + 1} of ${pages.length}`;
     const w = fonts.regular.widthOfTextAtSize(label, 8);
     p.drawText(label, { x: (p.getWidth() - w) / 2, y: 26, size: 8, font: fonts.regular, color: MUTED });
   });
