@@ -863,217 +863,172 @@ export default function CrewApp() {
         aria-hidden
       />
 
-      <aside className={`${styles.sidebar} ${sidebarOpen ? styles.sidebarOpen : ''}`}>
-        <div className={styles.sideHead}>
-          <button type="button" className={styles.headIcon} onClick={() => goTab('settings')} title="Settings" aria-label="Settings">
-            <Icon name="settings" />
-          </button>
-          <button
-            type="button"
-            className={styles.headIcon}
-            onClick={() => {
-              goTab('tasks');
-              loadHome();
-            }}
-            title="Approvals"
-            aria-label={`Approvals${awaitingCount ? `, ${awaitingCount} waiting` : ''}`}
-            style={{ position: 'relative' }}
-          >
-            <Icon name="bell" />
-            {awaitingCount > 0 && <span className={styles.headBadge}>{awaitingCount > 9 ? '9+' : awaitingCount}</span>}
-          </button>
-          <a className={styles.headIcon} href="/owner" title="Profile" aria-label="Profile" style={{ marginLeft: 'auto' }}>
-            <span style={{ fontSize: 12, fontWeight: 800 }}>
-              {(userEmail || 'P').slice(0, 1).toUpperCase()}
-            </span>
-          </a>
-          <button
-            type="button"
-            className={`${styles.headIcon} ${styles.closeSide}`}
-            onClick={() => setSidebarOpen(false)}
-            aria-label="Close menu"
-          >
+      <aside className={`${styles.sidebar} ${styles.sb} ${sidebarOpen ? styles.sidebarOpen : ''}`}>
+        <div className={styles.sbHead}>
+          <img src="/crew/mo.png" alt="" className={styles.sbLogo} />
+          <div className={styles.sbBrand}>
+            <strong>Busmo Crew</strong>
+            <span>{name}</span>
+          </div>
+          <button type="button" className={`${styles.sbIcon} ${styles.closeSide}`} onClick={() => setSidebarOpen(false)} aria-label="Close menu">
             <Icon name="close" />
           </button>
         </div>
 
-        <div className={styles.sideScroll}>
+        <button type="button" className={styles.sbNew} onClick={newChat}>
+          <Icon name="compose" />
+          <span>New chat</span>
+        </button>
+
+        <div className={`${styles.sideScroll} ${styles.sbScroll}`}>
+          <nav className={styles.sbNav} aria-label="Crew">
           <button
             type="button"
-            className={`${styles.navItem} ${tab === 'home' ? styles.navItemAct : ''}`}
+            className={`${styles.sbItem} ${tab === 'home' ? styles.sbItemAct : ''}`}
             onClick={() => goTab('home')}
             aria-current={tab === 'home' ? 'page' : undefined}
           >
-            <span className={styles.navIcon}>
-              <Icon name="home" />
-            </span>
-            Home
+            <Icon name="home" />
+            <span>Home</span>
           </button>
           <button
             type="button"
-            className={`${styles.navItem} ${tab === 'chat' && sessionId === 's-home' ? styles.navItemAct : ''}`}
+            className={`${styles.sbItem} ${tab === 'chat' && sessionId === 's-home' ? styles.sbItemAct : ''}`}
             onClick={() => openSession(sessions.find((x) => x.id === 's-home') || { id: 's-home', room: 'mo', title: 'Crew HQ' })}
             aria-current={tab === 'chat' && sessionId === 's-home' ? 'page' : undefined}
           >
-            <span className={styles.navIcon}>
-              <Icon name="chat" />
-            </span>
-            Crew HQ
+            <Icon name="chat" />
+            <span>Crew HQ</span>
           </button>
           <button
             type="button"
-            className={`${styles.navItem} ${tab === 'tasks' ? styles.navItemAct : ''}`}
+            className={`${styles.sbItem} ${tab === 'tasks' ? styles.sbItemAct : ''}`}
             onClick={() => goTab('tasks')}
             aria-current={tab === 'tasks' ? 'page' : undefined}
           >
-            <span className={styles.navIcon}>
-              <Icon name="tasks" />
-            </span>
-            Tasks
-            {awaitingCount > 0 && <span className={styles.navCount}>{awaitingCount}</span>}
+            <Icon name="tasks" />
+            <span>Tasks</span>
+            {awaitingCount > 0 && <span className={styles.sbCount}>{awaitingCount}</span>}
           </button>
           <button
             type="button"
-            className={`${styles.navItem} ${tab === 'routines' ? styles.navItemAct : ''}`}
+            className={`${styles.sbItem} ${tab === 'routines' ? styles.sbItemAct : ''}`}
             onClick={() => goTab('routines')}
             aria-current={tab === 'routines' ? 'page' : undefined}
           >
-            <span className={styles.navIcon}>
-              <Icon name="clock" />
-            </span>
-            Routines
+            <Icon name="clock" />
+            <span>Routines</span>
           </button>
           <button
             type="button"
-            className={`${styles.navItem} ${tab === 'apps' ? styles.navItemAct : ''}`}
+            className={`${styles.sbItem} ${tab === 'apps' ? styles.sbItemAct : ''}`}
             onClick={() => goTab('apps')}
             aria-current={tab === 'apps' ? 'page' : undefined}
           >
-            <span className={styles.navIcon}>
-              <Icon name="code" />
-            </span>
-            Apps
+            <Icon name="code" />
+            <span>Apps</span>
           </button>
           <button
             type="button"
-            className={`${styles.navItem} ${tab === 'memory' ? styles.navItemAct : ''}`}
+            className={`${styles.sbItem} ${tab === 'memory' ? styles.sbItemAct : ''}`}
             onClick={() => goTab('memory')}
             aria-current={tab === 'memory' ? 'page' : undefined}
           >
-            <span className={styles.navIcon}>
-              <Icon name="memory" />
-            </span>
-            Memory
+            <Icon name="memory" />
+            <span>Memory</span>
           </button>
           <button
             type="button"
-            className={`${styles.navItem} ${tab === 'activity' ? styles.navItemAct : ''}`}
+            className={`${styles.sbItem} ${tab === 'activity' ? styles.sbItemAct : ''}`}
             onClick={() => goTab('activity')}
             aria-current={tab === 'activity' ? 'page' : undefined}
           >
-            <span className={styles.navIcon}>
-              <Icon name="activity" />
-            </span>
-            Activity
+            <Icon name="activity" />
+            <span>Activity</span>
           </button>
-          <button
-            type="button"
-            className={`${styles.navItem} ${tab === 'settings' ? styles.navItemAct : ''}`}
-            onClick={() => goTab('settings')}
-            aria-current={tab === 'settings' ? 'page' : undefined}
-          >
-            <span className={styles.navIcon}>
-              <Icon name="settings" />
-            </span>
-            Settings
-          </button>
+          </nav>
 
-          <div className={styles.section}>
-            <button type="button" className={styles.sectionHead} onClick={() => setTeammatesOpen((v) => !v)}>
-              <span className={styles.sectionTitle}>Teammates</span>
-              <span className={styles.chev}>
-                <Icon name={teammatesOpen ? 'chevUp' : 'chevDown'} />
-              </span>
-            </button>
-
-            {teammatesOpen && (
+          <div className={styles.sbSection}>
+            <div className={styles.sbLabel}>
+              <span>Your crew</span>
+              {hiresAvailable && (
+                <button type="button" className={styles.sbLabelBtn} onClick={() => setShowHire(true)} aria-label="Hire a crew member" title="Hire a crew member">
+                  <Icon name="plus" />
+                </button>
+              )}
+            </div>
+            {[...CREW_AGENTS.filter((x) => x.live).map((x) => x.id), ...hires.map((h) => hireAgentId(h.id))].map((id) => (
+              <button
+                key={id}
+                type="button"
+                className={`${styles.sbPerson} ${room === id && tab === 'chat' ? styles.sbItemAct : ''}`}
+                onClick={() => openAgent(id)}
+                title={`Chat with ${displayName(id)}`}
+              >
+                <img src={avatarFor(id)} alt="" />
+                <span>{displayName(id)}</span>
+              </button>
+            ))}
+            {!CREW_AGENTS.some((x) => x.id === 'mo' && x.live) && (
+              <button type="button" className={`${styles.sbPerson} ${room === 'mo' && tab === 'chat' ? styles.sbItemAct : ''}`} onClick={() => openAgent('mo')}>
+                <img src={avatarFor('mo')} alt="" />
+                <span>{displayName('mo')}</span>
+              </button>
+            )}
+            {CREW_AGENTS.some((x) => !x.live) && (
               <>
-                <div className={styles.teammateCard}>
-                  <h4>Your AI crew</h4>
-                  <p>Ask them anything for your work or your day. Nothing is sent, ordered or paid without your OK.</p>
-                  <button type="button" className={styles.teammateBtn} onClick={newChat}>
-                    Start a chat with Mo
-                  </button>
-                </div>
-
-                {hiresAvailable && (
-                  <button type="button" className={styles.hireBtn} onClick={() => setShowHire(true)}>
-                    + Hire a crew member
-                  </button>
-                )}
-                {hires.map((h) => (
-                  <button
-                    key={h.id}
-                    type="button"
-                    className={`${styles.agentRow} ${room === hireAgentId(h.id) && tab === 'chat' ? styles.agentRowAct : ''}`}
-                    onClick={() => openAgent(hireAgentId(h.id))}
-                    title={`Chat with ${h.name}`}
-                  >
-                    <img src={avatarFor(hireAgentId(h.id))} alt="" />
-                    <div>
-                      <strong>{h.name}</strong>
-                      <span>{h.job_title}</span>
+                <button type="button" className={styles.sbMore} onClick={() => setTeammatesOpen((v) => !v)} aria-expanded={teammatesOpen}>
+                  {teammatesOpen ? 'Hide' : `${CREW_AGENTS.filter((x) => !x.live).length} joining soon`}
+                  <Icon name={teammatesOpen ? 'chevUp' : 'chevDown'} />
+                </button>
+                {teammatesOpen &&
+                  CREW_AGENTS.filter((x) => !x.live).map((x) => (
+                    <div key={x.id} className={`${styles.sbPerson} ${styles.sbSoon}`} title={x.blurb}>
+                      <img src={x.avatar} alt="" />
+                      <span>{x.name}</span>
+                      <small>Soon</small>
                     </div>
-                    <span className={styles.liveDot} title="Hired" />
-                  </button>
-                ))}
-
-                {CREW_AGENTS.map((a) => (
-                  <button
-                    key={a.id}
-                    type="button"
-                    className={`${styles.agentRow} ${room === a.id && tab === 'chat' ? styles.agentRowAct : ''} ${a.live ? '' : styles.agentRowSoon}`}
-                    onClick={() => a.live && openAgent(a.id)}
-                    disabled={!a.live}
-                    title={a.live ? `Chat with ${displayName(a.id)}` : `${a.name} is joining the crew soon`}
-                  >
-                    <img src={a.live ? avatarFor(a.id) : a.avatar} alt="" />
-                    <div>
-                      <strong>{displayName(a.id)}</strong>
-                      <span>{a.role}</span>
-                    </div>
-                    {a.live ? <span className={styles.liveDot} title="On duty" /> : <span className={styles.soonTag}>Soon</span>}
-                  </button>
-                ))}
+                  ))}
               </>
             )}
           </div>
 
-          <div className={styles.section}>
-            <button type="button" className={styles.sectionHead} onClick={() => setSessionsOpen((v) => !v)}>
-              <span className={styles.sectionTitle}>Chats</span>
-              <span className={styles.chev}>
-                <Icon name={sessionsOpen ? 'chevUp' : 'chevDown'} />
-              </span>
-            </button>
-            {sessionsOpen &&
-              sessions.map((s) => (
+          {sessions.length > 0 && (
+            <div className={styles.sbSection}>
+              <div className={styles.sbLabel}>
+                <span>Chats</span>
+              </div>
+              {sessions.map((x) => (
                 <button
-                  key={s.id}
+                  key={x.id}
                   type="button"
-                  className={`${styles.sessionRow} ${s.active && tab === 'chat' ? styles.sessionRowAct : ''}`}
-                  onClick={() => openSession(s)}
+                  className={`${styles.sbChat} ${x.active && tab === 'chat' ? styles.sbItemAct : ''}`}
+                  onClick={() => openSession(x)}
+                  title={x.title}
                 >
-                  <span className={`${styles.sessionDot} ${s.active ? '' : styles.sessionDotIdle}`} />
-                  {s.title}
+                  {x.title}
                 </button>
               ))}
-          </div>
+            </div>
+          )}
         </div>
 
-        <div className={styles.sideFoot}>
-          <button type="button" className={styles.newBtn} onClick={newChat} style={{ flex: 1 }}>
-            <Icon name="compose" /> New chat
+        <div className={styles.sbFoot}>
+          <a className={styles.sbProfile} href="/owner" title="Your account">
+            <span className={styles.sbInitial}>{(name || userEmail || 'Y').trim().slice(0, 1).toUpperCase()}</span>
+            <span className={styles.sbWho}>
+              <strong>{name}</strong>
+              <small>{userEmail || 'Signed in'}</small>
+            </span>
+          </a>
+          <button
+            type="button"
+            className={`${styles.sbIcon} ${tab === 'settings' ? styles.sbItemAct : ''}`}
+            onClick={() => goTab('settings')}
+            aria-label="Settings"
+            title="Settings"
+          >
+            <Icon name="settings" />
           </button>
         </div>
       </aside>
