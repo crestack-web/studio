@@ -7,6 +7,7 @@
 import crypto from 'node:crypto';
 import { getSupabaseAdmin } from '@/lib/supabase-server';
 import { getMoSellAdmin, isMoSellAdminConfigured } from '@/lib/mo-sell-admin-client';
+import { OAUTH_PROVIDERS, oauthReadyIds, oauthTokenRequest } from './oauth-providers';
 import { assertPublicUrl, safeFetch, checkSite } from './web';
 import { normalizeUrl, formatSiteReport } from './web-shared';
 import {
@@ -30,6 +31,18 @@ function encrypt(plain: string): string {
   const c = crypto.createCipheriv('aes-256-gcm', cryptoKey(), iv);
   const ct = Buffer.concat([c.update(plain, 'utf8'), c.final()]);
   return Buffer.concat([iv, c.getAuthTag(), ct]).toString('base64');
+}
+/** Sealed, tamper-proof state for sign-in round trips (URL-safe). */
+export function sealState(obj: unknown): string {
+  return encrypt(JSON.stringify(obj)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+}
+export function openState(s: string): any {
+  try {
+    const b = String(s || '').replace(/-/g, '+').replace(/_/g, '/');
+    return JSON.parse(decrypt(b + '='.repeat((4 - (b.length % 4)) % 4)));
+  } catch {
+    return null;
+  }
 }
 function decrypt(enc: string | null): string {
   if (!enc) return '';
@@ -64,6 +77,8 @@ function toPublic(r: Row): PublicConnector {
     statusDetail: r.status_detail || '',
     tools: Array.isArray(r.settings?.tools) ? r.settings.tools.map((t: any) => String(t.name || t)).slice(0, 60) : [],
     createdAt: r.created_at,
+    account: r.settings?.oauth?.account || undefined,
+    oauth: r.settings?.oauth?.provider || undefined,
   };
 }
 
@@ -87,7 +102,95 @@ export async function listConnectors(businessId: string) {
     available: r.available,
     connectors: r.rows.map(toPublic),
     moSell: { linked: link.linked, storeUrl: link.storeUrl, linkedAt: link.linkedAt, connectUrl: link.connectUrl },
+    oauthReady: oauthReadyIds(),
   };
+}
+
+/** Save (or replace) a connector created through "Sign in with…". */
+export async function saveOAuthConnector(
+  businessId: string,
+  userId: string,
+  input: {
+    name: string;
+    url: string;
+    token: string;
+    headerName: string | null;
+    extra: Record<string, string>;
+    oauth: { provider: string; refresh: string; expiresIn: number; account: string };
+  }
+) {
+  const url = normalizeUrl(input.url);
+  if (!url) throw new Error('The service address is not valid.');
+  await assertPublicUrl(url);
+  const existing = await rows(businessId);
+  if (!existing.available) throw new Error('Connectors need database update 0044.');
+  const dup = existing.rows.find((r) => r.settings?.oauth?.provider === input.oauth.provider && r.url === url);
+  if (!dup && existing.rows.length >= MAX_CONNECTORS) throw new Error(`You can add up to ${MAX_CONNECTORS} connectors.`);
+  let status = 'ok';
+  let detail = '';
+  try {
+    const p = await probe('api', { url, token: input.token, headerName: input.headerName, query: null, extra: input.extra });
+    status = p.status;
+    detail = p.detail;
+  } catch (e: any) {
+    status = 'error';
+    detail = scrub(String(e?.message || 'First check failed'), input.token).slice(0, 200);
+  }
+  const name = cleanConnectorName(input.oauth.account ? `${input.name} (${input.oauth.account})` : input.name, url);
+  const record = {
+    kind: 'api' as ConnectorKind,
+    name,
+    url,
+    header_name: input.headerName,
+    secret_enc: encrypt(input.token),
+    settings: {
+      auth: { query: null, extra: input.extra },
+      oauth: {
+        provider: input.oauth.provider,
+        account: input.oauth.account || null,
+        refresh_enc: input.oauth.refresh ? encrypt(input.oauth.refresh) : null,
+        expires_at: input.oauth.expiresIn ? new Date(Date.now() + input.oauth.expiresIn * 1000).toISOString() : null,
+      },
+    },
+    status,
+    status_detail: detail,
+  };
+  const admin = getSupabaseAdmin();
+  const { error } = dup
+    ? await admin.from('crew_connectors').update({ ...record, updated_at: new Date().toISOString() }).eq('id', dup.id)
+    : await admin.from('crew_connectors').insert({ ...record, business_id: businessId, created_by: userId });
+  if (error) throw new Error(error.message);
+  return { name, status, detail };
+}
+
+/** Refresh a signed-in connector's access token shortly before it expires. */
+async function freshConn(r: Row): Promise<Conn> {
+  const c = connOf(r);
+  const o = r.settings?.oauth;
+  if (!o?.provider || !o.expires_at || !o.refresh_enc) return c;
+  if (Date.parse(o.expires_at) > Date.now() + 60_000) return c;
+  const p = OAUTH_PROVIDERS[o.provider];
+  if (!p) return c;
+  try {
+    const j = await oauthTokenRequest(p, { grant_type: 'refresh_token', refresh_token: decrypt(o.refresh_enc) });
+    const token = String(j.access_token || '');
+    if (!token) return c;
+    const settings = {
+      ...r.settings,
+      oauth: {
+        ...o,
+        refresh_enc: j.refresh_token ? encrypt(String(j.refresh_token)) : o.refresh_enc,
+        expires_at: j.expires_in ? new Date(Date.now() + Number(j.expires_in) * 1000).toISOString() : null,
+      },
+    };
+    const secret_enc = encrypt(token);
+    await getSupabaseAdmin().from('crew_connectors').update({ secret_enc, settings, updated_at: new Date().toISOString() }).eq('id', r.id);
+    r.secret_enc = secret_enc;
+    r.settings = settings;
+    return { ...c, token };
+  } catch {
+    return c;
+  }
 }
 
 // ---------- MCP (Streamable HTTP) ----------
@@ -97,9 +200,10 @@ const HAS_KEY_SLOT = /\{key\}|%7Bkey%7D/i;
 
 /** Where the key goes: a {key} slot in the address (e.g. Telegram), a query parameter, or a header. */
 function requestUrl(c: Conn): string {
-  if (HAS_KEY_SLOT.test(c.url)) return c.url.replace(/\{key\}|%7Bkey%7D/gi, encodeURIComponent(c.token || ''));
+  const base = c.url.replace(/\{now\}|%7Bnow%7D/gi, encodeURIComponent(new Date().toISOString()));
+  if (HAS_KEY_SLOT.test(base)) return base.replace(/\{key\}|%7Bkey%7D/gi, encodeURIComponent(c.token || ''));
   if (c.query && c.token) {
-    const u = new URL(c.url);
+    const u = new URL(base);
     u.searchParams.set(c.query, c.token);
     return u.toString();
   }
@@ -339,7 +443,7 @@ export async function testConnector(businessId: string, id: string) {
   let detail = '';
   let settings = r.settings || {};
   try {
-    const p = await probe(r.kind, connOf(r));
+    const p = await probe(r.kind, r.kind === 'api' ? await freshConn(r) : connOf(r));
     status = p.status;
     detail = p.detail;
     if (r.kind === 'mcp') settings = { ...p.settings, auth: r.settings?.auth };
@@ -388,7 +492,7 @@ export async function runConnector(
   const key = String(ref || '').toLowerCase().trim();
   const r = all.find((x) => x.id === ref) || all.find((x) => x.name.toLowerCase() === key) || all.find((x) => x.name.toLowerCase().includes(key));
   if (!r) return `No connector called "${ref}". Connected: ${all.map((x) => x.name).join(', ') || 'none yet'}.`;
-  const c = connOf(r);
+  const c = r.kind === 'api' ? await freshConn(r) : connOf(r);
   if (r.kind === 'website') return formatSiteReport(await checkSite(r.url));
   if (r.kind === 'rss') {
     const page = await safeFetch(r.url, { timeoutMs: 12000, maxBytes: 1_000_000 });

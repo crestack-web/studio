@@ -359,6 +359,11 @@ export default function CrewApp() {
   const [authError, setAuthError] = useState<string | null>(null);
 
   const [tab, setTab] = useState<Tab>('home');
+  useEffect(() => {
+    const t = new URLSearchParams(window.location.search).get('tab');
+    const valid: Tab[] = ['home', 'chat', 'tasks', 'routines', 'memory', 'apps', 'crew', 'connectors', 'docs', 'activity', 'settings'];
+    if (t && (valid as string[]).includes(t)) setTab(t as Tab);
+  }, []);
   const [room, setRoom] = useState<string>('mo');
   const [sessionId, setSessionId] = useState<string>('s-home');
   const [brief, setBrief] = useState<any>(null);

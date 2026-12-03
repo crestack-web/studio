@@ -14,10 +14,12 @@ import {
   CONNECTOR_CATEGORIES,
   basicToken,
   catalogFor,
+  isConnectable,
   unfilledParts,
   type CatalogEntry,
   type ConnectorCategory,
 } from '@/lib/crew/connector-catalog';
+import { fieldsFor, fillTemplate } from '@/lib/crew/connector-fields';
 
 const CAPABILITIES = [
   { title: 'Site checks', body: 'Speed, broken links, security, search basics and mobile setup.', ask: 'Check my website and tell me what to fix first' },
@@ -40,6 +42,9 @@ export default function ConnectorsPanel({ getToken, onTry }: { getToken: () => P
     headerName: '',
   });
   const [preset, setPreset] = useState<CatalogEntry | null>(null);
+  const [oauthReady, setOauthReady] = useState<string[]>([]);
+  const [fieldVals, setFieldVals] = useState<Record<string, string>>({});
+  const [useKey, setUseKey] = useState(false);
   const [moSell, setMoSell] = useState<{ linked: boolean; storeUrl: string | null; connectUrl: string } | null>(null);
   const [query, setQuery] = useState('');
   const [cat, setCat] = useState<ConnectorCategory | 'all' | 'africa'>('all');
@@ -52,8 +57,12 @@ export default function ConnectorsPanel({ getToken, onTry }: { getToken: () => P
       (e) =>
         (cat === 'all' || (cat === 'africa' ? e.african : e.category === cat)) &&
         (!q || `${e.name} ${e.blurb} ${e.category}`.toLowerCase().includes(q))
-    ).sort((a, b) => (a.status === b.status ? 0 : a.status === 'ready' ? -1 : 1));
-  }, [query, cat]);
+    ).sort((a, b) => {
+      const ra = isConnectable(a, oauthReady);
+      const rb = isConnectable(b, oauthReady);
+      return ra === rb ? 0 : ra ? -1 : 1;
+    });
+  }, [query, cat, oauthReady]);
 
   function pick(e: CatalogEntry) {
     if (e.native === 'mosell') {
@@ -68,12 +77,14 @@ export default function ConnectorsPanel({ getToken, onTry }: { getToken: () => P
       }
       return;
     }
-    if (e.status !== 'ready' || !e.kind) {
+    if (!isConnectable(e, oauthReady) || !e.kind) {
       setSoonNote(`${e.name} is coming soon. It needs ${/sign-in/.test(e.blurb) ? e.blurb.replace('Needs ', '').toLowerCase() : 'a direct sign-in or write access'} first.`);
       return;
     }
     setSoonNote(null);
     setError(null);
+    setFieldVals({});
+    setUseKey(false);
     setPreset(e);
     setForm({ kind: e.kind, name: ['website', 'rss', 'api', 'mcp'].includes(e.id) ? '' : e.name, url: e.url || '', token: '', headerName: e.headerName || '' });
     window.setTimeout(() => formRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 30);
@@ -93,6 +104,7 @@ export default function ConnectorsPanel({ getToken, onTry }: { getToken: () => P
     if (Array.isArray(j.connectors)) setList(j.connectors);
     if (typeof j.available === 'boolean') setAvailable(j.available);
     if (j.moSell) setMoSell(j.moSell);
+    if (Array.isArray(j.oauthReady)) setOauthReady(j.oauthReady);
     return j;
   }
 
@@ -100,14 +112,26 @@ export default function ConnectorsPanel({ getToken, onTry }: { getToken: () => P
     call()
       .catch((e) => setError(e.message))
       .finally(() => setLoading(false));
+    // Back from "Sign in with…": show the result once, then tidy the address.
+    const q = new URLSearchParams(window.location.search);
+    const connected = q.get('connected');
+    const failed = q.get('oauth_error');
+    const note = q.get('oauth_note');
+    if (connected || failed) {
+      setSoonNote(failed ? `Sign-in did not finish: ${failed}` : `${connected} is connected.${note ? ` First check: ${note}` : ''}`);
+      ['connected', 'oauth_error', 'oauth_note', 'tab'].forEach((k) => q.delete(k));
+      const rest = q.toString();
+      window.history.replaceState(null, '', `${window.location.pathname}${rest ? `?${rest}` : ''}`);
+    }
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   async function add(e: React.FormEvent) {
     e.preventDefault();
     setError(null);
-    const missing = unfilledParts(form.url);
+    const url = preset && template ? fillTemplate(template, fieldVals) : form.url;
+    const missing = unfilledParts(url);
     if (missing.length) {
-      setError(`Replace ${missing.join(', ')} in the address first.`);
+      setError(`Fill in ${labelsFor(missing)} first.`);
       return;
     }
     setBusy('add');
@@ -116,7 +140,7 @@ export default function ConnectorsPanel({ getToken, onTry }: { getToken: () => P
         preset?.keyFormat === 'basic' || preset?.keyFormat === 'basic-key'
           ? basicToken(form.token, (x) => btoa(x), preset.keyFormat === 'basic-key')
           : form.token;
-      await call({ action: 'connector_add', ...form, token, queryParam: preset?.queryParam, extraHeaders: preset?.extraHeaders });
+      await call({ action: 'connector_add', ...form, url, token, queryParam: preset?.queryParam, extraHeaders: preset?.extraHeaders });
       setForm((f) => ({ ...f, name: '', url: '', token: '', headerName: '' }));
       setPreset(null);
     } catch (err: any) {
@@ -140,6 +164,37 @@ export default function ConnectorsPanel({ getToken, onTry }: { getToken: () => P
 
   const kindInfo = CONNECTOR_KINDS.find((k) => k.kind === form.kind)!;
   const showToken = form.kind === 'api' || form.kind === 'mcp';
+  const template = preset?.url || '';
+  const fields = preset ? fieldsFor(template, preset.fieldOverrides) : [];
+  const showAddress = !preset || !template;
+  const canOAuth = Boolean(preset?.oauth && oauthReady.includes(preset.oauth));
+  const keyPath = Boolean(preset && preset.status === 'ready');
+  const signInName = preset?.oauth === 'google' ? 'Google' : (preset?.name || '').replace(/ (Page|bot|channel|site)$/i, '');
+  const fieldsFilled = fields.every((f) => (fieldVals[f.key] || '').trim());
+
+  function labelsFor(keys: string[]) {
+    return keys.map((k) => fields.find((f) => f.key === k)?.label || k).join(', ');
+  }
+
+  async function signIn() {
+    if (!preset) return;
+    const url = template ? fillTemplate(template, fieldVals) : '';
+    const missing = unfilledParts(url);
+    if (missing.length) {
+      setError(`Fill in ${labelsFor(missing)} first.`);
+      return;
+    }
+    setError(null);
+    setBusy('oauth');
+    try {
+      const j = await call({ action: 'oauth_start', entryId: preset.id, url });
+      if (!j?.url) throw new Error('Could not start sign-in.');
+      window.location.href = j.url;
+    } catch (e: any) {
+      setError(String(e?.message || e));
+      setBusy(null);
+    }
+  }
 
   return (
     <div className={styles.hHome}>
@@ -178,13 +233,13 @@ export default function ConnectorsPanel({ getToken, onTry }: { getToken: () => P
         {soonNote && <p className={styles.ciSoonNote}>{soonNote}</p>}
         <div className={styles.ciGrid}>
           {shown.map((e) => (
-            <button key={e.id} type="button" className={`${styles.ciCard} ${e.status === 'soon' ? styles.ciCardSoon : ''} ${preset?.id === e.id ? styles.ciCardOn : ''}`} onClick={() => pick(e)}>
+            <button key={e.id} type="button" className={`${styles.ciCard} ${!isConnectable(e, oauthReady) ? styles.ciCardSoon : ''} ${preset?.id === e.id ? styles.ciCardOn : ''}`} onClick={() => pick(e)}>
               <ConnectorIcon entry={e} />
               <span className={styles.ciText}>
                 <strong>{e.name}</strong>
                 <span>{e.blurb}</span>
               </span>
-              {e.status === 'soon' && <span className={styles.ciSoon}>Soon</span>}
+              {!isConnectable(e, oauthReady) && <span className={styles.ciSoon}>Soon</span>}
               {e.native === 'mosell' && moSell?.linked && <span className={styles.ciLinked}>Connected</span>}
             </button>
           ))}
@@ -243,67 +298,115 @@ export default function ConnectorsPanel({ getToken, onTry }: { getToken: () => P
             <ConnectorIcon entry={preset} size={40} />
             <div>
               <h2 className={styles.connH}>Connect {preset.name}</h2>
-              {preset.help && <p className={styles.connMuted}>{preset.help}</p>}
+              {preset.help && (!canOAuth || useKey) && <p className={styles.connMuted}>{preset.help}</p>}
+              {canOAuth && !useKey && <p className={styles.connMuted}>Sign in with {signInName} and approve read access. Busmo never sees your password.</p>}
             </div>
             <button type="button" className={`${styles.btnSm} ${styles.btnGhost}`} onClick={() => setPreset(null)}>
               Custom
             </button>
           </div>
         ) : (
-          <h2 className={styles.connH}>Add a connector</h2>
-        )}
-        <div className={styles.seg} role="tablist" aria-label="Connector type">
-          {CONNECTOR_KINDS.map((k) => (
-            <button
-              key={k.kind}
-              type="button"
-              role="tab"
-              aria-selected={form.kind === k.kind}
-              className={`${styles.segBtn} ${form.kind === k.kind ? styles.segOn : ''}`}
-              onClick={() => {
-                setPreset(null);
-                setForm((f) => ({ ...f, kind: k.kind }));
-              }}
-            >
-              {k.label}
-            </button>
-          ))}
-        </div>
-        <p className={styles.connMuted}>{kindInfo.hint}</p>
-        <label className={styles.connField}>
-          <span>Address</span>
-          <input
-            value={form.url}
-            onChange={(e) => setForm((f) => ({ ...f, url: e.target.value }))}
-            placeholder={form.kind === 'website' ? 'yourshop.com' : form.kind === 'rss' ? 'yourblog.com/feed' : form.kind === 'api' ? 'api.example.com/v1/orders' : 'https://mcp.example.com/mcp'}
-            inputMode="url"
-            autoCapitalize="none"
-            required
-          />
-        </label>
-        <label className={styles.connField}>
-          <span>Name (optional)</span>
-          <input value={form.name} onChange={(e) => setForm((f) => ({ ...f, name: e.target.value }))} placeholder="e.g. My shop" />
-        </label>
-        {showToken && (
           <>
-            <label className={styles.connField}>
-              <span>{preset?.keyLabel || (form.kind === 'mcp' ? 'Access token (optional)' : 'API key (optional)')}</span>
-              <input type="password" value={form.token} onChange={(e) => setForm((f) => ({ ...f, token: e.target.value }))} autoComplete="off" />
-            </label>
-            {form.kind === 'api' && (
-              <label className={styles.connField}>
-                <span>Key header (optional, default Authorization)</span>
-                <input value={form.headerName} onChange={(e) => setForm((f) => ({ ...f, headerName: e.target.value }))} placeholder="X-API-Key" />
-              </label>
-            )}
-            <p className={styles.connMuted}>Keys are encrypted and never shown again. Your crew can only read; anything that changes data is blocked.</p>
+            <h2 className={styles.connH}>Add a connector</h2>
+            <div className={styles.seg} role="tablist" aria-label="Connector type">
+              {CONNECTOR_KINDS.map((k) => (
+                <button
+                  key={k.kind}
+                  type="button"
+                  role="tab"
+                  aria-selected={form.kind === k.kind}
+                  className={`${styles.segBtn} ${form.kind === k.kind ? styles.segOn : ''}`}
+                  onClick={() => setForm((f) => ({ ...f, kind: k.kind }))}
+                >
+                  {k.label}
+                </button>
+              ))}
+            </div>
+            <p className={styles.connMuted}>{kindInfo.hint}</p>
           </>
         )}
-        {error && <p className={styles.connErr}>{error}</p>}
-        <button type="submit" className={`${styles.btnSm} ${styles.btnPrimary} ${styles.connSubmit}`} disabled={busy === 'add' || !form.url.trim() || !available}>
-          {busy === 'add' ? 'Connecting…' : 'Connect'}
-        </button>
+
+        {showAddress && (
+          <label className={styles.connField}>
+            <span>{preset?.addressLabel || 'Address'}</span>
+            <input
+              value={form.url}
+              onChange={(e) => setForm((f) => ({ ...f, url: e.target.value }))}
+              placeholder={form.kind === 'website' ? 'yourshop.com' : form.kind === 'rss' ? 'yourblog.com/feed' : form.kind === 'api' ? 'api.example.com/v1/orders' : 'https://mcp.example.com/mcp'}
+              inputMode="url"
+              autoCapitalize="none"
+              required
+            />
+          </label>
+        )}
+
+        {fields.map((f) => (
+          <label key={f.key} className={styles.connField}>
+            <span>{f.label}</span>
+            <input
+              value={fieldVals[f.key] || ''}
+              onChange={(e) => setFieldVals((v) => ({ ...v, [f.key]: e.target.value }))}
+              placeholder={f.placeholder}
+              autoCapitalize="none"
+              autoCorrect="off"
+              spellCheck={false}
+              required
+            />
+            {f.hint && <small className={styles.ciFieldHint}>{f.hint}</small>}
+          </label>
+        ))}
+
+        {!preset && (
+          <label className={styles.connField}>
+            <span>Name (optional)</span>
+            <input value={form.name} onChange={(e) => setForm((f) => ({ ...f, name: e.target.value }))} placeholder="e.g. My shop" />
+          </label>
+        )}
+
+        {canOAuth && !useKey ? (
+          <>
+            {error && <p className={styles.connErr}>{error}</p>}
+            <button type="button" className={`${styles.btnSm} ${styles.btnPrimary} ${styles.connSubmit} ${styles.ciOauthBtn}`} onClick={signIn} disabled={busy === 'oauth' || !available || !fieldsFilled}>
+              {busy === 'oauth' ? 'Opening…' : `Connect with ${signInName}`}
+            </button>
+            {keyPath && preset?.keyLabel && (
+              <button type="button" className={styles.ciSwitch} onClick={() => setUseKey(true)}>
+                Use an API key instead
+              </button>
+            )}
+          </>
+        ) : (
+          <>
+            {showToken && (!preset || preset.kind === 'api' || preset.kind === 'mcp') && (
+              <>
+                <label className={styles.connField}>
+                  <span>{preset?.keyLabel || (form.kind === 'mcp' ? 'Access token (optional)' : 'API key (optional)')}</span>
+                  <input type="password" value={form.token} onChange={(e) => setForm((f) => ({ ...f, token: e.target.value }))} autoComplete="off" />
+                </label>
+                {!preset && form.kind === 'api' && (
+                  <label className={styles.connField}>
+                    <span>Key header (optional, default Authorization)</span>
+                    <input value={form.headerName} onChange={(e) => setForm((f) => ({ ...f, headerName: e.target.value }))} placeholder="X-API-Key" />
+                  </label>
+                )}
+                <p className={styles.connMuted}>Keys are encrypted and never shown again. Your crew can only read; anything that changes data is blocked.</p>
+              </>
+            )}
+            {error && <p className={styles.connErr}>{error}</p>}
+            <button
+              type="submit"
+              className={`${styles.btnSm} ${styles.btnPrimary} ${styles.connSubmit}`}
+              disabled={busy === 'add' || !available || (showAddress ? !form.url.trim() : !fieldsFilled)}
+            >
+              {busy === 'add' ? 'Connecting…' : 'Connect'}
+            </button>
+            {canOAuth && (
+              <button type="button" className={styles.ciSwitch} onClick={() => setUseKey(false)}>
+                Sign in with {signInName} instead
+              </button>
+            )}
+          </>
+        )}
       </form>
     </div>
   );

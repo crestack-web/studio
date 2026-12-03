@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { startOAuth } from '@/lib/crew/oauth';
 import { getAuthUser } from '../mo-sales/_auth';
 import { getSupabaseAdmin } from '@/lib/supabase-server';
 import {
@@ -231,6 +232,14 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ ok: true, ...out });
     } catch (e: any) {
       return NextResponse.json({ error: String(e?.message || 'Could not delete').slice(0, 300) }, { status: 400 });
+    }
+  }
+  if (action === 'oauth_start') {
+    try {
+      const out = await startOAuth(business.id, user.id, { entryId: body.entryId, url: body.url }, new URL(req.url).origin);
+      return NextResponse.json({ ok: true, ...out });
+    } catch (e: any) {
+      return NextResponse.json({ error: String(e?.message || 'Could not start sign-in').slice(0, 300) }, { status: 400 });
     }
   }
   if (action === 'connector_add' || action === 'connector_delete' || action === 'connector_test') {

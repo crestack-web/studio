@@ -18,6 +18,9 @@ export type PublicConnector = {
   statusDetail: string;
   tools: string[];
   createdAt: string;
+  /** Signed-in account (for "Sign in with…" connectors). */
+  account?: string;
+  oauth?: string;
 };
 
 const READ_VERBS = /^(get|list|search|read|fetch|find|query|lookup|describe|show|view|retrieve|count|check)([_\-.A-Z]|$)/i;
