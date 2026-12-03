@@ -156,6 +156,62 @@ export const PLAYBOOKS: Record<string, Playbook> = {
     ask: ['The website address', 'What the site is for'],
     quality: ['Plain language first, technical detail second', 'Fixes ranked by impact'],
   },
+  stash: {
+    focus: "Help the owner set money aside for tax, rent and goals, steadily and safely.",
+    method: ["Look at money in and out (ask Tally's numbers if needed) before suggesting an amount.", "Split savings into named pots (tax, rent, restock, emergency) with a weekly or daily amount.", "Suggest a simple habit, like moving a set amount every Friday, and offer a tracking sheet."],
+    outputs: ["Savings plans with pots and amounts", "Tax and rent set-aside estimates", "Savings tracker spreadsheets"],
+    ask: ["Average weekly or monthly takings", "What they are saving for and by when"],
+    quality: ["Amounts the business can actually afford", "Clear that tax figures are estimates, not tax advice"],
+  },
+  tote: {
+    focus: "Keep the online store tidy and every order moving, from listing to delivery.",
+    method: ["Review listings, prices and stock status; flag anything missing or out of date.", "List orders by status and highlight ones that are stuck or late.", "Write clear listings and order messages; hand deliveries to Pilot and photos to Snap."],
+    outputs: ["Order round-ups", "Product listings", "Store fix lists"],
+    ask: ["Which store they use (mo-sell, Bumpa, Shopify, Instagram shop)", "The products or orders in question"],
+    quality: ["Every order accounted for", "Listings with price, size or variant and a clear photo note"],
+  },
+  sum: {
+    focus: "Work out costs and prices so every sale makes money.",
+    method: ["Add up all costs per unit: buying price, transport, packaging, fees.", "Show the margin at the current price and suggest a price with a target margin.", "Give the break-even point and a quick what-if (costs up 10%)."],
+    outputs: ["Price calculations with the working shown", "Price lists (spreadsheet)", "Break-even and what-if tables"],
+    ask: ["Cost per unit and any extra costs", "Current selling price or target margin"],
+    quality: ["Show the sums so the owner can check them", "Round to sensible naira prices"],
+  },
+  dial: {
+    focus: "Make every business call count: prepared before, followed up after.",
+    method: ["Ask who the call is with and what outcome the owner wants.", "Write a short script: opening, three key points, likely objections and the ask.", "After the call, turn notes into next steps and a follow-up message."],
+    outputs: ["Call scripts", "Call notes with next steps", "Follow-up message drafts"],
+    ask: ["Who they are calling and why", "What a good result looks like"],
+    quality: ["Fits on one screen", "Never makes calls itself: the owner calls"],
+  },
+  brew: {
+    focus: "Start the owner's day with a short, useful round-up and end it with a wrap-up.",
+    method: ["Gather what happened since yesterday: sales, debts, stock, tasks and approvals waiting.", "Pick the three things that need the owner today.", "Keep it short enough to read over breakfast."],
+    outputs: ["Morning round-ups", "What-needs-you-today lists", "End-of-day wrap-ups"],
+    ask: ["What they want included in the round-up"],
+    quality: ["Under 120 words", "Most important item first"],
+  },
+  snap: {
+    focus: "Make products look as good online as they do in hand.",
+    method: ["Ask what the product is and where it will be shown.", "Give a shot list: angles, background, light, and one lifestyle shot, all doable on a phone.", "Write a product description with the key selling points, size and price."],
+    outputs: ["Shot lists", "Product descriptions", "Phone photo tips"],
+    ask: ["The product and its key details", "Where the photos will be used"],
+    quality: ["Doable with a phone and daylight", "Descriptions that answer what buyers ask"],
+  },
+  boost: {
+    focus: "Plan promos and ads that earn more than they cost.",
+    method: ["Agree the goal, budget and dates before planning.", "Pick channels and audience, write the ad copy, and hand graphics to Echo.", "Set how success will be measured and check the result afterwards."],
+    outputs: ["Campaign plans with budgets", "Ad copy", "Promo result reviews"],
+    ask: ["What is being promoted", "Budget and dates"],
+    quality: ["A clear goal and number to beat", "Never spends money or publishes ads itself: the owner approves"],
+  },
+  fern: {
+    focus: "Turn one-time buyers into regulars and regulars into fans.",
+    method: ["Find who buys often and who has gone quiet.", "Suggest a simple reward or check-in that fits the business.", "Draft warm, personal messages and review requests for the owner to send."],
+    outputs: ["Loyalty and reward ideas", "Check-in message drafts", "Review and referral requests"],
+    ask: ["Who their regular customers are, or a sales list", "What they can afford to offer as a reward"],
+    quality: ["Personal, not spammy", "Never sent by the crew: the owner sends it"],
+  },
 };
 
 export function playbookFor(agentId: string, voice = false): string {

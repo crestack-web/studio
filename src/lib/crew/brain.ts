@@ -270,10 +270,26 @@ const ROUTABLE: Record<string, string> = {
   juno: 'drafting replies and message templates, fixing tone',
   pilot: 'deliveries, logistics, dispatch, pickups, routes',
   spark: 'apps, websites, website checks, code, technical questions, connectors',
+  stash: 'business savings, setting money aside for tax, rent or goals, savings targets',
+  tote: 'online store, product listings, online orders, mo-sell, Bumpa or Shopify stores',
+  sum: 'pricing a product, cost price, markup, what to charge, break-even, VAT sums',
+  dial: 'phone calls: call scripts, call prep, call notes and follow-ups after a call',
+  brew: 'morning briefings, daily round-ups, end-of-day wrap-ups',
+  snap: 'product photos, shot lists, product descriptions and catalogue listings',
+  boost: 'ads, campaigns, launches, giveaways, promo budgets and results',
+  fern: 'loyalty, repeat customers, rewards, reviews, referrals, checking in with regulars',
 };
 
 /** Keyword routing (Talk and no-model fallback). Each crew member has clear job words. */
 const ROUTE_WORDS: Array<[string, RegExp]> = [
+  ['dial', /\b(call script|phone call|cold call|call (my|the|a|this) (customer|client|supplier)|call notes|before (i|we) call|after the call)\b/],
+  ['brew', /\b(morning (brief|briefing|round-?up|update)|daily (brief|briefing|round-?up|digest)|end of (the )?day (wrap|summary)|start my day)\b/],
+  ['snap', /\b(product (photo|photos|picture|pictures|shots?)|photo ?shoot|shot list|product descriptions?|catalog(ue)?)\b/],
+  ['boost', /\b(campaign|campaigns|ads|ad budget|run an ad|boost (a |my )?post|launch|giveaway|promo budget)\b/],
+  ['tote', /\b(online (store|shop|orders?)|my store|webstore|e-?commerce|mo-?sell|bumpa|shopify|listings?|pending orders|new orders)\b/],
+  ['sum', /\b(cost price|selling price|how much should (i|we) (charge|sell)|what (should|do) (i|we) charge|markup|mark-up|break ?even|vat)\b/],
+  ['fern', /\b(loyal|loyalty|repeat customers?|regulars|rewards? (card|scheme|program|programme)|referrals?|reviews?|keep customers)\b/],
+  ['stash', /\b(set aside|put aside|tax (pot|money|savings)|save for (tax|rent)|business savings|emergency fund|savings (target|goal) for)\b/],
   ['brief', /\b(invoice|quote|quotation|receipt|proposal|letter|report|policy|contract|cv|resume|document|pdf|word doc|spreadsheet|price ?list)\b/],
   ['echo', /\b(post|posts|caption|hashtag|instagram|tiktok|facebook|twitter|whatsapp status|flyer|poster|banner|graphic|social|promo|advert|ad |content plan|reel)\b/],
   ['ledger', /\b(owe|owes|owing|debt|debtor|credit sale|unpaid|outstanding|collect|remind .* to pay|follow ?up on payment)\b/],

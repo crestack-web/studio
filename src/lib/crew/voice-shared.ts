@@ -168,6 +168,7 @@ export const TALK_VOICES: TalkVoice[] = [
 export const CREW_VOICE_DEFAULTS: Record<string, string> = {
   mo: 'david', tally: 'sheila', bin: 'rob', ledger: 'hugo', shift: 'margaret', pulse: 'mary', nib: 'sky', brief: 'james',
   host: 'sky', kobo: 'rob', sage: 'mary', echo: 'sheila', scout: 'james', nest: 'margaret', juno: 'sky', pilot: 'rob', spark: 'hugo',
+  stash: 'mary', tote: 'sheila', sum: 'james', dial: 'rob', brew: 'margaret', snap: 'sky', boost: 'hugo', fern: 'mary',
 };
 
 export function resolveTalkVoice(choice: string | undefined | null, agentId: string): TalkVoice {

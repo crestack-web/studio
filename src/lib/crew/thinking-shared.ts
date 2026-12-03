@@ -8,6 +8,14 @@ export type ThinkStep = { text: string; ms: number };
 export type ThinkInput = { question: string; photos?: number; files?: string[]; room: string; nameFor?: (id: string) => string };
 
 const AGENT_HINTS: Array<[string, RegExp]> = [
+  ['dial', /\b(call script|phone call|cold call|call (my|the|a|this) (customer|client|supplier)|call notes|before (i|we) call|after the call)\b/],
+  ['brew', /\b(morning (brief|briefing|round-?up|update)|daily (brief|briefing|round-?up|digest)|end of (the )?day (wrap|summary)|start my day)\b/],
+  ['snap', /\b(product (photo|photos|picture|pictures|shots?)|photo ?shoot|shot list|product descriptions?|catalog(ue)?)\b/],
+  ['boost', /\b(campaign|campaigns|ads|ad budget|run an ad|boost (a |my )?post|launch|giveaway|promo budget)\b/],
+  ['tote', /\b(online (store|shop|orders?)|my store|webstore|e-?commerce|mo-?sell|bumpa|shopify|listings?|pending orders|new orders)\b/],
+  ['sum', /\b(cost price|selling price|how much should (i|we) (charge|sell)|what (should|do) (i|we) charge|markup|mark-up|break ?even|vat)\b/],
+  ['fern', /\b(loyal|loyalty|repeat customers?|regulars|rewards? (card|scheme|program|programme)|referrals?|reviews?|keep customers)\b/],
+  ['stash', /\b(set aside|put aside|tax (pot|money|savings)|save for (tax|rent)|business savings|emergency fund|savings (target|goal) for)\b/],
   ['brief', /\b(invoice|quote|quotation|receipt|proposal|letter|report|policy|contract|cv|resume|document|pdf|price ?list|spreadsheet)\b/],
   ['echo', /\b(post|caption|hashtag|instagram|tiktok|facebook|whatsapp status|flyer|poster|banner|graphic|social|promo|reel|image|picture|design)\b/],
   ['ledger', /\b(owe|owes|owing|debt|debtor|unpaid|outstanding|collect)\b/],
@@ -146,6 +154,14 @@ export function planThinking(input: ThinkInput): ThinkStep[] {
     nib: ['Finding a simple way to explain it', 'Picking a local example', 'Keeping it short'],
     scout: ['Looking at your numbers', 'Thinking about what competitors do', 'Shortlisting ideas'],
     spark: ['Looking into the technical side', 'Checking the options', 'Writing clear steps'],
+    stash: ["Looking at what comes in and goes out", "Working out a safe amount to set aside", "Setting up the savings plan"],
+    tote: ["Checking your store and orders", "Spotting anything stuck", "Writing up what needs doing"],
+    sum: ["Adding up your costs", "Working out the margin", "Suggesting a price"],
+    dial: ["Thinking about who you are calling", "Picking the key points", "Drafting the call script"],
+    brew: ["Catching up on what happened", "Picking what needs you today", "Brewing your round-up"],
+    snap: ["Looking at the product", "Planning the shots", "Writing the description"],
+    boost: ["Thinking about who to reach", "Sizing the budget", "Drafting the campaign plan"],
+    fern: ["Looking at your regulars", "Thinking about what keeps them coming back", "Drafting the check-ins"],
   };
   const list = agent ? byAgent[agent] : null;
   if (list) {

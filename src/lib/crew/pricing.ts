@@ -21,6 +21,14 @@ export const CREW_FEES_NGN: Record<string, number> = {
   sage: 2000,
   nest: 1500,
   spark: 15000,
+  stash: 2500,
+  tote: 4000,
+  sum: 3000,
+  dial: 2500,
+  brew: 2000,
+  snap: 3000,
+  boost: 4000,
+  fern: 3000,
 };
 
 /** Flip to true only when Paystack crew billing is wired up. */

@@ -18,6 +18,14 @@ const BY_AGENT: Record<string, string[]> = {
   juno: ['Make it shorter', 'Make it firmer'],
   pilot: ['Write the rider instructions', 'Draft the customer delivery message'],
   spark: ['Check my website', 'What should I fix first?'],
+  stash: ["How much should I set aside each week?", "Make a savings plan sheet"],
+  tote: ["Write listings for my top products", "Which orders need attention?"],
+  sum: ["What if my costs go up 10%?", "Make a price list"],
+  dial: ["Write the follow-up message", "Make the script shorter"],
+  brew: ["What needs me most today?", "Give me an end-of-day wrap-up"],
+  snap: ["Write the product description", "Give me a shot list"],
+  boost: ["Write the ad copy", "Plan a smaller budget version"],
+  fern: ["Draft a check-in for my regulars", "Give me a simple rewards idea"],
 };
 
 export function followUps(agent: string, text: string): string[] {

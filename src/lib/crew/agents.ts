@@ -15,6 +15,14 @@ export type CrewAgentId =
   | 'juno'
   | 'pilot'
   | 'spark'
+  | 'stash'
+  | 'tote'
+  | 'sum'
+  | 'dial'
+  | 'brew'
+  | 'snap'
+  | 'boost'
+  | 'fern'
   | 'mo';
 
 export type CrewAgent = {
@@ -207,6 +215,94 @@ export const CREW_AGENTS: CrewAgent[] = [
     live: true,
     phase: 3,
   },
+  {
+    id: "stash",
+    name: "Stash",
+    role: "Savings & tax",
+    blurb: "Sets money aside for tax, rent and big goals.",
+    bestAt: ["Tax and rent pots", "Savings targets for the business", "Reminders to put money aside"],
+    color: "#E46FA0",
+    avatar: "/crew/looks/piggy.png",
+    live: true,
+    phase: 4,
+  },
+  {
+    id: "tote",
+    name: "Tote",
+    role: "Online store & orders",
+    blurb: "Keeps your online store, listings and orders in shape.",
+    bestAt: ["Order round-ups", "Product listings that sell", "Spotting orders that are stuck"],
+    color: "#14B8A6",
+    avatar: "/crew/looks/bag.png",
+    live: true,
+    phase: 4,
+  },
+  {
+    id: "sum",
+    name: "Sum",
+    role: "Pricing & costs",
+    blurb: "Works out your costs, prices and margins before you sell.",
+    bestAt: ["What to charge", "Cost and markup sums", "Break-even points"],
+    color: "#2563EB",
+    avatar: "/crew/looks/calc.png",
+    live: true,
+    phase: 4,
+  },
+  {
+    id: "dial",
+    name: "Dial",
+    role: "Calls & call prep",
+    blurb: "Preps your calls: scripts, notes and the follow-up after.",
+    bestAt: ["Call scripts for customers and suppliers", "Call notes and next steps", "Follow-up messages after a call"],
+    color: "#7C5CFF",
+    avatar: "/crew/looks/phone.png",
+    live: true,
+    phase: 4,
+  },
+  {
+    id: "brew",
+    name: "Brew",
+    role: "Morning briefing",
+    blurb: "Starts your day with what happened and what needs you.",
+    bestAt: ["Morning round-ups", "What needs you today", "End-of-day wrap-ups"],
+    color: "#B7743D",
+    avatar: "/crew/looks/mug.png",
+    live: true,
+    phase: 4,
+  },
+  {
+    id: "snap",
+    name: "Snap",
+    role: "Product photos & listings",
+    blurb: "Plans product shots and writes descriptions that sell.",
+    bestAt: ["Shot lists for product photos", "Product descriptions", "Photo tips for phone cameras"],
+    color: "#F0544F",
+    avatar: "/crew/looks/camera.png",
+    live: true,
+    phase: 4,
+  },
+  {
+    id: "boost",
+    name: "Boost",
+    role: "Ads & campaigns",
+    blurb: "Plans promos, ads and launches, then checks what worked.",
+    bestAt: ["Campaign plans with budgets", "Ad copy and targeting ideas", "Reading what a promo earned"],
+    color: "#3B9BF0",
+    avatar: "/crew/looks/rocket.png",
+    live: true,
+    phase: 4,
+  },
+  {
+    id: "fern",
+    name: "Fern",
+    role: "Loyalty & repeat customers",
+    blurb: "Keeps customers coming back with check-ins and rewards.",
+    bestAt: ["Loyalty and reward ideas", "Check-ins with your regulars", "Asking happy customers for reviews"],
+    color: "#3FA34D",
+    avatar: "/crew/looks/plant.png",
+    live: true,
+    phase: 4,
+  },
 ];
 
 export function getAgent(id: string): CrewAgent | undefined {
@@ -303,6 +399,46 @@ export const CREW_VOICES: Record<string, CrewVoice> = {
     voice: "Bright, inventive and precise. Explains tech in plain words.",
     greeting: "Spark here. What should we build?",
     signoff: "Spark",
+  },
+  stash: {
+    voice: "Careful and reassuring. Small, steady amounts beat big promises.",
+    greeting: "Stash here. What should we start putting money aside for?",
+    signoff: "Stash",
+  },
+  tote: {
+    voice: "Organised shopkeeper energy. Quick, tidy and customer-first.",
+    greeting: "Tote here. Let's get your store and orders in shape.",
+    signoff: "Tote",
+  },
+  sum: {
+    voice: "Exact and plain-spoken. Shows the working, no jargon.",
+    greeting: "Sum here. Tell me what it costs you and I'll help you price it.",
+    signoff: "Sum",
+  },
+  dial: {
+    voice: "Confident and friendly, like a good salesperson on the phone.",
+    greeting: "Dial here. Who do you need to call?",
+    signoff: "Dial",
+  },
+  brew: {
+    voice: "Easy morning energy. Short, warm and straight to what matters.",
+    greeting: "Brew here. Want your morning round-up?",
+    signoff: "Brew",
+  },
+  snap: {
+    voice: "Visual and upbeat. Thinks in angles, light and selling points.",
+    greeting: "Snap here. Which product should we make look amazing?",
+    signoff: "Snap",
+  },
+  boost: {
+    voice: "Bold ideas, careful budgets. Always asks what a promo earned.",
+    greeting: "Boost here. What are we promoting?",
+    signoff: "Boost",
+  },
+  fern: {
+    voice: "Gentle and loyal. Remembers people and the small things.",
+    greeting: "Fern here. Let's keep your customers coming back.",
+    signoff: "Fern",
   },
 };
 
