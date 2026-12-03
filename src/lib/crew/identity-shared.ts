@@ -65,14 +65,14 @@ export const PERSONALITY_KEYS = Object.keys(PERSONALITIES) as PersonalityKey[];
 
 /** Looks the owner can pick from. Uses the illustrations already shipped in /public/crew. */
 export const CHARACTERS: Array<{ key: string; label: string; src: string }> = [
-  { key: 'tally', label: 'Look 1', src: '/crew/tally.png' },
-  { key: 'bin', label: 'Look 2', src: '/crew/bin.png' },
-  { key: 'ledger', label: 'Look 3', src: '/crew/ledger.png' },
-  { key: 'shift', label: 'Look 4', src: '/crew/shift.png' },
-  { key: 'pulse', label: 'Look 5', src: '/crew/pulse.png' },
-  { key: 'nib', label: 'Look 6', src: '/crew/nib.png' },
-  { key: 'brief', label: 'Look 7', src: '/crew/brief.png' },
-  { key: 'host', label: 'Look 8', src: '/crew/host.png' },
+  { key: 'tally', label: 'Purple dial', src: '/crew/tally.png' },
+  { key: 'bin', label: 'Box', src: '/crew/bin.png' },
+  { key: 'ledger', label: 'Book', src: '/crew/ledger.png' },
+  { key: 'shift', label: 'Time card', src: '/crew/shift.png' },
+  { key: 'pulse', label: 'Heart', src: '/crew/pulse.png' },
+  { key: 'nib', label: 'Pen nib', src: '/crew/nib.png' },
+  { key: 'brief', label: 'Briefcase', src: '/crew/brief.png' },
+  { key: 'host', label: 'Service bell', src: '/crew/host.png' },
   { key: 'mo', label: 'Walkie-talkie', src: '/crew/mo.png' },
   { key: 'kobo', label: 'Coin purse', src: '/crew/kobo.png' },
   { key: 'sage', label: 'Alarm clock', src: '/crew/sage.png' },
@@ -82,6 +82,14 @@ export const CHARACTERS: Array<{ key: string; label: string; src: string }> = [
   { key: 'juno', label: 'Envelope', src: '/crew/juno.png' },
   { key: 'pilot', label: 'Parcel', src: '/crew/pilot.png' },
   { key: 'spark', label: 'Light bulb', src: '/crew/spark.png' },
+  { key: 'piggy', label: 'Piggy bank', src: '/crew/looks/piggy.png' },
+  { key: 'bag', label: 'Shopping bag', src: '/crew/looks/bag.png' },
+  { key: 'calc', label: 'Calculator', src: '/crew/looks/calc.png' },
+  { key: 'phone', label: 'Phone', src: '/crew/looks/phone.png' },
+  { key: 'mug', label: 'Coffee mug', src: '/crew/looks/mug.png' },
+  { key: 'camera', label: 'Camera', src: '/crew/looks/camera.png' },
+  { key: 'rocket', label: 'Rocket', src: '/crew/looks/rocket.png' },
+  { key: 'plant', label: 'Potted plant', src: '/crew/looks/plant.png' },
 ];
 
 export type CrewIdentity = {
