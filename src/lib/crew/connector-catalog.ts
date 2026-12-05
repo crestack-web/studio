@@ -1,7 +1,9 @@
 /**
  * Connector catalog: named services the owner can plug in, with brand icons.
- * "ready" entries use what works today (website, feed, read-only API, MCP);
- * "soon" entries need sign-in (OAuth), webhooks or write access first.
+ * "ready" entries use what works today (website, feed, read-only API, MCP).
+ * "soon" entries are fully wired for "Sign in with…" and become connectable as
+ * soon as their OAuth client is set on the server (see oauth-providers).
+ * Services with no working integration are left out until they are built.
  */
 import type { ConnectorKind } from './connectors-shared';
 
@@ -71,20 +73,12 @@ export const CONNECTOR_CATALOG: CatalogEntry[] = [
   { id: 'stripe', name: 'Stripe', category: 'payments', status: 'ready', icon: 'stripe', kind: 'api', url: 'https://api.stripe.com/v1/charges?limit=50', keyLabel: 'Restricted key (read-only)', help: 'Stripe → Developers → API keys → create a restricted key with read access.', hosts: ['api.stripe.com'], blurb: 'Payments and payouts' },
   { id: 'square', name: 'Square', category: 'payments', status: 'ready', oauth: 'square', icon: 'square', kind: 'api', url: 'https://connect.squareup.com/v2/payments', keyLabel: 'Access token', help: 'Square Developer dashboard → your app → Production access token.', hosts: ['connect.squareup.com'], blurb: 'Card and in-store payments' },
   { id: 'wise', name: 'Wise', category: 'payments', status: 'ready', icon: 'wise', kind: 'api', url: 'https://api.wise.com/v1/profiles', keyLabel: 'API token (read-only)', help: 'Wise → Settings → API tokens → create a read-only token.', hosts: ['api.wise.com', 'api.transferwise.com'], blurb: 'International transfers' },
-  { id: 'paypal', name: 'PayPal', category: 'payments', status: 'soon', icon: 'paypal', blurb: 'Needs PayPal sign-in' },
-  { id: 'monnify', name: 'Monnify', category: 'payments', african: true, status: 'soon', monogram: 'M', color: '#0357EE', blurb: 'Bank transfers and collections' },
-  { id: 'moniepoint', name: 'Moniepoint', category: 'payments', african: true, status: 'soon', monogram: 'M', color: '#0055FF', blurb: 'POS and business banking' },
-  { id: 'opay', name: 'OPay', category: 'payments', african: true, status: 'soon', monogram: 'O', color: '#1DCF9F', blurb: 'POS and merchant payments' },
-  { id: 'mpesa', name: 'M-Pesa', category: 'payments', african: true, status: 'soon', monogram: 'M', color: '#4CAF50', blurb: 'Mobile money (Daraja)' },
 
   // Selling
   { id: 'mosell', name: 'mo-sell', category: 'selling', african: true, status: 'ready', native: 'mosell', image: '/connectors/mo-sell.png', color: '#EE2E2A', monogram: 'm', hosts: ['mo-sell.store'], help: 'Links your mo-sell store to Busmo. You sign in on mo-sell and confirm.', blurb: 'Your mo-sell store: orders and sales' },
   { id: 'shopify', name: 'Shopify', category: 'selling', status: 'ready', oauth: 'shopify', icon: 'shopify', kind: 'api', url: 'https://YOUR-STORE.myshopify.com/admin/api/2024-10/orders.json?status=any', headerName: 'X-Shopify-Access-Token', keyLabel: 'Admin API access token', help: 'Shopify admin → Settings → Apps → Develop apps → create an app with read_orders and read_products → install → copy the Admin API access token. Replace YOUR-STORE in the address.', hosts: ['myshopify.com'], blurb: 'Orders, products and customers' },
   { id: 'woocommerce', name: 'WooCommerce', category: 'selling', status: 'ready', icon: 'woocommerce', kind: 'api', url: 'https://YOUR-SHOP.COM/wp-json/wc/v3/orders', keyFormat: 'basic', keyLabel: 'consumer_key:consumer_secret', help: 'WooCommerce → Settings → Advanced → REST API → add a key with Read permission. Paste it as consumer_key:consumer_secret. Replace YOUR-SHOP.COM.', hosts: ['wc/v3'], blurb: 'Orders and products on WordPress' },
   { id: 'bigcommerce', name: 'BigCommerce', category: 'selling', status: 'ready', icon: 'bigcommerce', kind: 'api', url: 'https://api.bigcommerce.com/stores/STORE_HASH/v2/orders', headerName: 'X-Auth-Token', keyLabel: 'API account token', help: 'BigCommerce → Settings → API accounts → create a read-only store token. Replace STORE_HASH with the code from its API path.', hosts: ['api.bigcommerce.com'], blurb: 'Orders and catalogue' },
-  { id: 'bumpa', name: 'Bumpa', category: 'selling', african: true, status: 'soon', monogram: 'B', color: '#5D3FD3', blurb: 'Sales, stock and customers' },
-  { id: 'selar', name: 'Selar', category: 'selling', african: true, status: 'soon', monogram: 'S', color: '#FF6B00', blurb: 'Digital product sales' },
-  { id: 'jumia', name: 'Jumia', category: 'selling', african: true, status: 'soon', monogram: 'J', color: '#F68B1E', blurb: 'Marketplace orders' },
   { id: 'etsy', name: 'Etsy', category: 'selling', status: 'ready', icon: 'etsy', kind: 'api', url: 'https://openapi.etsy.com/v3/application/shops/SHOP_ID/listings/active', headerName: 'x-api-key', keyLabel: 'Keystring', help: 'etsy.com/developers → create an app → copy the keystring. Replace SHOP_ID with your shop number.', hosts: ['openapi.etsy.com'], blurb: 'Active listings' },
 
   // Website & content
@@ -98,20 +92,13 @@ export const CONNECTOR_CATALOG: CatalogEntry[] = [
   { id: 'medium', name: 'Medium', category: 'content', status: 'ready', icon: 'medium', kind: 'rss', url: 'medium.com/feed/@YOURNAME', help: 'Replace YOURNAME.', hosts: ['medium.com'], blurb: 'Articles' },
   { id: 'youtube', name: 'YouTube channel', category: 'content', status: 'ready', icon: 'youtube', kind: 'rss', url: 'https://www.youtube.com/feeds/videos.xml?channel_id=CHANNEL_ID', help: 'Replace CHANNEL_ID (it starts with UC, from your channel’s About → Share → Copy channel ID).', hosts: ['youtube.com'], blurb: 'Latest videos' },
   { id: 'rss', name: 'Any news feed', category: 'content', status: 'ready', addressLabel: 'Feed address', monogram: 'R', color: '#EA580C', kind: 'rss', url: '', help: 'Any RSS or Atom feed: industry news, competitors, suppliers.', blurb: 'RSS / Atom' },
-  { id: 'searchconsole', name: 'Search Console', category: 'content', status: 'soon', icon: 'googlesearchconsole', blurb: 'Needs Google sign-in' },
-  { id: 'analytics', name: 'Google Analytics', category: 'content', status: 'soon', icon: 'googleanalytics', blurb: 'Needs Google sign-in' },
 
   // Social & messaging
-  { id: 'whatsapp', name: 'WhatsApp Business', category: 'social', status: 'soon', icon: 'whatsapp', blurb: 'Messages and customer replies' },
   { id: 'instagram', name: 'Instagram', category: 'social', status: 'ready', icon: 'instagram', kind: 'api', url: 'https://graph.facebook.com/v21.0/IG_USER_ID/media?fields=caption,like_count,comments_count,timestamp,permalink', keyLabel: 'Access token', help: 'Needs an Instagram business account linked to a Facebook Page. In Meta for Developers, create an app, generate a long-lived token with instagram_basic, and replace IG_USER_ID with your Instagram account ID.', hosts: ['graph.facebook.com/v21.0/ig'], blurb: 'Posts, likes and comments' },
   { id: 'facebook', name: 'Facebook Page', category: 'social', status: 'ready', fieldOverrides: { PAGE_ID: { label: 'Page ID', placeholder: '1234567890', hint: 'Facebook Page → About → Page transparency' } }, icon: 'facebook', kind: 'api', url: 'https://graph.facebook.com/v21.0/PAGE_ID/posts?fields=message,created_time,permalink_url', keyLabel: 'Page access token', help: 'Meta for Developers → Graph API Explorer → choose your Page → generate a Page token with pages_read_engagement. Replace PAGE_ID.', hosts: ['graph.facebook.com'], blurb: 'Page posts' },
-  { id: 'tiktok', name: 'TikTok', category: 'social', status: 'soon', icon: 'tiktok', blurb: 'Videos and stats' },
-  { id: 'x', name: 'X', category: 'social', status: 'soon', icon: 'x', blurb: 'Posts and mentions' },
-  { id: 'linkedin', name: 'LinkedIn', category: 'social', status: 'soon', icon: 'linkedin', blurb: 'Company page posts' },
   { id: 'threads', name: 'Threads', category: 'social', status: 'ready', icon: 'threads', kind: 'api', url: 'https://graph.threads.net/v1.0/me/threads?fields=text,timestamp,permalink', keyLabel: 'Access token', help: 'Meta for Developers → a Threads app → generate a token with threads_basic.', hosts: ['graph.threads.net'], blurb: 'Your posts' },
   { id: 'pinterest', name: 'Pinterest', category: 'social', status: 'ready', oauth: 'pinterest', icon: 'pinterest', kind: 'api', url: 'https://api.pinterest.com/v5/boards', keyLabel: 'Access token', help: 'developers.pinterest.com → My apps → generate an access token with boards:read and pins:read.', hosts: ['api.pinterest.com'], blurb: 'Boards and pins' },
   { id: 'telegram', name: 'Telegram bot', category: 'social', status: 'ready', icon: 'telegram', kind: 'api', url: 'https://api.telegram.org/bot{key}/getUpdates', keyLabel: 'Bot token', help: 'In Telegram, message @BotFather → /newbot → copy the token. Your crew reads messages sent to the bot.', hosts: ['api.telegram.org'], blurb: 'Messages to your bot' },
-  { id: 'gmail', name: 'Gmail', category: 'social', status: 'soon', icon: 'gmail', blurb: 'Needs Google sign-in' },
 
   // Productivity
   { id: 'airtable', name: 'Airtable', category: 'productivity', status: 'ready', oauth: 'airtable', icon: 'airtable', kind: 'api', url: 'https://api.airtable.com/v0/BASE_ID/TABLE_NAME', keyLabel: 'Personal access token', help: 'airtable.com/create/tokens → scope data.records:read → choose the base. Replace BASE_ID and TABLE_NAME.', hosts: ['api.airtable.com'], blurb: 'Tables and records' },
@@ -124,7 +111,6 @@ export const CONNECTOR_CATALOG: CatalogEntry[] = [
   { id: 'notion', name: 'Notion', category: 'productivity', status: 'ready', oauth: 'notion', icon: 'notion', kind: 'api', url: 'https://api.notion.com/v1/blocks/PAGE_ID/children', extraHeaders: { 'Notion-Version': '2022-06-28' }, keyLabel: 'Integration secret', help: 'notion.so/my-integrations → new internal integration → copy the secret. On the page, ••• → Connections → add it. Replace PAGE_ID with the 32-character code at the end of the page link.', hosts: ['api.notion.com'], blurb: 'Read a page or doc' },
   { id: 'trello', name: 'Trello', category: 'productivity', status: 'ready', icon: 'trello', kind: 'api', url: 'https://api.trello.com/1/members/me/boards?key=YOUR_API_KEY&token={key}', keyLabel: 'Token', help: 'trello.com/power-ups/admin → new Power-Up → API key → generate a token. Replace YOUR_API_KEY in the address and paste the token below.', hosts: ['api.trello.com'], blurb: 'Boards and cards' },
   { id: 'slack', name: 'Slack', category: 'productivity', status: 'ready', oauth: 'slack', icon: 'slack', kind: 'api', url: 'https://slack.com/api/conversations.list', keyLabel: 'Bot token (xoxb-…)', help: 'api.slack.com/apps → create an app → OAuth & Permissions → add channels:read → install → copy the Bot User OAuth Token.', hosts: ['slack.com/api'], blurb: 'Channels' },
-  { id: 'dropbox', name: 'Dropbox', category: 'productivity', status: 'soon', icon: 'dropbox', blurb: 'Files' },
 
   // Customers & support
   { id: 'hubspot', name: 'HubSpot', category: 'crm', status: 'ready', oauth: 'hubspot', icon: 'hubspot', kind: 'api', url: 'https://api.hubapi.com/crm/v3/objects/contacts?limit=50', keyLabel: 'Private app token', help: 'HubSpot → Settings → Integrations → Private apps → create with read scopes → copy the token.', hosts: ['api.hubapi.com'], blurb: 'Contacts and deals' },
@@ -139,16 +125,12 @@ export const CONNECTOR_CATALOG: CatalogEntry[] = [
   // Accounting
   { id: 'quickbooks', name: 'QuickBooks', category: 'accounting', status: 'soon', icon: 'quickbooks', kind: 'api', oauth: 'quickbooks', url: 'https://quickbooks.api.intuit.com/v3/company/{realmId}/query?query=select%20*%20from%20Invoice%20maxresults%2050', help: 'Sign in with QuickBooks and choose your company.', hosts: ['quickbooks.api.intuit.com'], blurb: 'Invoices, bills and customers' },
   { id: 'xero', name: 'Xero', category: 'accounting', status: 'soon', icon: 'xero', kind: 'api', oauth: 'xero', url: 'https://api.xero.com/api.xro/2.0/Invoices', help: 'Sign in with Xero and choose your organisation.', hosts: ['api.xero.com'], blurb: 'Invoices and contacts' },
-  { id: 'zoho', name: 'Zoho Books', category: 'accounting', status: 'soon', icon: 'zoho', blurb: 'Needs Zoho sign-in' },
-  { id: 'sage', name: 'Sage', category: 'accounting', status: 'soon', icon: 'sage', blurb: 'Needs Sage sign-in' },
-  { id: 'odoo', name: 'Odoo', category: 'accounting', status: 'soon', icon: 'odoo', blurb: 'ERP and invoices' },
 
   // Developer & automation
   { id: 'github', name: 'GitHub', category: 'developer', status: 'ready', oauth: 'github', icon: 'github', kind: 'api', url: 'https://api.github.com/user/repos?sort=updated', keyLabel: 'Fine-grained token (read-only)', help: 'GitHub → Settings → Developer settings → Fine-grained tokens → read-only access.', hosts: ['api.github.com'], blurb: 'Repos, issues and pull requests' },
   { id: 'zapier', name: 'Zapier', category: 'developer', status: 'ready', icon: 'zapier', kind: 'mcp', url: '', addressLabel: 'Zapier MCP server address', keyLabel: 'Access token (if your server needs one)', help: 'Zapier → MCP → create a server, add the apps you want, copy its server address. Only read actions work for now.', hosts: ['mcp.zapier.com'], blurb: 'Thousands of apps via MCP' },
   { id: 'mcp', name: 'Any MCP server', category: 'developer', status: 'ready', addressLabel: 'MCP server address', monogram: 'MCP', color: '#111827', kind: 'mcp', url: '', help: 'Paste the server address. Your crew can use its read-only tools.', blurb: 'Any tool with an MCP server' },
   { id: 'api', name: 'Any JSON API', category: 'developer', status: 'ready', addressLabel: 'API address', monogram: '{ }', color: '#475569', kind: 'api', url: '', help: 'A JSON address your crew can read, with an optional key.', blurb: 'Read-only API' },
-  { id: 'make', name: 'Make', category: 'developer', status: 'soon', icon: 'make', blurb: 'Scenarios via MCP' },
   { id: 'jira', name: 'Jira', category: 'developer', status: 'ready', icon: 'jira', kind: 'api', url: 'https://YOUR-SITE.atlassian.net/rest/api/3/project/search', keyFormat: 'basic', keyLabel: 'you@email.com:API_TOKEN', help: 'id.atlassian.com → Security → API tokens. Paste as you@email.com:token and replace YOUR-SITE.', hosts: ['atlassian.net'], blurb: 'Projects and issues' },
 ];
 
