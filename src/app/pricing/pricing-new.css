@@ -1,0 +1,62 @@
+/* Software plans — matches the welcome page design system (.bw tokens). */
+.bw .p-head{text-align:center;padding:72px 0 8px}
+.bw .p-head h1{font-size:56px;line-height:1.05;margin:20px auto 0;max-width:820px}
+.bw .p-head .lead{margin:18px auto 0;max-width:620px}
+.bw .p-toggle{display:inline-flex;gap:4px;background:var(--tint);border-radius:99px;padding:5px;margin-top:36px}
+.bw .p-toggle button{border:0;background:transparent;color:var(--mut);font:inherit;font-weight:600;font-size:15px;padding:10px 22px;border-radius:99px;cursor:pointer;transition:background .15s ease,color .15s ease}
+.bw .p-toggle button.active{background:var(--brand);color:#fff}
+.bw .p-toggle button:focus-visible{outline:3px solid #8b5cff;outline-offset:2px}
+.bw .p-save{font-size:12px;opacity:.85;margin-left:6px}
+.bw .p-banner{max-width:660px;margin:28px auto 0;background:#fff6e8;color:#8a4b00;border:1px solid #ffd8a8;border-radius:14px;padding:12px 18px;font-size:14px;text-align:center}
+.bw .p-banner strong{margin-right:8px}
+.bw .p-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;margin:48px 0 0}
+.bw .p-plan{display:flex;flex-direction:column;position:relative}
+.bw .p-badge{position:absolute;top:-13px;left:24px;background:var(--brand);color:#fff;font-size:12px;font-weight:700;padding:5px 12px;border-radius:99px}
+.bw .p-badge.sale{background:#120a2b}
+.bw .p-tagline{font-size:15px!important;min-height:48px}
+.bw .p-price{font-family:'Space Grotesk',sans-serif;font-size:44px;font-weight:700;line-height:1.1;margin-top:22px}
+.bw .p-per{font-family:Inter,sans-serif;font-size:16px;font-weight:500;color:var(--mut)}
+.bw .p-list{font-size:13px;color:var(--mut);margin-top:6px;min-height:20px}
+.bw .p-off{color:#0a7d4f;font-weight:700;margin-left:8px}
+.bw .p-features{margin:26px 0 28px!important;gap:12px!important;flex:1}
+.bw .p-features li{font-size:15px}
+.bw .p-plan-btn{width:100%;margin-top:auto}
+.bw .p-ent{margin:88px 0}
+.bw .p-ent h2{font-size:38px;max-width:640px}
+.bw .p-ent .btn{background:#fff;color:#120a2b;border-color:#fff}
+.bw .p-ent .lead{max-width:620px}
+.bw .p-ent-price{font-family:'Space Grotesk',sans-serif;font-size:40px;font-weight:700;margin:14px 0 26px}
+.bw .p-ent .sm{color:#cfc6f5}
+.bw .p-fine{font-size:13px;color:var(--mut);text-align:center;margin:24px 0 0}
+.bw .p-modal{position:fixed;inset:0;background:rgba(18,10,43,.72);display:flex;align-items:center;justify-content:center;padding:20px;z-index:1200}
+.bw .p-sheet{width:min(440px,100%);max-height:calc(100vh - 40px);overflow-y:auto;background:#fff;border-radius:24px;padding:28px;box-shadow:0 30px 80px -20px rgba(18,10,43,.5)}
+.bw .p-sheet h2{font-size:26px}
+.bw .p-close{position:absolute;top:20px;right:22px;border:0;background:var(--tint);color:var(--mut);width:34px;height:34px;border-radius:50%;font-size:22px;line-height:1;cursor:pointer}
+.bw .p-close:focus-visible{outline:3px solid #8b5cff;outline-offset:2px}
+.bw .p-headrow{position:relative;display:flex;align-items:center;justify-content:space-between;gap:12px}
+.bw .p-chip{background:var(--tint);border-radius:14px;padding:14px 16px;margin-top:22px;display:flex;justify-content:space-between;align-items:center;gap:12px;font-size:15px}
+.bw .p-chip strong{font-family:'Space Grotesk',sans-serif;font-size:20px}
+.bw .p-label{display:block;font-weight:600;font-size:14px;margin:22px 0 8px}
+.bw .p-input{width:100%;min-height:48px;border:1.5px solid var(--line);border-radius:12px;padding:0 14px;font:inherit;font-size:16px;color:var(--ink);outline:none}
+.bw .p-input:focus{border-color:var(--brand);box-shadow:0 0 0 3px rgba(87,23,238,.12)}
+.bw .p-hint{font-size:13px;color:var(--mut);margin-top:10px}
+.bw .p-actions{display:grid;gap:10px;margin-top:24px}
+.bw .p-actions .btn{width:100%}
+.bw .p-actions .btn:disabled{opacity:.65;cursor:not-allowed;transform:none;box-shadow:none}
+
+@media (max-width:900px){
+  .bw .p-head h1{font-size:42px}
+  .bw .p-grid{grid-template-columns:1fr;max-width:520px;margin-left:auto;margin-right:auto}
+  .bw .p-plan{min-height:0}
+  .bw .p-tagline{min-height:0}
+  .bw .p-ent h2{font-size:32px}
+}
+@media (max-width:420px){
+  .bw .p-head{padding-top:48px}
+  .bw .p-head h1{font-size:34px}
+  .bw .p-toggle button{padding:10px 16px;font-size:14px}
+  .bw .p-price{font-size:38px}
+  .bw .p-grid{margin-top:36px}
+  .bw .p-ent{margin:64px 0}
+  .bw .p-sheet{padding:22px; border-radius:20px}
+}

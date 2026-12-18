@@ -32,7 +32,7 @@ export function AnnouncementBar() {
             </>
           )}
         </span>
-        <a href="/welcome#busmo-one" className="announcement-cta">
+        <a href="/welcome#terminal" className="announcement-cta">
           {bf ? 'Buy now' : 'Get Busmo One'}
         </a>
       </div>
