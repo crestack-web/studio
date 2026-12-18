@@ -19,10 +19,6 @@ const NAV_LINKS: { label: string; page: Page }[] = [
   { label: 'Help Center', page: 'help' },
 ];
 
-const EXTRA_LINKS: { label: string; href: string }[] = [
-  { label: 'Solutions', href: '/solutions' },
-];
-
 export const Navbar: React.FC<NavbarProps> = ({ currentPage }) => {
   const scrolled = useScrolled();
   const [mobileOpen, setMobileOpen] = useState(false);
@@ -71,13 +67,6 @@ export const Navbar: React.FC<NavbarProps> = ({ currentPage }) => {
               </button>
             </li>
           ))}
-          {EXTRA_LINKS.map(({ label, href }) => (
-            <li key={href}>
-              <button type="button" onClick={() => { window.location.href = href; setMobileOpen(false); }}>
-                {label}
-              </button>
-            </li>
-          ))}
         </ul>
 
         <div className="nav-actions nav-actions-desktop">
@@ -113,13 +102,6 @@ export const Navbar: React.FC<NavbarProps> = ({ currentPage }) => {
                   className={currentPage === page ? 'active' : ''}
                   onClick={() => go(page)}
                 >
-                  {label}
-                </button>
-              </li>
-            ))}
-            {EXTRA_LINKS.map(({ label, href }) => (
-              <li key={href}>
-                <button type="button" onClick={() => { window.location.href = href; setMobileOpen(false); }}>
                   {label}
                 </button>
               </li>
