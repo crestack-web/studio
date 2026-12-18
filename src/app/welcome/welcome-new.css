@@ -2,6 +2,13 @@
 
 .bw{--ink:#14102b;--mut:#5a5675;--brand:#5717ee;--tint:#f4f0ff;--line:#e6e1f5;font-family:Inter,system-ui,-apple-system,BlinkMacSystemFont,sans-serif;color:var(--ink);background:#fff;line-height:1.55;overflow-x:clip}
 .bw *,.bw *::before,.bw *::after{box-sizing:border-box}
+/* The legacy public stylesheet fixes <nav> and paints <footer> black. The
+   new design uses a normal in-flow nav and a transparent footer instead. */
+body:has(.bw){padding-top:0}
+body:has(.bw) nav#main-nav{display:none}
+.bw .nav{position:static;top:auto;left:auto;right:auto;height:auto;background:transparent;border:0;box-shadow:none;backdrop-filter:none;z-index:auto;transition:none;flex-wrap:wrap}
+.bw .foot{background:transparent;color:var(--mut)}
+.bw .cta-short{display:none}
 .bw h1,.bw h2,.bw h3,.bw .d{font-family:'Space Grotesk',Inter,sans-serif;letter-spacing:-.02em;margin:0}
 .bw p{margin:0}
 .bw img{max-width:100%}
@@ -9,6 +16,7 @@
 .bw .w{max-width:1160px;margin:0 auto;padding:0 24px}
 .bw .nav{display:flex;align-items:center;justify-content:space-between;padding:20px 0;gap:16px}
 .bw .logo{font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:24px;color:var(--brand);text-decoration:none;display:inline-flex;align-items:center}
+.bw .logo img{height:40px;width:auto;display:block}
 .bw .nl{display:flex;gap:28px;align-items:center;flex-wrap:wrap}
 .bw .nl a{color:var(--mut);text-decoration:none;font-size:15px}
 .bw .btn{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0 24px;border-radius:12px;font-weight:600;font-size:16px;text-decoration:none;border:1.5px solid var(--brand);background:var(--brand);color:#fff;cursor:pointer;transition:transform .15s ease,box-shadow .15s ease}
@@ -83,8 +91,13 @@
 }
 @media (max-width:420px){
   .bw .w{padding:0 18px}
-  .bw .nl{gap:14px}
-  .bw .nl a{font-size:14px}
+  .bw .nav{padding:16px 0;gap:12px}
+  .bw .logo img{height:32px}
+  .bw .nl{gap:10px}
+  .bw .nl a{font-size:13px}
+  .bw .nl .btn.s{min-height:40px;padding:0 14px;font-size:13px}
+  .bw .cta-long{display:none}
+  .bw .cta-short{display:inline}
   .bw .hero{padding:40px 0 64px;gap:32px}
   .bw .cta{padding:48px 20px;border-radius:24px}
   .bw .dark,.bw .stage{border-radius:24px}

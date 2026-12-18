@@ -37,18 +37,17 @@ export function SiteNav({ sectionBase = '/welcome' }: { sectionBase?: string }) 
   return (
     <nav className="nav" aria-label="Main navigation">
       <a className="logo" href="/" aria-label="Busmo home">
-        <img
-          src="/welcome/welcome-logo.png"
-          alt="Busmo"
-          style={{ height: 40, width: 'auto', display: 'block' }}
-        />
+        <img src="/welcome/welcome-logo.png" alt="Busmo" />
       </a>
       <div className="nl">
         <a className="h" href={`${sectionBase}#money`}>Money Control</a>
         <a className="h" href={`${sectionBase}#terminal`}>Busmo One</a>
         <a className="h" href={`${sectionBase}#start`}>How it starts</a>
         <a href={LOGIN_URL}>Sign in</a>
-        <a className="btn s" href={SIGNUP_URL}>Start free trial</a>
+        <a className="btn s" href={SIGNUP_URL}>
+          <span className="cta-long">Start free trial</span>
+          <span className="cta-short">Free trial</span>
+        </a>
       </div>
     </nav>
   );
