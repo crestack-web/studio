@@ -1,52 +1,119 @@
 "use client";
 
-import { useState, useEffect } from 'react';
-import type { Page } from './types';
-import {
-  Gem,
-  Banknote,
-  Search,
-  Users,
-  ShieldCheck,
-  Package,
-  CircleDollarSign,
-  TrendingDown,
-  Building2,
-  ShoppingBag,
-  BarChart3,
-  Target,
-} from 'lucide-react';
+import { useEffect, useState } from 'react';
 import { AskMOSupportAgent } from './components/AskMOSupportAgent';
-import { Navbar } from './components/Navbar';
-import { Hero } from './components/Hero';
-import { BusmoOneSection } from './components/BusmoOneSection';
-import { DemoVideoSection } from './components/DemoVideoSection';
-import { ScrollReveal } from './components/ScrollReveal';
-import { TestimonialsSection } from './components/TestimonialsSection';
-import { OfflineSaleSection } from './components/OfflineSaleSection';
-import { HowBusmoWorks } from './components/HowBusmoWorks';
-import { IndustryUseCases } from './components/IndustryUseCases';
-import { TrustedBySection } from './components/TrustedBySection';
-import { ProductShowcase } from './components/ProductShowcase';
-import { MoSection } from './components/MoSection';
-import { BeforeAfterComparison } from './components/BeforeAfterComparison';
-import { FAQSection } from './components/FAQSection';
-import { Footer } from './components/Footer';
-import { AnnouncementBar } from './components/AnnouncementBar';
-import { ResultsCounters } from './components/ResultsCounters';
-import './styles/globals.css';
+import { BusmoOnePreorderModal } from './components/BusmoOnePreorderModal';
+import { formatNgn, getBusmoOneChargePrice } from '@/lib/busmo-one/config';
+import './welcome-new.css';
 
-const iconProps = { size: 22, strokeWidth: 1.75, 'aria-hidden': true as const };
+const SIGNUP_URL = '/welcome/signup';
+const LOGIN_URL = '/login';
+const PRICING_URL = '/pricing';
+const WHATSAPP_URL =
+  'https://wa.me/2349124559388?text=' +
+  encodeURIComponent("Hi Busmo — I'd like to talk about using Busmo for my business.");
 
-/** Welcome homepage (countries/flags section removed). */
+const whatYouGet = [
+  {
+    title: 'Sell',
+    body: 'Fast checkout by scan, tap or type. Cash, transfer or POS, even offline.',
+  },
+  {
+    title: 'Count stock',
+    body: 'Every sale updates stock, so you see what’s moving and what it’s worth.',
+  },
+  {
+    title: 'Check the money',
+    body: 'Money Control compares what should have come in with what was confirmed.',
+  },
+  {
+    title: 'See profit and staff',
+    body: 'Know who sold what and what you’re really making, from your phone.',
+  },
+];
+
+const moneyChecks = [
+  'Expected vs confirmed collections by cashier',
+  'Cash, bank transfer and POS in one view',
+  'Stock movement that explains what sold',
+  'Credit sales and supplier balances tracked',
+];
+
+const terminalChecks = [
+  'Smart checkout with built-in receipt printer',
+  'Barcode and SKU lookup',
+  'Cashiers use Terminal Mode, you see every sale',
+  'Keeps selling when the network drops',
+];
+
+const startSteps = [
+  {
+    title: 'We set it up with you',
+    body: 'Products, staff and permissions, configured for how your shop actually runs.',
+  },
+  {
+    title: 'Run it for 14 days',
+    body: 'Use Busmo every day, offline or online. No card needed.',
+  },
+  {
+    title: 'See what it found',
+    body: 'We review your numbers with you: stock, cash and profit, in plain language.',
+  },
+];
+
+const audiences = [
+  {
+    title: 'Shops and supermarkets',
+    body: 'Staff handle cash and stock while you’re away.',
+    cta: 'See the shop plan',
+    best: true,
+  },
+  {
+    title: 'Wholesale',
+    body: 'Bulk stock and credit customers are hard to track.',
+    cta: 'See the wholesale plan',
+  },
+  {
+    title: 'Restaurants',
+    body: 'Sales, ingredients and daily close don’t reconcile.',
+    cta: 'See the restaurant plan',
+  },
+  {
+    title: 'Fashion and brands',
+    body: 'Stock value and true profit are unclear.',
+    cta: 'See the brand plan',
+  },
+];
+
+const terminalGallery = [
+  {
+    src: '/welcome/welcome-terminal-front.jpg',
+    alt: 'Top of the Busmo One terminal with receipt printer and touchscreen',
+    caption: 'Built-in receipt printer and touchscreen',
+  },
+  {
+    src: '/welcome/welcome-terminal-back.jpg',
+    alt: 'Back of the Busmo One terminal with scanner and SIM slots',
+    caption: 'Rear barcode scanner and SIM slots',
+  },
+  {
+    src: '/welcome/welcome-terminal-box.jpg',
+    alt: 'Busmo One box contents: terminal, user guide, paper roll, charger and cable',
+    caption: 'In the box: terminal, user guide, paper roll, charger and cable',
+  },
+];
+
+/** Welcome homepage — the single "Know where every naira went" design. */
 export default function WelcomePage() {
-  const [showDemoVideo, setShowDemoVideo] = useState(false);
+  const [showPreorder, setShowPreorder] = useState(false);
   const [onePaidMsg, setOnePaidMsg] = useState<string | null>(null);
+  const onePrice = formatNgn(getBusmoOneChargePrice().charge);
 
   useEffect(() => {
-    document.title = 'Busmo — Business Control for Growing African Businesses';
+    document.title = 'Busmo — Know where every naira went';
+    const content =
+      'Busmo links your sales, stock and staff to the money that should have come in, so mismatches show up on your phone, not weeks later.';
     const desc = document.querySelector('meta[name="description"]');
-    const content = 'Busmo helps growing businesses control sales, inventory, cash, staff and profit from one simple system.';
     if (desc) desc.setAttribute('content', content);
     else {
       const m = document.createElement('meta');
@@ -56,6 +123,7 @@ export default function WelcomePage() {
     }
   }, []);
 
+  // Keep Paystack return-handling for Busmo One purchases.
   useEffect(() => {
     if (typeof window === 'undefined') return;
     const params = new URLSearchParams(window.location.search);
@@ -85,305 +153,201 @@ export default function WelcomePage() {
     })();
   }, []);
 
-  const handleNavigate = (page: Page | string) => {
-    if (page === 'home') {
-      window.location.href = '/';
-    } else if (page === 'signup') {
-      window.location.href = '/welcome/signup';
-    } else if (page === 'login') {
-      window.location.href = '/login';
-    } else if (page === 'pricing') {
-      window.location.href = '/pricing';
-    } else if (page === 'seller') {
-      window.location.href = '/sell-welcome';
-    } else if (page === 'invest') {
-      window.location.href = '/invest';
-    } else if (page === 'download') {
-      window.location.href = '/welcome/download';
-    } else if (page === 'help') {
-      window.location.href = '/welcome/help';
-    } else {
-      window.location.href = '/';
-    }
-  };
-
   return (
-    <main className="min-h-screen">
-      <AnnouncementBar />
-      <Navbar currentPage="home" onNavigate={(page) => handleNavigate(page)} />
-
-      {onePaidMsg ? (
-        <div
-          role="status"
-          style={{
-            background: '#ecfdf5',
-            color: '#065f46',
-            textAlign: 'center',
-            padding: '12px 16px',
-            fontWeight: 600,
-            fontSize: 14,
-          }}
-        >
-          {onePaidMsg}
-        </div>
-      ) : null}
-
-      <Hero onNavigate={handleNavigate} onWatchDemo={() => setShowDemoVideo(true)} />
-      <DemoVideoSection isVisible={showDemoVideo} onClose={() => setShowDemoVideo(false)} />
-
-      <TrustedBySection />
-
-      <ScrollReveal direction="up" duration={0.7} delay={0.1}>
-        <ResultsCounters />
-      </ScrollReveal>
-
-      <BusmoOneSection />
-
-      <ScrollReveal direction="up" duration={0.7} delay={0.1}>
-        <ProductShowcase />
-      </ScrollReveal>
-
-      <ScrollReveal direction="up" duration={0.7} delay={0.1}>
-        <BeforeAfterComparison />
-      </ScrollReveal>
-
-      <ScrollReveal direction="up" duration={0.7} delay={0.1}>
-        <HowBusmoWorks />
-      </ScrollReveal>
-
-      <ScrollReveal direction="up" duration={0.7} delay={0.1}>
-        <section className="features-bg">
-          <div className="max-w">
-            <div className="section-head">
-              <div className="section-label">Money Control</div>
-              <h2 className="section-title">
-                Your sales are recorded.<br /><em>But where is the money?</em>
-              </h2>
-              <p className="section-sub">
-                A POS or accounting system can record a transaction. You still need to know whether the money handled by staff matches what should have happened.
-              </p>
+    <>
+      <main className="bw">
+        <div className="w">
+          <nav className="nav" aria-label="Main navigation">
+            <a className="logo" href="/" aria-label="Busmo home">
+              <img src="/welcome/welcome-logo.png" alt="Busmo" style={{ height: 40, width: 'auto', display: 'block' }} />
+            </a>
+            <div className="nl">
+              <a className="h" href="#money">Money Control</a>
+              <a className="h" href="#terminal">Busmo One</a>
+              <a className="h" href="#start">How it starts</a>
+              <a href={LOGIN_URL}>Sign in</a>
+              <a className="btn s" href={SIGNUP_URL}>Start free trial</a>
             </div>
-            <div className="features-grid">
-              <div className="feat-card wide">
-                <div className="feat-icon"><Gem {...iconProps} /></div>
-                <div>
-                  <div className="feat-title">Connect sales to money movement</div>
-                  <div className="feat-desc">
-                    Busmo helps you connect sales activity with the money your business should have received — so you can spot discrepancies, improve accountability and stay in control.
-                  </div>
-                  <span className="feat-tag">Visibility · Accountability</span>
+          </nav>
+        </div>
+
+        {onePaidMsg ? (
+          <div className="notice" role="status">{onePaidMsg}</div>
+        ) : null}
+
+        <div className="w">
+          <section className="hero">
+            <div>
+              <span className="tag">Business control for African businesses</span>
+              <h1>Know where every naira went, even when you’re not in the shop.</h1>
+              <p className="lead">
+                Busmo links your sales, stock and staff to the money that should have come in, so mismatches show up on your phone, not weeks later.
+              </p>
+              <div className="row">
+                <a className="btn" href={SIGNUP_URL}>Start 14-day free trial</a>
+                <a className="btn o" href="#terminal">See Busmo One terminal</a>
+              </div>
+              <p className="fine">No card needed to start · Works offline · Cancel anytime</p>
+            </div>
+            <div>
+              <div className="stage">
+                <img
+                  className="ph"
+                  src="/welcome/welcome-terminal.jpg"
+                  alt="Busmo One smart terminal showing the checkout screen"
+                />
+                <div className="float">
+                  <b>Money Control · sample day</b>
+                  <div className="r"><span>Expected</span><span>₦412,000</span></div>
+                  <div className="r"><span>Confirmed</span><span>₦396,500</span></div>
+                  <div className="r gap"><span>To check</span><span>₦15,500</span></div>
                 </div>
               </div>
-              <div className="feat-card">
-                <div className="feat-icon"><Banknote {...iconProps} /></div>
-                <div className="feat-title">Cash & transfers</div>
-                <div className="feat-desc">See expected collections against what was confirmed — cash, bank and POS in one view.</div>
-              </div>
-              <div className="feat-card">
-                <div className="feat-icon"><Search {...iconProps} /></div>
-                <div className="feat-title">Identify discrepancies</div>
-                <div className="feat-desc">Surface mismatches between sales and money handled. Not a promise of zero loss — clearer control.</div>
-              </div>
             </div>
-          </div>
-        </section>
-      </ScrollReveal>
-
-      <ScrollReveal direction="up" duration={0.7} delay={0.1}>
-        <section>
-          <div className="max-w">
-            <div className="section-head center">
-              <div className="section-label">Profit</div>
-              <h2 className="section-title">
-                Stop guessing whether you're <em>actually making money.</em>
-              </h2>
-              <p className="section-sub">
-                Revenue is not the same as profit. Busmo connects sales, costs, inventory and expenses so you can see what the business is really making — in plain language.
-              </p>
-            </div>
-          </div>
-        </section>
-      </ScrollReveal>
-
-      <ScrollReveal direction="up" duration={0.7} delay={0.1}>
-        <section className="features-bg">
-          <div className="max-w">
-            <div className="section-head">
-              <div className="section-label">For owners</div>
-              <h2 className="section-title">
-                Run your business without having to <em>be everywhere.</em>
-              </h2>
-              <p className="section-sub">
-                You should not need to stand in the shop all day just to know what happened. Busmo gives visibility into activity while staff operate the business.
-              </p>
-            </div>
-            <div className="features-grid">
-              <div className="feat-card">
-                <div className="feat-icon"><Users {...iconProps} /></div>
-                <div className="feat-title">Staff activity</div>
-                <div className="feat-desc">See who is handling sales, cash and day-to-day work.</div>
-              </div>
-              <div className="feat-card">
-                <div className="feat-icon"><ShieldCheck {...iconProps} /></div>
-                <div className="feat-title">Permissions</div>
-                <div className="feat-desc">Control what staff can access while you keep overall control.</div>
-              </div>
-              <div className="feat-card">
-                <div className="feat-icon"><Package {...iconProps} /></div>
-                <div className="feat-title">Stock & locations</div>
-                <div className="feat-desc">Inventory and multi-location visibility where supported.</div>
-              </div>
-              <div className="feat-card">
-                <div className="feat-icon"><Gem {...iconProps} /></div>
-                <div className="feat-title">Money Control</div>
-                <div className="feat-desc">Link sales to cash handling so accountability is clearer.</div>
-              </div>
-            </div>
-          </div>
-        </section>
-      </ScrollReveal>
-
-      <ScrollReveal direction="up" duration={0.7} delay={0.1}>
-        <section>
-          <div className="max-w">
-            <div className="section-head center">
-              <div className="section-label">Inventory</div>
-              <h2 className="section-title">
-                Know what you have before your stock <em>tells you otherwise.</em>
-              </h2>
-              <p className="section-sub">
-                Levels, movement, value and cost impact — so stock problems show up in the numbers, not only on the shelf.
-              </p>
-            </div>
-            <div className="features-grid">
-              <div className="feat-card">
-                <div className="feat-icon"><Package {...iconProps} /></div>
-                <div className="feat-title">Stock levels</div>
-                <div className="feat-desc">See what you have and what is moving.</div>
-              </div>
-              <div className="feat-card">
-                <div className="feat-icon"><CircleDollarSign {...iconProps} /></div>
-                <div className="feat-title">Inventory value</div>
-                <div className="feat-desc">Understand what stock is worth to the business.</div>
-              </div>
-              <div className="feat-card">
-                <div className="feat-icon"><TrendingDown {...iconProps} /></div>
-                <div className="feat-title">Cost & profit impact</div>
-                <div className="feat-desc">Link product costs to what you actually earn.</div>
-              </div>
-              <div className="feat-card">
-                <div className="feat-icon"><Building2 {...iconProps} /></div>
-                <div className="feat-title">Locations</div>
-                <div className="feat-desc">Warehouses and locations where your plan supports them.</div>
-              </div>
-            </div>
-          </div>
-        </section>
-      </ScrollReveal>
-
-      <ScrollReveal direction="up" duration={0.7} delay={0.1}>
-        <section className="features-bg">
-          <div className="max-w">
-            <div className="section-head center">
-              <div className="section-label">MO</div>
-              <h2 className="section-title">
-                Your business data can finally <em>talk back.</em>
-              </h2>
-              <p className="section-sub">
-                Busmo collects and organizes your business data. MO helps you understand it — what changed, what is selling, where expenses rose, and what deserves attention.
-              </p>
-            </div>
-          </div>
-        </section>
-      </ScrollReveal>
-      <ScrollReveal direction="up" duration={0.7} delay={0.1}>
-        <MoSection />
-      </ScrollReveal>
-
-      <OfflineSaleSection />
-
-      <ScrollReveal direction="up" duration={0.7} delay={0.1}>
-        <IndustryUseCases />
-      </ScrollReveal>
-
-      <ScrollReveal direction="up" duration={0.7} delay={0.1}>
-        <section>
-          <div className="max-w">
-            <div className="section-head">
-              <div className="section-label">Mo-sell</div>
-              <h2 className="section-title">
-                Need to sell online too? <em>Start with Mo-sell.</em>
-              </h2>
-              <p className="section-sub">
-                Mo-sell gives your business a simple online storefront for selling through social media, WhatsApp and your existing audience.
-              </p>
-            </div>
-            <div className="paths-grid">
-              <div className="path-card">
-                <div className="path-icon seller"><ShoppingBag {...iconProps} /></div>
-                <div className="path-title">Mo-sell → Sell</div>
-                <div className="path-desc">Online storefront for social and WhatsApp selling.</div>
-              </div>
-              <div className="path-card featured">
-                <div className="path-icon owner"><BarChart3 {...iconProps} /></div>
-                <div className="path-title">Busmo → Understand</div>
-                <div className="path-desc">See sales, stock, cash and profit clearly.</div>
-              </div>
-              <div className="path-card">
-                <div className="path-icon multi"><Target {...iconProps} /></div>
-                <div className="path-title">Busmo Control → Scale</div>
-                <div className="path-desc">Deeper control as the business grows.</div>
-              </div>
-            </div>
-            <div style={{ textAlign: 'center', marginTop: 24 }}>
-              <button className="btn-outline" onClick={() => handleNavigate('seller')}>
-                Explore Mo-sell
-              </button>
-            </div>
-          </div>
-        </section>
-      </ScrollReveal>
-
-      <ScrollReveal direction="up" duration={0.7} delay={0.1}>
-        <TestimonialsSection />
-      </ScrollReveal>
-
-      <ScrollReveal direction="up" duration={0.7} delay={0.1}>
-        <section className="features-bg">
-          <div className="max-w">
-            <div className="section-head center">
-              <div className="section-label">Getting started</div>
-              <h2 className="section-title">
-                We'll help you get your business <em>under control.</em>
-              </h2>
-              <p className="section-sub">
-                From setting up products and staff to configuring how you work day to day, Busmo can help you get started. Higher plans include assisted onboarding where available.
-              </p>
-            </div>
-          </div>
-        </section>
-      </ScrollReveal>
-
-      <ScrollReveal direction="up" duration={0.7} delay={0.1}>
-        <FAQSection />
-      </ScrollReveal>
-
-      <ScrollReveal direction="up" duration={0.7} delay={0.1}>
-        <div className="cta-banner">
-          <h2>Know your numbers. Control your business.</h2>
-          <p>Start with Busmo and see what is really happening inside your business.</p>
-          <button className="btn-white" onClick={() => handleNavigate('signup')}>
-            Start with Busmo
-          </button>
-          <div className="cta-note">14-day free trial · Works offline · Cancel anytime</div>
+          </section>
         </div>
-      </ScrollReveal>
 
-      <ScrollReveal direction="up" duration={0.7} delay={0.1}>
-        <Footer onNavigate={handleNavigate} />
-      </ScrollReveal>
+        <section className="sec" style={{ borderTop: '1px solid var(--line)' }}>
+          <div className="w">
+            <h2>What you get: one system for the whole counter.</h2>
+            <p className="lead">
+              Busmo is a point-of-sale, stock and cash-check system for shops with staff, in an app and on the Busmo One terminal.
+            </p>
+            <div className="grid">
+              {whatYouGet.map((item, i) => (
+                <div className="card" key={item.title}>
+                  <div className="num">{i + 1}</div>
+                  <h3>{item.title}</h3>
+                  <p>{item.body}</p>
+                </div>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        <section className="sec" id="money">
+          <div className="w">
+            <div className="split">
+              <div>
+                <h2>Money Control: the gap shows up the same day.</h2>
+                <p className="lead">Built for owners whose staff handle cash while they’re away.</p>
+                <ul className="chk">
+                  {moneyChecks.map((text) => <li key={text}>{text}</li>)}
+                </ul>
+              </div>
+              <div>
+                <div className="tbl">
+                  <div className="tr hd">
+                    <span>Cashier</span><span>Expected</span><span>Confirmed</span><span>Status</span>
+                  </div>
+                  <div className="tr">
+                    <span>Cashier 01</span><span>₦182,000</span><span>₦182,000</span><span>Matched</span>
+                  </div>
+                  <div className="tr">
+                    <span>Cashier 02</span><span>₦230,000</span><span>₦214,500</span><span className="gap">Check</span>
+                  </div>
+                </div>
+                <p className="cap">Sample data to show the layout. Busmo improves visibility; it does not promise zero loss.</p>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <div className="w" id="terminal">
+          <div className="dark">
+            <div className="split">
+              <div>
+                <span className="tag">Hardware + software</span>
+                <h2 style={{ fontSize: 42, lineHeight: 1.1, marginTop: 18 }}>Run your counter on Busmo One.</h2>
+                <p className="lead">
+                  A smart business terminal that checks out sales, tracks stock and stays connected to your Busmo account.
+                </p>
+                <ul className="chk">
+                  {terminalChecks.map((text) => <li key={text}>{text}</li>)}
+                </ul>
+              </div>
+              <div>
+                <p className="sm">Founding offer</p>
+                <div className="price">{onePrice}</div>
+                <p className="lead" style={{ marginTop: 8 }}>
+                  Includes 1 year of Busmo Scale free (bundle value up to ₦419,000).
+                </p>
+                <div className="row">
+                  <button
+                    className="btn"
+                    style={{ background: '#fff', color: '#120a2b', borderColor: '#fff' }}
+                    onClick={() => setShowPreorder(true)}
+                  >
+                    Buy Busmo One
+                  </button>
+                  <a className="btn o" href={PRICING_URL} style={{ background: 'transparent', color: '#fff', borderColor: '#8b5cff' }}>
+                    View software plans
+                  </a>
+                </div>
+                <p className="sm" style={{ marginTop: 16 }}>
+                  Secure Paystack checkout. Our team coordinates delivery after payment.
+                </p>
+              </div>
+            </div>
+            <div className="gal">
+              {terminalGallery.map((img) => (
+                <figure key={img.src}>
+                  <img src={img.src} alt={img.alt} />
+                  <figcaption>{img.caption}</figcaption>
+                </figure>
+              ))}
+            </div>
+          </div>
+        </div>
+
+        <div className="w" id="start">
+          <section className="sec" style={{ borderTop: 0, paddingTop: 0 }}>
+            <h2>We’ll help you get started in 14 days.</h2>
+            <p className="lead">You don’t have to figure it out alone.</p>
+            <div className="grid">
+              {startSteps.map((step, i) => (
+                <div className="card" key={step.title}>
+                  <div className="num">{i + 1}</div>
+                  <h3>{step.title}</h3>
+                  <p>{step.body}</p>
+                </div>
+              ))}
+            </div>
+            <h3 className="d" style={{ fontSize: 30, marginTop: 72 }}>Built first for shops with staff.</h3>
+            <div className="grid" style={{ marginTop: 24 }}>
+              {audiences.map((item) => (
+                <div className={`card${item.best ? ' best' : ''}`} key={item.title}>
+                  {item.best ? <span className="mk">Start here</span> : null}
+                  <h3>{item.title}</h3>
+                  <p>{item.body}</p>
+                  <a href={PRICING_URL}>{item.cta}</a>
+                </div>
+              ))}
+            </div>
+          </section>
+        </div>
+
+        <div className="w">
+          <section className="cta">
+            <h2>Know your numbers. Control your business.</h2>
+            <p className="lead" style={{ margin: '16px auto 0' }}>
+              Start free, or talk to us first on WhatsApp.
+            </p>
+            <div className="row">
+              <a className="btn" href={SIGNUP_URL}>Start 14-day free trial</a>
+              <a className="btn o" href="#terminal">Get Busmo One</a>
+              <a className="btn o" href={WHATSAPP_URL} target="_blank" rel="noreferrer">Chat on WhatsApp</a>
+            </div>
+          </section>
+          <footer className="foot">
+            <span>© 2026 Busmo</span>
+            <span><a href="/privacy">Privacy</a> · <a href="/terms">Terms</a></span>
+          </footer>
+        </div>
+      </main>
 
       <AskMOSupportAgent />
-    </main>
+      <BusmoOnePreorderModal open={showPreorder} onClose={() => setShowPreorder(false)} />
+    </>
   );
 }
