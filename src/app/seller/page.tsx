@@ -1,11 +1,11 @@
 "use client";
 
 import React, { useState } from 'react';
-import { Navbar } from '../welcome/components/Navbar';
-import { Footer } from '../welcome/components/Footer';
+import { SiteNav, SiteFooter, SiteCta } from '../welcome/components/SiteChrome';
 import { AskMOSupportAgent } from '../welcome/components/AskMOSupportAgent';
-import { LangProvider } from '../owner/dashboard/LangContext';
-import { Page } from '../welcome/types';
+import '../welcome/welcome-new.css';
+import '../welcome/welcome-form.css';
+import './seller-new.css';
 
 export default function SellerPage() {
   const [formData, setFormData] = useState({
@@ -56,22 +56,11 @@ export default function SellerPage() {
     setFormData({ ...formData, [e.target.name]: e.target.value });
   };
 
-  const handleNavigate = (page: Page) => {
-    if (page === 'signup') window.location.href = '/welcome/signup';
-    else if (page === 'login') window.location.href = '/login';
-    else if (page === 'pricing') window.location.href = '/pricing';
-    else if (page === 'seller') window.location.href = '/seller';
-    else if (page === 'invest' || page === 'invest-signup' || page === 'invest-login' || page === 'investor')
-      window.location.href = '/invest';
-    else if (page === 'busmogo') window.location.href = '/owner';
-    else window.location.href = '/welcome';
-  };
-
   return (
-    <div className="seller-page">
-      <LangProvider>
-        <Navbar currentPage="seller" onNavigate={handleNavigate} />
-      </LangProvider>
+    <div className="bw">
+      <div className="w">
+        <SiteNav />
+      </div>
 
       <main className="seller-main">
         <div className="max-w">
@@ -121,12 +110,8 @@ export default function SellerPage() {
           </div>
 
           {!showForm && !submitted && (
-            <div style={{ textAlign: 'center', marginTop: 40 }}>
-              <button
-                className="btn-primary"
-                style={{ padding: '14px 32px', fontSize: 16 }}
-                onClick={() => setShowForm(true)}
-              >
+            <div className="seller-cta">
+              <button className="btn" onClick={() => setShowForm(true)}>
                 Join Waitlist →
               </button>
             </div>
@@ -335,21 +320,21 @@ export default function SellerPage() {
                 In the meantime, you can explore Busmo's business management tools or check out our pricing plans.
               </p>
               <div className="success-actions">
-                <button className="btn-primary" onClick={() => handleNavigate('pricing')}>
-                  View Pricing
-                </button>
-                <button className="btn-outline" onClick={() => window.location.href = '/welcome'}>
-                  Back to Home
-                </button>
+                <a className="btn-primary" href="/pricing">View Pricing</a>
+                <a className="btn-outline" href="/welcome">Back to Home</a>
               </div>
             </div>
           )}
         </div>
       </main>
 
-      <LangProvider>
-        <Footer onNavigate={handleNavigate} />
-      </LangProvider>
+      <div className="w">
+        <SiteCta
+          title="Your store, your numbers."
+          text="Run the counter and the storefront from one Busmo account."
+        />
+        <SiteFooter />
+      </div>
       <AskMOSupportAgent />
     </div>
   );

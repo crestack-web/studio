@@ -1,0 +1,66 @@
+/* Shared public-page form + content styles using the welcome design tokens. */
+.bw .max-w{max-width:1160px;margin:0 auto;padding:0 24px}
+.bw .section-head{text-align:center;padding:72px 0 8px}
+.bw .section-label{display:inline-block;background:var(--tint);color:var(--brand);font-weight:600;font-size:14px;padding:6px 14px;border-radius:99px;text-transform:none;letter-spacing:0;margin-bottom:0}
+.bw .section-title{font-size:56px;line-height:1.05;margin:20px 0;letter-spacing:-.02em}
+.bw .section-title em{font-style:normal;color:var(--brand)}
+.bw .section-sub{font-size:19px;color:var(--mut);max-width:620px;margin:0 auto}
+
+.bw .waitlist-form{max-width:880px;margin:48px auto 0}
+.bw .form-section{border:1px solid var(--line);border-radius:20px;padding:28px;margin-bottom:20px;background:#fff}
+.bw .form-section-title{font-family:'Space Grotesk',sans-serif;font-size:22px;margin:0 0 20px;letter-spacing:-.02em}
+.bw .form-grid-2{display:grid;grid-template-columns:repeat(2,1fr);gap:18px}
+.bw .form-group{display:flex;flex-direction:column;gap:8px;min-width:0}
+.bw .form-group.full-width{grid-column:1/-1}
+.bw .form-group label{font-size:14px;font-weight:600;color:var(--ink)}
+.bw .form-group input,
+.bw .form-group select,
+.bw .form-group textarea{width:100%;min-height:48px;border:1.5px solid var(--line);border-radius:12px;padding:0 14px;font:inherit;font-size:16px;color:var(--ink);background:#fff;outline:none;transition:border-color .15s ease,box-shadow .15s ease}
+.bw .form-group textarea{padding:12px 14px;min-height:104px;resize:vertical;line-height:1.5}
+.bw .form-group input:focus,
+.bw .form-group select:focus,
+.bw .form-group textarea:focus{border-color:var(--brand);box-shadow:0 0 0 3px rgba(87,23,238,.12)}
+.bw .form-checkbox-group{display:flex;gap:12px;align-items:flex-start;font-size:14px;color:var(--mut);margin:18px 0}
+.bw .form-checkbox-group input{width:18px;height:18px;flex:0 0 18px;margin-top:3px;accent-color:var(--brand)}
+
+.bw .btn-primary,
+.bw .btn-outline,
+.bw .btn-large,
+.bw .btn-full{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0 24px;border-radius:12px;font:inherit;font-weight:600;font-size:16px;text-decoration:none;cursor:pointer;border:1.5px solid var(--brand)}
+.bw .btn-primary{background:var(--brand);color:#fff}
+.bw .btn-outline{background:#fff;color:var(--brand)}
+.bw .btn-primary:hover,.bw .btn-outline:hover{transform:translateY(-1px);box-shadow:0 8px 20px -10px rgba(87,23,238,.6)}
+.bw .btn-primary:focus-visible,.bw .btn-outline:focus-visible{outline:3px solid #8b5cff;outline-offset:3px}
+.bw .btn-large{min-height:52px;padding:0 28px}
+.bw .btn-full{width:100%;margin-top:12px}
+
+.bw .success-message{max-width:640px;margin:48px auto 0;border:1px solid var(--line);border-radius:24px;padding:48px 32px;text-align:center;background:var(--tint)}
+.bw .success-icon{font-size:48px;line-height:1}
+.bw .success-message h2{font-size:32px;margin:16px 0}
+.bw .success-message p{color:var(--mut);font-size:17px;margin-bottom:12px}
+.bw .success-message strong{color:var(--ink)}
+.bw .success-sub{font-size:15px!important}
+.bw .success-actions{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-top:24px}
+
+/* Legal pages */
+.bw .legal-wrap{max-width:800px;margin:0 auto;padding:64px 24px 80px}
+.bw .legal-wrap h1{font-size:44px;line-height:1.1}
+.bw .legal-meta{color:var(--mut);font-size:15px;margin-top:10px;margin-bottom:40px}
+.bw .legal-content{font-size:16px;line-height:1.75;color:var(--mut)}
+.bw .legal-content p{margin-bottom:16px}
+.bw .legal-content h2{font-family:'Space Grotesk',sans-serif;font-size:22px;color:var(--ink);margin:36px 0 12px;letter-spacing:-.02em}
+.bw .legal-content ul{padding-left:24px;margin-bottom:16px}
+.bw .legal-content li{margin-bottom:6px}
+.bw .legal-content a{color:var(--brand);text-decoration:underline}
+
+@media (max-width:760px){
+  .bw .section-title{font-size:40px}
+  .bw .form-grid-2{grid-template-columns:1fr}
+  .bw .legal-wrap h1{font-size:34px}
+}
+@media (max-width:420px){
+  .bw .w,.bw .max-w{padding:0 18px}
+  .bw .section-title{font-size:34px}
+  .bw .form-section{padding:22px 18px}
+  .bw .success-message{padding:36px 20px}
+}

@@ -1,9 +1,9 @@
 "use client";
 
 import React, { useState } from 'react';
-import { Navbar } from '../welcome/components/Navbar';
-import { Footer } from '../welcome/components/Footer';
-import { LangProvider } from '../owner/dashboard/LangContext';
+import { SiteNav, SiteFooter, SiteCta } from '../welcome/components/SiteChrome';
+import '../welcome/welcome-new.css';
+import '../welcome/welcome-form.css';
 
 type Page = 'home' | 'pricing' | 'login' | 'signup' | 'seller' | 'invest' | 'invest-signup' | 'invest-login' | 'investor' | 'busmogo';
 
@@ -81,22 +81,11 @@ export default function InvestPage() {
     setFormData({ ...formData, [e.target.name]: e.target.value });
   };
 
-  const handleNavigate = (page: string) => {
-    if (page === 'signup') window.location.href = '/welcome/signup';
-    else if (page === 'login') window.location.href = '/login';
-    else if (page === 'pricing') window.location.href = '/pricing';
-    else if (page === 'seller') window.location.href = '/sell-welcome';
-    else if (page === 'invest' || page === 'invest-signup' || page === 'invest-login' || page === 'investor')
-      window.location.href = '/invest';
-    else if (page === 'busmogo') window.location.href = '/owner';
-    else window.location.href = '/welcome';
-  };
-
   return (
-    <div className="invest-page">
-      <LangProvider>
-        <Navbar currentPage="invest" onNavigate={handleNavigate} />
-      </LangProvider>
+    <div className="bw">
+      <div className="w">
+        <SiteNav />
+      </div>
 
       <main className="invest-main">
         <div className="max-w">
@@ -621,21 +610,21 @@ export default function InvestPage() {
                 Our team will review your profile and may reach out to discuss your investment strategy in more detail.
               </p>
               <div className="success-actions">
-                <button className="btn-primary" onClick={() => handleNavigate('pricing')}>
-                  Explore Busmo
-                </button>
-                <button className="btn-outline" onClick={() => window.location.href = '/welcome'}>
-                  Back to Home
-                </button>
+                <a className="btn-primary" href="/pricing">Explore Busmo</a>
+                <a className="btn-outline" href="/welcome">Back to Home</a>
               </div>
             </div>
           )}
         </div>
       </main>
 
-      <LangProvider>
-        <Footer onNavigate={handleNavigate} />
-      </LangProvider>
+      <div className="w">
+        <SiteCta
+          title="Backing African businesses starts with clarity."
+          text="See how Busmo gives owners real-time business signals."
+        />
+        <SiteFooter />
+      </div>
     </div>
   );
 }
