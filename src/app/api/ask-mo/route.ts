@@ -1,5 +1,9 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { getMistralClient, STT_MODEL } from '@/ai/mistral';
+import {
+  isOpenAICompatibleConfigured,
+  completeWithOpenAICompatible,
+} from '@/ai/openai-compatible';
 import { getAdminDb } from '@/lib/firebase-admin';
 import { loadMoBusinessContext, formatMoBusinessContextForPrompt } from '@/lib/ask-mo/business-context';
 import { detectIntent } from '@/lib/services/mo-intent-router';
@@ -961,9 +965,11 @@ KNOWN BUSINESS PROFILE (from onboarding — DO NOT ask again):
     }
 
     // Step 3: Generate AI response for conversational context
+    const localAiEnabled = isOpenAICompatibleConfigured();
     const mistralApiKey = process.env.MISTRAL_API_KEY;
-    if (!mistralApiKey || mistralApiKey === 'your-mistral-api-key') {
-      console.error('❌ [Ask MO API] Mistral API key is missing or invalid');
+    const mistralEnabled = Boolean(mistralApiKey && mistralApiKey !== 'your-mistral-api-key');
+    if (!localAiEnabled && !mistralEnabled) {
+      console.error('❌ [Ask MO API] Neither self-hosted AI nor Mistral API key is configured');
       
       // Return structured response if action was executed
       if (renderedResponse) {
@@ -1267,46 +1273,69 @@ If NO action was executed, you MUST follow these rules:
         }),
     ];
 
+    const userContent: any[] = [{ type: 'text', text: message }];
+    const hasImage = Boolean(image && typeof image === 'string');
+    if (hasImage) {
+      const [imgHeader, imgData] = image.split(',');
+      const imgMimeType = imgHeader?.split(';')[0]?.split(':')[1] || 'image/jpeg';
+      if (imgData) {
+        userContent.push({ type: 'image_url', imageUrl: `data:${imgMimeType};base64,${imgData}` });
+      }
+    }
+    if (transcribedAudio) {
+      userContent.push({ type: 'text', text: `[Transcribed voice message: ${transcribedAudio}]` });
+    }
+    const chatMessages = [...messages, { role: 'user', content: userContent }];
+
     let result: any;
     let lastError: any;
-    const maxRetries = 3;
-    const baseDelay = 1000;
+    let providerUsed: 'self-hosted' | 'mistral' = 'mistral';
 
-    for (let attempt = 1; attempt <= maxRetries; attempt++) {
+    // Self-hosted open models (gpt-oss-20b via vLLM) are text-only, so image
+    // requests stay on Mistral's vision-capable model.
+    if (localAiEnabled && !hasImage) {
       try {
-        const timeoutPromise = new Promise((_, reject) => {
-          setTimeout(() => reject(new Error('AI request timed out after 30 seconds')), 30000);
+        const localReply = await completeWithOpenAICompatible({
+          messages: chatMessages,
+          timeoutMs: 45000,
         });
-
-        const userContent: any[] = [{ type: 'text', text: message }];
-        if (image && typeof image === 'string') {
-          const [imgHeader, imgData] = image.split(',');
-          const imgMimeType = imgHeader?.split(';')[0]?.split(':')[1] || 'image/jpeg';
-          if (imgData) {
-            userContent.push({ type: 'image_url', imageUrl: `data:${imgMimeType};base64,${imgData}` });
-          }
-        }
-        if (transcribedAudio) {
-          userContent.push({ type: 'text', text: `[Transcribed voice message: ${transcribedAudio}]` });
-        }
-
-        result = await Promise.race([
-          mistral.chat.complete({
-            model: modelName,
-            messages: [...messages, { role: 'user', content: userContent }],
-          }),
-          timeoutPromise,
-        ]) as any;
-
-        break;
+        result = { choices: [{ message: { content: localReply.text } }] };
+        providerUsed = 'self-hosted';
       } catch (error: any) {
         lastError = error;
-        console.error(`❌ [Ask MO API] Attempt ${attempt} failed:`, error.message);
+        console.error('❌ [Ask MO API] Self-hosted AI failed, falling back to Mistral:', error?.message || error);
+      }
+    }
 
-        if (attempt < maxRetries) {
-          const delay = baseDelay * Math.pow(2, attempt - 1);
-          console.log(`🔄 [Ask MO API] Retrying in ${delay}ms...`);
-          await new Promise(resolve => setTimeout(resolve, delay));
+    if (!result && mistralEnabled) {
+      const maxRetries = 3;
+      const baseDelay = 1000;
+
+      for (let attempt = 1; attempt <= maxRetries; attempt++) {
+        try {
+          const timeoutPromise = new Promise((_, reject) => {
+            setTimeout(() => reject(new Error('AI request timed out after 30 seconds')), 30000);
+          });
+
+          result = await Promise.race([
+            mistral.chat.complete({
+              model: modelName,
+              messages: chatMessages,
+            }),
+            timeoutPromise,
+          ]) as any;
+          providerUsed = 'mistral';
+
+          break;
+        } catch (error: any) {
+          lastError = error;
+          console.error(`❌ [Ask MO API] Attempt ${attempt} failed:`, error.message);
+
+          if (attempt < maxRetries) {
+            const delay = baseDelay * Math.pow(2, attempt - 1);
+            console.log(`🔄 [Ask MO API] Retrying in ${delay}ms...`);
+            await new Promise(resolve => setTimeout(resolve, delay));
+          }
         }
       }
     }
@@ -1314,6 +1343,7 @@ If NO action was executed, you MUST follow these rules:
     if (!result) {
       throw lastError || new Error('Failed to generate response after retries');
     }
+    console.log(`✅ [Ask MO API] Model provider: ${providerUsed}`);
 
     const content = result.choices?.[0]?.message?.content;
     const text = typeof content === 'string'
