@@ -1,0 +1,34 @@
+{$MO_AI_DOMAIN} {
+	encode zstd gzip
+
+	# Never expose model-management endpoints publicly.
+	@blocked {
+		path /v1/models/* /v1/files* /v1/fine_tuning* /v1/batches* /metrics
+	}
+	respond @blocked 403
+
+	# Only Busmo's server should call this. Keep MO_AI_API_KEY secret.
+	@missing_auth not header Authorization "Bearer {$MO_AI_API_KEY}"
+	respond @missing_auth 401
+
+	# Cheap liveness probe (no auth, no model load).
+	@health path /healthz
+	respond @health 200
+
+	reverse_proxy vllm:8000 {
+		# MO prompts can be large; first token on CPU-warm GPU may take a moment.
+		transport http {
+			read_timeout 300s
+			write_timeout 300s
+			dial_timeout 10s
+		}
+		header_up Host {upstream_hostport}
+		header_up X-Forwarded-Proto {scheme}
+		header_up X-Forwarded-For {remote_host}
+	}
+
+	log {
+		output stdout
+		format json
+	}
+}
