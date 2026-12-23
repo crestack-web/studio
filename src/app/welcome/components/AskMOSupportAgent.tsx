@@ -332,18 +332,14 @@ export const AskMOSupportAgent = () => {
                       <UserRound size={18} />
                     </div>
                   ) : (
-                    <MoAvatar state={isLoading ? moPhase : moCelebrating ? 'celebrating' : 'idle'} size={44} loop />
+                    <MoAvatar state={moCelebrating ? 'celebrating' : 'idle'} size={44} loop />
                   )}
                   <div className="min-w-0">
                     <h2 className="font-bold text-base leading-tight">
                       {humanMode ? t('ask.supportTitle') : t('ask.title')}
                     </h2>
-                    <p className="text-xs text-white/80 truncate" role={isLoading && !humanMode ? 'status' : undefined} aria-live={isLoading && !humanMode ? 'polite' : undefined}>
-                      {humanMode
-                        ? t('ask.humanSub')
-                        : isLoading
-                          ? t(moPhase === 'lockin' ? 'ask.lockedIn' : 'ask.thinking')
-                          : t('ask.aiSub')}
+                    <p className="text-xs text-white/80 truncate">
+                      {humanMode ? t('ask.humanSub') : t('ask.aiSub')}
                     </p>
                   </div>
                 </div>
@@ -447,13 +443,13 @@ export const AskMOSupportAgent = () => {
                   onChange={(e) => setInput(e.target.value)}
                   placeholder={humanMode ? t('ask.messagePh') : t('ask.askPh')}
                   disabled={isLoading}
-                  className="flex-1 px-4 py-2.5 bg-gray-100 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-purple-500 text-sm"
+                  className="flex-1 px-5 py-3.5 bg-white border border-gray-200 rounded-[26px] shadow-[0_8px_28px_rgba(25,25,25,0.08)] focus:outline-none focus:ring-2 focus:ring-purple-500/30 focus:border-gray-400 text-base"
                 />
                 <button
                   type="submit"
                   disabled={isLoading || !input.trim()}
                   aria-label={isLoading ? t('ask.working') : t('ask.send')}
-                  className={`p-2.5 bg-purple-600 text-white rounded-xl hover:bg-purple-700 disabled:opacity-50 ${isLoading ? 'motion-safe:animate-pulse' : ''}`}
+                  className={`w-11 h-11 shrink-0 flex items-center justify-center bg-purple-600 text-white rounded-full shadow-[0_2px_8px_rgba(107,63,231,0.28)] hover:bg-purple-700 disabled:bg-gray-200 disabled:text-gray-400 disabled:shadow-none ${isLoading ? 'motion-safe:animate-pulse' : ''}`}
                 >
                   <Send size={18} />
                 </button>

@@ -376,3 +376,26 @@ body:has(.bw) nav#main-nav{display:none}
   }
   .bw .dm-mobile-mo small{color:var(--dm-purple);font-weight:700}
 }
+
+/* Mobile header: never overflow because of the language picker.
+   Nav stays on one line; the picker compacts to flag + chevron. */
+@media (max-width:760px){
+  .bw .nav{flex-wrap:nowrap;gap:10px}
+  .bw .logo{flex-shrink:1;min-width:0}
+  .bw .logo img{height:34px;max-width:118px;object-fit:contain}
+  .bw .nl{flex-wrap:nowrap;gap:12px;margin-inline-start:auto}
+  .bw .nl a{white-space:nowrap}
+  .bw .langpick{flex-shrink:0}
+  .bw .langpick-btn{padding:0 10px;gap:5px}
+  .bw .langpick-name{display:none}
+  .bw .langpick-menu{max-width:calc(100vw - 32px)}
+}
+@media (max-width:420px){
+  .bw .w{padding:0 16px}
+  .bw .nav{gap:8px;padding:14px 0}
+  .bw .logo img{height:30px;max-width:100px}
+  .bw .nl{gap:9px}
+  .bw .nl a{font-size:13px}
+  .bw .nl .btn.s{min-height:38px;padding:0 12px;font-size:13px}
+  .bw .langpick-btn{min-height:38px;padding:0 9px;border-radius:10px}
+}

@@ -163,7 +163,7 @@ export function WelcomeLanguagePicker() {
         onClick={() => setOpen((v) => !v)}
       >
         <span aria-hidden="true">{current.flag}</span>
-        <span>{current.name}</span>
+        <span className="langpick-name">{current.name}</span>
         <span aria-hidden="true">▾</span>
       </button>
       {open ? (
