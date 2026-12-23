@@ -9,7 +9,7 @@
   /* Brand */
   --purple: #6B3FE7;
   --purple-dk: #4B24C1;
-  --purple-lt: #EDE8FC;
+  --purple-lt: #F0EBFD;
   --purple-md: #8B62F0;
   --purple-glow: rgba(107, 63, 231, 0.13);
   --mo-color: #7C3AED;
@@ -31,21 +31,21 @@
   --pink-bg: #FCE7F3;
 
   /* Typography */
-  --font-display: 'Clash Display', 'Plus Jakarta Sans', sans-serif;
+  --font-display: 'Plus Jakarta Sans', sans-serif;
   --font-body: 'Plus Jakarta Sans', sans-serif;
   /* tokens.css — Light mode */
   --border-2: #E4E1D8;
   /* Layout */
-  --sidebar-width: 230px;
-  --sidebar-collapsed: 62px;
-  --nav-height: 58px;
+  --sidebar-width: 248px;
+  --sidebar-collapsed: 68px;
+  --nav-height: 60px;
   --bottom-nav-height: 60px;
 
   /* Radius */
-  --radius: 12px;
-  --radius-sm: 8px;
-  --radius-lg: 16px;
-  --radius-xl: 20px;
+  --radius: 14px;
+  --radius-sm: 10px;
+  --radius-lg: 18px;
+  --radius-xl: 24px;
 
   /* Transitions */
   --sidebar-transition: width 0.24s cubic-bezier(0.4, 0, 0.2, 1);
@@ -54,30 +54,30 @@
 
 /* ── Light theme ── */
 [data-theme='light'] {
-  --bg: #F3F4F8;
+  --bg: #F7F7F5;
   --surface: #FFFFFF;
-  --surface-2: #F8F8FC;
-  --border: #E4E4EE;
-  --border-subtle: #EDEDF5;
-  --text-1: #0D0D1A;
-  --text-2: #50506C;
-  --text-3: #9696B4;
-  --shadow-sm: 0 1px 3px rgba(10, 10, 30, 0.07);
-  --shadow: 0 4px 16px rgba(10, 10, 30, 0.09);
-  --shadow-lg: 0 16px 48px rgba(107, 63, 231, 0.16);
+  --surface-2: #F1F1EE;
+  --border: #E7E5E0;
+  --border-subtle: #EFEDE8;
+  --text-1: #191919;
+  --text-2: #5F5E5A;
+  --text-3: #9B9A94;
+  --shadow-sm: 0 1px 2px rgba(25, 25, 25, 0.04), 0 1px 3px rgba(25, 25, 25, 0.03);
+  --shadow: 0 2px 6px rgba(25, 25, 25, 0.05), 0 12px 32px -12px rgba(25, 25, 25, 0.12);
+  --shadow-lg: 0 24px 64px -16px rgba(25, 25, 25, 0.22);
   --overlay: rgba(0, 0, 0, 0.4);
 }
 
 /* ── Dark theme ── */
 [data-theme='dark'] {
-  --bg: #0F0F18;
-  --surface: #18182A;
-  --surface-2: #1E1E32;
-  --border: #2A2A42;
-  --border-subtle: #222238;
-  --text-1: #F0F0FF;
-  --text-2: #9090B8;
-  --text-3: #5A5A80;
+  --bg: #171716;
+  --surface: #1F1F1E;
+  --surface-2: #262625;
+  --border: #2E2E2C;
+  --border-subtle: #282826;
+  --text-1: #F5F4F0;
+  --text-2: #B8B7B0;
+  --text-3: #82817A;
   --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.3);
   --shadow: 0 4px 16px rgba(0, 0, 0, 0.35);
   --shadow-lg: 0 16px 48px rgba(107, 63, 231, 0.25);
@@ -231,3 +231,14 @@ svg {
   .owner-notification-text { font-size: 0.8rem; }
   .owner-notification-action { display: block; margin: 4px 0 0 0; }
 }
+
+/* ── Refined shell polish (2026-12-23) ── */
+:root {
+  --focus-ring: 0 0 0 3px rgba(107, 63, 231, 0.22);
+  --hover: rgba(25, 25, 25, 0.045);
+}
+[data-theme='dark'] { --hover: rgba(245, 244, 240, 0.06); }
+body { -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; }
+::selection { background: rgba(107, 63, 231, 0.18); }
+:focus-visible { outline: none; box-shadow: var(--focus-ring); border-radius: 6px; }
+input, select, textarea { accent-color: var(--purple); }

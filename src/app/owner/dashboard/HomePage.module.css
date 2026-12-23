@@ -1016,3 +1016,22 @@
     display: none;
   }
 }
+
+/* ── Clean professional redesign (2026-12-23) ── */
+.welcomeTitle { font-family: var(--font-body); font-size: 1.45rem; font-weight: 700; letter-spacing: -0.025em; }
+.welcomeDate { font-size: 0.88rem; }
+.layout { gap: 20px; }
+.left { gap: 18px; }
+.right { gap: 16px; width: 300px; }
+.metricsGrid { gap: 12px; }
+.quickActions { gap: 10px; padding: 0; }
+.qaBtn {
+  min-height: 84px; height: 84px; border-radius: 14px;
+  border: 1px solid var(--border-subtle); background: var(--surface);
+  font-size: 0.8rem; color: var(--text-2); box-shadow: var(--shadow-sm);
+}
+.qaBtn:hover { border-color: var(--border); color: var(--text-1); background: var(--surface); box-shadow: var(--shadow); }
+.qaPrimary { background: var(--purple); color: #fff; border-color: var(--purple); box-shadow: 0 1px 2px rgba(75,36,193,.25); }
+.qaPrimary:hover { background: var(--purple-dk); color: #fff; }
+.periodChip { border-radius: 999px !important; }
+@media (max-width: 1024px) { .right { width: 100%; } }

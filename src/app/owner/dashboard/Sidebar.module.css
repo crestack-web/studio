@@ -498,3 +498,53 @@
 .ni-jobs, .navIcon.ni-jobs { background: var(--blue-bg); color: var(--blue); }
 .ni-recycle, .navIcon.ni-recycle { background: var(--green-bg); color: var(--green); }
 .ni-template, .navIcon.ni-template { background: var(--purple-lt); color: var(--purple); }
+
+/* ── Clean professional redesign (2026-12-23) ──
+   Calm neutrals, one accent. Rainbow icon tiles removed: icons are
+   quiet gray, purple only on the active item. */
+.sidebar { background: var(--surface); border-right: 1px solid var(--border-subtle); }
+.top { padding: 16px 16px 14px; border-bottom: none; }
+.logoIcon { width: 32px; height: 32px; }
+.logoText, .logoTextPoppins {
+  font-family: var(--font-body); font-weight: 700; font-size: 1.05rem;
+  color: var(--text-1); letter-spacing: -0.02em;
+}
+.collapseBtn { border: none; border-radius: 8px; width: 28px; height: 28px; }
+.collapseBtn:hover { background: var(--hover); }
+.scroll { padding: 2px 0 12px; }
+.sectionWrap { padding: 18px 18px 6px; }
+.sectionLabel {
+  font-size: 0.68rem; font-weight: 600; letter-spacing: 0.08em;
+  color: var(--text-3); padding: 0;
+}
+.navList { padding: 0 10px; display: flex; flex-direction: column; gap: 1px; }
+.navLink {
+  gap: 11px; padding: 8px 11px; border-radius: 10px;
+  font-size: 0.9rem; font-weight: 500; color: var(--text-2);
+}
+.navLink:hover { background: var(--hover); color: var(--text-1); }
+.navLink.active, .active {
+  background: var(--purple-lt); color: var(--purple-dk); font-weight: 600;
+}
+[data-theme='dark'] .navLink.active, [data-theme='dark'] .active { color: #C4B0FA; }
+.navIcon {
+  width: 20px; height: 20px; border-radius: 0;
+  background: transparent !important; color: var(--text-3);
+  padding: 0 !important;
+}
+.navIcon svg { width: 18px; height: 18px; }
+.navLink:hover .navIcon { transform: none; color: var(--text-2); }
+.navLink.active .navIcon, .active .navIcon { color: var(--purple); }
+.badge { background: var(--purple); font-size: 0.68rem; padding: 1px 7px; }
+.askMoBtn {
+  margin: 4px 10px 8px; padding: 10px 12px; border-radius: 12px;
+  background: var(--surface-2); color: var(--text-1);
+  font-size: 0.9rem; font-weight: 600; width: calc(100% - 20px);
+}
+.askMoBtn:hover { background: var(--purple-lt); color: var(--purple-dk); }
+.userArea { border-top: 1px solid var(--border-subtle); padding: 10px; }
+.userInner { padding: 8px 10px; border-radius: 12px; }
+.userInner:hover { background: var(--hover); }
+.avatar { width: 34px; height: 34px; font-size: 0.82rem; }
+.userName { font-size: 0.88rem; letter-spacing: -0.01em; }
+.userRole { font-size: 0.76rem; }

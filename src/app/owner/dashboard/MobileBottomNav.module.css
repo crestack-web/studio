@@ -72,3 +72,17 @@
   font-weight: 700;
   color: var(--mo-color);
 }
+
+/* ── Clean professional redesign (2026-12-23) ── */
+.nav {
+  background: color-mix(in srgb, var(--surface) 90%, transparent);
+  backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
+  border-top: 1px solid var(--border-subtle);
+  box-shadow: none;
+  padding-bottom: env(safe-area-inset-bottom);
+}
+.item { color: var(--text-3); border-radius: 12px; }
+.item span { font-size: 0.64rem; font-weight: 500; }
+.item.active { color: var(--purple); }
+.item.active span { font-weight: 700; }
+.moIcon { box-shadow: 0 6px 18px -4px rgba(75, 36, 193, 0.5); border: 3px solid var(--surface); }
