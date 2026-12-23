@@ -6,6 +6,7 @@ import { BusmoOnePreorderModal } from './components/BusmoOnePreorderModal';
 import { SiteNav, SiteFooter, SIGNUP_URL, PRICING_URL, WHATSAPP_URL } from './components/SiteChrome';
 import { useWelcomeLang } from './components/WelcomeLang';
 import { DashboardMotion } from './components/DashboardMotion';
+import { ConfigMotion } from './components/ConfigMotion';
 import { WelcomeFaq } from './components/WelcomeFaq';
 import type { WelcomeKey } from './translations';
 import { formatNgn, getBusmoOneChargePrice } from '@/lib/busmo-one/config';
@@ -141,6 +142,15 @@ export default function WelcomePageClient() {
             <h2 style={{ marginTop: 16 }}>{t('demo.h2')}</h2>
             <p className="lead" style={{ marginTop: 16, marginBottom: 36 }}>{t('demo.lead')}</p>
             <DashboardMotion />
+          </div>
+        </section>
+
+        <section className="sec" id="how-it-works" style={{ borderTop: '1px solid var(--line)' }}>
+          <div className="w">
+            <span className="tag">{t('cfg.tag')}</span>
+            <h2 style={{ marginTop: 16 }}>{t('cfg.h2')}</h2>
+            <p className="lead" style={{ marginTop: 16, marginBottom: 36 }}>{t('cfg.lead')}</p>
+            <ConfigMotion />
           </div>
         </section>
 
