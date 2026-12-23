@@ -1661,3 +1661,46 @@
   gap: 1px;
   min-width: 0;
 }
+
+/* ===== Ask MO redesign 2026-12-23: bold clean composer, one loading ===== */
+.container { background: var(--bg); }
+.header { padding: 14px 16px 6px; background: transparent; border: none; }
+.headerTitle { font-size: 16px; letter-spacing: -0.01em; }
+.backBtn, .historyBtn { width: 36px; height: 36px; border-radius: 50%; background: transparent; border: 1px solid transparent; }
+.backBtn:hover, .historyBtn:hover { background: var(--surface); border-color: var(--border); }
+.newChatBtn { width: 36px; height: 36px; border-radius: 50%; background: var(--text-1); }
+.messages { padding: 16px 16px 8px; background: var(--bg); gap: 0; }
+.message { margin-bottom: 22px; }
+.emptyChatContent { max-width: 520px; }
+.emptyChatContent h3 { font-size: 24px; letter-spacing: -0.02em; }
+.quickActionChip { background: var(--surface); border: 1px solid var(--border); border-radius: 999px; box-shadow: 0 1px 2px rgba(25,25,25,0.04); }
+.inputArea {
+  background: linear-gradient(to bottom, transparent, var(--bg) 32%);
+  border-top: none; padding: 16px 12px calc(14px + var(--bottom-nav-height, 0px) + env(safe-area-inset-bottom, 0px));
+}
+.inputWrapper {
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: 28px; padding: 8px 8px 8px 10px; gap: 4px;
+  box-shadow: 0 8px 28px rgba(25,25,25,0.08), 0 1px 3px rgba(25,25,25,0.05);
+}
+.inputWrapper:focus-within {
+  border-color: var(--text-3); background: var(--surface);
+  box-shadow: 0 10px 32px rgba(25,25,25,0.10), 0 0 0 3px rgba(107,63,231,0.12);
+}
+.input { font-size: 16px; min-height: 40px; padding: 9px 4px; }
+.attachBtn, .micBtn { width: 40px; height: 40px; }
+.sendBtn { width: 40px; height: 40px; box-shadow: 0 2px 8px rgba(107,63,231,0.28); }
+.sendBtn:hover:not(:disabled) { transform: none; filter: brightness(1.06); }
+.sendBtn:disabled { opacity: 1; background: var(--border); color: var(--text-3); box-shadow: none; }
+.sendBtn.working { background: var(--purple); color: #fff; animation: moSendPulseM 1.2s ease-in-out infinite; cursor: not-allowed; }
+@keyframes moSendPulseM { 0%,100% { opacity: 0.55; } 50% { opacity: 0.95; } }
+@media (prefers-reduced-motion: reduce) { .sendBtn.working { animation: none; opacity: 0.7; } }
+@media (min-width: 769px) {
+  .header, .messages, .inputArea { padding-inline: max(20px, calc((100% - 800px) / 2)); }
+}
+.message.user .bubble, .userBubble {
+  background: var(--surface); color: var(--text-1);
+  border: 1px solid var(--border); border-radius: 20px; padding: 11px 16px; max-width: 86%;
+}
+.botBubble { padding: 0; max-width: 100%; }
+.msgText { font-size: 15.5px; line-height: 1.65; }

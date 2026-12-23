@@ -829,12 +829,10 @@ export function InlineAIChat({ onClose, onExpand }: InlineAIChatProps) {
       {/* Header */}
       <div className={styles.header}>
         <div className={styles.headerLeft}>
-          <MoAvatar state={isTyping ? moPhase : moCelebrating ? 'celebrating' : 'idle'} size={44} loop />
+          <MoAvatar state={moCelebrating ? 'celebrating' : 'idle'} size={44} loop />
           <div className={styles.headerInfo}>
             <h3 className={styles.headerTitle}>Ask MO</h3>
-            {isTyping ? (
-              <div className={styles.headerStatus} role="status" aria-live="polite">{moStatusText}</div>
-            ) : (
+            {(
             <div
               className={styles.tokenCounter}
               onClick={() => setShowCreditPurchase(true)}
@@ -913,14 +911,14 @@ export function InlineAIChat({ onClose, onExpand }: InlineAIChatProps) {
         {messages.length === 0 && !conversationsLoaded && (
           <div className={styles.emptyChat}>
             <div className={styles.emptyChatContent}>
-              <p style={{ color: 'var(--text-3)', fontSize: '0.9rem' }}>Loading your conversations…</p>
+<MoLoadingRow phase="thinking" text="Loading your conversations…" />
             </div>
           </div>
         )}
         {messages.length === 0 && conversationsLoaded && conversations.length > 0 && currentConversationId && (
           <div className={styles.emptyChat}>
             <div className={styles.emptyChatContent}>
-              <p style={{ color: 'var(--text-3)', fontSize: '0.9rem' }}>Loading messages…</p>
+<MoLoadingRow phase="thinking" text="Loading messages…" />
             </div>
           </div>
         )}
