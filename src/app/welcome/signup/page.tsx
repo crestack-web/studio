@@ -64,6 +64,29 @@ export default function BusmoOnboarding() {
     const ref = searchParams.get("ref");
     if (ref) setReferralCode(ref);
 
+    // Deep-links from the welcome page: ?category=restaurant preselects
+    // the business type + its tools, ?lang=fr carries the detected
+    // language into the dashboard, ?plan=standard remembers the plan.
+    const deepCategory = searchParams.get("category");
+    if (deepCategory && CATEGORIES.some((c) => c.id === deepCategory)) {
+      setData((prev) => ({
+        ...prev,
+        selectedCategory: deepCategory,
+        selectedFeatures: CATEGORY_FEATURES[deepCategory] || prev.selectedFeatures,
+      }));
+    }
+    const deepLang = searchParams.get("lang");
+    if (deepLang) {
+      try {
+        localStorage.setItem("busmo-lang", deepLang);
+        document.cookie = `busmo-lang=${deepLang}; path=/; max-age=${60 * 60 * 24 * 365}; samesite=lax`;
+      } catch { /* storage unavailable */ }
+    }
+    const deepPlan = searchParams.get("plan");
+    if (deepPlan) {
+      try { localStorage.setItem("busmo-selected-plan", deepPlan); } catch { /* ignore */ }
+    }
+
     const googleCallback = searchParams.get("google");
     const authCode = searchParams.get("code");
     if (googleCallback === "callback" || authCode) {

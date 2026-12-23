@@ -13,6 +13,7 @@
 import React from 'react';
 import { useWelcomeLang } from './WelcomeLang';
 import { useMotionCycle } from './useMotionCycle';
+import { signupUrl, trackWelcomeCta } from './track';
 import type { WelcomeKey } from '../translations';
 
 interface CategoryConfig {
@@ -56,7 +57,7 @@ const CATEGORIES: CategoryConfig[] = [
 const FLOW: WelcomeKey[] = ['cfg.flow1', 'cfg.flow2', 'cfg.flow3', 'cfg.flow4'];
 
 export function ConfigMotion() {
-  const { t } = useWelcomeLang();
+  const { t, lang, country } = useWelcomeLang();
   const { step, playing, setPlaying, reduced, rootRef, jumpTo } =
     useMotionCycle(CATEGORIES.length, 3400);
   const active = CATEGORIES[step];
@@ -84,6 +85,16 @@ export function ConfigMotion() {
             ))}
           </div>
           <p className="cfg-more">{t('cfg.more')}</p>
+          <a
+            className="btn"
+            style={{ marginTop: 18, display: 'inline-block' }}
+            href={signupUrl(lang, { category: active.id })}
+            onClick={() =>
+              trackWelcomeCta('category_trial', lang, country, { category: active.id })
+            }
+          >
+            {t('cfg.cta').replace('{category}', t(active.label))}
+          </a>
         </div>
 
         {/* The dashboard reconfiguring for that business */}

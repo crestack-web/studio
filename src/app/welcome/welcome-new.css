@@ -285,3 +285,42 @@ body:has(.bw) nav#main-nav{display:none}
 @media (max-width:900px){.bw .cfg{grid-template-columns:1fr}.bw .cfg-flow{grid-template-columns:1fr 1fr}}
 @media (max-width:480px){.bw .cfg-grid{grid-template-columns:1fr}.bw .cfg-flow{grid-template-columns:1fr}}
 @media (prefers-reduced-motion:reduce){.bw .cfg *{animation:none!important;transition:none!important}}
+
+/* Pricing preview */
+.bw .price-toggle{display:inline-flex;gap:4px;background:var(--tint);border:1px solid var(--line);border-radius:99px;padding:4px;margin:28px 0 30px}
+.bw .price-toggle button{border:0;background:transparent;font:inherit;font-size:14px;font-weight:600;color:var(--mut);border-radius:99px;padding:9px 18px;cursor:pointer}
+.bw .price-toggle button.is-active{background:var(--brand);color:#fff}
+.bw .price-toggle button:focus-visible{outline:3px solid #8b5cff;outline-offset:2px}
+.bw .price-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;align-items:stretch}
+.bw .price-card{position:relative;background:#fff;border:1px solid var(--line);border-radius:20px;padding:28px 24px;display:flex;flex-direction:column}
+.bw .price-card.is-popular{border:2px solid var(--brand);box-shadow:0 22px 48px -26px rgba(75,36,193,.45)}
+.bw .price-badge{position:absolute;top:-13px;inset-inline-start:24px;background:var(--brand);color:#fff;font-size:11.5px;font-weight:700;border-radius:99px;padding:5px 12px}
+.bw .price-card h3{font-size:20px;margin:0 0 6px;color:var(--ink)}
+.bw .price-tagline{color:var(--mut);font-size:14px;line-height:1.55;margin:0 0 18px;min-height:44px}
+.bw .price-amount{margin:0 0 20px;color:var(--mut)}
+.bw .price-amount strong{font-size:34px;color:var(--ink);letter-spacing:-.02em}
+.bw .price-card ul{list-style:none;margin:0 0 26px;padding:0;display:flex;flex-direction:column;gap:10px;color:var(--mut);font-size:14.5px;flex:1}
+.bw .price-card .btn{text-align:center}
+.bw .price-more{margin-top:22px}
+.bw .price-more a{color:var(--brand);font-weight:600;text-decoration:none}
+@media (max-width:900px){.bw .price-grid{grid-template-columns:1fr}.bw .price-tagline{min-height:0}}
+
+/* Leakage calculator */
+.bw .calc-card{display:grid;grid-template-columns:1.2fr 1fr;gap:28px;background:#fff;border:1px solid var(--line);border-radius:20px;padding:30px;box-shadow:0 18px 44px -26px rgba(75,36,193,.35)}
+.bw .calc-controls{display:flex;flex-direction:column;gap:30px;justify-content:center}
+.bw .calc-controls label{display:flex;flex-direction:column;gap:12px;font-size:15px;font-weight:600;color:var(--ink)}
+.bw .calc-controls input[type=range]{width:100%;accent-color:var(--brand);height:28px;cursor:pointer}
+.bw .calc-result{background:var(--tint);border-radius:16px;padding:26px;display:flex;flex-direction:column;gap:8px;align-items:flex-start;color:var(--mut);font-size:14.5px}
+.bw .calc-result strong{font-size:40px;color:#DC2626;letter-spacing:-.02em;line-height:1.05}
+.bw .calc-vs{font-weight:700;color:var(--ink)}
+.bw .calc-result .btn{margin-top:12px}
+@media (max-width:900px){.bw .calc-card{grid-template-columns:1fr}}
+
+/* Sticky mobile CTA */
+.bw .sticky-cta{display:none}
+@media (max-width:760px){
+  .bw .sticky-cta{display:flex;position:fixed;bottom:0;left:0;right:0;z-index:60;gap:9px;padding:10px 12px calc(10px + env(safe-area-inset-bottom));background:rgba(255,255,255,.96);backdrop-filter:blur(12px);border-top:1px solid var(--line);box-shadow:0 -4px 20px rgba(0,0,0,.07)}
+  .bw .sticky-cta-primary{flex:1.5;text-align:center;padding:13px;background:var(--brand);color:#fff;font-weight:700;font-size:15px;border-radius:12px;text-decoration:none}
+  .bw .sticky-cta-wa{flex:1;text-align:center;padding:13px;background:#25d366;color:#fff;font-weight:700;font-size:15px;border-radius:12px;text-decoration:none}
+  .askmo-fab{bottom:92px!important}
+}

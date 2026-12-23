@@ -3,11 +3,15 @@
 import { useEffect, useState } from 'react';
 import { AskMOSupportAgent } from './components/AskMOSupportAgent';
 import { BusmoOnePreorderModal } from './components/BusmoOnePreorderModal';
-import { SiteNav, SiteFooter, SIGNUP_URL, PRICING_URL, WHATSAPP_URL } from './components/SiteChrome';
+import { SiteNav, SiteFooter, PRICING_URL, WHATSAPP_URL } from './components/SiteChrome';
 import { useWelcomeLang } from './components/WelcomeLang';
 import { DashboardMotion } from './components/DashboardMotion';
 import { ConfigMotion } from './components/ConfigMotion';
 import { WelcomeFaq } from './components/WelcomeFaq';
+import { WelcomePricing } from './components/WelcomePricing';
+import { LeakageCalculator } from './components/LeakageCalculator';
+import { StickyCta } from './components/StickyCta';
+import { signupUrl, trackWelcomeCta } from './components/track';
 import type { WelcomeKey } from './translations';
 import { formatNgn, getBusmoOneChargePrice } from '@/lib/busmo-one/config';
 import './welcome-new.css';
@@ -46,7 +50,7 @@ const terminalGallery: { src: string; alt: WelcomeKey; caption: WelcomeKey }[] =
  *  Rendered in the visitor's detected language (see page.tsx / i18n.ts);
  *  every string goes through t() so the nav picker switches instantly. */
 export default function WelcomePageClient() {
-  const { t, lang } = useWelcomeLang();
+  const { t, lang, country } = useWelcomeLang();
   const [showPreorder, setShowPreorder] = useState(false);
   const [onePaidMsg, setOnePaidMsg] = useState<string | null>(null);
   const onePrice = formatNgn(getBusmoOneChargePrice().charge);
@@ -113,7 +117,7 @@ export default function WelcomePageClient() {
               <h1>{t('hero.h1')}</h1>
               <p className="lead">{t('hero.lead')}</p>
               <div className="row">
-                <a className="btn" href={SIGNUP_URL}>{t('hero.trial')}</a>
+                <a className="btn" href={signupUrl(lang)} onClick={() => trackWelcomeCta('hero_trial', lang, country)}>{t('hero.trial')}</a>
                 <a className="btn o" href="#terminal">{t('hero.seeTerminal')}</a>
               </div>
               <p className="fine">{t('hero.fine')}</p>
@@ -153,6 +157,8 @@ export default function WelcomePageClient() {
             <ConfigMotion />
           </div>
         </section>
+
+        <LeakageCalculator />
 
         <section className="sec" style={{ borderTop: '1px solid var(--line)' }}>
           <div className="w">
@@ -266,6 +272,8 @@ export default function WelcomePageClient() {
           </section>
         </div>
 
+        <WelcomePricing />
+
         <WelcomeFaq />
 
         <div className="w">
@@ -273,15 +281,16 @@ export default function WelcomePageClient() {
             <h2>{t('final.h2')}</h2>
             <p className="lead" style={{ margin: '16px auto 0' }}>{t('final.lead')}</p>
             <div className="row">
-              <a className="btn" href={SIGNUP_URL}>{t('final.trial')}</a>
+              <a className="btn" href={signupUrl(lang)} onClick={() => trackWelcomeCta('final_trial', lang, country)}>{t('final.trial')}</a>
               <a className="btn o" href="#terminal">{t('final.get')}</a>
-              <a className="btn o" href={WHATSAPP_URL} target="_blank" rel="noreferrer">{t('final.whatsapp')}</a>
+              <a className="btn o" href={WHATSAPP_URL} target="_blank" rel="noreferrer" onClick={() => trackWelcomeCta('final_whatsapp', lang, country)}>{t('final.whatsapp')}</a>
             </div>
           </section>
           <SiteFooter />
         </div>
       </main>
 
+      <StickyCta />
       <AskMOSupportAgent />
       <BusmoOnePreorderModal open={showPreorder} onClose={() => setShowPreorder(false)} />
     </>
