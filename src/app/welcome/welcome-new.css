@@ -338,3 +338,41 @@ body:has(.bw) nav#main-nav{display:none}
   .bw .mo-hero img{width:84px;height:84px;border-radius:20px}
   .bw .mo-pose{width:132px;height:132px;border-radius:22px}
 }
+
+/* Dashboard mockup: true mobile transformation (2026-12-23).
+   At phone widths the mockup becomes the mobile app: no sidebar, no
+   browser window bar, compact topbar, bottom nav with MO centre. */
+.bw .dm-mobile-nav{display:none}
+@media (max-width:640px){
+  .bw .dm-frame{border-radius:28px}
+  .bw .dm-windowbar{display:none}
+  .bw .dm-side{display:none}
+  .bw .dm-app{min-height:0}
+  .bw .dm-main{padding:16px 14px 18px}
+  .bw .dm-topbar{gap:8px;margin-bottom:12px}
+  .bw .dm-greet strong{font-size:16px}
+  .bw .dm-askmo{display:none}
+  .bw .dm-cols{flex-direction:column}
+  .bw .dm-right{width:100%}
+  .bw .dm-metrics{grid-template-columns:repeat(2,1fr)}
+  .bw .dm-phone{position:static;margin-top:14px;max-width:none}
+  .bw .dm-mobile-nav{
+    display:flex;align-items:flex-end;justify-content:space-around;
+    background:var(--dm-surface);border-top:1px solid var(--dm-border);
+    padding:8px 6px 12px;
+  }
+  .bw .dm-mobile-nav>span{
+    display:flex;flex-direction:column;align-items:center;gap:3px;
+    color:var(--dm-text3);font-size:10px;font-weight:500;flex:1;min-width:0;
+  }
+  .bw .dm-mobile-nav>span small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+  .bw .dm-mobile-nav>span.is-active{color:var(--dm-purple);font-weight:700}
+  .bw .dm-mobile-mo i{
+    width:46px;height:46px;border-radius:50%;background:var(--dm-purple);
+    color:#fff;display:flex;align-items:center;justify-content:center;
+    font-style:normal;font-size:12px;font-weight:800;letter-spacing:.04em;
+    margin-top:-20px;border:3px solid var(--dm-surface);
+    box-shadow:0 8px 20px -6px rgba(75,36,193,.55);
+  }
+  .bw .dm-mobile-mo small{color:var(--dm-purple);font-weight:700}
+}
