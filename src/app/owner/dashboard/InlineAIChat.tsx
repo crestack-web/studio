@@ -6,7 +6,7 @@ import { ReceiptGenerator, type ReceiptData } from './ReceiptGenerator';
 import { loadBusinessReceiptSettings, buildSaleReceiptData } from './utils/saleReceipt';
 import { useCurrency } from './CurrencyContext';
 import { useTranslation } from './LangContext';
-import { MoIcon } from './NavIcons';
+import { MoAvatar } from '@/components/MoAvatar';
 import { initializeFirebase } from '@/firebase';
 import { useBranch } from '@/context/BranchContext';
 import { doc, getDoc } from 'firebase/firestore';
@@ -124,6 +124,18 @@ export function InlineAIChat({ onClose, onExpand }: InlineAIChatProps) {
 
   const [input, setInput] = useState('');
   const [isTyping, setIsTyping] = useState(false);
+
+  // MO mascot: celebrate briefly when a reply finishes
+  const [moCelebrating, setMoCelebrating] = useState(false);
+  const moWasTyping = useRef(false);
+  useEffect(() => {
+    if (moWasTyping.current && !isTyping) {
+      setMoCelebrating(true);
+      const t = setTimeout(() => setMoCelebrating(false), 2600);
+      return () => clearTimeout(t);
+    }
+    moWasTyping.current = isTyping;
+  }, [isTyping]);
   const [isStreaming, setIsStreaming] = useState(false);
   const [streamedContent, setStreamedContent] = useState('');
   const [selectedImage, setSelectedImage] = useState<File | null>(null);
@@ -820,9 +832,7 @@ export function InlineAIChat({ onClose, onExpand }: InlineAIChatProps) {
       {/* Header */}
       <div className={styles.header}>
         <div className={styles.headerLeft}>
-          <div className={styles.moAvatar}>
-            <MoIcon size={24} />
-          </div>
+          <MoAvatar state={isTyping ? 'thinking' : moCelebrating ? 'celebrating' : 'idle'} size={44} />
           <div className={styles.headerInfo}>
             <h3 className={styles.headerTitle}>Ask MO</h3>
             <div 
@@ -917,8 +927,8 @@ export function InlineAIChat({ onClose, onExpand }: InlineAIChatProps) {
         {messages.length === 0 && conversationsLoaded && conversations.length === 0 && currentConversationId === null && (
           <div className={styles.emptyChat}>
             <div className={styles.emptyChatContent}>
-              <div className={styles.moAvatarLg}>
-                <MoIcon size={32} />
+              <div style={{ display: 'flex', justifyContent: 'center', marginBottom: 16 }}>
+                <MoAvatar state="idle" size={112} />
               </div>
               <h3>Hi, I'm Mo</h3>
               <p style={{ marginTop: '12px', fontSize: '14px', color: 'var(--text-2)' }}>
@@ -953,9 +963,7 @@ export function InlineAIChat({ onClose, onExpand }: InlineAIChatProps) {
           >
             {m.role === 'bot' && (
               <div className={styles.botHeader}>
-                <div className={styles.moAvatarSm}>
-                  <MoIcon size={16} />
-                </div>
+                <MoAvatar state="idle" size={28} animated={false} />
                 <span className={styles.botStatus}>
                   {isTyping ? (
                     <div className={styles.typingIndicator}>
@@ -1228,9 +1236,7 @@ export function InlineAIChat({ onClose, onExpand }: InlineAIChatProps) {
 
         {isTyping && (
           <div className={`${styles.message} ${styles.bot}`}>
-            <div className={styles.moAvatarSm}>
-              <MoIcon size={16} />
-            </div>
+            <MoAvatar state="thinking" size={36} />
             <div className={`${styles.bubble} ${styles.botBubble}`}>
               <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
                 <div className={styles.typingIndicator}>

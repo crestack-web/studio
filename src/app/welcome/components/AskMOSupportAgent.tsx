@@ -2,7 +2,7 @@
 
 import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { X, Send, Smartphone, Maximize2, Minimize2, UserRound } from 'lucide-react';
-import { MoIcon } from '../../owner/dashboard/NavIcons';
+import { MoAvatar } from '@/components/MoAvatar';
 import { useWelcomeLang } from './WelcomeLang';
 import type { WelcomeKey } from '../translations';
 
@@ -47,6 +47,18 @@ export const AskMOSupportAgent = () => {
   const [messages, setMessages] = useState<Message[]>([]);
   const [input, setInput] = useState('');
   const [isLoading, setIsLoading] = useState(false);
+
+  // MO mascot: celebrate briefly when a reply finishes
+  const [moCelebrating, setMoCelebrating] = useState(false);
+  const moWasTyping = useRef(false);
+  useEffect(() => {
+    if (moWasTyping.current && !isLoading) {
+      setMoCelebrating(true);
+      const t = setTimeout(() => setMoCelebrating(false), 2600);
+      return () => clearTimeout(t);
+    }
+    moWasTyping.current = isLoading;
+  }, [isLoading]);
   const [isMobile, setIsMobile] = useState(false);
   const [humanMode, setHumanMode] = useState(false);
   const [ticketId, setTicketId] = useState<string | null>(null);
@@ -295,8 +307,8 @@ export const AskMOSupportAgent = () => {
         <button onClick={open} className="askmo-fab fixed bottom-6 right-6 z-50 group" aria-label={t('ask.aria')}>
           <div className="relative">
             <div className="absolute inset-0 bg-purple-600 rounded-full blur-lg opacity-40 group-hover:opacity-60 transition-opacity" />
-            <div className="relative bg-gradient-to-br from-purple-600 to-purple-700 hover:from-purple-700 hover:to-purple-800 text-white rounded-full p-3 shadow-lg transition-all duration-300 hover:scale-110">
-              <MoIcon size={12} />
+            <div className="relative rounded-full shadow-lg transition-all duration-300 hover:scale-110">
+              <MoAvatar state="idle" size={56} />
             </div>
           </div>
         </button>
@@ -317,9 +329,13 @@ export const AskMOSupportAgent = () => {
             <div className="relative bg-gradient-to-br from-purple-600 via-purple-700 to-purple-800 text-white p-4 overflow-hidden">
               <div className="relative flex items-start justify-between gap-2">
                 <div className="flex items-center gap-3 min-w-0">
-                  <div className="w-10 h-10 rounded-xl bg-white/20 backdrop-blur-sm flex items-center justify-center shrink-0">
-                    {humanMode ? <UserRound size={18} /> : <MoIcon size={14} />}
-                  </div>
+                  {humanMode ? (
+                    <div className="w-10 h-10 rounded-xl bg-white/20 backdrop-blur-sm flex items-center justify-center shrink-0">
+                      <UserRound size={18} />
+                    </div>
+                  ) : (
+                    <MoAvatar state={isLoading ? 'thinking' : moCelebrating ? 'celebrating' : 'idle'} size={44} />
+                  )}
                   <div className="min-w-0">
                     <h2 className="font-bold text-base leading-tight">
                       {humanMode ? t('ask.supportTitle') : t('ask.title')}
@@ -376,7 +392,10 @@ export const AskMOSupportAgent = () => {
                 </div>
               ))}
               {isLoading && (
-                <div className="text-xs text-slate-500 px-1">{humanMode ? t('ask.sending') : t('ask.typing')}</div>
+                <div className="flex items-center gap-2 text-xs text-slate-500 px-1">
+                  {!humanMode && <MoAvatar state="thinking" size={32} />}
+                  <span>{humanMode ? t('ask.sending') : t('ask.typing')}</span>
+                </div>
               )}
               <div ref={messagesEndRef} />
             </div>
