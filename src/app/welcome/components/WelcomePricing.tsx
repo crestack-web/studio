@@ -8,6 +8,7 @@
 import React, { useState } from 'react';
 import { useWelcomeLang } from './WelcomeLang';
 import { signupUrl, trackWelcomeCta } from './track';
+import { currencyForCountry, formatLocalPrice } from '../currency';
 import type { WelcomeKey } from '../translations';
 
 interface Plan {
@@ -38,10 +39,10 @@ const PLANS: Plan[] = [
   },
 ];
 
-const fmt = (n: number) => `₦${n.toLocaleString('en-NG')}`;
 
 export function WelcomePricing() {
-  const { t, lang, country } = useWelcomeLang();
+  const { t, lang, country, fxRates } = useWelcomeLang();
+  const isLocal = currencyForCountry(country) !== 'NGN';
   const [yearly, setYearly] = useState(false);
 
   return (
@@ -82,7 +83,7 @@ export function WelcomePricing() {
               <h3>{plan.name}</h3>
               <p className="price-tagline">{t(plan.tagline)}</p>
               <p className="price-amount">
-                <strong>{fmt(yearly ? plan.yearly : plan.monthly)}</strong>
+                <strong>{formatLocalPrice(yearly ? plan.yearly : plan.monthly, country, fxRates, lang)}</strong>
                 <span>{yearly ? t('price.perYear') : t('price.perMonth')}</span>
               </p>
               <ul>
@@ -103,6 +104,7 @@ export function WelcomePricing() {
           ))}
         </div>
 
+        {isLocal ? <p className="fine" style={{ marginTop: 18 }}>{t('price.fxNote')}</p> : null}
         <p className="price-more">
           <a href={`/pricing?lang=${lang}`}>{t('price.allPlans')} →</a>
         </p>

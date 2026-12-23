@@ -8,12 +8,13 @@
 import React, { useState } from 'react';
 import { useWelcomeLang } from './WelcomeLang';
 import { signupUrl, trackWelcomeCta } from './track';
+import { formatLocalPrice } from '../currency';
 
-const fmt = (n: number) => `₦${Math.round(n).toLocaleString('en-NG')}`;
 const SELLING_DAYS = 26;
 
 export function LeakageCalculator() {
-  const { t, lang, country } = useWelcomeLang();
+  const { t, lang, country, fxRates } = useWelcomeLang();
+  const fmt = (n: number) => formatLocalPrice(n, country, fxRates, lang);
   const [dailySales, setDailySales] = useState(150000);
   const [gapPct, setGapPct] = useState(3);
 
@@ -59,7 +60,7 @@ export function LeakageCalculator() {
             <span>{t('calc.monthlyGap')}</span>
             <strong>{fmt(monthlyGap)}</strong>
             <span>{t('calc.yearlyGap')}: <b>{fmt(yearlyGap)}</b></span>
-            <span className="calc-vs">{t('calc.vsPlan')}</span>
+            <span className="calc-vs">{t('calc.vsPlan', { price: fmt(15000) })}</span>
             <a
               className="btn"
               href={signupUrl(lang, { plan: 'standard' })}

@@ -22,10 +22,12 @@ import {
   type WelcomeLang,
 } from '../i18n';
 import { translateWelcome, type WelcomeKey } from '../translations';
+import { FALLBACK_RATES, type FxRates } from '../currency';
 
 interface WelcomeLangValue {
   lang: WelcomeLang;
   country: string | null;
+  fxRates: FxRates;
   setLang: (code: WelcomeLang) => void;
   t: (key: WelcomeKey, params?: Record<string, string | number>) => string;
 }
@@ -36,10 +38,12 @@ export function WelcomeLangProvider({
   initialLang,
   initialCountry,
   serverDetected,
+  fxRates,
   children,
 }: {
   initialLang: WelcomeLang;
   initialCountry: string | null;
+  fxRates?: FxRates;
   /** True when the server had a geo header / cookie / ?lang= to go on. */
   serverDetected: boolean;
   children: React.ReactNode;
@@ -97,7 +101,7 @@ export function WelcomeLangProvider({
   const rtl = WELCOME_LANGUAGES.find((l) => l.code === lang)?.rtl;
 
   return (
-    <WelcomeLangContext.Provider value={{ lang, country, setLang, t }}>
+    <WelcomeLangContext.Provider value={{ lang, country, fxRates: fxRates ?? FALLBACK_RATES, setLang, t }}>
       <div dir={rtl ? 'rtl' : 'ltr'} lang={lang}>
         {children}
       </div>
@@ -116,6 +120,7 @@ export function useWelcomeLang(): WelcomeLangValue & { hasProvider: boolean } {
   return {
     lang: 'en',
     country: null,
+    fxRates: FALLBACK_RATES,
     setLang: () => {},
     t: (key, params) => translateWelcome('en', key, params),
     hasProvider: false,
