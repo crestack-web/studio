@@ -106,3 +106,16 @@ body:has(.bw) nav#main-nav{display:none}
   .bw .tr span:nth-child(odd){font-weight:600}
   .bw .price{font-size:42px}
 }
+
+/* Language picker (country-detected, instant switch) */
+.bw .langpick{position:relative}
+.bw .langpick-btn{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 12px;border-radius:12px;border:1.5px solid var(--line);background:#fff;color:var(--ink);font:inherit;font-size:14px;font-weight:600;cursor:pointer}
+.bw .langpick-btn:hover{border-color:var(--brand)}
+.bw .langpick-btn:focus-visible,.bw .langpick-item:focus-visible{outline:3px solid #8b5cff;outline-offset:2px}
+.bw .langpick-menu{position:absolute;inset-inline-end:0;top:calc(100% + 8px);z-index:60;min-width:190px;max-height:320px;overflow-y:auto;background:#fff;border:1px solid var(--line);border-radius:14px;box-shadow:0 18px 44px -16px rgba(40,10,120,.35);padding:6px}
+.bw .langpick-item{display:flex;align-items:center;gap:10px;width:100%;padding:9px 10px;border:0;border-radius:9px;background:transparent;color:var(--ink);font:inherit;font-size:15px;text-align:start;cursor:pointer}
+.bw .langpick-item:hover{background:var(--tint)}
+.bw .langpick-item.is-current{background:var(--tint);color:var(--brand);font-weight:700}
+@media (max-width:420px){
+  .bw .langpick-btn{min-height:40px;padding:0 10px;font-size:13px}
+}

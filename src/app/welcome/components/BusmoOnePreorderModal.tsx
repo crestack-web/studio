@@ -6,6 +6,7 @@ import {
   formatNgn,
   getBusmoOneChargePrice,
 } from '@/lib/busmo-one/config';
+import { useWelcomeLang } from './WelcomeLang';
 
 type Props = {
   open: boolean;
@@ -13,6 +14,7 @@ type Props = {
 };
 
 export function BusmoOnePreorderModal({ open, onClose }: Props) {
+  const { t } = useWelcomeLang();
   const pricing = useMemo(() => getBusmoOneChargePrice(), []);
   const [fullName, setFullName] = useState('');
   const [businessName, setBusinessName] = useState('');
@@ -61,12 +63,12 @@ export function BusmoOnePreorderModal({ open, onClose }: Props) {
         }),
       });
       const data = await res.json().catch(() => ({}));
-      if (!res.ok) throw new Error(data.error || 'Could not start payment');
+      if (!res.ok) throw new Error(data.error || t('modal.couldNotStart'));
       const url = data.data?.authorization_url;
-      if (!url) throw new Error('No checkout URL returned');
+      if (!url) throw new Error(t('modal.noCheckout'));
       window.location.href = url;
     } catch (err: any) {
-      setError(err?.message || 'Payment failed');
+      setError(err?.message || t('modal.paymentFailed'));
       setLoading(false);
     }
   }
@@ -104,7 +106,7 @@ export function BusmoOnePreorderModal({ open, onClose }: Props) {
         <div style={{ display: 'flex', justifyContent: 'space-between', gap: 12, marginBottom: 12 }}>
           <div>
             <p style={{ margin: 0, fontSize: 12, fontWeight: 800, color: '#0D7A43', letterSpacing: '0.06em' }}>
-              {pricing.saleActive ? 'BLACK FRIDAY · BUY NOW' : 'BUY BUSMO ONE'}
+              {pricing.saleActive ? t('modal.sale') : t('modal.buy')}
             </p>
             <h3 style={{ margin: '4px 0 0', fontSize: 20, color: '#0A1F14' }}>
               {BUSMO_ONE_CONFIG.productName}
@@ -114,7 +116,7 @@ export function BusmoOnePreorderModal({ open, onClose }: Props) {
             type="button"
             onClick={onClose}
             disabled={loading}
-            aria-label="Close"
+            aria-label={t('modal.close')}
             style={{
               border: 'none',
               background: '#f3f4f6',
@@ -135,33 +137,33 @@ export function BusmoOnePreorderModal({ open, onClose }: Props) {
             {pricing.saleActive ? (
               <s style={{ color: '#82A993' }}>{formatNgn(pricing.list)}</s>
             ) : null}
-            <span style={{ fontSize: 13, color: '#3D6652' }}>per terminal</span>
+            <span style={{ fontSize: 13, color: '#3D6652' }}>{t('modal.perTerminal')}</span>
           </div>
           {pricing.saleActive ? (
             <p style={{ margin: '6px 0 0', fontSize: 13, color: '#0D7A43', fontWeight: 600 }}>
-              {pricing.percentOff}% Black Friday off list price
+              {t('modal.percentOff', { percent: pricing.percentOff })}
             </p>
           ) : null}
           <p style={{ margin: '6px 0 0', fontSize: 13, color: '#3D6652' }}>
-            Includes eligibility for {BUSMO_ONE_CONFIG.promotionLabel} after payment.
+            {t('modal.includes', { promotion: BUSMO_ONE_CONFIG.promotionLabel })}
           </p>
           <p style={{ margin: '8px 0 0', fontSize: 14, fontWeight: 700 }}>
-            Total now: {formatNgn(total)}
+            {t('modal.totalNow')} {formatNgn(total)}
             {quantity > 1 ? ` (${quantity} × ${formatNgn(pricing.charge)})` : ''}
           </p>
         </div>
 
         {done ? (
-          <p style={{ color: '#0D7A43', fontWeight: 600 }}>Redirecting to secure checkout…</p>
+          <p style={{ color: '#0D7A43', fontWeight: 600 }}>{t('modal.redirecting')}</p>
         ) : (
           <form onSubmit={onSubmit}>
-            <label style={{ display: 'block', fontSize: 13, fontWeight: 600, margin: '0 0 4px' }}>Full name *</label>
+            <label style={{ display: 'block', fontSize: 13, fontWeight: 600, margin: '0 0 4px' }}>{t('modal.fullName')}</label>
             <input style={field} required value={fullName} onChange={(e) => setFullName(e.target.value)} />
-            <label style={{ display: 'block', fontSize: 13, fontWeight: 600, margin: '10px 0 4px' }}>Business name</label>
+            <label style={{ display: 'block', fontSize: 13, fontWeight: 600, margin: '10px 0 4px' }}>{t('modal.businessName')}</label>
             <input style={field} value={businessName} onChange={(e) => setBusinessName(e.target.value)} />
-            <label style={{ display: 'block', fontSize: 13, fontWeight: 600, margin: '10px 0 4px' }}>Phone *</label>
+            <label style={{ display: 'block', fontSize: 13, fontWeight: 600, margin: '10px 0 4px' }}>{t('modal.phone')}</label>
             <input style={field} required value={phone} onChange={(e) => setPhone(e.target.value)} />
-            <label style={{ display: 'block', fontSize: 13, fontWeight: 600, margin: '10px 0 4px' }}>Email *</label>
+            <label style={{ display: 'block', fontSize: 13, fontWeight: 600, margin: '10px 0 4px' }}>{t('modal.email')}</label>
             <input
               style={field}
               required
@@ -170,16 +172,16 @@ export function BusmoOnePreorderModal({ open, onClose }: Props) {
               onChange={(e) => setEmail(e.target.value)}
               autoComplete="email"
             />
-            <label style={{ display: 'block', fontSize: 13, fontWeight: 600, margin: '10px 0 4px' }}>Business type</label>
+            <label style={{ display: 'block', fontSize: 13, fontWeight: 600, margin: '10px 0 4px' }}>{t('modal.businessType')}</label>
             <input
               style={field}
               value={businessType}
               onChange={(e) => setBusinessType(e.target.value)}
-              placeholder="Retail, restaurant, wholesale…"
+              placeholder={t('modal.businessTypePh')}
             />
-            <label style={{ display: 'block', fontSize: 13, fontWeight: 600, margin: '10px 0 4px' }}>City / state</label>
+            <label style={{ display: 'block', fontSize: 13, fontWeight: 600, margin: '10px 0 4px' }}>{t('modal.cityState')}</label>
             <input style={field} value={cityOrState} onChange={(e) => setCityOrState(e.target.value)} />
-            <label style={{ display: 'block', fontSize: 13, fontWeight: 600, margin: '10px 0 4px' }}>Quantity</label>
+            <label style={{ display: 'block', fontSize: 13, fontWeight: 600, margin: '10px 0 4px' }}>{t('modal.quantity')}</label>
             <input
               style={field}
               type="number"
@@ -188,7 +190,7 @@ export function BusmoOnePreorderModal({ open, onClose }: Props) {
               value={quantity}
               onChange={(e) => setQuantity(parseInt(e.target.value, 10) || 1)}
             />
-            <label style={{ display: 'block', fontSize: 13, fontWeight: 600, margin: '10px 0 4px' }}>Message (optional)</label>
+            <label style={{ display: 'block', fontSize: 13, fontWeight: 600, margin: '10px 0 4px' }}>{t('modal.message')}</label>
             <textarea
               value={message}
               onChange={(e) => setMessage(e.target.value)}
@@ -196,8 +198,7 @@ export function BusmoOnePreorderModal({ open, onClose }: Props) {
               style={{ ...field, height: 'auto', padding: 12, resize: 'vertical' }}
             />
             <p style={{ fontSize: 12, color: '#64748b', marginTop: 12, lineHeight: 1.45 }}>
-              You will pay securely with Paystack (card, bank, USSD). This is a real purchase for the terminal
-              at the price shown. Hardware fulfilment is coordinated by our team after payment.
+              {t('modal.payNote')}
             </p>
             {error && <p style={{ color: '#b91c1c', fontSize: 13, marginTop: 10 }}>{error}</p>}
             <button
@@ -215,7 +216,7 @@ export function BusmoOnePreorderModal({ open, onClose }: Props) {
                 cursor: loading ? 'wait' : 'pointer',
               }}
             >
-              {loading ? 'Opening checkout…' : `Pay ${formatNgn(total)}`}
+              {loading ? t('modal.opening') : t('modal.pay', { amount: formatNgn(total) })}
             </button>
           </form>
         )}

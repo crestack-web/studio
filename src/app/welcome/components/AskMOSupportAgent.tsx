@@ -3,18 +3,20 @@
 import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { X, Send, Smartphone, Maximize2, Minimize2, UserRound } from 'lucide-react';
 import { MoIcon } from '../../owner/dashboard/NavIcons';
+import { useWelcomeLang } from './WelcomeLang';
+import type { WelcomeKey } from '../translations';
 
 const WHATSAPP_NUMBER = '+2349124559388';
 const WHATSAPP_URL = `https://wa.me/${WHATSAPP_NUMBER.replace('+', '')}`;
 const SESSION_KEY = 'busmo_support_session_v1';
 
-const QUICK_ACTIONS = [
-  { id: '1', label: 'Record a Sale', icon: '💰', message: 'How do I record a sale?' },
-  { id: '2', label: 'Inventory Help', icon: '📦', message: 'I need help managing inventory' },
-  { id: '3', label: 'Expense Tracking', icon: '💸', message: 'How do I track expenses?' },
-  { id: '4', label: 'Reports', icon: '📊', message: 'I need help with reports' },
-  { id: '5', label: 'Payment Issue', icon: '💳', message: 'I have a payment issue' },
-  { id: '6', label: 'WhatsApp Support', icon: '💬', message: 'I want to chat on WhatsApp' },
+const QUICK_ACTIONS: { id: string; label: WelcomeKey; icon: string; message: WelcomeKey }[] = [
+  { id: '1', label: 'ask.q1l', icon: '💰', message: 'ask.q1m' },
+  { id: '2', label: 'ask.q2l', icon: '📦', message: 'ask.q2m' },
+  { id: '3', label: 'ask.q3l', icon: '💸', message: 'ask.q3m' },
+  { id: '4', label: 'ask.q4l', icon: '📊', message: 'ask.q4m' },
+  { id: '5', label: 'ask.q5l', icon: '💳', message: 'ask.q5m' },
+  { id: '6', label: 'ask.q6l', icon: '💬', message: 'ask.q6m' },
 ];
 
 interface Message {
@@ -39,6 +41,7 @@ function getSessionId(): string {
 }
 
 export const AskMOSupportAgent = () => {
+  const { t } = useWelcomeLang();
   const [isOpen, setIsOpen] = useState(false);
   const [isExpanded, setIsExpanded] = useState(false);
   const [messages, setMessages] = useState<Message[]>([]);
@@ -113,8 +116,7 @@ export const AskMOSupportAgent = () => {
         {
           id: 'welcome',
           role: 'assistant',
-          content:
-            "Hey there 👋 I'm **MO**, your Busmo AI. Ask me anything — or tap **Talk to a human** to chat with our support team in this same window.",
+          content: t('ask.greeting'),
           timestamp: new Date().toISOString(),
         },
       ]);
@@ -136,7 +138,7 @@ export const AskMOSupportAgent = () => {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           sessionId,
-          message: 'I would like to speak with a human support agent.',
+          message: t('ask.humanRequest'),
           requestHuman: true,
           guestEmail: guestEmail || undefined,
         }),
@@ -152,7 +154,7 @@ export const AskMOSupportAgent = () => {
           {
             id: `sys-${Date.now()}`,
             role: 'system',
-            content: 'Connected to human support. An agent will reply here shortly.',
+            content: t('ask.connected'),
             timestamp: new Date().toISOString(),
           },
         ]);
@@ -167,7 +169,7 @@ export const AskMOSupportAgent = () => {
           id: `sys-${Date.now()}`,
           role: 'system',
           content:
-            'Ada from Busmo Support will respond here soon. If this is urgent, use WhatsApp below — your message may still appear in our inbox after a refresh.',
+            t('ask.ada'),
           timestamp: new Date().toISOString(),
         },
       ]);
@@ -211,7 +213,7 @@ export const AskMOSupportAgent = () => {
       } else {
         // AI reply first, then persist both sides for admin visibility
         let replyText =
-          "I'm here to help! Could you tell me more? You can also talk to a human anytime.";
+          t('ask.fallback');
         try {
           const conversationHistory = messages.map((m) => ({
             role: m.role === 'agent' || m.role === 'system' ? 'assistant' : m.role,
@@ -263,8 +265,7 @@ export const AskMOSupportAgent = () => {
         {
           id: `mo-${Date.now()}`,
           role: 'assistant',
-          content:
-            "I'm having trouble connecting right now. Please try again or reach us on WhatsApp.",
+          content: t('ask.trouble'),
           timestamp: new Date().toISOString(),
         },
       ]);
@@ -278,7 +279,7 @@ export const AskMOSupportAgent = () => {
       window.open(WHATSAPP_URL, '_blank');
       return;
     }
-    sendMessage(action.message);
+    sendMessage(t(action.message));
   };
 
   const bubbleClass = (role: Message['role']) => {
@@ -291,7 +292,7 @@ export const AskMOSupportAgent = () => {
   return (
     <>
       {!isOpen ? (
-        <button onClick={open} className="fixed bottom-6 right-6 z-50 group" aria-label="Ask MO Support">
+        <button onClick={open} className="fixed bottom-6 right-6 z-50 group" aria-label={t('ask.aria')}>
           <div className="relative">
             <div className="absolute inset-0 bg-purple-600 rounded-full blur-lg opacity-40 group-hover:opacity-60 transition-opacity" />
             <div className="relative bg-gradient-to-br from-purple-600 to-purple-700 hover:from-purple-700 hover:to-purple-800 text-white rounded-full p-3 shadow-lg transition-all duration-300 hover:scale-110">
@@ -321,12 +322,12 @@ export const AskMOSupportAgent = () => {
                   </div>
                   <div className="min-w-0">
                     <h2 className="font-bold text-base leading-tight">
-                      {humanMode ? 'Busmo Support' : 'Ask MO'}
+                      {humanMode ? t('ask.supportTitle') : t('ask.title')}
                     </h2>
                     <p className="text-xs text-white/80 truncate">
                       {humanMode
-                        ? 'Human agent · messages sync live'
-                        : 'Busmo AI · or talk to a human'}
+                        ? t('ask.humanSub')
+                        : t('ask.aiSub')}
                     </p>
                   </div>
                 </div>
@@ -336,12 +337,12 @@ export const AskMOSupportAgent = () => {
                       type="button"
                       onClick={() => setIsExpanded((v) => !v)}
                       className="p-1.5 rounded-lg hover:bg-white/15"
-                      aria-label={isExpanded ? 'Minimize' : 'Expand'}
+                      aria-label={isExpanded ? t('ask.minimize') : t('ask.expand')}
                     >
                       {isExpanded ? <Minimize2 size={16} /> : <Maximize2 size={16} />}
                     </button>
                   )}
-                  <button type="button" onClick={close} className="p-1.5 rounded-lg hover:bg-white/15" aria-label="Close">
+                  <button type="button" onClick={close} className="p-1.5 rounded-lg hover:bg-white/15" aria-label={t('ask.close')}>
                     <X size={18} />
                   </button>
                 </div>
@@ -353,7 +354,7 @@ export const AskMOSupportAgent = () => {
                   disabled={isLoading}
                   className="mt-3 w-full rounded-xl bg-white/15 hover:bg-white/25 border border-white/20 px-3 py-2 text-xs font-semibold transition-colors"
                 >
-                  Talk to a human agent
+                  {t('ask.talkHuman')}
                 </button>
               )}
             </div>
@@ -368,14 +369,14 @@ export const AskMOSupportAgent = () => {
                     className={`max-w-[85%] px-3 py-2 rounded-2xl text-sm whitespace-pre-wrap ${bubbleClass(m.role)}`}
                   >
                     {m.role === 'agent' && (
-                      <div className="text-[10px] font-semibold uppercase text-emerald-700 mb-0.5">Support agent</div>
+                      <div className="text-[10px] font-semibold uppercase text-emerald-700 mb-0.5">{t('ask.supportAgent')}</div>
                     )}
                     {m.content.replace(/\*\*(.*?)\*\*/g, '$1')}
                   </div>
                 </div>
               ))}
               {isLoading && (
-                <div className="text-xs text-slate-500 px-1">{humanMode ? 'Sending…' : 'MO is typing…'}</div>
+                <div className="text-xs text-slate-500 px-1">{humanMode ? t('ask.sending') : t('ask.typing')}</div>
               )}
               <div ref={messagesEndRef} />
             </div>
@@ -394,7 +395,7 @@ export const AskMOSupportAgent = () => {
                           : 'bg-purple-50 text-purple-700'
                       }`}
                     >
-                      {action.icon} {action.label}
+                      {action.icon} {t(action.label)}
                     </button>
                   ))}
                 </div>
@@ -405,7 +406,7 @@ export const AskMOSupportAgent = () => {
                   type="email"
                   value={guestEmail}
                   onChange={(e) => setGuestEmail(e.target.value)}
-                  placeholder="Your email (optional, helps us reply)"
+                  placeholder={t('ask.emailPh')}
                   className="w-full px-3 py-2 text-xs rounded-lg border border-gray-200 bg-gray-50"
                 />
               )}
@@ -422,7 +423,7 @@ export const AskMOSupportAgent = () => {
                   type="text"
                   value={input}
                   onChange={(e) => setInput(e.target.value)}
-                  placeholder={humanMode ? 'Message support…' : 'Ask MO anything…'}
+                  placeholder={humanMode ? t('ask.messagePh') : t('ask.askPh')}
                   disabled={isLoading}
                   className="flex-1 px-4 py-2.5 bg-gray-100 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-purple-500 text-sm"
                 />
@@ -445,7 +446,7 @@ export const AskMOSupportAgent = () => {
                 WhatsApp
               </a>
               {ticketId && (
-                <p className="text-[10px] text-center text-slate-400">Ticket {ticketId.slice(0, 8)}…</p>
+                <p className="text-[10px] text-center text-slate-400">{t('ask.ticket')} {ticketId.slice(0, 8)}…</p>
               )}
             </div>
           </div>
