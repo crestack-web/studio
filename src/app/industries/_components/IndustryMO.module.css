@@ -253,3 +253,20 @@
   overflow: hidden;
 }
 .moAvatar svg { display: block; }
+
+/* Borderless composer + small-screen panel fit (2026-12-23) */
+.composer { border-top: none; }
+.composer input {
+  border: none; border-radius: 999px; padding: 11px 16px; font-size: 16px;
+  background: #fff;
+  box-shadow: 0 8px 26px rgba(25,25,25,0.10), 0 1px 4px rgba(25,25,25,0.06);
+}
+.composer input:focus {
+  border: none;
+  box-shadow: 0 10px 30px rgba(25,25,25,0.12), 0 0 0 3px rgba(107,63,231,0.14);
+}
+.composer button { border-radius: 999px; }
+.panel { inset-inline-end: 16px; right: auto; }
+@media (max-width: 480px) {
+  .panel { inset-inline: 12px; width: auto; bottom: calc(72px + env(safe-area-inset-bottom, 0px)); }
+}

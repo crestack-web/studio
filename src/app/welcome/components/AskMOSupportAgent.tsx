@@ -443,7 +443,7 @@ export const AskMOSupportAgent = () => {
                   onChange={(e) => setInput(e.target.value)}
                   placeholder={humanMode ? t('ask.messagePh') : t('ask.askPh')}
                   disabled={isLoading}
-                  className="flex-1 px-5 py-3.5 bg-white border border-gray-200 rounded-[26px] shadow-[0_8px_28px_rgba(25,25,25,0.08)] focus:outline-none focus:ring-2 focus:ring-purple-500/30 focus:border-gray-400 text-base"
+                  className="flex-1 min-w-0 px-5 py-3.5 bg-white border-0 rounded-[26px] shadow-[0_10px_34px_rgba(25,25,25,0.11),0_2px_6px_rgba(25,25,25,0.06)] focus:outline-none focus:ring-[3px] focus:ring-purple-500/20 text-base"
                 />
                 <button
                   type="submit"

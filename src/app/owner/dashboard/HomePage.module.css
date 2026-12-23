@@ -1035,3 +1035,24 @@
 .qaPrimary:hover { background: var(--purple-dk); color: #fff; }
 .periodChip { border-radius: 999px !important; }
 @media (max-width: 1024px) { .right { width: 100%; } }
+
+/* ===== Ask MO side panel fix 2026-12-23 =====
+   Was: left 65% + right 35% + 20px gap = overflow; tablet kept the
+   35% panel width; mobile display:none made the toggle do nothing. */
+.layoutWithAI .left { flex: 1 1 auto; width: auto; min-width: 0; }
+.layoutWithAI .right {
+  width: clamp(340px, 35%, 460px); flex: 0 1 auto; min-width: 0;
+}
+.layoutWithAI .right > * { position: sticky; top: 16px; }
+@media (max-width: 1100px) {
+  .layoutWithAI { flex-direction: column; }
+  .layoutWithAI .left, .layoutWithAI .right { width: 100%; }
+  .layoutWithAI .right > * {
+    position: static; height: min(72dvh, 720px) !important; min-height: 480px;
+  }
+}
+@media (max-width: 768px) {
+  .layoutWithAI .right { display: flex; width: 100%; }
+  .layoutWithAI .left { width: 100%; }
+  .layoutWithAI .right > * { height: 78dvh !important; min-height: 440px; }
+}
