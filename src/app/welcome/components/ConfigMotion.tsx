@@ -100,7 +100,7 @@ export function ConfigMotion() {
         {/* The dashboard reconfiguring for that business */}
         <div className="cfg-dash" aria-live="polite">
           <div className="cfg-dash-head">
-            <img src="/welcome/welcome-logo.png" alt="" />
+            <img src="/email-logo.png" alt="" />
             <strong>{t(active.label)}</strong>
             <span className="cfg-margin">
               {t('cfg.marginTarget')} · {active.marginTarget}%

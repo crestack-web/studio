@@ -96,7 +96,7 @@ export function DashboardMotion() {
           {/* Sidebar — real dashboard nav */}
           <aside className="dm-side">
             <div className="dm-logo">
-              <img src="/welcome/welcome-logo.png" alt="" />
+              <img src="/email-logo.png" alt="" />
               <strong>Busmo</strong>
             </div>
             {navSections.map(({ section, items }) => (
