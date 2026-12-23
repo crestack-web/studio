@@ -2,8 +2,8 @@
  * OpenAI-compatible chat completions client for self-hosted open models
  * (e.g. gpt-oss-20b served by vLLM on a dedicated GPU VM).
  *
- * Activated only when MO_AI_BASE_URL is set. Mistral stays the default and
- * automatic fallback so existing deployments keep working unchanged.
+ * Activated only when MO_AI_BASE_URL is set, and then only as a secondary
+ * fallback: Mistral is the primary provider for Ask MO text.
  */
 
 export type ReasoningEffort = 'low' | 'medium' | 'high';

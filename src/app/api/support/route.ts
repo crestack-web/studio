@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { initializeFirebase } from '@/firebase';
 import { collection, addDoc, serverTimestamp, getDoc, doc, updateDoc, arrayUnion } from 'firebase/firestore';
-import { getMistralClient } from '@/ai/mistral';
+import { getMistralClient, DEFAULT_MODEL } from '@/ai/mistral';
 
 /**
  * Handles incoming support messages from the chat widget
@@ -323,7 +323,7 @@ If you cannot answer a question or it requires account-specific actions, suggest
     ];
 
     const result = await mistral.chat.complete({
-      model: 'mistral-large-latest',
+      model: DEFAULT_MODEL,
       messages,
     });
 

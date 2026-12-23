@@ -5,8 +5,9 @@
  *  - Live words while speaking: ElevenLabs Scribe v2 Realtime via a single-use
  *    token, when ELEVENLABS_API_KEY is set. Otherwise the browser's own speech
  *    recognition shows live words where available.
- *  - Crew voice: ElevenLabs Flash v2.5 when ELEVENLABS_API_KEY is set,
- *    otherwise Mistral Voxtral TTS, otherwise the browser's voice.
+ *  - Crew voice: Mistral Voxtral TTS primary, ElevenLabs Flash v2.5 as
+ *    secondary fallback, otherwise the browser's voice. (Live Scribe
+ *    realtime transcript above stays ElevenLabs — no Mistral equivalent.)
  *
  * Optional env:
  *   CREW_TTS_PROVIDER=elevenlabs|mistral|browser   force a voice provider
@@ -40,7 +41,7 @@ function ttsProvider(): TtsProvider {
   if (forced === 'browser') return 'browser';
   if (forced === 'mistral' && mi) return 'mistral';
   if (forced === 'elevenlabs' && el) return 'elevenlabs';
-  return el ? 'elevenlabs' : mi ? 'mistral' : 'browser';
+  return mi ? 'mistral' : el ? 'elevenlabs' : 'browser';
 }
 
 export function voiceConfig(): VoiceConfig {
@@ -146,10 +147,13 @@ async function mistralSpeech(text: string, agentId: string, choice?: string): Pr
 export async function synthesizeSpeech(text: string, agentId: string, choice?: string): Promise<SpeechAudio | null> {
   const provider = ttsProvider();
   if (provider === 'browser') return null;
-  if (provider === 'elevenlabs') {
-    const out = await elevenSpeech(text, agentId, choice).catch(() => null);
+  if (provider === 'mistral') {
+    const out = await mistralSpeech(text, agentId, choice).catch(() => null);
     if (out) return out;
+    return elevenSpeech(text, agentId, choice).catch(() => null);
   }
+  const out = await elevenSpeech(text, agentId, choice).catch(() => null);
+  if (out) return out;
   return mistralSpeech(text, agentId, choice).catch(() => null);
 }
 
