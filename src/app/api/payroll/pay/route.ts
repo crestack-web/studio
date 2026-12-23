@@ -6,6 +6,8 @@ import {
   createTransferRecipient,
   initiateTransfer,
 } from '@/lib/paystack/transfers';
+import { isBusinessOwner } from '@/lib/api-auth';
+import { requireEntitlement } from '@/lib/subscription/entitlement-server';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -31,6 +33,26 @@ export async function POST(req: NextRequest) {
 
     const access = await assertBusinessAccess(user.id, businessId);
     if (!access.ok) return NextResponse.json({ error: access.reason }, { status: 403 });
+
+    // Money-out surface: owner-only (a cashier could previously pay
+    // themselves from the wallet) + Growth-or-above entitlement
+    // (matches PR #28 nav gating; pricing page says Business — majnun
+    // to confirm tier, change requiredPlan here + nav together).
+    if (!(await isBusinessOwner(user.id, businessId))) {
+      return NextResponse.json(
+        { error: 'Only the business owner can run payroll payouts.' },
+        { status: 403 }
+      );
+    }
+    const entCheck = await requireEntitlement({
+      feature: 'payroll_pay',
+      requiredPlan: 'standard',
+      businessId,
+      userId: user.id,
+    });
+    if (!entCheck.ok) {
+      return NextResponse.json(entCheck.body, { status: entCheck.status });
+    }
 
     const sb = getSupabaseAdmin();
     const { data: entries, error } = await sb

@@ -454,10 +454,16 @@ export function HomePage() {
         languageName: langMeta?.englishName || 'English',
         businessCategory: businessCategory,
         userRole: user?.role,
+        requestId: crypto.randomUUID(),
       }),
     })
-    .then(res => res.json())
-    .then(data => {
+    .then(async res => {
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        // e.g. 402 credits exhausted / trial ended: show the real reason
+        setMoResponse(data.error || 'MO is unavailable right now.');
+        return;
+      }
       setMoResponse(data.answer || 'MO is thinking...');
     })
     .catch(err => {

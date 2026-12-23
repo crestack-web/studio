@@ -682,7 +682,8 @@ export function MobileAskMOPage() {
         businessId: user.businessId || undefined,
         userId: user.id,
         conversationHistory: currentConversationId ? messages.slice(-10).map(m => ({ role: m.role, content: m.content })) : [],
-        userPlan: user.plan || planLimit === -1 ? 'pro' : planLimit === 50 ? 'standard' : 'starter',
+        userPlan: user.plan || 'starter', // server resolves the real plan; body value is ignored
+        requestId: crypto.randomUUID(),
         language: lang,
         languageName: langMeta.name,
         businessCategory: businessCategory,
@@ -795,16 +796,8 @@ export function MobileAskMOPage() {
         console.warn('⚠️ [MobileAskMO] No conversation id — assistant reply not persisted');
       }
 
-      // Calculate and consume credits based on response length (simulating token usage)
-      // Only consume credits if we received a valid response
-      if (fullContent && fullContent.length > 10 && fullContent !== "I'm analysing your business data...") {
-        const estimatedTokens = Math.ceil((fullContent.length / 4) * 0.7);
-        const creditsConsumed = Math.max(5, Math.min(100, estimatedTokens));
-        console.log('💰 [MobileAskMO] Consuming credits', { estimatedTokens, creditsConsumed });
-        await updateCredits(creditsConsumed);
-      } else {
-        console.log('⚠️ [MobileAskMO] Not consuming credits - invalid or empty response');
-      }
+      // Server debited and returned the real balance.
+      await updateCredits(data.creditsCharged ?? 1, data.creditsRemaining);
 
       const totalTime = Date.now() - requestStartTime;
       console.log('✅ [MobileAskMO] Request completed successfully', {

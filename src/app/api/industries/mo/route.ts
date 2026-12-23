@@ -4,6 +4,9 @@ import { loadMoBusinessContext, formatMoBusinessContextForPrompt } from '@/lib/a
 import { getAuthUser } from '@/app/api/mo-sales/_auth';
 import { loadIndustrySession } from '@/lib/industries/session';
 import { getRequestUser, hasBusinessAccess, rateLimit } from '@/lib/api-auth';
+import { requireSuiteEntitlement } from '@/lib/subscription/entitlement-server';
+import { ASK_MO_MESSAGE_CREDITS } from '@/lib/subscription/entitlement-core';
+import { debitAskMoCredits, refundAskMoCredits } from '@/lib/ask-mo/metering';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -204,6 +207,8 @@ function offlineReply(industry: Industry, message: string, patient?: any): strin
 }
 
 export async function POST(req: NextRequest) {
+  let meteredBusinessId: string | null = null;
+  let meteredRequestId: string | null = null;
   try {
     const body = await req.json().catch(() => ({}));
     const message = String(body.message || '').trim();
@@ -242,6 +247,38 @@ export async function POST(req: NextRequest) {
         }
       } catch {
         /* optional for offline replies */
+      }
+    }
+
+    // Suite entitlement plumbing (logged, not enforced, until suite
+    // pricing is decided — see requireSuiteEntitlement) + MO credit
+    // metering on the shared wallet when we know the business.
+    if (message) {
+      const suiteCheck = await requireSuiteEntitlement({
+        feature: 'industries_mo',
+        businessId: businessId || null,
+        userId: caller.id,
+      });
+      if (!suiteCheck.ok) {
+        return NextResponse.json(suiteCheck.body, { status: suiteCheck.status });
+      }
+      if (businessId) {
+        const requestId =
+          typeof body.requestId === 'string' && body.requestId.trim()
+            ? body.requestId.trim().slice(0, 128)
+            : crypto.randomUUID();
+        meteredRequestId = requestId;
+        const meter = await debitAskMoCredits({
+          businessId,
+          entitlement: suiteCheck.entitlement,
+          credits: ASK_MO_MESSAGE_CREDITS,
+          requestId,
+          feature: 'industries_mo',
+        });
+        if (!meter.ok) {
+          return NextResponse.json(meter.body, { status: meter.status });
+        }
+        if (!meter.unmetered) meteredBusinessId = businessId;
       }
     }
 
@@ -346,6 +383,15 @@ ${patientContext ? '- Ground every patient answer strictly in the patient record
       console.error('[industries/mo] mistral failed', lastErr);
     }
 
+    // Offline canned reply = no provider answer; refund the debit.
+    if (meteredBusinessId && meteredRequestId) {
+      await refundAskMoCredits({
+        businessId: meteredBusinessId,
+        requestId: meteredRequestId,
+        feature: 'industries_mo',
+        reason: 'offline_reply',
+      });
+    }
     return NextResponse.json({
       ok: true,
       reply: offlineReply(safeIndustry, message, patientContext),
@@ -353,6 +399,14 @@ ${patientContext ? '- Ground every patient answer strictly in the patient record
       source: 'offline',
     });
   } catch (err: any) {
+    if (meteredBusinessId && meteredRequestId) {
+      await refundAskMoCredits({
+        businessId: meteredBusinessId,
+        requestId: meteredRequestId,
+        feature: 'industries_mo',
+        reason: 'industries_mo_failed',
+      });
+    }
     console.error('[industries/mo]', err);
     return NextResponse.json(
       { error: err?.message || 'MO failed' },

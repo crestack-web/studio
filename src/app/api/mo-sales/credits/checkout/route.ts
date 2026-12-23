@@ -41,9 +41,19 @@ export async function POST(req: NextRequest) {
       `owner+${businessId.slice(0, 8)}@busmo.io`;
 
     const reference = `mo-cred-${businessId.slice(0, 8)}-${pkg.id}-${Date.now()}`;
-    const callbackUrl =
-      String(body.callbackUrl || '').trim() ||
-      `${process.env.PUBLIC_APP_URL || process.env.NEXT_PUBLIC_APP_URL || 'https://www.busmo.io'}/owner/dashboard?moCredits=1`;
+    const appBase =
+      process.env.PUBLIC_APP_URL || process.env.NEXT_PUBLIC_APP_URL || 'https://www.busmo.io';
+    // Client callback must stay on our own origin (open-redirect guard).
+    let callbackUrl = `${appBase}/owner/dashboard?moCredits=1`;
+    const requestedCallback = String(body.callbackUrl || '').trim();
+    if (requestedCallback) {
+      try {
+        const u = new URL(requestedCallback, appBase);
+        if (u.origin === new URL(appBase).origin) callbackUrl = u.toString();
+      } catch {
+        /* keep default */
+      }
+    }
 
     const initRes = await fetch('https://api.paystack.co/transaction/initialize', {
       method: 'POST',

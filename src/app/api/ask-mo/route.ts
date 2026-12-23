@@ -14,6 +14,9 @@ import { getMasterProcessor } from '@/lib/services/mo-master-processor';
 import { createConversationPlanner, ConversationContext } from '@/services/ai/conversation-planner';
 import { getFeaturesByPlan, getFeaturesByBusinessCategory, type Plan, type BusinessCategory } from '@/lib/featureRegistry';
 import { getRequestUser, hasBusinessAccess, rateLimit } from '@/lib/api-auth';
+import { requireEntitlement } from '@/lib/subscription/entitlement-server';
+import { ASK_MO_MESSAGE_CREDITS, ASK_MO_MEDIA_CREDITS } from '@/lib/subscription/entitlement-core';
+import { debitAskMoCredits, refundAskMoCredits } from '@/lib/ask-mo/metering';
 
 // Define the actual page names for navigation guidance
 const PAGE_NAMES = {
@@ -134,9 +137,14 @@ When suggesting navigation, always use the exact sidebar button names as referen
 `;
 
 export async function POST(request: NextRequest) {
+  // Metering state, visible to the catch block for refund-on-failure.
+  let meteredBusinessId: string | null = null;
+  let meteredRequestId: string | null = null;
+  let creditsCharged = 0;
+  let creditsRemaining: number | null = null;
   try {
     const body = await request.json();
-    let { message, image, audio, businessId, userId, conversationHistory = [], language = 'en', languageName = 'English', businessCategory = 'retail', userRole = 'owner', businessSummary, userPlan = 'starter' } = body;
+    let { message, image, audio, businessId, userId, conversationHistory = [], language = 'en', languageName = 'English', businessCategory = 'retail', userRole = 'owner', businessSummary, userPlan = 'starter', requestId } = body;
 
     // Provider-spend + tenant-isolation guard. Previously this route was
     // fully anonymous: anyone could burn flagship-model credits, read any
@@ -155,6 +163,72 @@ export async function POST(request: NextRequest) {
       userId = caller.id;
       if (!rateLimit(request, 'ask-mo-auth', 120, 60 * 60 * 1000)) {
         return NextResponse.json({ error: 'Too many requests. Try again later.' }, { status: 429 });
+      }
+
+      // Server entitlement + credit metering. Plan comes from the
+      // business owner's Supabase row — never from the request body
+      // (userPlan was client-supplied and trusted for permission checks).
+      // Anonymous support widget (else branch) stays capped + unmetered.
+      const entCheck = await requireEntitlement({
+        feature: 'ask_mo',
+        requiredPlan: 'starter',
+        businessId: businessId ? String(businessId) : null,
+        userId: caller.id,
+      });
+      if (!entCheck.ok) {
+        return NextResponse.json(entCheck.body, { status: entCheck.status });
+      }
+      userPlan = entCheck.entitlement.effectivePlan;
+
+      // Resolve the wallet's business: explicit businessId, else the
+      // caller's own business (Home/Can-I-Buy/Margin send no businessId).
+      let walletBusinessId = businessId ? String(businessId) : null;
+      if (!walletBusinessId) {
+        try {
+          const { getSupabaseAdmin } = await import('@/lib/supabase-server');
+          const sb = getSupabaseAdmin();
+          const { data: profile } = await sb
+            .from('users')
+            .select('business_id')
+            .eq('id', caller.id)
+            .maybeSingle();
+          walletBusinessId = (profile as any)?.business_id || null;
+          if (!walletBusinessId) {
+            const { data: ownBiz } = await sb
+              .from('businesses')
+              .select('id')
+              .eq('id', caller.id)
+              .maybeSingle();
+            walletBusinessId = ownBiz ? caller.id : null;
+          }
+        } catch {
+          walletBusinessId = null;
+        }
+      }
+
+      if (walletBusinessId) {
+        meteredRequestId =
+          typeof requestId === 'string' && requestId.trim()
+            ? requestId.trim().slice(0, 128)
+            : crypto.randomUUID();
+        creditsCharged = image || audio ? ASK_MO_MEDIA_CREDITS : ASK_MO_MESSAGE_CREDITS;
+        const meter = await debitAskMoCredits({
+          businessId: walletBusinessId,
+          entitlement: entCheck.entitlement,
+          credits: creditsCharged,
+          requestId: meteredRequestId,
+          feature: 'ask_mo',
+        });
+        if (!meter.ok) {
+          return NextResponse.json(meter.body, { status: meter.status });
+        }
+        meteredBusinessId = walletBusinessId;
+        creditsRemaining = meter.balance;
+        if (meter.unmetered) creditsCharged = 0;
+      } else {
+        // Authenticated but no business yet (mid-onboarding): entitled
+        // check above still applied; nothing to debit against.
+        console.warn(JSON.stringify({ event: 'ask_mo_no_business_wallet', userId: caller.id }));
       }
     } else {
       if (!rateLimit(request, 'ask-mo-anon', 20, 60 * 60 * 1000)) {
@@ -1020,7 +1094,16 @@ KNOWN BUSINESS PROFILE (from onboarding — DO NOT ask again):
         });
       }
       
-      // Fallback response if no API key
+      // Fallback response if no API key — no provider spend happened,
+      // so refund the metered debit.
+      if (meteredBusinessId && meteredRequestId && creditsCharged > 0) {
+        await refundAskMoCredits({
+          businessId: meteredBusinessId,
+          requestId: meteredRequestId,
+          feature: 'ask_mo',
+          reason: 'ai_not_configured',
+        });
+      }
       return NextResponse.json({
         answer: 'I apologize, but the AI service is not properly configured. Please contact support.',
         error: 'Mo is not available right now',
@@ -1416,10 +1499,21 @@ If NO action was executed, you MUST follow these rules:
         availableDataForQuery: plannedResponse.availableDataForQuery,
         topicRelevanceScores: plannedResponse.topicRelevanceScores,
       },
+      creditsCharged,
+      creditsRemaining,
       timestamp: new Date().toISOString()
     });
 
   } catch (error) {
+    // Provider/processing failure after debit: give the credit back.
+    if (meteredBusinessId && meteredRequestId && creditsCharged > 0) {
+      await refundAskMoCredits({
+        businessId: meteredBusinessId,
+        requestId: meteredRequestId,
+        feature: 'ask_mo',
+        reason: 'ask_mo_request_failed',
+      });
+    }
     console.error('❌ [Ask MO API] Error:', error);
     console.error('❌ [Ask MO API] Error type:', typeof error);
     console.error('❌ [Ask MO API] Error constructor:', error?.constructor?.name);

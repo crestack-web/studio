@@ -39,20 +39,28 @@ export async function POST(req: NextRequest) {
 
     const tx = verifyData.data;
     const meta = tx.metadata || {};
-    if (meta.purpose && meta.purpose !== 'mo_credits') {
+    // Purpose + business are REQUIRED, not checked-if-present: a payment
+    // from another flow (e.g. the legacy credit modal, subscription)
+    // must never grant wallet credits here.
+    if (meta.purpose !== 'mo_credits') {
       return NextResponse.json({ error: 'Not an MO credits payment' }, { status: 400 });
     }
-    if (meta.businessId && String(meta.businessId) !== businessId) {
+    if (!meta.businessId || String(meta.businessId) !== businessId) {
       return NextResponse.json({ error: 'Business mismatch' }, { status: 403 });
     }
 
     const packageId = String(meta.packageId || '').trim();
     const packages = await listMoCreditPackages();
     const pkg = packages.find((p) => p.id === packageId);
-    const credits = Number(meta.credits) || pkg?.credits || 0;
-    if (!credits || credits <= 0) {
-      return NextResponse.json({ error: 'Invalid credit amount' }, { status: 400 });
+    if (!pkg) {
+      return NextResponse.json({ error: 'Unknown credit package' }, { status: 400 });
     }
+    // Amount paid must cover the package price; credits come from the
+    // package row, never from payment metadata.
+    if ((Number(tx.amount) || 0) < pkg.priceKobo) {
+      return NextResponse.json({ error: 'Payment amount below package price' }, { status: 400 });
+    }
+    const credits = pkg.credits;
 
     const grant = await grantPurchaseCredits({
       businessId,
