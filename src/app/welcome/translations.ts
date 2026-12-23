@@ -288,10 +288,11 @@ const en = {
   'calc.gapRate': "Possible daily gap",
   'calc.monthlyGap': "Could be leaking per month",
   'calc.yearlyGap': "Per year",
-  'calc.vsPlan': "Growth plan with Money Control: ₦15,000/month",
+  'calc.vsPlan': "Growth plan with Money Control: {price}/month",
   'calc.cta': "Start catching it — free trial",
   'calc.note': "Estimate only, based on 26 selling days a month. Your real gap is what Money Control measures.",
   'cfg.cta': "Start free as a {category}",
+  'price.fxNote': "Prices shown in your currency at today’s exchange rate. Billing is in ₦.",
 } as const;
 
 export type WelcomeKey = keyof typeof en;
@@ -580,10 +581,11 @@ const fr: Dict = {
   'calc.gapRate': "Écart quotidien possible",
   'calc.monthlyGap': "Fuite possible par mois",
   'calc.yearlyGap': "Par an",
-  'calc.vsPlan': "Formule Growth avec Money Control : 15 000 ₦/mois",
+  'calc.vsPlan': "Formule Growth avec Money Control : {price}/mois",
   'calc.cta': "Commencez à le détecter — essai gratuit",
   'calc.note': "Estimation basée sur 26 jours de vente par mois. Votre écart réel est ce que Money Control mesure.",
   'cfg.cta': "Commencer gratuitement en tant que {category}",
+  'price.fxNote': "Prix affichés dans votre monnaie au taux du jour. La facturation est en ₦.",
 };
 
 const ha: Dict = {
@@ -869,10 +871,11 @@ const ha: Dict = {
   'calc.gapRate': "Gibin yau da kullum mai yiwuwa",
   'calc.monthlyGap': "Zai iya zubewa a wata",
   'calc.yearlyGap': "A shekara",
-  'calc.vsPlan': "Tsarin Growth tare da Money Control: ₦15,000/wata",
+  'calc.vsPlan': "Tsarin Growth tare da Money Control: {price}/wata",
   'calc.cta': "Fara kama shi — gwaji kyauta",
   'calc.note': "Kiyasi ne kawai, bisa kwanakin sayarwa 26 a wata. Gibinka na gaske shi ne abin da Money Control ke aunawa.",
   'cfg.cta': "Fara kyauta a matsayin {category}",
+  'price.fxNote': "Ana nuna farashi a kuɗin ƙasarku bisa farashin canji na yau. Biya a ₦ ne.",
 };
 
 const sw: Dict = {
@@ -1158,10 +1161,11 @@ const sw: Dict = {
   'calc.gapRate': "Pengo linalowezekana la kila siku",
   'calc.monthlyGap': "Inaweza kuvuja kwa mwezi",
   'calc.yearlyGap': "Kwa mwaka",
-  'calc.vsPlan': "Mpango wa Growth na Money Control: ₦15,000/mwezi",
+  'calc.vsPlan': "Mpango wa Growth na Money Control: {price}/mwezi",
   'calc.cta': "Anza kulikamata — jaribio la bure",
   'calc.note': "Makadirio tu, kulingana na siku 26 za mauzo kwa mwezi. Pengo lako halisi ndilo Money Control hupima.",
   'cfg.cta': "Anza bure kama {category}",
+  'price.fxNote': "Bei zinaonyeshwa kwa sarafu yako kwa kiwango cha leo. Malipo ni kwa ₦.",
 };
 
 const yo: Dict = {
@@ -1447,10 +1451,11 @@ const yo: Dict = {
   'calc.gapRate': "Àlàfo ojoojúmọ́ tó ṣeé ṣe",
   'calc.monthlyGap': "Ó lè jò ní oṣù kan",
   'calc.yearlyGap': "Ní ọdún kan",
-  'calc.vsPlan': "Ètò Growth pẹ̀lú Money Control: ₦15,000/oṣù",
+  'calc.vsPlan': "Ètò Growth pẹ̀lú Money Control: {price}/oṣù",
   'calc.cta': "Bẹ̀rẹ̀ sí í mú un — ìdánwò ọ̀fẹ́",
   'calc.note': "Ìṣirò lásán, lórí ọjọ́ títà 26 ní oṣù kan. Àlàfo gidi rẹ ni ohun tí Money Control ń wọ̀n.",
   'cfg.cta': "Bẹ̀rẹ̀ ọ̀fẹ́ gẹ́gẹ́ bí {category}",
+  'price.fxNote': "A ń fi owó hàn ní owó orílẹ̀-èdè rẹ ní ìwọ̀n òní. Ìsanwó wà ní ₦.",
 };
 
 const ig: Dict = {
@@ -1736,10 +1741,11 @@ const ig: Dict = {
   'calc.gapRate': "Oghere kwa ụbọchị nwere ike ịdị",
   'calc.monthlyGap': "Nwere ike ịgbapu kwa ọnwa",
   'calc.yearlyGap': "Kwa afọ",
-  'calc.vsPlan': "Atụmatụ Growth na Money Control: ₦15,000/ọnwa",
+  'calc.vsPlan': "Atụmatụ Growth na Money Control: {price}/ọnwa",
   'calc.cta': "Malite ijide ya — nnwale efu",
   'calc.note': "Atụmatụ naanị, dabere na ụbọchị ahịa 26 kwa ọnwa. Oghere gị n’ezie bụ ihe Money Control na-atụ.",
   'cfg.cta': "Malite efu dị ka {category}",
+  'price.fxNote': "A na-egosi ọnụ ahịa n’ego obodo gị n’ọnụego taa. Ịkwụ ụgwọ bụ na ₦.",
 };
 
 const am: Dict = {
@@ -2025,10 +2031,11 @@ const am: Dict = {
   'calc.gapRate': "ሊኖር የሚችል ዕለታዊ ክፍተት",
   'calc.monthlyGap': "በወር ሊፈስ ይችላል",
   'calc.yearlyGap': "በዓመት",
-  'calc.vsPlan': "ከMoney Control ጋር የGrowth እቅድ: ₦15,000/ወር",
+  'calc.vsPlan': "ከMoney Control ጋር የGrowth እቅድ: {price}/ወር",
   'calc.cta': "መያዝ ጀምር — ነፃ ሙከራ",
   'calc.note': "ግምት ብቻ፣ በወር 26 የሽያጭ ቀናት ላይ የተመሰረተ። እውነተኛ ክፍተትዎ Money Control የሚለካው ነው።",
   'cfg.cta': "እንደ {category} ነፃ ጀምር",
+  'price.fxNote': "ዋጋዎች በዛሬው ምንዛሬ መጠን በምንዛሬዎ ይታያሉ። ክፍያው በ₦ ነው።",
 };
 
 const ar: Dict = {
@@ -2314,10 +2321,11 @@ const ar: Dict = {
   'calc.gapRate': "فجوة يومية محتملة",
   'calc.monthlyGap': "قد يتسرب شهريًا",
   'calc.yearlyGap': "سنويًا",
-  'calc.vsPlan': "خطة Growth مع Money Control: ‏15,000 ₦/شهر",
+  'calc.vsPlan': "خطة Growth مع Money Control: {price}/شهر",
   'calc.cta': "ابدأ في التقاطها — تجربة مجانية",
   'calc.note': "تقدير فقط، بناءً على 26 يوم بيع شهريًا. فجوتك الحقيقية هي ما يقيسه Money Control.",
   'cfg.cta': "ابدأ مجانًا كـ {category}",
+  'price.fxNote': "تُعرض الأسعار بعملتك بسعر صرف اليوم. الفوترة بالـ₦.",
 };
 
 const zu: Dict = {
@@ -2603,10 +2611,11 @@ const zu: Dict = {
   'calc.gapRate': "Igebe lansuku zonke elingaba khona",
   'calc.monthlyGap': "Kungavuza ngenyanga",
   'calc.yearlyGap': "Ngonyaka",
-  'calc.vsPlan': "Uhlelo lwe-Growth ne-Money Control: ₦15,000/ngenyanga",
+  'calc.vsPlan': "Uhlelo lwe-Growth ne-Money Control: {price}/ngenyanga",
   'calc.cta': "Qala ukulibamba — isilingo samahhala",
   'calc.note': "Isilinganiso kuphela, ngokusekelwe ezinsukwini zokuthengisa ezingu-26 ngenyanga. Igebe lakho langempela yilokho i-Money Control ekukalayo.",
   'cfg.cta': "Qala mahhala njenge-{category}",
+  'price.fxNote': "Amanani aboniswa ngemali yakho ngezinga lanamuhla. Ukukhokha kuse-₦.",
 };
 
 const af: Dict = {
@@ -2892,10 +2901,11 @@ const af: Dict = {
   'calc.gapRate': "Moontlike daaglikse gaping",
   'calc.monthlyGap': "Kan per maand lek",
   'calc.yearlyGap': "Per jaar",
-  'calc.vsPlan': "Growth-plan met Money Control: ₦15,000/maand",
+  'calc.vsPlan': "Growth-plan met Money Control: {price}/maand",
   'calc.cta': "Begin dit vang — gratis proef",
   'calc.note': "Slegs ’n skatting, gebaseer op 26 verkoopdae per maand. Jou ware gaping is wat Money Control meet.",
   'cfg.cta': "Begin gratis as ’n {category}",
+  'price.fxNote': "Pryse word in jou geldeenheid teen vandag se wisselkoers gewys. Fakturering is in ₦.",
 };
 
 export const WELCOME_TRANSLATIONS: Record<WelcomeLang, Dict> = {
