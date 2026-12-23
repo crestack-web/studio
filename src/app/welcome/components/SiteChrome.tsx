@@ -1,4 +1,7 @@
+'use client';
+
 import React from 'react';
+import { useWelcomeLang, WelcomeLanguagePicker } from './WelcomeLang';
 
 /** Shared links for all public marketing pages. */
 export const SIGNUP_URL = '/welcome/signup';
@@ -34,20 +37,22 @@ export const SOCIALS = [
 
 /** The welcome-page nav. `sectionBase` keeps anchors working off the welcome page. */
 export function SiteNav({ sectionBase = '/welcome' }: { sectionBase?: string }) {
+  const { t } = useWelcomeLang();
   return (
-    <nav className="nav" aria-label="Main navigation">
-      <a className="logo" href="/" aria-label="Busmo home">
+    <nav className="nav" aria-label={t('nav.main')}>
+      <a className="logo" href="/" aria-label={t('nav.home')}>
         <img src="/welcome/welcome-logo.png" alt="Busmo" />
       </a>
       <div className="nl">
-        <a className="h" href={`${sectionBase}#money`}>Money Control</a>
-        <a className="h" href={`${sectionBase}#terminal`}>Busmo One</a>
-        <a className="h" href={`${sectionBase}#start`}>How it starts</a>
-        <a href={LOGIN_URL}>Sign in</a>
+        <a className="h" href={`${sectionBase}#money`}>{t('nav.money')}</a>
+        <a className="h" href={`${sectionBase}#terminal`}>{t('nav.terminal')}</a>
+        <a className="h" href={`${sectionBase}#start`}>{t('nav.how')}</a>
+        <a href={LOGIN_URL}>{t('nav.signin')}</a>
         <a className="btn s" href={SIGNUP_URL}>
-          <span className="cta-long">Start free trial</span>
-          <span className="cta-short">Free trial</span>
+          <span className="cta-long">{t('nav.trialLong')}</span>
+          <span className="cta-short">{t('nav.trialShort')}</span>
         </a>
+        <WelcomeLanguagePicker />
       </div>
     </nav>
   );
@@ -55,10 +60,11 @@ export function SiteNav({ sectionBase = '/welcome' }: { sectionBase?: string }) 
 
 /** The welcome-page footer, including social icons. */
 export function SiteFooter() {
+  const { t } = useWelcomeLang();
   return (
     <footer className="foot">
       <span>© 2026 Busmo</span>
-      <div className="socials" aria-label="Busmo on social media">
+      <div className="socials" aria-label={t('footer.social')}>
         {SOCIALS.map((social) => (
           <a
             key={social.label}
@@ -74,26 +80,27 @@ export function SiteFooter() {
           </a>
         ))}
       </div>
-      <span><a href="/privacy">Privacy</a> · <a href="/terms">Terms</a></span>
+      <span><a href="/privacy">{t('footer.privacy')}</a> · <a href="/terms">{t('footer.terms')}</a></span>
     </footer>
   );
 }
 
 /** Centered closing panel used on secondary public pages. */
 export function SiteCta({
-  title = 'Know your numbers. Control your business.',
-  text = 'Start free, or talk to us first on WhatsApp.',
+  title,
+  text,
 }: {
   title?: string;
   text?: string;
 }) {
+  const { t } = useWelcomeLang();
   return (
     <section className="cta">
-      <h2>{title}</h2>
-      <p className="lead">{text}</p>
+      <h2>{title ?? t('cta.title')}</h2>
+      <p className="lead">{text ?? t('cta.text')}</p>
       <div className="row">
-        <a className="btn" href={SIGNUP_URL}>Start 14-day free trial</a>
-        <a className="btn o" href={WHATSAPP_URL} target="_blank" rel="noreferrer">Chat on WhatsApp</a>
+        <a className="btn" href={SIGNUP_URL}>{t('cta.trial')}</a>
+        <a className="btn o" href={WHATSAPP_URL} target="_blank" rel="noreferrer">{t('cta.whatsapp')}</a>
       </div>
     </section>
   );
