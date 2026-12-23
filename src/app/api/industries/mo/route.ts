@@ -3,6 +3,7 @@ import { getMistralClient, DEFAULT_MODEL, FALLBACK_MODELS } from '@/ai/mistral';
 import { loadMoBusinessContext, formatMoBusinessContextForPrompt } from '@/lib/ask-mo/business-context';
 import { getAuthUser } from '@/app/api/mo-sales/_auth';
 import { loadIndustrySession } from '@/lib/industries/session';
+import { getRequestUser, hasBusinessAccess, rateLimit } from '@/lib/api-auth';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -212,6 +213,20 @@ export async function POST(req: NextRequest) {
     let businessId = String(body.businessId || body.business_id || '').trim();
     const patientContext =
       body.patientContext && typeof body.patientContext === 'object' ? body.patientContext : null;
+
+    // Auth required: this loads live business numbers (and patient context)
+    // into a paid model. It was previously anonymous with a body-supplied
+    // businessId — a cross-tenant leak plus free provider spend.
+    const caller = await getRequestUser(req);
+    if (!caller) {
+      return NextResponse.json({ error: 'Not authenticated' }, { status: 401 });
+    }
+    if (!rateLimit(req, 'industries-mo', 120, 60 * 60 * 1000)) {
+      return NextResponse.json({ error: 'Too many requests. Try again later.' }, { status: 429 });
+    }
+    if (businessId && !(await hasBusinessAccess(caller.id, businessId))) {
+      return NextResponse.json({ error: 'Not allowed for this business' }, { status: 403 });
+    }
 
     // Same owner session as Busmo Business Ask MO
     if (!businessId) {

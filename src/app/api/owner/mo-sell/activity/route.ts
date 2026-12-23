@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { createClient } from '@supabase/supabase-js';
 import { getMoSellAdmin, isMoSellAdminConfigured } from '@/lib/mo-sell-admin-client';
+import { isBusinessOwner } from '@/lib/api-auth';
 
 export const dynamic = 'force-dynamic';
 export const runtime = 'nodejs';
@@ -63,6 +64,11 @@ export async function GET(req: NextRequest) {
 
     if (bizErr || !biz) {
       return NextResponse.json({ error: 'Business not found' }, { status: 404 });
+    }
+    // Ownership check: this reads another project's orders/earnings with a
+    // service-role key, so any signed-in user must not read any store.
+    if (!(await isBusinessOwner(user.id, businessId))) {
+      return NextResponse.json({ error: 'Not your business' }, { status: 403 });
     }
 
     const connectUrl = `${MO_SELL_APP_URL}/dashboard/settings?connectFromBusmo=1&busmoBusinessId=${encodeURIComponent(businessId)}`;

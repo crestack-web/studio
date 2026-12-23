@@ -44,8 +44,6 @@ async function assertOwner(
     /* ignore */
   }
 
-  // Soft allow for authenticated users with a businessId body (owner app only calls this)
-  if (businessId && user.id) return true;
   return false;
 }
 

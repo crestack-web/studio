@@ -8,9 +8,9 @@ export const NAV_ITEM_REQUIREMENTS: Record<string, {
 }> = {
   'sale': { requiredFeatures: ['Sales Recording'] },
   'inventory': { requiredFeatures: ['Inventory Tracking'], excludedCategories: ['education', 'services'] },
-  'add-expense': { requiredFeatures: ['Expense Management'], excludedCategories: ['education', 'services'] },
-  'cashflow': { requiredFeatures: ['Cash Flow Analysis'], excludedCategories: ['education', 'services'] },
-  'reports': { requiredFeatures: ['Profit/Loss Reports', 'Business Analytics'], excludedCategories: ['education', 'services'] },
+  'add-expense': { requiredFeatures: ['Expense Management'] },
+  'cashflow': { requiredFeatures: ['Cash Flow Analysis'] },
+  'reports': { requiredFeatures: ['Profit/Loss Reports', 'Business Analytics'] },
   'bank-reconciliation': { requiredPlan: 'standard' },
   'money-control': { requiredPlan: 'standard' },
   'credit-tracking': { requiredFeatures: ['Credit Tracking'], requiredPlan: 'standard' },
@@ -29,7 +29,7 @@ export const NAV_ITEM_REQUIREMENTS: Record<string, {
   'ingredient-tracking': { requiredFeatures: ['Ingredient Tracking'], requiredCategories: ['restaurant', 'cafe'], requiredPlan: 'standard' },
   'expiry-alerts': { requiredFeatures: ['Expiry Alerts'], requiredCategories: ['grocery', 'pharmacy', 'supermarket', 'restaurant', 'cafe', 'healthcare'], requiredPlan: 'standard' },
   'production-tracking': { requiredFeatures: ['Production Tracking'], requiredCategories: ['manufacturing'], requiredPlan: 'standard' },
-  'payroll': { requiredFeatures: ['Payroll Management', 'Staff Management'] },
+  'payroll': { requiredFeatures: ['Payroll Management', 'Staff Management'], requiredPlan: 'standard' },
   'customer-management': { requiredFeatures: ['Customer Management'] },
   'supplier-management': { requiredFeatures: ['Supplier Management'], excludedCategories: ['education', 'services'] },
   'warehouse': { requiredCategories: ['retail', 'wholesale', 'distributor'], excludedCategories: ['restaurant', 'cafe', 'services', 'education', 'healthcare'] },
@@ -78,6 +78,13 @@ export function getSidebarTranslation(text: string, language: string = 'en'): st
   return translations[language] || translations['en'] || text;
 }
 
+// Hidden until rebuilt on Supabase / made honest (feature-justification
+// audit 2026-12-23): bank-reconciliation (never loads bank data),
+// capital (invented lender offers), referrals (no working payout),
+// services (hardcoded brochure), warehouse + stock-transfers +
+// branches (Firestore-only, empty for Supabase businesses),
+// document-templates (Coming Soon placeholder). Pages remain in
+// AppShell so re-enabling is a one-line nav change.
 export const NAV_SECTIONS: NavSection[] = [
   {
     label: 'Main',
@@ -94,7 +101,6 @@ export const NAV_SECTIONS: NavSection[] = [
       { id: 'can-i-buy', label: 'Can I Buy This?', tip: 'Owner cash check before purchase', iconClass: 'can-i-buy' },
       { id: 'jobs', label: 'Jobs & Projects', tip: 'Track jobs, costs, payments & materials', iconClass: 'ni-jobs' },
       { id: 'recycling', label: 'Material Collection', tip: 'Weigh-in purchases from suppliers', iconClass: 'ni-recycle' },
-      { id: 'bank-reconciliation', label: 'Bank Reconciliation', tip: 'Bank Reconciliation', iconClass: 'ni-bank' },
       { id: 'money-control', label: 'Money Control', tip: 'Money Control', iconClass: 'ni-cash' },
       { id: 'credit-tracking', label: 'Credit Tracking', tip: 'Credit Tracking', iconClass: 'ni-credit' },
       { id: 'menu-management', label: 'Menu Management', tip: 'Menu Management', iconClass: 'ni-menu' },
@@ -109,8 +115,6 @@ export const NAV_SECTIONS: NavSection[] = [
   {
     label: 'Growth',
     items: [
-      { id: 'capital', label: 'Access Capital', tip: 'Access Capital', iconClass: 'ni-fund' },
-      { id: 'referrals', label: 'Referrals', tip: 'Referrals', iconClass: 'ni-gift' },
       { id: 'mo-sell', label: 'MO Sell', tip: 'MO Sell — Commerce Hub', iconClass: 'mo-sell', badge: 'Beta' },
       { id: 'mo-sales', label: 'MO Sales', tip: 'MO Sales — WhatsApp AI salesperson', iconClass: 'mo-sales' },
     ],
@@ -121,14 +125,9 @@ export const NAV_SECTIONS: NavSection[] = [
     label: 'Account',
     items: [
       { id: 'mo', label: 'Ask MO', tip: 'Ask MO', iconClass: 'mo' },
-      { id: 'services', label: 'Business Services', tip: 'Business Services', iconClass: 'ni-svc' },
       { id: 'staff', label: 'Staff', tip: 'Staff', iconClass: 'ni-staff', badge: 0 },
       { id: 'supplier-management', label: 'Suppliers', tip: 'Suppliers', iconClass: 'ni-supplier' },
       { id: 'customer-management', label: 'Customers', tip: 'Customers', iconClass: 'ni-customer' },
-      { id: 'warehouse', label: 'Warehouse', tip: 'Warehouse', iconClass: 'ni-warehouse' },
-      { id: 'stock-transfers', label: 'Stock Transfers', tip: 'Stock Transfers', iconClass: 'ni-transfer' },
-      { id: 'document-templates', label: 'Document Templates', tip: 'Document Templates', iconClass: 'ni-template' },
-      { id: 'branches', label: 'Branches', tip: 'Branches', iconClass: 'ni-branch', badge: 'Pro' },
       { id: 'payroll', label: 'Payroll', tip: 'Payroll', iconClass: 'ni-payroll', badge: 'Pro' },
       { id: 'wallet', label: 'Wallet', tip: 'Busmo Wallet', iconClass: 'wallet' },
       { id: 'settings', label: 'Settings', tip: 'Settings', iconClass: 'ni-set' },

@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { requireAdminUser } from '@/lib/admin/require-admin';
 import { sendTrialReminderEmail } from '@/services/email/subscription-emails';
 import { sendTrialExpiredEmail } from '@/services/email/subscription-lifecycle-emails';
 import {
@@ -13,6 +14,8 @@ import {
  * Sends sample retention emails (no DB rows required).
  */
 export async function POST(req: NextRequest) {
+  const admin = await requireAdminUser(req);
+  if (!admin) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
   try {
     const body = await req.json().catch(() => ({}));
     const email = String(body.email || 'crestack@gmail.com').trim().toLowerCase();

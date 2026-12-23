@@ -13,6 +13,7 @@ import { getBusinessProfileManager, BusinessSnapshot } from '@/lib/services/mo-b
 import { getMasterProcessor } from '@/lib/services/mo-master-processor';
 import { createConversationPlanner, ConversationContext } from '@/services/ai/conversation-planner';
 import { getFeaturesByPlan, getFeaturesByBusinessCategory, type Plan, type BusinessCategory } from '@/lib/featureRegistry';
+import { getRequestUser, hasBusinessAccess, rateLimit } from '@/lib/api-auth';
 
 // Define the actual page names for navigation guidance
 const PAGE_NAMES = {
@@ -136,6 +137,43 @@ export async function POST(request: NextRequest) {
   try {
     const body = await request.json();
     let { message, image, audio, businessId, userId, conversationHistory = [], language = 'en', languageName = 'English', businessCategory = 'retail', userRole = 'owner', businessSummary, userPlan = 'starter' } = body;
+
+    // Provider-spend + tenant-isolation guard. Previously this route was
+    // fully anonymous: anyone could burn flagship-model credits, read any
+    // business's live context by supplying its businessId, and trigger
+    // write intents. Business context/actions now require a real session
+    // with access to that business; the public support widget stays
+    // available anonymously but capped and context-free.
+    const caller = await getRequestUser(request);
+    if (businessId || userId) {
+      if (!caller) {
+        return NextResponse.json({ error: 'Not authenticated' }, { status: 401 });
+      }
+      if (businessId && !(await hasBusinessAccess(caller.id, String(businessId)))) {
+        return NextResponse.json({ error: 'Not allowed for this business' }, { status: 403 });
+      }
+      userId = caller.id;
+      if (!rateLimit(request, 'ask-mo-auth', 120, 60 * 60 * 1000)) {
+        return NextResponse.json({ error: 'Too many requests. Try again later.' }, { status: 429 });
+      }
+    } else {
+      if (!rateLimit(request, 'ask-mo-anon', 20, 60 * 60 * 1000)) {
+        return NextResponse.json({ error: 'Too many requests. Try again later.' }, { status: 429 });
+      }
+      // Anonymous support: no media, short messages, short history.
+      image = undefined;
+      audio = undefined;
+      if (typeof message === 'string') message = message.slice(0, 1000);
+      businessSummary = undefined;
+    }
+    if (typeof message === 'string') message = message.slice(0, 4000);
+    if (Array.isArray(conversationHistory)) {
+      conversationHistory = conversationHistory.slice(-12);
+    } else {
+      conversationHistory = [];
+    }
+    if (typeof image === 'string' && image.length > 4_000_000) image = undefined;
+    if (typeof audio === 'string' && audio.length > 8_000_000) audio = undefined;
 
     const originalUserMessage = typeof message === 'string' ? message.trim() : '';
 
@@ -1457,6 +1495,16 @@ export async function PUT(request: NextRequest) {
         success: false,
         message: 'Could not determine the action to perform. Please try again.',
       });
+    }
+
+    // Confirmed actions write to the business — require a real session
+    // with access; userRole in the body is not proof of anything.
+    const caller = await getRequestUser(request);
+    if (!caller) {
+      return NextResponse.json({ error: 'Not authenticated' }, { status: 401 });
+    }
+    if (!(await hasBusinessAccess(caller.id, String(businessId)))) {
+      return NextResponse.json({ error: 'Not allowed for this business' }, { status: 403 });
     }
 
     const permCheck = validatePermission(actionIntent, userRole);

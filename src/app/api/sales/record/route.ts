@@ -67,11 +67,9 @@ export async function POST(req: NextRequest) {
     // ── Authorization: owner of business OR staff of business ──────────
     let allowed = false;
 
-    // Metadata business match
-    const metaBiz = meta.businessId || meta.business_id;
-    if (metaBiz && String(metaBiz) === businessId) {
-      allowed = true;
-    }
+    // NOTE: user_metadata is editable by the user themselves, so a
+    // metadata businessId/role is never sufficient authorization on its
+    // own — it must be corroborated by businesses/users/staff rows below.
 
     // Owner via businesses.owner_id
     if (!allowed) {
@@ -114,15 +112,6 @@ export async function POST(req: NextRequest) {
       }
     }
 
-    // Invited staff markers
-    if (!allowed && (meta.staffId || meta.staff_id || isStaffRole(meta.role))) {
-      if (businessId) allowed = true;
-    }
-
-    // Owner role in metadata with businessId
-    if (!allowed && isOwnerRole(meta.role) && businessId) {
-      allowed = true;
-    }
 
     if (!allowed) {
       return NextResponse.json(
@@ -267,8 +256,10 @@ export async function POST(req: NextRequest) {
       );
     }
 
+    // Warehouse-release mode deducts on release, not at sale time.
+    const deferStock = String(body.inventoryDeductionMode || '') === 'warehouse';
     const stockErrors: string[] = [];
-    for (const p of normalizedProducts) {
+    for (const p of deferStock ? [] : normalizedProducts) {
       if (!p.productId) continue;
       try {
         const { data: prod, error: prodErr } = await supabase

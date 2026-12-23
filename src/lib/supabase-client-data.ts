@@ -153,6 +153,36 @@ const WRITE_ALIASES: Record<string, Record<string, string>> = {
     saleDate: 'sale_date', recordedBy: 'recorded_by',
     recordedByName: 'recorded_by_name', saleId: 'sale_id',
   },
+  jobs: {
+    customerId: 'customer_id', customerName: 'customer_name',
+    customerPhone: 'customer_phone', quotedPrice: 'quoted_price',
+    expectedStartDate: 'expected_start_date',
+    expectedCompletionDate: 'expected_completion_date',
+    estimatedMaterials: 'estimated_materials',
+    estimatedLabour: 'estimated_labour',
+    estimatedTransport: 'estimated_transport',
+    estimatedOther: 'estimated_other', createdBy: 'created_by',
+  },
+  job_costs: {
+    jobId: 'job_id', costType: 'cost_type', costDate: 'cost_date',
+    supplierId: 'supplier_id', expenseId: 'expense_id',
+    productId: 'product_id', recordedBy: 'recorded_by',
+    recordedByName: 'recorded_by_name',
+  },
+  job_payments: {
+    jobId: 'job_id', paymentDate: 'payment_date',
+    paymentMethod: 'payment_method', recordedBy: 'recorded_by',
+    recordedByName: 'recorded_by_name', cashFlowId: 'cash_flow_id',
+    transactionId: 'transaction_id',
+  },
+  job_materials: {
+    jobId: 'job_id', productId: 'product_id', productName: 'product_name',
+    unitCost: 'unit_cost', totalCost: 'total_cost',
+    inventoryAdjustmentId: 'inventory_adjustment_id',
+    jobCostId: 'job_cost_id', recordedBy: 'recorded_by',
+    recordedByName: 'recorded_by_name',
+  },
+  job_activity: { jobId: 'job_id', actorId: 'actor_id', actorName: 'actor_name' },
   production_batches: {
     batchNumber: 'batch_number', productName: 'product_name', productId: 'product_id',
     plannedQty: 'planned_qty', actualQty: 'actual_qty', targetDate: 'target_date',
@@ -258,6 +288,11 @@ const KNOWN_COLUMNS: Record<string, Set<string>> = {
   material_prices: new Set(['id','business_id','material_id','price_per_unit','effective_from','created_by','metadata','created_at']),
   material_purchases: new Set(['id','business_id','supplier_id','supplier_name','material_id','material_name','weight_kg','price_per_kg','total_amount','amount_paid','balance','payment_status','payment_method','note','purchase_date','recorded_by','recorded_by_name','expense_id','cash_flow_id','metadata','created_at']),
   material_sales: new Set(['id','business_id','material_id','material_name','buyer_name','weight_kg','sell_price_per_kg','cost_per_kg','revenue','cost_of_goods','profit','amount_received','payment_method','sale_date','note','recorded_by','recorded_by_name','sale_id','metadata','created_at']),
+  jobs: new Set(['id','business_id','title','customer_id','customer_name','customer_phone','location','description','quoted_price','status','expected_start_date','expected_completion_date','estimated_materials','estimated_labour','estimated_transport','estimated_other','notes','created_by','metadata','created_at','updated_at']),
+  job_costs: new Set(['id','business_id','job_id','cost_type','description','amount','cost_date','supplier_id','expense_id','product_id','recorded_by','recorded_by_name','notes','metadata','created_at']),
+  job_payments: new Set(['id','business_id','job_id','amount','payment_date','payment_method','note','recorded_by','recorded_by_name','cash_flow_id','transaction_id','metadata','created_at']),
+  job_materials: new Set(['id','business_id','job_id','product_id','product_name','quantity','unit_cost','total_cost','consumed','inventory_adjustment_id','job_cost_id','recorded_by','recorded_by_name','notes','metadata','created_at']),
+  job_activity: new Set(['id','business_id','job_id','action','details','actor_id','actor_name','created_at']),
   production_batches: new Set(['id','business_id','batch_number','product_name','product_id','planned_qty','actual_qty','unit','status','priority','target_date','started_at','completed_at','assigned_to','materials','material_cost','labor_cost','total_cost','unit_cost','yield_percent','notes','stock_applied','metadata','created_at','updated_at']),
 };
 

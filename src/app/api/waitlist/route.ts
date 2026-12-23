@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { getFirestore, collection, addDoc, Timestamp, getDocs, query, orderBy, limit } from 'firebase/firestore';
 import { initializeFirebase } from '@/firebase';
+import { requireAdminUser } from '@/lib/admin/require-admin';
 
 export async function POST(request: NextRequest) {
   try {
@@ -38,6 +39,11 @@ export async function POST(request: NextRequest) {
 }
 
 export async function GET(request: NextRequest) {
+  // Waitlist rows contain seller/investor PII — admin only.
+  const admin = await requireAdminUser(request);
+  if (!admin) {
+    return NextResponse.json({ success: false, error: 'Unauthorized' }, { status: 401 });
+  }
   try {
     const { searchParams } = new URL(request.url);
     const type = searchParams.get('type') || 'seller';

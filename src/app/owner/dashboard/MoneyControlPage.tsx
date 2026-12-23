@@ -825,20 +825,11 @@ export default function MoneyControlPage() {
           <section className={styles.section}>
             <h2 className={styles.sectionTitle}>Quick Actions</h2>
             <div className={styles.actionsGrid}>
-              <Button className={styles.actionBtn} onClick={() => navigateTo('bank-statement-import')}>
-                Import Bank Statement
-              </Button>
-              <Button className={styles.actionBtn} onClick={() => navigateTo('bank-reconciliation')}>
-                Reconcile Transactions
-              </Button>
               <Button className={styles.actionBtn} onClick={() => navigateTo('cash-reconciliation')}>
                 Cash Reconciliation
               </Button>
               <Button className={styles.actionBtn} onClick={() => navigateTo('staff-accountability')}>
                 Staff Accountability
-              </Button>
-              <Button className={styles.actionBtn} onClick={() => navigateTo('money-leakage')}>
-                Money Leakage Report
               </Button>
               <Button className={styles.actionBtn} onClick={() => navigateTo('payment-traceability')}>
                 Payment Traceability

@@ -27,13 +27,6 @@ export async function adminAuthHeaders(): Promise<Record<string, string>> {
           headers.Authorization = `Bearer ${adminToken}`;
         }
       }
-      const raw = localStorage.getItem('admin_user');
-      if (raw) {
-        const parsed = JSON.parse(raw);
-        if (parsed?.email) {
-          headers['x-admin-email'] = String(parsed.email).toLowerCase();
-        }
-      }
     }
   } catch {
     /* ignore */

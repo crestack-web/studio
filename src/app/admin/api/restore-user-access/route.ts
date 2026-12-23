@@ -1,11 +1,16 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { getSupabaseAdmin } from '@/lib/supabase-server';
+import { requireAdminUser } from '@/lib/admin/require-admin';
 
 /**
  * Restore / extend access for a user in Supabase (columns + metadata).
  * Does not touch business category or feature preferences.
  */
 export async function POST(request: NextRequest) {
+  const admin = await requireAdminUser(request);
+  if (!admin) {
+    return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+  }
   try {
     const body = await request.json();
     const email = String(body.email || '').trim().toLowerCase();

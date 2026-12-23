@@ -530,6 +530,24 @@ export function HomePage() {
           </div>
         </Card>
 
+        {/* First run: route to first value instead of ₦0 cards */}
+        {!loading && metrics.transactions === 0 && metrics.totalRevenue === 0 && (
+          <Card>
+            <CardHeader>Start here — 3 steps to your first daily check</CardHeader>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '8px', padding: '0 4px 8px' }}>
+              <button type="button" className={styles.qaBtn} onClick={() => navigateTo('add-product' as any)}>
+                1. Add your first product (with cost + selling price)
+              </button>
+              <button type="button" className={styles.qaBtn} onClick={() => navigateTo('sale' as any)}>
+                2. Record your first sale
+              </button>
+              <button type="button" className={styles.qaBtn} onClick={() => navigateTo('cashflow' as any)}>
+                3. Check your cash in Cashflow
+              </button>
+            </div>
+          </Card>
+        )}
+
         {/* Quick Actions */}
         <Card>
           <CardHeader>

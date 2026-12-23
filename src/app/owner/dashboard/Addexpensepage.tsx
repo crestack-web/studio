@@ -47,7 +47,6 @@ const EXPENSE_CATEGORIES = [
   ]},
 ];
 
-const PRODUCTS = ['Premium Ribbed Polo Co-Ord', 'School Bag', 'The Proof Is You', 'Sabuni Premium Bar'];
 const today = new Date().toISOString().split('T')[0];
 
 interface ExpenseForm {
@@ -499,26 +498,12 @@ export function AddExpensePage() {
           <textarea className={styles.textarea} placeholder="What was this expense for? e.g. Purchased 50 units of polo shirts from supplier in Aba" value={form.description} onChange={e => set('description', e.target.value)} />
         </div>
 
-        {/* Stock link */}
         {showStockLink && (
-          <>
-            <hr className={styles.divider} />
-            <div className={styles.sectionTitle}>Link to Product (Restock)</div>
-            <div className={styles.row2}>
-              <div className={styles.group}>
-                <label className={styles.label}>Product Restocked</label>
-                <select className={styles.select} value={form.linkedProduct} onChange={e => set('linkedProduct', e.target.value)}>
-                  <option value="">Select product...</option>
-                  {PRODUCTS.map(p => <option key={p}>{p}</option>)}
-                </select>
-              </div>
-              <div className={styles.group}>
-                <label className={styles.label}>Quantity Received</label>
-                <input type="number" className={styles.input} placeholder="Units added to stock" value={form.quantityReceived} onChange={e => set('quantityReceived', e.target.value)} />
-              </div>
-            </div>
-            <div className={styles.infoGreen}>Linking this expense to a product will automatically update its stock count and calculate the cost-per-unit for profit tracking.</div>
-          </>
+          <div className={styles.infoGreen}>
+            Buying stock? Record it in Cashflow → Add purchase so stock,
+            supplier credit and your balance update together. An expense
+            alone does not change stock counts.
+          </div>
         )}
 
         {/* Recurring */}
@@ -549,7 +534,7 @@ export function AddExpensePage() {
                 <input type="date" className={styles.input} value={form.recurNextDate} onChange={e => set('recurNextDate', e.target.value)} />
               </div>
             </div>
-            <div className={styles.infoPurple}>Busmo will remind you when this expense is due and automatically include it in your monthly projections.</div>
+            <div className={styles.infoPurple}>Saved with the expense so you can spot repeating costs. Automatic reminders are not live yet.</div>
           </div>
         )}
 

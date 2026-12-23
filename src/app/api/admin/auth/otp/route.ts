@@ -5,12 +5,13 @@ import {
   isAdminEmail,
   getAdminRole,
 } from '@/lib/adminEmails';
+import { signAdminToken } from '@/lib/admin/session-token';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
 
 // In-memory OTP store (10 min). Prefer Redis in multi-instance production.
-const otpStore = new Map<string, { otp: string; expires: number; email: string }>();
+const otpStore = new Map<string, { otp: string; expires: number; email: string; attempts: number }>();
 
 function normalizeEmail(email: string) {
   return String(email || '').toLowerCase().trim();
@@ -50,6 +51,8 @@ export async function POST(request: Request) {
       }
 
       if (stored.otp !== otp) {
+        stored.attempts += 1;
+        if (stored.attempts >= 5) otpStore.delete(email);
         return NextResponse.json(
           { success: false, error: 'Invalid OTP. Please try again.' },
           { status: 400 }
@@ -64,14 +67,13 @@ export async function POST(request: Request) {
           ? ['all', 'read_support', 'write_support', 'read_users', 'write_users']
           : ['support_view', 'support_reply', 'support_status'];
 
-      const sessionToken = Buffer.from(
-        JSON.stringify({
-          email,
-          role,
-          permissions,
-          lastLogin: new Date().toISOString(),
-        })
-      ).toString('base64');
+      const sessionToken = signAdminToken(email, role);
+      if (!sessionToken) {
+        return NextResponse.json(
+          { success: false, error: 'Admin sessions are not configured.' },
+          { status: 503 }
+        );
+      }
 
       return NextResponse.json({
         success: true,
@@ -106,7 +108,7 @@ export async function POST(request: Request) {
 
     const generatedOtp = Math.floor(100000 + Math.random() * 900000).toString();
     const expires = Date.now() + 10 * 60 * 1000;
-    otpStore.set(email, { otp: generatedOtp, expires, email });
+    otpStore.set(email, { otp: generatedOtp, expires, email, attempts: 0 });
 
     const htmlContent = `
       <!DOCTYPE html>
