@@ -4,7 +4,7 @@
 
 @layer base {
 :root {
-    --background: 240 5% 96%; /* light grey */
+    --background: 60 9% 96%; /* warm off-white */
     --foreground: 224 71% 4%;
     --card: 0 0% 100%;
     --card-foreground: 224 71% 4%;
@@ -24,21 +24,21 @@
     --warning-foreground: 0 0% 0%;
     --success: 142 76% 36%;
     --success-foreground: 0 0% 100%;
-    --border: 220 13% 85%;
-    --input: 220 13% 88%;
+    --border: 45 13% 88%;
+    --input: 45 13% 86%;
     --ring: 258 86% 51%;
     --chart-1: 12 76% 61%;
     --chart-2: 173 58% 39%;
     --chart-3: 197 37% 24%;
     --chart-4: 43 74% 66%;
     --chart-5: 27 87% 67%;
-    --sidebar-background: 240 5% 96%; /* light grey */
+    --sidebar-background: 60 9% 96%; /* warm off-white */
     --sidebar-foreground: 224 71% 4%;
     --sidebar-primary: 258 86% 51%;
     --sidebar-primary-foreground: 210 40% 98%;
     --sidebar-accent: 220 13% 91%;
     --sidebar-accent-foreground: 224 71% 4%;
-    --sidebar-border: 220 13% 85%;
+    --sidebar-border: 45 13% 88%;
     --sidebar-ring: 258 86% 51%;
     --purple: #6B3FE7;
     --purple-dark: #4B24C1;
@@ -78,7 +78,7 @@
     --icon-secondary: #9ca3af;
     --primary-rgb: 107, 63, 231;
     --primary-dark: #4B24C1;
-    --primary-gradient: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    --primary-gradient: linear-gradient(135deg, #6B3FE7 0%, #4B24C1 100%);
     --radius: 0.75rem;
     --radius-sm: 0.5rem;
     --radius-lg: 1rem;
@@ -159,7 +159,7 @@
     --icon-secondary: 215 28% 77%;
     --primary-rgb: 107, 63, 231;
     --primary-dark: #4B24C1;
-    --primary-gradient: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    --primary-gradient: linear-gradient(135deg, #6B3FE7 0%, #4B24C1 100%);
     --radius: 0.75rem;
     --radius-sm: 0.5rem;
     --radius-lg: 1rem;
@@ -531,4 +531,49 @@
 .btn-trial:hover {
   transform: translateY(-2px);
   box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);
+}
+/* ── Quality pass 2026-12-23: public-site polish ──
+   Warm off-white canvas, white cards, hairline borders, ink text,
+   purple sparingly, pill CTAs — same system as dashboard PR #25. */
+body { -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; }
+img, video { max-width: 100%; }
+button { touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+table { font-variant-numeric: tabular-nums; }
+::selection { background: rgba(107, 63, 231, 0.18); }
+:focus-visible { outline: none; box-shadow: 0 0 0 3px rgba(107, 63, 231, 0.25); }
+@media (max-width: 640px) {
+  input:not([type='checkbox']):not([type='radio']):not([type='range']),
+  select, textarea { font-size: 16px; }
+}
+/* Pill CTAs, calmer hover (no lift-and-shadow jump) */
+.btn { border-radius: 999px; min-height: 48px; display: inline-flex; align-items: center; justify-content: center; }
+.btn:hover { transform: none; box-shadow: 0 6px 16px -8px rgba(75, 36, 193, 0.45); }
+.btn-outline { border-width: 1.5px; border-color: #E7E5E0; color: #191919; }
+.btn-outline:hover, .btn-outline:focus { background: #F7F7F5; border-color: #6B3FE7; color: #4B24C1; }
+.btn-trial { background: #6B3FE7; border-radius: 999px; padding: 12px 26px; min-height: 48px; }
+.btn-trial:hover { transform: none; background: #4B24C1; box-shadow: 0 6px 16px -8px rgba(75, 36, 193, 0.5); }
+.path-cta { border-radius: 999px; min-height: 48px; padding-inline: 26px; }
+/* Cards: hairline + soft shadow, no rainbow tint borders */
+.path-card, .invest-how-card { border-color: #E7E5E0; border-radius: 20px; box-shadow: 0 1px 2px rgba(25,25,25,.04), 0 12px 32px -16px rgba(25,25,25,.14); }
+.path-card.featured { border: 1.5px solid #6B3FE7; }
+.path-card.card-hover:hover { transform: none; box-shadow: 0 2px 6px rgba(25,25,25,.05), 0 16px 40px -16px rgba(25,25,25,.18); }
+.path-list { text-align: start; padding-inline-start: 1.5rem; padding-left: 0; }
+.invest-hero, .whois-busmo-for { background: #F7F7F5; }
+.invest-filter-section { background: #F7F7F5; padding: 64px 0; }
+@media (max-width: 640px) {
+  .invest-hero, .whois-busmo-for { padding: 48px 0 40px; }
+  .path-card, .invest-how-card { padding: 24px 20px; }
+}
+/* Payment method picker: roomier, hairline, logical layout */
+.payment-method-option { border: 1.5px solid #E7E5E0; border-radius: 14px; min-height: 64px; padding: 14px 16px; }
+.payment-method-option:hover { border-color: #6B3FE7; background: #fff; }
+.payment-method-option.active { border-color: #6B3FE7; background: #F0EBFD; box-shadow: none; }
+/* Support chat: flat ink header instead of purple gradient; RTL-safe corner */
+.chat-widget { right: auto; inset-inline-end: 24px; }
+.chat-header { background: #191919; }
+.chat-button { background: #6B3FE7; border-radius: 999px; min-height: 42px; padding-inline: 20px; }
+.chat-button:hover { background: #4B24C1; }
+@media (max-width: 480px) {
+  .chat-widget { inset-inline-end: 12px; bottom: 12px; max-width: calc(100vw - 24px); }
+  .chat-widget-container { height: min(600px, calc(100dvh - 24px)); border-radius: 20px; }
 }

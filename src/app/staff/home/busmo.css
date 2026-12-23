@@ -3304,3 +3304,28 @@ body {
     padding-top: 8px;
   }
 }
+
+/* ── Quality pass 2026-12-23 ──
+   Warm canvas / hairline / ink like the owner dashboard; staff
+   green stays as the role accent. Dark theme untouched. */
+:root, [data-theme='light'] {
+  --bg: #F7F7F5;
+  --surf: #FFFFFF;
+  --surf2: #F1F1EE;
+  --bdr: #E7E5E0;
+  --bdrS: #EFEDE8;
+  --t1: #191919;
+  --t2: #5F5E5A;
+  --t3: #8A897F;
+  --sh-sm: 0 1px 2px rgba(25,25,25,.04), 0 1px 3px rgba(25,25,25,.03);
+  --sh: 0 2px 6px rgba(25,25,25,.05), 0 12px 32px -12px rgba(25,25,25,.12);
+  --sh-lg: 0 24px 64px -16px rgba(25,25,25,.22);
+  --ov: rgba(25,25,25,.45);
+  --r: 14px; --rsm: 10px; --rlg: 18px; --rxl: 24px;
+}
+table { font-variant-numeric: tabular-nums; }
+button { touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+:focus-visible { outline: none; box-shadow: 0 0 0 3px rgba(20,160,90,.25); }
+@media (max-width: 640px) {
+  input:not([type='checkbox']):not([type='radio']), select, textarea { font-size: 16px; }
+}

@@ -242,3 +242,30 @@ body { -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; 
 ::selection { background: rgba(107, 63, 231, 0.18); }
 :focus-visible { outline: none; box-shadow: var(--focus-ring); border-radius: 6px; }
 input, select, textarea { accent-color: var(--purple); }
+
+/* ── Quality pass 2026-12-23: shared dashboard polish ──
+   Warm canvas / white cards / hairline borders already come from the
+   tokens above; this layer only normalises behaviour every page
+   inherits, so long-tail pages improve without per-page edits. */
+img, video { max-width: 100%; }
+button { touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+table { font-variant-numeric: tabular-nums; }
+::placeholder { color: var(--text-3); opacity: 1; }
+/* Bold, clean inputs: 16px on phones stops iOS focus-zoom; the
+   attribute selector outranks single-class module font sizes. */
+@media (max-width: 640px) {
+  input:not([type='checkbox']):not([type='radio']):not([type='range']),
+  select, textarea { font-size: 16px; }
+}
+/* Notification bar: flat ink instead of green→teal gradient, and
+   logical inset so Arabic (RTL) mirrors instead of breaking. */
+.owner-notification-bar {
+  background: #191919;
+  inset-inline-start: 220px;
+  inset-inline-end: 0;
+  left: auto; right: auto;
+  box-shadow: var(--shadow);
+}
+.owner-notification-action { margin-inline-start: 8px; margin-left: 0; border-radius: 999px; }
+@media (max-width: 1024px) { .owner-notification-bar { inset-inline-start: 0; } }
+@media (max-width: 640px) { .owner-notification-action { margin: 4px 0 0; } }

@@ -548,3 +548,7 @@
 .avatar { width: 34px; height: 34px; font-size: 0.82rem; }
 .userName { font-size: 0.88rem; letter-spacing: -0.01em; }
 .userRole { font-size: 0.76rem; }
+
+/* ── Quality pass 2026-12-23 ── */
+.sectionLabel { color: var(--text-3); letter-spacing: 0.07em; }
+.askMoBtn { border-radius: 12px; min-height: 42px; }

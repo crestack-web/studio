@@ -15,25 +15,25 @@ const PLANS = BUSMO_PLANS.map((p) => {
   const styleById: Record<string, Partial<{ tag: string; moUsage: string; activeBg: string; activeBorder: string; priceColor: string; tagBg: string }>> = {
     starter: {
       moUsage: '2,500 credits',
-      activeBg: '#F4F4F8',
-      activeBorder: '#C4C4D4',
-      priceColor: '#0A0A0F',
+      activeBg: '#FFFFFF',
+      activeBorder: '#6B3FE7',
+      priceColor: '#191919',
     },
     standard: {
       tag: 'Most Popular',
       moUsage: '10,000 credits',
-      activeBg: '#F3EFFE',
+      activeBg: '#F0EBFD',
       activeBorder: '#6B3FE7',
-      priceColor: '#6B3FE7',
+      priceColor: '#191919',
       tagBg: '#6B3FE7',
     },
     pro: {
       tag: 'Best Value',
       moUsage: 'Unlimited',
-      activeBg: '#FEF3C7',
-      activeBorder: '#D97706',
-      priceColor: '#D97706',
-      tagBg: '#D97706',
+      activeBg: '#FFFFFF',
+      activeBorder: '#6B3FE7',
+      priceColor: '#191919',
+      tagBg: '#191919',
     },
   };
   return {
@@ -201,28 +201,28 @@ export default function SubscribePage() {
 
   if (loading) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-[#F4F4F8] to-[#E8E8F0]">
+      <div className="min-h-screen flex items-center justify-center bg-[#F7F7F5]">
         <div className="text-center">
           <div className="animate-spin rounded-full h-16 w-16 border-b-4 border-purple-600 mx-auto mb-6"></div>
-          <h2 className="text-xl font-semibold text-[#0A0A0F] mb-2">Loading Subscription</h2>
-          <p className="text-[#555568]">Please wait...</p>
+          <h2 className="text-xl font-semibold text-[#191919] mb-2">Loading Subscription</h2>
+          <p className="text-[#5F5E5A]">Please wait...</p>
         </div>
       </div>
     );
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-[#F4F4F8] to-[#E8E8F0] py-12 px-4">
-      <div className="max-w-5xl mx-auto">
+    <div className="min-h-screen bg-[#F7F7F5] py-12 px-4">
+      <div className="max-w-5xl mx-auto w-full">
         {/* Header */}
         <div className="text-center mb-12">
           <div className="inline-flex items-center justify-center mb-4">
             <img src="/email-logo.png" alt="Busmo Logo" style={{ width: '64px', height: '64px', objectFit: 'contain' }} />
           </div>
-          <h1 className="text-3xl font-bold font-headline text-[#0A0A0F] mb-3">
+          <h1 className="text-3xl font-bold font-headline text-[#191919] mb-3">
             Choose Your Plan
           </h1>
-          <p className="text-[#555568] max-w-2xl mx-auto">
+          <p className="text-[#5F5E5A] max-w-2xl mx-auto">
             Your free trial has ended. Select a plan to continue using Busmo and keep access to all your business data.
           </p>
           
@@ -230,20 +230,20 @@ export default function SubscribePage() {
           <div className="mt-6 flex items-center justify-center gap-4">
             <button
               onClick={() => setBillingCycle('monthly')}
-              className={`px-6 py-2 rounded-lg font-semibold transition ${
+              className={`px-6 py-2.5 min-h-[44px] rounded-full font-semibold border border-[#E7E5E0] transition ${
                 billingCycle === 'monthly'
                   ? 'bg-[#6B3FE7] text-white'
-                  : 'bg-white text-[#555568] hover:bg-gray-50'
+                  : 'bg-white text-[#5F5E5A] hover:bg-gray-50'
               }`}
             >
               Monthly
             </button>
             <button
               onClick={() => setBillingCycle('yearly')}
-              className={`px-6 py-2 rounded-lg font-semibold transition ${
+              className={`px-6 py-2.5 min-h-[44px] rounded-full font-semibold border border-[#E7E5E0] transition ${
                 billingCycle === 'yearly'
                   ? 'bg-[#6B3FE7] text-white'
-                  : 'bg-white text-[#555568] hover:bg-gray-50'
+                  : 'bg-white text-[#5F5E5A] hover:bg-gray-50'
               }`}
             >
               Yearly
@@ -285,13 +285,13 @@ export default function SubscribePage() {
                   flexDirection: 'column',
                   alignItems: 'flex-start',
                   gap: '16px',
-                  padding: '24px',
-                  borderRadius: '16px',
+                  padding: '28px',
+                  borderRadius: '20px',
                   cursor: 'pointer',
                   textAlign: 'left',
                   transition: 'all 0.2s',
                   background: active ? plan.activeBg : 'white',
-                  border: `2px solid ${active ? plan.activeBorder : '#E8E8F0'}`,
+                  border: `2px solid ${active ? plan.activeBorder : '#E7E5E0'}`,
                   boxShadow: active ? `0 0 0 1px ${plan.activeBorder}30` : '0 1px 3px rgba(0,0,0,0.1)',
                 }}
               >
@@ -299,7 +299,7 @@ export default function SubscribePage() {
                   <span style={{
                     position: 'absolute',
                     top: '12px',
-                    right: '12px',
+                    insetInlineEnd: '12px',
                     background: plan.tagBg,
                     color: 'white',
                     fontSize: '10px',
@@ -317,7 +317,7 @@ export default function SubscribePage() {
                   <h3 style={{
                     fontSize: '1.25rem',
                     fontWeight: 700,
-                    color: '#0A0A0F',
+                    color: '#191919',
                     marginBottom: '4px',
                   }}>
                     {plan.name}
@@ -336,7 +336,7 @@ export default function SubscribePage() {
                     </span>
                     <span style={{
                       fontSize: '0.875rem',
-                      color: '#8888A0',
+                      color: '#6E6D66',
                     }}>
                       / {billingCycle === 'monthly' ? 'month' : 'year'}
                     </span>
@@ -346,7 +346,7 @@ export default function SubscribePage() {
                 <div style={{
                   width: '100%',
                   height: '1px',
-                  background: active ? plan.activeBorder : '#E8E8F0',
+                  background: active ? plan.activeBorder : '#E7E5E0',
                 }}/>
 
                 <ul style={{
@@ -363,7 +363,7 @@ export default function SubscribePage() {
                       alignItems: 'flex-start',
                       gap: '8px',
                       fontSize: '0.875rem',
-                      color: '#555568',
+                      color: '#5F5E5A',
                     }}>
                       <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke={active ? plan.activeBorder : '#16A34A'} strokeWidth="3" style={{ flexShrink: 0, marginTop: '2px' }}>
                         <polyline points="20 6 9 17 4 12"/>
@@ -376,9 +376,9 @@ export default function SubscribePage() {
                 <div style={{
                   marginTop: '12px',
                   paddingTop: '12px',
-                  borderTop: `1px solid ${active ? plan.activeBorder : '#E8E8F0'}`,
+                  borderTop: `1px solid ${active ? plan.activeBorder : '#E7E5E0'}`,
                   fontSize: '0.75rem',
-                  color: '#8888A0',
+                  color: '#6E6D66',
                   textAlign: 'center',
                 }}>
                   <span style={{ fontWeight: 600 }}>Ask MO Usage:</span> {plan.moUsage}
@@ -388,12 +388,12 @@ export default function SubscribePage() {
                   width: '24px',
                   height: '24px',
                   borderRadius: '50%',
-                  border: `2px solid ${active ? plan.activeBorder : '#E8E8F0'}`,
+                  border: `2px solid ${active ? plan.activeBorder : '#E7E5E0'}`,
                   background: active ? plan.activeBorder : 'white',
                   display: 'flex',
                   alignItems: 'center',
                   justifyContent: 'center',
-                  marginLeft: 'auto',
+                  marginInlineStart: 'auto',
                 }}>
                   {active && (
                     <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth="4">
@@ -410,7 +410,7 @@ export default function SubscribePage() {
         <div className="flex flex-col sm:flex-row gap-4 justify-center items-center">
           <button
             onClick={() => router.back()}
-            className="px-8 py-3 text-[#555568] font-semibold hover:bg-white rounded-xl transition"
+            className="px-8 py-3 min-h-[48px] text-[#5F5E5A] font-semibold hover:bg-white rounded-full transition"
           >
             ← Back to Dashboard
           </button>
@@ -423,25 +423,25 @@ export default function SubscribePage() {
               handleContinue();
             }}
             disabled={isProcessing}
-            className="px-12 py-4 bg-[#6B3FE7] text-white font-semibold rounded-xl text-base transition hover:bg-[#4B27B0] disabled:opacity-50 disabled:cursor-not-allowed min-w-[280px] relative z-10"
+            className="w-full sm:w-auto px-10 py-4 min-h-[52px] bg-[#6B3FE7] text-white font-semibold rounded-full text-base transition hover:bg-[#4B24C1] disabled:opacity-50 disabled:cursor-not-allowed relative z-10"
           >
             {isProcessing ? 'Processing...' : `Continue with ${PLANS.find(p => p.id === selectedPlan)?.name} - ₦${(billingCycle === 'monthly' ? PLANS.find(p => p.id === selectedPlan)?.monthlyPrice : PLANS.find(p => p.id === selectedPlan)?.yearlyPrice)?.toLocaleString()}/${billingCycle === 'monthly' ? 'mo' : 'yr'}`}
           </button>
         </div>
 
         {/* Trust Badges */}
-        <div className="mt-12 grid grid-cols-3 gap-6 max-w-2xl mx-auto">
+        <div className="mt-12 grid grid-cols-3 gap-3 sm:gap-6 max-w-2xl mx-auto">
           <div className="text-center">
             <div className="text-2xl mb-2">🔒</div>
-            <div className="text-xs text-[#8888A0]">Secure Payment</div>
+            <div className="text-xs text-[#6E6D66]">Secure Payment</div>
           </div>
           <div className="text-center">
             <div className="text-2xl mb-2">✓</div>
-            <div className="text-xs text-[#8888A0]">Cancel Anytime</div>
+            <div className="text-xs text-[#6E6D66]">Cancel Anytime</div>
           </div>
           <div className="text-center">
             <div className="text-2xl mb-2">💾</div>
-            <div className="text-xs text-[#8888A0]">Data Preserved</div>
+            <div className="text-xs text-[#6E6D66]">Data Preserved</div>
           </div>
         </div>
       </div>

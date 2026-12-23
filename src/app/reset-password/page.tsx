@@ -22,7 +22,7 @@ export default function ResetPasswordPage() {
         display: "flex",
         alignItems: "center",
         justifyContent: "center",
-        background: "radial-gradient(ellipse 80% 55% at 50% -10%, rgba(107,63,231,0.07) 0%, transparent 65%), #F4F4F8",
+        background: "#F7F7F5",
         fontFamily: "'DM Sans', system-ui, sans-serif",
       }}>
         <div style={{
@@ -31,15 +31,15 @@ export default function ResetPasswordPage() {
           background: "white",
           borderRadius: 24,
           padding: "40px 28px",
-          border: "1px solid #E8E8F0",
+          border: "1px solid #E7E5E0",
           boxShadow: "0 4px 6px rgba(0,0,0,0.04), 0 20px 48px rgba(107,63,231,0.09)",
           textAlign: "center",
         }}>
           <div style={{ fontSize: 48, marginBottom: 16 }}>❌</div>
-          <h2 style={{ fontSize: 22, fontWeight: 800, color: "#1A1A2E", marginBottom: 8 }}>
+          <h2 style={{ fontSize: 22, fontWeight: 800, color: "#191919", marginBottom: 8 }}>
             Invalid Reset Link
           </h2>
-          <p style={{ fontSize: 15, color: "#555568", marginBottom: 24, lineHeight: 1.5 }}>
+          <p style={{ fontSize: 15, color: "#5F5E5A", marginBottom: 24, lineHeight: 1.5 }}>
             This password reset link is invalid or missing a token.
           </p>
           <a
@@ -53,8 +53,9 @@ export default function ResetPasswordPage() {
               fontWeight: 700,
               fontSize: 14,
               border: "none",
-              borderRadius: 12,
-              padding: "11px 24px",
+              borderRadius: 999,
+              padding: "13px 26px",
+              minHeight: 48,
               cursor: "pointer",
               textDecoration: "none",
               fontFamily: "'Sora', sans-serif",
@@ -115,7 +116,7 @@ export default function ResetPasswordPage() {
         display: "flex",
         alignItems: "center",
         justifyContent: "center",
-        background: "radial-gradient(ellipse 80% 55% at 50% -10%, rgba(107,63,231,0.07) 0%, transparent 65%), #F4F4F8",
+        background: "#F7F7F5",
         fontFamily: "'DM Sans', system-ui, sans-serif",
       }}
     >
@@ -126,7 +127,7 @@ export default function ResetPasswordPage() {
           background: "white",
           borderRadius: 24,
           padding: "40px 28px",
-          border: "1px solid #E8E8F0",
+          border: "1px solid #E7E5E0",
           boxShadow: "0 4px 6px rgba(0,0,0,0.04), 0 20px 48px rgba(107,63,231,0.09)",
           textAlign: "center",
         }}
@@ -134,10 +135,10 @@ export default function ResetPasswordPage() {
         {status === "success" && (
           <>
             <div style={{ fontSize: 48, marginBottom: 16 }}>✅</div>
-            <h2 style={{ fontSize: 22, fontWeight: 800, color: "#1A1A2E", marginBottom: 8 }}>
+            <h2 style={{ fontSize: 22, fontWeight: 800, color: "#191919", marginBottom: 8 }}>
               Password Updated!
             </h2>
-            <p style={{ fontSize: 15, color: "#555568", marginBottom: 24, lineHeight: 1.5 }}>
+            <p style={{ fontSize: 15, color: "#5F5E5A", marginBottom: 24, lineHeight: 1.5 }}>
               {message}
             </p>
             <a
@@ -182,16 +183,16 @@ export default function ResetPasswordPage() {
               </svg>
             </div>
 
-            <h2 style={{ fontSize: 22, fontWeight: 800, color: "#1A1A2E", marginBottom: 4 }}>
+            <h2 style={{ fontSize: 22, fontWeight: 800, color: "#191919", marginBottom: 4 }}>
               Set New Password
             </h2>
-            <p style={{ fontSize: 14, color: "#555568", marginBottom: 28, lineHeight: 1.5 }}>
+            <p style={{ fontSize: 14, color: "#5F5E5A", marginBottom: 28, lineHeight: 1.5 }}>
               Enter a new password for your Busmo account.
             </p>
 
             <form onSubmit={handleSubmit} style={{ display: "flex", flexDirection: "column", gap: 16, textAlign: "left" }}>
               <div>
-                <label style={{ display: "block", fontWeight: 600, color: "#1A1A2E", fontSize: 14, marginBottom: 6 }}>
+                <label style={{ display: "block", fontWeight: 600, color: "#191919", fontSize: 14, marginBottom: 6 }}>
                   New Password
                 </label>
                 <input
@@ -203,21 +204,22 @@ export default function ResetPasswordPage() {
                   minLength={6}
                   style={{
                     width: "100%",
-                    borderRadius: 12,
-                    padding: "12px 14px",
-                    border: "1.5px solid #E8E8F0",
-                    fontSize: 15,
+                    borderRadius: 14,
+                    padding: "14px 16px",
+                    border: "1.5px solid #E7E5E0",
+                    fontSize: 16,
+                    fontWeight: 500,
                     outline: "none",
                     boxSizing: "border-box",
                     fontFamily: "'DM Sans', system-ui, sans-serif",
                   }}
                   onFocus={(e) => (e.currentTarget.style.borderColor = "#6B3FE7")}
-                  onBlur={(e) => (e.currentTarget.style.borderColor = "#E8E8F0")}
+                  onBlur={(e) => (e.currentTarget.style.borderColor = "#E7E5E0")}
                 />
               </div>
 
               <div>
-                <label style={{ display: "block", fontWeight: 600, color: "#1A1A2E", fontSize: 14, marginBottom: 6 }}>
+                <label style={{ display: "block", fontWeight: 600, color: "#191919", fontSize: 14, marginBottom: 6 }}>
                   Confirm Password
                 </label>
                 <input
@@ -229,16 +231,17 @@ export default function ResetPasswordPage() {
                   minLength={6}
                   style={{
                     width: "100%",
-                    borderRadius: 12,
-                    padding: "12px 14px",
-                    border: "1.5px solid #E8E8F0",
-                    fontSize: 15,
+                    borderRadius: 14,
+                    padding: "14px 16px",
+                    border: "1.5px solid #E7E5E0",
+                    fontSize: 16,
+                    fontWeight: 500,
                     outline: "none",
                     boxSizing: "border-box",
                     fontFamily: "'DM Sans', system-ui, sans-serif",
                   }}
                   onFocus={(e) => (e.currentTarget.style.borderColor = "#6B3FE7")}
-                  onBlur={(e) => (e.currentTarget.style.borderColor = "#E8E8F0")}
+                  onBlur={(e) => (e.currentTarget.style.borderColor = "#E7E5E0")}
                 />
               </div>
 
@@ -263,8 +266,9 @@ export default function ResetPasswordPage() {
                   background: "#6B3FE7",
                   color: "white",
                   border: "none",
-                  borderRadius: 12,
-                  padding: "13px 0",
+                  borderRadius: 999,
+                  padding: "14px 0",
+                  minHeight: 52,
                   fontWeight: 700,
                   fontSize: 15,
                   cursor: status === "loading" ? "not-allowed" : "pointer",

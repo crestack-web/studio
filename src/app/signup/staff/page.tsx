@@ -136,19 +136,19 @@ export default function StaffSignupPage() {
         alignItems: 'center',
         justifyContent: 'center',
         padding: '32px 16px',
-        background: 'radial-gradient(ellipse 80% 55% at 50% -10%, rgba(22,163,74,0.07) 0%, transparent 65%), #F4F4F8',
+        background: '#F7F7F5',
         fontFamily: "'DM Sans', system-ui, sans-serif",
       }}>
         <div style={{
           maxWidth: 420, width: '100%', background: 'white', borderRadius: 20,
-          padding: 32, border: '1px solid #E8E8F0', textAlign: 'center',
+          padding: 32, border: '1px solid #E7E5E0', textAlign: 'center',
           boxShadow: '0 4px 24px rgba(0,0,0,0.06)',
         }}>
           <div style={{ fontSize: 40, marginBottom: 12 }}>✉️</div>
-          <h1 style={{ fontSize: 22, fontWeight: 800, marginBottom: 10, color: '#0A0A0F' }}>
+          <h1 style={{ fontSize: 22, fontWeight: 800, marginBottom: 10, color: '#191919' }}>
             Confirm your email
           </h1>
-          <p style={{ fontSize: 15, color: '#555568', lineHeight: 1.55, marginBottom: 20 }}>
+          <p style={{ fontSize: 15, color: '#5F5E5A', lineHeight: 1.55, marginBottom: 20 }}>
             We sent a confirmation link to <strong>{email}</strong>. Click it to activate your staff account, then log in.
           </p>
           <a href="/login/staff" style={{
@@ -169,18 +169,18 @@ export default function StaffSignupPage() {
       alignItems: 'center',
       justifyContent: 'center',
       padding: '32px 16px',
-      background: 'radial-gradient(ellipse 80% 55% at 50% -10%, rgba(22,163,74,0.07) 0%, transparent 65%), #F4F4F8',
+      background: '#F7F7F5',
       fontFamily: "'DM Sans', system-ui, sans-serif",
     }}>
       <div style={{ maxWidth: 460, width: '100%' }}>
         <div style={{
           background: 'white',
-          borderRadius: 28,
+          borderRadius: 24,
           padding: '28px 26px',
-          border: '1px solid #E8E8F0',
+          border: '1px solid #E7E5E0',
           boxShadow: '0 4px 6px rgba(0,0,0,0.04), 0 20px 48px rgba(22,163,74,0.09)',
         }}>
-          <h1 style={{ fontSize: 22, fontWeight: 800, color: '#0A0A0F', marginBottom: 8, fontFamily: "'Sora', sans-serif" }}>
+          <h1 style={{ fontSize: 22, fontWeight: 800, color: '#191919', marginBottom: 8, fontFamily: "'Sora', sans-serif" }}>
             Staff Signup
           </h1>
           <p style={{ fontSize: 14, color: '#16A34A', marginBottom: 20 }}>
@@ -203,47 +203,47 @@ export default function StaffSignupPage() {
 
           <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
             <div>
-              <label style={{ fontSize: 13, fontWeight: 600, color: '#555568', marginBottom: 6, display: 'block' }}>Full name</label>
+              <label style={{ fontSize: 13, fontWeight: 600, color: '#5F5E5A', marginBottom: 6, display: 'block' }}>Full name</label>
               <input
                 type="text"
                 value={name}
                 onChange={e => setName(e.target.value)}
                 placeholder="Your name"
-                style={{ width: '100%', padding: '12px 16px', borderRadius: 12, border: '1.5px solid #E8E8F0', fontSize: 15, outline: 'none', boxSizing: 'border-box' }}
+                style={{ width: '100%', padding: '14px 16px', borderRadius: 14, border: '1.5px solid #E7E5E0', fontSize: 16, outline: 'none', boxSizing: 'border-box' }}
               />
             </div>
 
             <div>
-              <label style={{ fontSize: 13, fontWeight: 600, color: '#555568', marginBottom: 6, display: 'block' }}>Email</label>
+              <label style={{ fontSize: 13, fontWeight: 600, color: '#5F5E5A', marginBottom: 6, display: 'block' }}>Email</label>
               <input
                 type="email"
                 value={email}
                 onChange={e => setEmail(e.target.value)}
                 placeholder="you@company.com"
-                style={{ width: '100%', padding: '12px 16px', borderRadius: 12, border: '1.5px solid #E8E8F0', fontSize: 15, outline: 'none', boxSizing: 'border-box' }}
+                style={{ width: '100%', padding: '14px 16px', borderRadius: 14, border: '1.5px solid #E7E5E0', fontSize: 16, outline: 'none', boxSizing: 'border-box' }}
               />
             </div>
 
             <div>
-              <label style={{ fontSize: 13, fontWeight: 600, color: '#555568', marginBottom: 6, display: 'block' }}>Business ID</label>
+              <label style={{ fontSize: 13, fontWeight: 600, color: '#5F5E5A', marginBottom: 6, display: 'block' }}>Business ID</label>
               <input
                 type="text"
                 value={businessId}
                 onChange={e => setBusinessId(e.target.value)}
                 placeholder="Get this from your employer"
-                style={{ width: '100%', padding: '12px 16px', borderRadius: 12, border: '1.5px solid #E8E8F0', fontSize: 15, outline: 'none', boxSizing: 'border-box' }}
+                style={{ width: '100%', padding: '14px 16px', borderRadius: 14, border: '1.5px solid #E7E5E0', fontSize: 16, outline: 'none', boxSizing: 'border-box' }}
               />
-              <p style={{ fontSize: 12, color: '#8888A0', marginTop: 4 }}>Ask your business owner for the Business ID</p>
+              <p style={{ fontSize: 12, color: '#6E6D66', marginTop: 4 }}>Ask your business owner for the Business ID</p>
             </div>
 
             <div>
-              <label style={{ fontSize: 13, fontWeight: 600, color: '#555568', marginBottom: 6, display: 'block' }}>Password</label>
+              <label style={{ fontSize: 13, fontWeight: 600, color: '#5F5E5A', marginBottom: 6, display: 'block' }}>Password</label>
               <input
                 type="password"
                 value={password}
                 onChange={e => setPassword(e.target.value)}
                 placeholder="Min 6 characters"
-                style={{ width: '100%', padding: '12px 16px', borderRadius: 12, border: '1.5px solid #E8E8F0', fontSize: 15, outline: 'none', boxSizing: 'border-box' }}
+                style={{ width: '100%', padding: '14px 16px', borderRadius: 14, border: '1.5px solid #E7E5E0', fontSize: 16, outline: 'none', boxSizing: 'border-box' }}
               />
             </div>
 
@@ -254,8 +254,8 @@ export default function StaffSignupPage() {
                 width: '100%',
                 padding: '14px',
                 borderRadius: 12,
-                background: valid && !loading ? '#16A34A' : '#E8E8F0',
-                color: valid && !loading ? 'white' : '#8888A0',
+                background: valid && !loading ? '#16A34A' : '#E7E5E0',
+                color: valid && !loading ? 'white' : '#6E6D66',
                 border: 'none',
                 fontSize: 16,
                 fontWeight: 600,
@@ -266,7 +266,7 @@ export default function StaffSignupPage() {
               {loading ? 'Creating Account...' : 'Create Staff Account'}
             </button>
 
-            <p style={{ textAlign: 'center', fontSize: 14, color: '#555568' }}>
+            <p style={{ textAlign: 'center', fontSize: 14, color: '#5F5E5A' }}>
               Already have an account? <a href="/login/staff" style={{ color: '#16A34A', textDecoration: 'none' }}>Log in</a>
             </p>
           </div>

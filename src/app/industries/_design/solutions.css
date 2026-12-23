@@ -2996,3 +2996,18 @@ html.sol-sheet-open body {
     max-height: calc(92dvh - 140px) !important;
   }
 }
+
+/* ── Quality pass 2026-12-23 ──
+   Suite token system is already coherent; only table rhythm,
+   RTL logical alignment and phone input sizing are normalised. */
+.solutions .sol-table-wrap { -webkit-overflow-scrolling: touch; }
+.solutions .sol-table { font-size: 13.5px; font-variant-numeric: tabular-nums; }
+.solutions .sol-table thead th { text-align: start; padding: 11px 16px; }
+.solutions .sol-table tbody td { padding: 13px 16px; }
+.solutions .sol-table .num { text-align: end; }
+.solutions .sol-cal-wrap, .solutions .sol-month-wrap { -webkit-overflow-scrolling: touch; }
+@media (max-width: 640px) {
+  .solutions input:not([type='checkbox']):not([type='radio']),
+  .solutions select, .solutions textarea { font-size: 16px; }
+  .solutions .sol-table { min-width: 560px; }
+}

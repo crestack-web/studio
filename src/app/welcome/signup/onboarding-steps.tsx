@@ -74,21 +74,21 @@ function StepProgress({ current }: { current: number }) {
                 display: "flex", alignItems: "center", justifyContent: "center",
                 fontSize: 13, fontWeight: 700, fontFamily: "'Sora', sans-serif",
                 background: done || active ? "#6B3FE7" : "white",
-                border: `2px solid ${done || active ? "#6B3FE7" : "#E8E8F0"}`,
-                color: done || active ? "white" : "#8888A0",
+                border: `2px solid ${done || active ? "#6B3FE7" : "#E7E5E0"}`,
+                color: done || active ? "white" : "#6E6D66",
                 boxShadow: active ? "0 0 0 4px rgba(107,63,231,0.14)" : "none",
                 transition: "all 0.3s",
               }}>
                 {done ? "✓" : s.id}
               </div>
-              <span style={{ fontSize: 11, fontWeight: 700, color: current >= s.id ? "#6B3FE7" : "#8888A0", whiteSpace: "nowrap" }}>
+              <span style={{ fontSize: 11, fontWeight: 700, color: current >= s.id ? "#6B3FE7" : "#6E6D66", whiteSpace: "nowrap" }}>
                 {s.label}
               </span>
             </div>
             {i < 2 && (
               <div style={{
                 flex: 1, height: 2, margin: "0 8px", marginBottom: 20, borderRadius: 2, minWidth: 12,
-                background: current > s.id ? "#6B3FE7" : "#E8E8F0", transition: "background 0.5s",
+                background: current > s.id ? "#6B3FE7" : "#E7E5E0", transition: "background 0.5s",
               }} />
             )}
           </div>
@@ -112,7 +112,7 @@ function GoogleIcon() {
 function Tip({ children }: { children: React.ReactNode }) {
   return (
     <p style={{
-      margin: 0, fontSize: 12, color: "#6B3FE7", background: "#F3EFFE",
+      margin: 0, fontSize: 12, color: "#6B3FE7", background: "#F0EBFD",
       border: "1px solid #E4DBFC", borderRadius: 10, padding: "10px 12px", lineHeight: 1.45,
     }}>
       {children}
@@ -136,8 +136,8 @@ function StepOne({ data, onChange, onGoogleSignIn }: {
         <>
           <button type="button" onClick={onGoogleSignIn} style={{
             display: "flex", alignItems: "center", justifyContent: "center", gap: 10,
-            width: "100%", padding: "12px 22px", borderRadius: 12, background: "white",
-            border: "1.5px solid #E8E8F0", cursor: "pointer", color: "#0A0A0F",
+            width: "100%", padding: "14px 22px", borderRadius: 999, background: "white", minHeight: 52,
+            border: "1.5px solid #E7E5E0", cursor: "pointer", color: "#191919",
             fontFamily: "'DM Sans', sans-serif", fontSize: 14, fontWeight: 600,
             boxShadow: "0 1px 2px rgba(0,0,0,0.04)",
           }}>
@@ -145,9 +145,9 @@ function StepOne({ data, onChange, onGoogleSignIn }: {
             Continue with Google
           </button>
           <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
-            <div style={{ flex: 1, height: 1, background: "#E8E8F0" }} />
-            <span style={{ fontSize: 11, color: "#8888A0" }}>or use email</span>
-            <div style={{ flex: 1, height: 1, background: "#E8E8F0" }} />
+            <div style={{ flex: 1, height: 1, background: "#E7E5E0" }} />
+            <span style={{ fontSize: 11, color: "#6E6D66" }}>or use email</span>
+            <div style={{ flex: 1, height: 1, background: "#E7E5E0" }} />
           </div>
         </>
       )}
@@ -178,11 +178,11 @@ function StepOne({ data, onChange, onGoogleSignIn }: {
         </>
       )}
 
-      <p style={{ fontSize: 11, color: "#8888A0", lineHeight: 1.6, margin: 0 }}>
+      <p style={{ fontSize: 11, color: "#6E6D66", lineHeight: 1.6, margin: 0 }}>
         By continuing you agree to Busmo&apos;s{" "}
-        <a href="/terms" style={{ color: "#555568", textDecoration: "underline" }}>Terms</a>
+        <a href="/terms" style={{ color: "#5F5E5A", textDecoration: "underline" }}>Terms</a>
         {" "}and{" "}
-        <a href="/privacy" style={{ color: "#555568", textDecoration: "underline" }}>Privacy Policy</a>.
+        <a href="/privacy" style={{ color: "#5F5E5A", textDecoration: "underline" }}>Privacy Policy</a>.
       </p>
     </div>
   );
@@ -259,7 +259,7 @@ function StepTwo({ data, onChange }: { data: FormState; onChange: (k: keyof Form
 
       <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
         <div style={{ display: "flex", alignItems: "baseline", justifyContent: "space-between", gap: 8 }}>
-          <span style={{ fontSize: 14, fontWeight: 700, color: "#0A0A0F", fontFamily: "'Sora', sans-serif" }}>
+          <span style={{ fontSize: 14, fontWeight: 700, color: "#191919", fontFamily: "'Sora', sans-serif" }}>
             What kind of business is this?
           </span>
           {categoryMeta && (
@@ -274,10 +274,10 @@ function StepTwo({ data, onChange }: { data: FormState; onChange: (k: keyof Form
             return (
               <button key={cat.id} type="button" onClick={() => handleCategoryChange(cat.id)} aria-pressed={active}
                 style={{
-                  padding: "12px 8px", borderRadius: 12, cursor: "pointer", fontSize: 11,
-                  fontWeight: active ? 700 : 500, color: active ? "#6B3FE7" : "#555568",
-                  background: active ? "linear-gradient(180deg, #F3EFFE 0%, #EDE7FE 100%)" : "#FAFAFC",
-                  border: active ? "2px solid #6B3FE7" : "1.5px solid #E8E8F0",
+                  padding: "14px 10px", borderRadius: 14, cursor: "pointer", fontSize: 12,
+                  fontWeight: active ? 700 : 500, color: active ? "#6B3FE7" : "#5F5E5A",
+                  background: active ? "#F0EBFD" : "#FFFFFF",
+                  border: active ? "2px solid #6B3FE7" : "1.5px solid #E7E5E0",
                   boxShadow: active ? "0 4px 14px rgba(107,63,231,0.18)" : "none",
                   textAlign: "center", display: "flex", flexDirection: "column", alignItems: "center",
                   gap: 6, fontFamily: "'DM Sans', sans-serif", transition: "all 0.18s ease", minHeight: 76,
@@ -294,13 +294,13 @@ function StepTwo({ data, onChange }: { data: FormState; onChange: (k: keyof Form
       {/* Solution-specific discovery */}
       <div style={{
         display: "flex", flexDirection: "column", gap: 14,
-        padding: 14, borderRadius: 14, border: "1.5px solid #E8E8F0", background: "#FAFAFC",
+        padding: 14, borderRadius: 14, border: "1.5px solid #E7E5E0", background: "#FFFFFF",
       }}>
         <div>
-          <div style={{ fontSize: 14, fontWeight: 700, color: "#0A0A0F", fontFamily: "'Sora', sans-serif" }}>
+          <div style={{ fontSize: 14, fontWeight: 700, color: "#191919", fontFamily: "'Sora', sans-serif" }}>
             {intake.headline}
           </div>
-          <p style={{ margin: "6px 0 0", fontSize: 12, color: "#8888A0", lineHeight: 1.45 }}>
+          <p style={{ margin: "6px 0 0", fontSize: 12, color: "#6E6D66", lineHeight: 1.45 }}>
             {intake.sub}
           </p>
           <div style={{ display: "flex", flexWrap: "wrap", gap: 6, marginTop: 10 }}>
@@ -330,7 +330,7 @@ function StepTwo({ data, onChange }: { data: FormState; onChange: (k: keyof Form
                     onChange("solutionDetails", next);
                   }}
                   style={{
-                    height: 42, borderRadius: 10, border: "1.5px solid #E8E8F0",
+                    height: 42, borderRadius: 10, border: "1.5px solid #E7E5E0",
                     padding: "0 12px", fontSize: 13, fontFamily: "'DM Sans', sans-serif",
                   }}
                 />
@@ -361,9 +361,9 @@ function StepTwo({ data, onChange }: { data: FormState; onChange: (k: keyof Form
                         style={{
                           padding: "8px 12px", borderRadius: 999, fontSize: 12, cursor: "pointer",
                           fontWeight: active ? 700 : 500,
-                          color: active ? "#6B3FE7" : "#555568",
-                          background: active ? "#F3EFFE" : "#fff",
-                          border: active ? "1.5px solid #6B3FE7" : "1.5px solid #E8E8F0",
+                          color: active ? "#6B3FE7" : "#5F5E5A",
+                          background: active ? "#F0EBFD" : "#fff",
+                          border: active ? "1.5px solid #6B3FE7" : "1.5px solid #E7E5E0",
                           fontFamily: "'DM Sans', sans-serif",
                         }}
                       >
@@ -374,7 +374,7 @@ function StepTwo({ data, onChange }: { data: FormState; onChange: (k: keyof Form
                 </div>
               )}
               {field.help ? (
-                <span style={{ fontSize: 11, color: "#8888A0" }}>{field.help}</span>
+                <span style={{ fontSize: 11, color: "#6E6D66" }}>{field.help}</span>
               ) : null}
             </div>
           );
@@ -383,27 +383,27 @@ function StepTwo({ data, onChange }: { data: FormState; onChange: (k: keyof Form
 
       <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
         <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8, flexWrap: "wrap" }}>
-          <span style={{ fontSize: 14, fontWeight: 700, color: "#0A0A0F", fontFamily: "'Sora', sans-serif" }}>
+          <span style={{ fontSize: 14, fontWeight: 700, color: "#191919", fontFamily: "'Sora', sans-serif" }}>
             Tools on your dashboard
           </span>
           <span style={{
-            fontSize: 11, fontWeight: 700, color: "#6B3FE7", background: "#F3EFFE",
+            fontSize: 11, fontWeight: 700, color: "#6B3FE7", background: "#F0EBFD",
             border: "1px solid #D4C6FA", borderRadius: 999, padding: "3px 10px",
           }}>
             {selectedFeatures.length} selected
           </span>
         </div>
-        <p style={{ margin: 0, fontSize: 12, color: "#8888A0", lineHeight: 1.45 }}>
+        <p style={{ margin: 0, fontSize: 12, color: "#6E6D66", lineHeight: 1.45 }}>
           Tap to add or remove. These become menu items after you finish — nothing is locked during your trial.
         </p>
         <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
           <button type="button" onClick={selectEssentials} style={{
-            fontSize: 11, fontWeight: 600, color: "#555568", background: "white",
-            border: "1px solid #E8E8F0", borderRadius: 8, padding: "6px 10px", cursor: "pointer",
+            fontSize: 11, fontWeight: 600, color: "#5F5E5A", background: "white",
+            border: "1px solid #E7E5E0", borderRadius: 8, padding: "6px 10px", cursor: "pointer",
             fontFamily: "'DM Sans', sans-serif",
           }}>Essentials only</button>
           <button type="button" onClick={selectAll} style={{
-            fontSize: 11, fontWeight: 600, color: "#6B3FE7", background: "#F3EFFE",
+            fontSize: 11, fontWeight: 600, color: "#6B3FE7", background: "#F0EBFD",
             border: "1px solid #D4C6FA", borderRadius: 8, padding: "6px 10px", cursor: "pointer",
             fontFamily: "'DM Sans', sans-serif",
           }}>Select all for {categoryMeta?.label || "category"}</button>
@@ -422,9 +422,9 @@ function StepTwo({ data, onChange }: { data: FormState; onChange: (k: keyof Form
               <button key={feature} type="button" onClick={() => toggleFeature(feature)} aria-pressed={on}
                 style={{
                   padding: "10px 12px", borderRadius: 10, cursor: "pointer", fontSize: 12,
-                  fontWeight: on ? 600 : 500, color: on ? "#3B1FA0" : "#555568",
-                  background: on ? "#F3EFFE" : "white",
-                  border: on ? "1.5px solid #6B3FE7" : "1.5px solid #E8E8F0",
+                  fontWeight: on ? 600 : 500, color: on ? "#3B1FA0" : "#5F5E5A",
+                  background: on ? "#F0EBFD" : "white",
+                  border: on ? "1.5px solid #6B3FE7" : "1.5px solid #E7E5E0",
                   textAlign: "left", display: "flex", alignItems: "flex-start", gap: 8,
                   fontFamily: "'DM Sans', sans-serif", transition: "all 0.15s ease", minHeight: 52,
                 }}>
@@ -432,7 +432,7 @@ function StepTwo({ data, onChange }: { data: FormState; onChange: (k: keyof Form
                   width: 18, height: 18, borderRadius: 6, flexShrink: 0, marginTop: 1,
                   display: "inline-flex", alignItems: "center", justifyContent: "center",
                   fontSize: 11, fontWeight: 700, color: on ? "white" : "#C4C4D4",
-                  background: on ? "#6B3FE7" : "#F4F4F8", border: on ? "none" : "1.5px solid #E8E8F0",
+                  background: on ? "#6B3FE7" : "#F7F7F5", border: on ? "none" : "1.5px solid #E7E5E0",
                 }}>{on ? "✓" : ""}</span>
                 <span style={{ flex: 1, lineHeight: 1.35 }}>
                   {feature}
@@ -441,12 +441,12 @@ function StepTwo({ data, onChange }: { data: FormState; onChange: (k: keyof Form
                       display: "inline-block", marginLeft: 6, fontSize: 9, fontWeight: 700,
                       letterSpacing: "0.04em", textTransform: "uppercase",
                       color: isPro ? "#B45309" : "#6B3FE7",
-                      background: isPro ? "#FEF3C7" : "#F3EFFE",
+                      background: isPro ? "#FEF3C7" : "#F0EBFD",
                       borderRadius: 4, padding: "1px 5px", verticalAlign: "middle",
                     }}>{isPro ? "Scale" : "Control"}</span>
                   )}
                   {blurb && (
-                    <span style={{ display: "block", fontSize: 10, fontWeight: 500, color: "#8888A0", marginTop: 2 }}>
+                    <span style={{ display: "block", fontSize: 10, fontWeight: 500, color: "#6E6D66", marginTop: 2 }}>
                       {blurb}
                     </span>
                   )}
@@ -458,13 +458,13 @@ function StepTwo({ data, onChange }: { data: FormState; onChange: (k: keyof Form
       </div>
 
       <div style={{
-        padding: "12px 14px", borderRadius: 12, background: "#FAFAFC", border: "1px solid #E8E8F0",
+        padding: "12px 14px", borderRadius: 12, background: "#FFFFFF", border: "1px solid #E7E5E0",
         display: "flex", flexDirection: "column", gap: 4,
       }}>
-        <span style={{ fontSize: 12, fontWeight: 700, color: "#0A0A0F" }}>
+        <span style={{ fontSize: 12, fontWeight: 700, color: "#191919" }}>
           Suggested plan: {PLAN_DISPLAY[recommendedPlan] || recommendedPlan}
         </span>
-        <span style={{ fontSize: 11, color: "#8888A0", lineHeight: 1.4 }}>
+        <span style={{ fontSize: 11, color: "#6E6D66", lineHeight: 1.4 }}>
           {planReason} During the trial you can try everything; plan limits apply after.
         </span>
       </div>
@@ -496,10 +496,10 @@ function StepThree({ data, onChange, onEdit }: {
     }}>
       <div style={{ minWidth: 0, flex: 1 }}>
         <div style={{
-          fontSize: 11, fontWeight: 600, color: "#8888A0", marginBottom: 4,
+          fontSize: 11, fontWeight: 600, color: "#6E6D66", marginBottom: 4,
           textTransform: "uppercase", letterSpacing: "0.04em",
         }}>{label}</div>
-        <div style={{ fontSize: 14, fontWeight: 600, color: "#0A0A0F", wordBreak: "break-word" }}>{value}</div>
+        <div style={{ fontSize: 14, fontWeight: 600, color: "#191919", wordBreak: "break-word" }}>{value}</div>
       </div>
       {step != null && (
         <button type="button" onClick={() => onEdit(step)} style={{
@@ -516,13 +516,13 @@ function StepThree({ data, onChange, onEdit }: {
         Almost there. Confirm everything looks right, then enter Busmo and start recording sales.
       </Tip>
 
-      <div style={{ background: "#FAFAFC", borderRadius: 14, border: "1px solid #E8E8F0", padding: "4px 16px" }}>
+      <div style={{ background: "#FFFFFF", borderRadius: 14, border: "1px solid #E7E5E0", padding: "4px 16px" }}>
         <Row label="Business" value={data.businessName || "—"} step={1} />
         <Row label="Owner" value={
           <>
             {data.fullName || "—"}
             {data.email ? (
-              <span style={{ display: "block", fontSize: 12, fontWeight: 500, color: "#8888A0", marginTop: 2 }}>
+              <span style={{ display: "block", fontSize: 12, fontWeight: 500, color: "#6E6D66", marginTop: 2 }}>
                 {data.email}
               </span>
             ) : null}
@@ -539,10 +539,10 @@ function StepThree({ data, onChange, onEdit }: {
 
       <div style={{
         display: "flex", flexDirection: "column", gap: 8, padding: "12px 14px", borderRadius: 12,
-        background: "linear-gradient(135deg, #F3EFFE 0%, #EEFBF3 100%)", border: "1px solid #E4DBFC",
+        background: "#F7F7F5", border: "1px solid #E4DBFC",
       }}>
-        <span style={{ fontSize: 13, fontWeight: 700, color: "#0A0A0F" }}>What happens next</span>
-        <ul style={{ margin: 0, paddingLeft: 18, fontSize: 12, color: "#555568", lineHeight: 1.55 }}>
+        <span style={{ fontSize: 13, fontWeight: 700, color: "#191919" }}>What happens next</span>
+        <ul style={{ margin: 0, paddingLeft: 18, fontSize: 12, color: "#5F5E5A", lineHeight: 1.55 }}>
           <li>Your dashboard opens with the tools you picked</li>
           <li>14-day free trial starts — explore freely</li>
           <li>Confirm your email if we ask you to</li>

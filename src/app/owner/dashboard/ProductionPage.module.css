@@ -1006,3 +1006,32 @@
   display: grid;
   grid-template-columns: 1fr;
 }
+
+/* ── Quality pass 2026-12-23 ── */.page { padding: 0 0 8px; max-width: none; margin: 0; }
+.pageHeader { flex-wrap: wrap; gap: 12px; }
+.sectionTitle { font-size: 1.05rem; font-weight: 700; letter-spacing: -0.015em; }
+/* Flat tints instead of gradient badges/icons/alerts */
+.statIcon { background: var(--purple-lt); box-shadow: none; border-radius: 12px; }
+.alertBox.warning { background: var(--red-bg); border-color: var(--border-subtle); }
+.table tbody tr.overdue { background: var(--red-bg); }
+.badge.inProgress { background: var(--blue-bg); }
+.badge.completed, .badge.low { background: var(--green-bg); }
+.badge.cancelled, .badge.high { background: var(--red-bg); }
+.badge.medium { background: var(--amber-bg); }
+.iconButtonComplete { background: var(--green-bg); }
+.iconButtonCancel, .iconButtonDelete { background: var(--red-bg); }
+.costSummary { background: var(--surface-2); border-color: var(--border-subtle); border-radius: var(--radius-lg); }
+.statCard, .batchCard { border-color: var(--border-subtle); border-radius: var(--radius-lg); box-shadow: var(--shadow-sm); }
+.statValue, .costSummaryValue { font-variant-numeric: tabular-nums; }
+.tableContainer { overflow-x: auto; -webkit-overflow-scrolling: touch; border: 1px solid var(--border-subtle); border-radius: var(--radius-lg); background: var(--surface); }
+.table { min-width: 640px; }
+.primaryButton, .addMaterialButton, .modalButton { min-height: 42px; border-radius: 12px; }
+
+.formInput, .filterInput { min-height: 44px; border-radius: 12px; border: 1px solid var(--border);
+  background: var(--surface); color: var(--text-1); font-weight: 500; box-sizing: border-box; }
+.formInput, .filterInput:focus { border-color: var(--purple); box-shadow: var(--focus-ring); outline: none; }
+
+.emptyState { padding: 40px 24px; text-align: center; background: var(--surface);
+  border: 1px dashed var(--border); border-radius: var(--radius-lg); color: var(--text-2); }
+
+@media (max-width: 640px) { .statsGrid { grid-template-columns: repeat(2, minmax(0, 1fr)); } .formGrid { grid-template-columns: 1fr; } }

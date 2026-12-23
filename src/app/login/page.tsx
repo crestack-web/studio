@@ -5,9 +5,9 @@ import { useState, useEffect } from 'react';
 
 export default function RoleSelectionPage() {
   return (
-    <div className="min-h-screen flex flex-col items-center justify-center bg-gradient-to-br from-[#F4F4F8] to-[#E8E8F0] px-4">
-      <div className="w-full max-w-sm space-y-5">
-        <div className="bg-white rounded-xl shadow-sm p-5 flex flex-col items-center">
+    <div className="min-h-screen flex flex-col items-center justify-center bg-[#F7F7F5] px-4">
+      <div className="w-full max-w-md space-y-4 py-10">
+        <div className="bg-white rounded-3xl border border-[#E7E5E0] shadow-sm p-7 flex flex-col items-center">
           <div className="flex justify-center mb-3">
             <svg width="56" height="56" viewBox="0 0 80 80" fill="none" xmlns="http://www.w3.org/2000/svg">
         <circle cx="40" cy="40" r="38" fill="#ffffff"></circle>
@@ -26,27 +26,27 @@ export default function RoleSelectionPage() {
         <polygon points="36,58 44,58 42,66 38,66" fill="#1DB954"></polygon>
       </svg>
           </div>
-          <h2 className="text-xl font-bold font-headline text-[#0A0A0F] mb-1">Business Owner</h2>
-          <p className="text-sm text-[#555568] mb-5 text-center">
+          <h2 className="text-xl font-bold font-headline text-[#191919] mb-1">Business Owner</h2>
+          <p className="text-sm text-[#5F5E5A] mb-5 text-center">
             Manage your business, track performance, and sell online.
           </p>
           <div className="flex gap-3 w-full">
             <Link
               href="/login/form"
-              className="flex-1 bg-[#6B3FE7] text-white font-semibold rounded-2xl h-11 flex items-center justify-center text-sm transition hover:bg-[#4B27B0]"
+              className="flex-1 bg-[#6B3FE7] text-white font-semibold rounded-full h-12 flex items-center justify-center text-sm transition hover:bg-[#4B27B0]"
             >
               Log In
             </Link>
             <Link
               href="/welcome/signup"
-              className="flex-1 border border-[#E8E8F0] text-[#6B3FE7] font-semibold rounded-2xl h-11 flex items-center justify-center text-sm transition hover:bg-[#F4F4F8]"
+              className="flex-1 border-[1.5px] border-[#E7E5E0] text-[#191919] font-semibold rounded-full h-12 flex items-center justify-center text-sm transition hover:border-[#6B3FE7] hover:text-[#4B24C1]"
             >
               Sign Up
             </Link>
           </div>
         </div>
 
-        <div className="bg-white rounded-xl shadow-sm p-5 flex flex-col items-center">
+        <div className="bg-white rounded-3xl border border-[#E7E5E0] shadow-sm p-7 flex flex-col items-center">
           <div className="flex justify-center mb-3">
             <svg width="56" height="56" viewBox="0 0 80 80" fill="none" xmlns="http://www.w3.org/2000/svg">
               <circle cx="40" cy="40" r="38" fill="#ffffff"></circle>
@@ -78,17 +78,17 @@ export default function RoleSelectionPage() {
               <polygon points="27,50 33,50 32,58 28,58" fill="#1DB954"></polygon>
             </svg>
           </div>
-          <h2 className="text-xl font-bold font-headline text-[#0A0A0F] mb-1">Staff Member</h2>
-          <p className="text-sm text-[#555568] mb-5 text-center">
+          <h2 className="text-xl font-bold font-headline text-[#191919] mb-1">Staff Member</h2>
+          <p className="text-sm text-[#5F5E5A] mb-5 text-center">
             Log in to record sales and manage inventory for your employer.
           </p>
           <Link
             href="/login/staff"
-            className="w-full bg-[#16A34A] text-white font-semibold rounded-2xl h-11 flex items-center justify-center text-sm transition hover:bg-[#12803A]"
+            className="w-full bg-[#16A34A] text-white font-semibold rounded-full h-12 flex items-center justify-center text-sm transition hover:bg-[#12803A]"
           >
             Staff Log In
           </Link>
-          <p className="text-xs text-center text-[#8888A0] mt-4">
+          <p className="text-xs text-center text-[#6E6D66] mt-4">
             You must be invited by a business owner to log in as staff.
           </p>
         </div>

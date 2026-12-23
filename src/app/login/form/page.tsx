@@ -68,13 +68,13 @@ function Field({
   const [focused, setFocused] = useState(false);
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
-      <label htmlFor={id} style={{ fontSize: 13, fontWeight: 600, color: "#555568", letterSpacing: "0.025em" }}>
+      <label htmlFor={id} style={{ fontSize: 13, fontWeight: 600, color: "#5F5E5A", letterSpacing: "0.025em" }}>
         {label}
       </label>
       <div style={{
-          display: "flex", alignItems: "center", borderRadius: 12, overflow: "hidden",
+          display: "flex", alignItems: "center", borderRadius: 14, overflow: "hidden",
           background: "white", transition: "all 0.2s",
-          border: `1.5px solid ${focused ? "#6B3FE7" : "#E8E8F0"}`,
+          border: `1.5px solid ${focused ? "#6B3FE7" : "#E7E5E0"}`,
           boxShadow: focused ? "0 0 0 3px rgba(107,63,231,0.12)" : "none",
         }}>
         <input
@@ -85,7 +85,7 @@ function Field({
           placeholder={placeholder}
           style={{
             flex: 1, background: "transparent", border: "none", outline: "none",
-            padding: "13px 16px", fontSize: 15, color: "#0A0A0F",
+            padding: "14px 16px", fontSize: 16, color: "#191919",
             fontFamily: "'DM Sans', sans-serif",
           }}
         />
@@ -104,7 +104,7 @@ function PrimaryBtn({ children, onClick, disabled = false }: {
       disabled={disabled}
       style={{
         display: "flex", alignItems: "center", justifyContent: "center", gap: 8,
-        padding: "13px 26px", borderRadius: 13,
+        padding: "14px 26px", borderRadius: 999, minHeight: 52,
         background: disabled ? "#C4B3F5" : "#6B3FE7",
         border: "none", cursor: disabled ? "not-allowed" : "pointer",
         color: "white", fontFamily: "'Sora', sans-serif",
@@ -137,25 +137,25 @@ function LoginShell({ children }: { children: React.ReactNode }) {
         minHeight: "100vh",
         display: "flex", alignItems: "center", justifyContent: "center",
         padding: "32px 16px",
-        background: "radial-gradient(ellipse 80% 55% at 50% -10%, rgba(107,63,231,0.07) 0%, transparent 65%), #F4F4F8",
+        background: "#F7F7F5",
         fontFamily: "'DM Sans', system-ui, sans-serif",
       }}>
       <div style={{
         position: "fixed", inset: 0, pointerEvents: "none", opacity: 0.6,
-        backgroundImage: "radial-gradient(circle, rgba(107,63,231,0.12) 1px, transparent 1px)",
+        backgroundImage: "none",
         backgroundSize: "28px 28px",
       }} />
       <div style={{ position: "relative", width: "100%", maxWidth: 460, zIndex: 1,
         display: "flex", flexDirection: "column", gap: 12 }}>
         <div style={{
-          background: "white", borderRadius: 28, padding: "28px 26px",
-          border: "1px solid #E8E8F0",
+          background: "white", borderRadius: 24, padding: "32px 28px",
+          border: "1px solid #E7E5E0",
           boxShadow: "0 4px 6px rgba(0,0,0,0.04), 0 20px 48px rgba(107,63,231,0.09)",
           display: "flex", flexDirection: "column", gap: 20,
         }}>
           {children}
         </div>
-        <p style={{ textAlign: "center", fontSize: 11, color: "#8888A0" }}>
+        <p style={{ textAlign: "center", fontSize: 11, color: "#6E6D66" }}>
           © {new Date().getFullYear()} Busmo · Built for African commerce
         </p>
       </div>
@@ -327,16 +327,16 @@ function BusmoLoginInner() {
       </div>
 
       <div style={{ display: "flex", flexDirection: "column", gap: 4, marginTop: -4 }}>
-        <h1 style={{ fontSize: 22, fontWeight: 800, color: "#0A0A0F",
+        <h1 style={{ fontSize: 22, fontWeight: 800, color: "#191919",
           fontFamily: "'Sora', sans-serif", letterSpacing: "-0.025em", lineHeight: 1.22, marginBottom: 4 }}>
           Welcome back
         </h1>
-        <p style={{ fontSize: 14, color: "#8888A0", lineHeight: 1.55 }}>
+        <p style={{ fontSize: 14, color: "#6E6D66", lineHeight: 1.55 }}>
           Log in to your Busmo dashboard.
         </p>
       </div>
 
-      <div style={{ height: 1, background: "#E8E8F0" }} />
+      <div style={{ height: 1, background: "#E7E5E0" }} />
 
       <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
         <Field
@@ -388,9 +388,9 @@ function BusmoLoginInner() {
       </PrimaryBtn>
 
       <div style={{ display: "flex", alignItems: "center", gap: 12, marginTop: 8 }}>
-        <div style={{ flex: 1, height: 1, background: "#E8E8F0" }} />
-        <span style={{ fontSize: 12, color: "#8888A0" }}>or</span>
-        <div style={{ flex: 1, height: 1, background: "#E8E8F0" }} />
+        <div style={{ flex: 1, height: 1, background: "#E7E5E0" }} />
+        <span style={{ fontSize: 12, color: "#6E6D66" }}>or</span>
+        <div style={{ flex: 1, height: 1, background: "#E7E5E0" }} />
       </div>
 
       <button
@@ -403,12 +403,13 @@ function BusmoLoginInner() {
           justifyContent: "center",
           gap: 10,
           width: "100%",
-          padding: "13px 26px",
-          borderRadius: 13,
+          padding: "14px 26px",
+          borderRadius: 999,
+          minHeight: 52,
           background: "white",
-          border: "1.5px solid #E8E8F0",
+          border: "1.5px solid #E7E5E0",
           cursor: loading ? "not-allowed" : "pointer",
-          color: "#0A0A0F",
+          color: "#191919",
           fontFamily: "'DM Sans', sans-serif",
           fontSize: 15,
           fontWeight: 600,
@@ -417,12 +418,12 @@ function BusmoLoginInner() {
         onMouseEnter={(e) => {
           if (!loading) {
             e.currentTarget.style.borderColor = "#6B3FE7";
-            e.currentTarget.style.background = "#F4F4F8";
+            e.currentTarget.style.background = "#F7F7F5";
           }
         }}
         onMouseLeave={(e) => {
           if (!loading) {
-            e.currentTarget.style.borderColor = "#E8E8F0";
+            e.currentTarget.style.borderColor = "#E7E5E0";
             e.currentTarget.style.background = "white";
           }
         }}
@@ -436,7 +437,7 @@ function BusmoLoginInner() {
         {loading ? "Signing in..." : "Sign in with Google"}
       </button>
 
-      <div style={{ display: "flex", justifyContent: "space-between", fontSize: 13, color: "#8888A0", marginTop: 2 }}>
+      <div style={{ display: "flex", justifyContent: "space-between", fontSize: 13, color: "#6E6D66", marginTop: 2 }}>
         <a href="/forgot" style={{ color: "#6B3FE7", fontWeight: 600, textDecoration: "none" }}
           onMouseEnter={(e) => (e.currentTarget.style.textDecoration = "underline")}
           onMouseLeave={(e) => (e.currentTarget.style.textDecoration = "none")}>
@@ -459,8 +460,8 @@ function BusmoLoginInner() {
 export default function BusmoLogin() {
   return (
     <Suspense fallback={
-      <div style={{ minHeight: "100vh", display: "flex", alignItems: "center", justifyContent: "center", background: "#F4F4F8" }}>
-        <p style={{ color: "#555568", fontSize: 14 }}>Loading…</p>
+      <div style={{ minHeight: "100vh", display: "flex", alignItems: "center", justifyContent: "center", background: "#F7F7F5" }}>
+        <p style={{ color: "#5F5E5A", fontSize: 14 }}>Loading…</p>
       </div>
     }>
       <BusmoLoginInner />

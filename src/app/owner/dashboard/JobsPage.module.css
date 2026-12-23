@@ -69,3 +69,21 @@
 .compareCol { background:color-mix(in srgb, var(--purple) 6%, var(--surface)); border-radius:var(--radius-sm); padding:12px; border:1px solid var(--border); }
 .compareCol h4 { margin:0 0 8px; font-size:.85rem; color:var(--text-2); }
 .loading { text-align:center; padding:40px; color:var(--text-3); }
+
+/* ── Quality pass 2026-12-23 ── */.wrapper { padding: 0 0 8px; max-width: none; margin: 0; }
+.pageTitle { font-size: 1.35rem; font-weight: 750; letter-spacing: -0.02em; line-height: 1.2; color: var(--text-1); }
+.pageDesc { font-size: 0.9rem; color: var(--text-2); line-height: 1.5; }
+@media (max-width: 640px) { .pageTitle { font-size: 1.2rem; } }
+
+.summaryCard, .financeCard, .jobCard, .sectionCard { border-color: var(--border-subtle); border-radius: var(--radius-lg); box-shadow: var(--shadow-sm); }
+.summaryValue { font-variant-numeric: tabular-nums; }
+.sectionTitle { font-size: 1.02rem; font-weight: 700; }
+.addButton, .primaryBtn, .secondaryBtn { min-height: 42px; border-radius: 12px; padding-inline: 18px; }
+.statusBadge { border-radius: 999px; }
+
+.searchInput { min-height: 44px; border-radius: 12px; border: 1px solid var(--border);
+  background: var(--surface); color: var(--text-1); font-weight: 500; box-sizing: border-box; }
+.searchInput:focus { border-color: var(--purple); box-shadow: var(--focus-ring); outline: none; }
+
+.empty { border-radius: var(--radius-lg); padding: 40px 24px; }
+@media (max-width: 640px) { .summaryCards { grid-template-columns: repeat(2, minmax(0, 1fr)); } .financeGrid { grid-template-columns: 1fr; } .formGrid { grid-template-columns: 1fr; } }

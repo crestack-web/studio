@@ -29,14 +29,14 @@ function Field({
     <div style={{ display: "flex", flexDirection: "column", gap: 5 }}>
       <label
         htmlFor={id}
-        style={{ fontSize: 12, fontWeight: 600, color: "#555568" }}
+        style={{ fontSize: 13, fontWeight: 600, color: "#191919" }}
       >
         {label}
       </label>
       <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
         {prefix && (
           <span
-            style={{ fontSize: 13, color: "#8888A0", padding: "0 8px" }}
+            style={{ fontSize: 13, color: "#6E6D66", padding: "0 8px" }}
           >
             {prefix}
           </span>
@@ -50,15 +50,16 @@ function Field({
           autoComplete={autoComplete}
           style={{
             flex: 1,
-            borderRadius: 11,
-            padding: "12px 14px",
-            fontSize: 14,
-            color: "#0A0A0F",
+            borderRadius: 14,
+            padding: "14px 16px",
+            fontSize: 16,
+            fontWeight: 500,
+            color: "#191919",
             background: "white",
             outline: "none",
             lineHeight: 1.55,
             fontFamily: "'DM Sans', sans-serif",
-            border: "1.5px solid #E8E8F0",
+            border: "1.5px solid #E7E5E0",
             transition: "all 0.2s",
             width: "100%",
             boxSizing: "border-box",
@@ -68,13 +69,13 @@ function Field({
             e.target.style.boxShadow = "0 0 0 3px rgba(107,63,231,0.12)";
           }}
           onBlur={(e) => {
-            e.target.style.borderColor = "#E8E8F0";
+            e.target.style.borderColor = "#E7E5E0";
             e.target.style.boxShadow = "none";
           }}
         />
       </div>
       {hint && (
-        <span style={{ fontSize: 11, color: "#8888A0", lineHeight: 1.4 }}>
+        <span style={{ fontSize: 12, color: "#6E6D66", lineHeight: 1.4 }}>
           {hint}
         </span>
       )}
@@ -103,7 +104,7 @@ function SelectField({
     <div style={{ display: "flex", flexDirection: "column", gap: 5 }}>
       <label
         htmlFor={id}
-        style={{ fontSize: 12, fontWeight: 600, color: "#555568" }}
+        style={{ fontSize: 13, fontWeight: 600, color: "#191919" }}
       >
         {label}
       </label>
@@ -112,15 +113,16 @@ function SelectField({
         value={value}
         onChange={(e) => onChange(e.target.value)}
         style={{
-          borderRadius: 11,
-          padding: "12px 14px",
-          fontSize: 14,
-          color: value ? "#0A0A0F" : "#8888A0",
+          borderRadius: 14,
+          padding: "14px 16px",
+          fontSize: 16,
+          fontWeight: 500,
+          color: value ? "#191919" : "#6E6D66",
           background: "white",
           outline: "none",
           lineHeight: 1.55,
           fontFamily: "'DM Sans', sans-serif",
-          border: "1.5px solid #E8E8F0",
+          border: "1.5px solid #E7E5E0",
           transition: "all 0.2s",
           width: "100%",
         }}
@@ -129,7 +131,7 @@ function SelectField({
           e.target.style.boxShadow = "0 0 0 3px rgba(107,63,231,0.12)";
         }}
         onBlur={(e) => {
-          e.target.style.borderColor = "#E8E8F0";
+          e.target.style.borderColor = "#E7E5E0";
           e.target.style.boxShadow = "none";
         }}
       >
@@ -159,19 +161,17 @@ function PrimaryBtn({ children, ...props }: PrimaryBtnProps) {
         alignItems: "center",
         justifyContent: "center",
         gap: 6,
-        background: props.disabled ? "#E8E8F0" : "#6B3FE7",
+        background: props.disabled ? "#E7E5E0" : "#6B3FE7",
         color: "white",
         fontWeight: 700,
         fontSize: 15,
         border: "none",
-        borderRadius: 12,
-        padding: "13px 20px",
+        borderRadius: 999,
+        padding: "14px 24px",
         cursor: props.disabled ? "not-allowed" : "pointer",
         opacity: props.disabled ? 0.6 : 1,
         fontFamily: "'Sora', sans-serif",
-        boxShadow: props.disabled
-          ? "none"
-          : "0 4px 14px rgba(107,63,231,0.28)",
+        boxShadow: "none",
         transition: "background 0.2s, box-shadow 0.2s, opacity 0.2s",
         minHeight: 48,
         ...props.style,

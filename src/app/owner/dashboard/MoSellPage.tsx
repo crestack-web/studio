@@ -174,17 +174,17 @@ export default function MoSellPage() {
   const m = data?.metrics;
 
   return (
-    <div className="min-w-0 space-y-6 overflow-x-hidden p-1 sm:p-2">
+    <div className="min-w-0 space-y-5 overflow-x-hidden">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-bold text-slate-900">Mo-sell</h1>
-          <p className="text-sm text-slate-500">Track your online store activity from Busmo</p>
+          <h1 className="text-[1.35rem] font-bold tracking-tight text-[#191919]">Mo-sell</h1>
+          <p className="text-sm text-[#5F5E5A]">Track your online store activity from Busmo</p>
         </div>
         <div className="flex flex-wrap gap-2">
           <button
             type="button"
             onClick={() => load()}
-            className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm font-semibold hover:bg-slate-50"
+            className="inline-flex items-center gap-1.5 rounded-lg border border-[#E7E5E0] bg-white px-3 py-2 text-sm font-semibold hover:bg-[#F7F7F5]"
           >
             <RefreshCw size={14} /> Refresh
           </button>
@@ -193,7 +193,7 @@ export default function MoSellPage() {
               href={data.moSellStoreUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-1.5 rounded-lg bg-violet-600 px-3 py-2 text-sm font-semibold text-white hover:bg-violet-700"
+              className="inline-flex items-center gap-1.5 rounded-full bg-[#6B3FE7] px-3 py-2 text-sm font-semibold text-white hover:bg-[#4B24C1]"
             >
               Open Mo-sell <ExternalLink size={14} />
             </a>
@@ -201,7 +201,7 @@ export default function MoSellPage() {
             <button
               type="button"
               onClick={connect}
-              className="inline-flex items-center gap-1.5 rounded-lg bg-violet-600 px-3 py-2 text-sm font-semibold text-white hover:bg-violet-700"
+              className="inline-flex items-center gap-1.5 rounded-full bg-[#6B3FE7] px-3 py-2 text-sm font-semibold text-white hover:bg-[#4B24C1]"
             >
               <Link2 size={14} /> Connect Mo-sell
             </button>
@@ -214,7 +214,7 @@ export default function MoSellPage() {
       )}
 
       {awaitingConnect && !data?.linked && (
-        <div className="rounded-xl border border-violet-200 bg-violet-50 px-4 py-3 text-sm text-violet-900">
+        <div className="rounded-xl border border-[#E7E5E0] bg-[#F0EBFD] px-4 py-3 text-sm text-[#191919]">
           Waiting for Mo-sell to finish linking… This page refreshes automatically when you return from Mo-sell.
           You can also click Refresh.
         </div>
@@ -222,22 +222,22 @@ export default function MoSellPage() {
 
       {loading && !data ? (
         <div className="flex h-40 items-center justify-center">
-          <div className="h-9 w-9 animate-spin rounded-full border-2 border-violet-600 border-t-transparent" />
+          <div className="h-9 w-9 animate-spin rounded-full border-2 border-[#6B3FE7] border-t-transparent" />
         </div>
       ) : !data?.linked ? (
-        <div className="rounded-2xl border border-slate-200 bg-white p-8 text-center shadow-sm">
-          <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-violet-50 text-violet-700">
+        <div className="rounded-2xl border border-[#E7E5E0] bg-white p-8 text-center shadow-sm">
+          <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-[#F0EBFD] text-[#6B3FE7]">
             <Store size={28} />
           </div>
-          <h2 className="text-lg font-bold text-slate-900">Connect your online store</h2>
-          <p className="mx-auto mt-2 max-w-md text-sm text-slate-500">
+          <h2 className="text-lg font-bold text-[#191919]">Connect your online store</h2>
+          <p className="mx-auto mt-2 max-w-md text-sm text-[#5F5E5A]">
             Link Mo-sell to this Busmo business to import physical products, sell online, and track
             orders and earnings here. Use the same email on both apps for a smooth connect.
           </p>
           <button
             type="button"
             onClick={connect}
-            className="mt-6 inline-flex items-center gap-2 rounded-xl bg-violet-600 px-5 py-3 text-sm font-semibold text-white hover:bg-violet-700"
+            className="mt-6 inline-flex items-center gap-2 rounded-full bg-[#6B3FE7] px-5 py-3 text-sm font-semibold text-white hover:bg-[#4B24C1]"
           >
             <Link2 size={16} /> Connect Mo-sell
           </button>
@@ -250,14 +250,14 @@ export default function MoSellPage() {
             </div>
           )}
 
-          <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:p-5">
+          <div className="rounded-2xl border border-[#E7E5E0] bg-white p-4 shadow-sm sm:p-5">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div>
-                <div className="text-xs font-semibold uppercase tracking-wide text-slate-500">Linked store</div>
-                <div className="mt-1 text-lg font-bold text-slate-900">
+                <div className="text-xs font-semibold uppercase tracking-wide text-[#5F5E5A]">Linked store</div>
+                <div className="mt-1 text-lg font-bold text-[#191919]">
                   {data.store?.name || data.moSellBusinessId}
                 </div>
-                <div className="mt-0.5 text-xs text-slate-500">
+                <div className="mt-0.5 text-xs text-[#5F5E5A]">
                   {data.store?.mode ? `Mode: ${data.store.mode}` : ''}
                   {data.store?.billingModel ? ` \u00b7 ${data.store.billingModel}` : ''}
                   {data.linkedAt ? ` \u00b7 Linked ${date(data.linkedAt)}` : ''}
@@ -266,7 +266,7 @@ export default function MoSellPage() {
               <div className="flex flex-wrap gap-2 text-sm">
                 {data.store?.publicBioUrl && (
                   <a
-                    className="rounded-lg border border-slate-200 px-3 py-1.5 font-medium text-violet-700 hover:bg-slate-50"
+                    className="rounded-lg border border-[#E7E5E0] px-3 py-1.5 font-medium text-[#6B3FE7] hover:bg-[#F7F7F5]"
                     href={data.store.publicBioUrl}
                     target="_blank"
                     rel="noopener noreferrer"
@@ -276,7 +276,7 @@ export default function MoSellPage() {
                 )}
                 {data.store?.publicStoreUrl && (
                   <a
-                    className="rounded-lg border border-slate-200 px-3 py-1.5 font-medium text-violet-700 hover:bg-slate-50"
+                    className="rounded-lg border border-[#E7E5E0] px-3 py-1.5 font-medium text-[#6B3FE7] hover:bg-[#F7F7F5]"
                     href={data.store.publicStoreUrl}
                     target="_blank"
                     rel="noopener noreferrer"
@@ -296,9 +296,9 @@ export default function MoSellPage() {
               { label: 'Fees 30d', value: money(m?.commission30d || 0) },
               { label: 'Products', value: String(m?.productCount || 0) },
             ].map((c) => (
-              <div key={c.label} className="rounded-2xl border border-slate-200 bg-white p-3 shadow-sm sm:p-4">
-                <div className="text-[10px] font-semibold uppercase tracking-wide text-slate-500 sm:text-xs">{c.label}</div>
-                <div className="mt-1 text-xl font-bold tabular-nums text-slate-900 sm:text-2xl">{c.value}</div>
+              <div key={c.label} className="rounded-2xl border border-[#E7E5E0] bg-white p-3 shadow-sm sm:p-4">
+                <div className="text-[10px] font-semibold uppercase tracking-wide text-[#5F5E5A] sm:text-xs">{c.label}</div>
+                <div className="mt-1 text-xl font-bold tabular-nums text-[#191919] sm:text-2xl">{c.value}</div>
               </div>
             ))}
           </div>
@@ -310,7 +310,7 @@ export default function MoSellPage() {
                 type="button"
                 onClick={() => setTab(id)}
                 className={`rounded-full px-3 py-1.5 text-xs font-semibold sm:text-sm ${
-                  tab === id ? 'bg-violet-600 text-white' : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
+                  tab === id ? 'bg-[#6B3FE7] text-white' : 'bg-[#F1F1EE] text-[#5F5E5A] hover:bg-[#E7E5E0]'
                 }`}
               >
                 {id === 'orders' ? 'Orders' : 'Earnings'}
@@ -319,10 +319,10 @@ export default function MoSellPage() {
           </div>
 
           {tab === 'orders' && (
-            <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
+            <div className="overflow-hidden rounded-2xl border border-[#E7E5E0] bg-white shadow-sm">
               <div className="overflow-x-auto">
-                <table className="min-w-full text-left text-sm">
-                  <thead className="bg-slate-50 text-xs uppercase text-slate-500">
+                <table className="min-w-[560px] w-full text-start text-sm tabular-nums">
+                  <thead className="bg-[#F7F7F5] text-xs uppercase text-[#5F5E5A]">
                     <tr>
                       <th className="px-4 py-2">Order</th>
                       <th className="px-4 py-2">Customer</th>
@@ -336,23 +336,23 @@ export default function MoSellPage() {
                   <tbody>
                     {(data.recentOrders || []).length === 0 ? (
                       <tr>
-                        <td colSpan={7} className="px-4 py-8 text-center text-slate-400">No online orders yet</td>
+                        <td colSpan={7} className="px-4 py-8 text-center text-[#6E6D66]">No online orders yet</td>
                       </tr>
                     ) : (
                       data.recentOrders.map((o) => (
-                        <tr key={o.id} className="border-t border-slate-100">
+                        <tr key={o.id} className="border-t border-[#EFEDE8]">
                           <td className="px-4 py-2 font-mono text-xs">{o.orderNumber || o.id}</td>
                           <td className="px-4 py-2">
                             <div className="font-medium">{o.customerName || '\u2014'}</div>
-                            <div className="text-xs text-slate-500">{o.customerEmail}</div>
+                            <div className="text-xs text-[#5F5E5A]">{o.customerEmail}</div>
                           </td>
                           <td className="px-4 py-2 tabular-nums font-semibold">{money(o.total)}</td>
-                          <td className="px-4 py-2 tabular-nums text-violet-700">{money(o.commissionAmount)}</td>
+                          <td className="px-4 py-2 tabular-nums text-[#6B3FE7]">{money(o.commissionAmount)}</td>
                           <td className="px-4 py-2 tabular-nums">{money(o.netAmount)}</td>
                           <td className="px-4 py-2">
-                            <span className="rounded-full bg-slate-100 px-2 py-0.5 text-xs">{o.status || '\u2014'}</span>
+                            <span className="rounded-full bg-[#F1F1EE] px-2 py-0.5 text-xs">{o.status || '\u2014'}</span>
                           </td>
-                          <td className="px-4 py-2 text-xs text-slate-500">{date(o.createdAt)}</td>
+                          <td className="px-4 py-2 text-xs text-[#5F5E5A]">{date(o.createdAt)}</td>
                         </tr>
                       ))
                     )}
@@ -363,10 +363,10 @@ export default function MoSellPage() {
           )}
 
           {tab === 'earnings' && (
-            <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
+            <div className="overflow-hidden rounded-2xl border border-[#E7E5E0] bg-white shadow-sm">
               <div className="overflow-x-auto">
-                <table className="min-w-full text-left text-sm">
-                  <thead className="bg-slate-50 text-xs uppercase text-slate-500">
+                <table className="min-w-[560px] w-full text-start text-sm tabular-nums">
+                  <thead className="bg-[#F7F7F5] text-xs uppercase text-[#5F5E5A]">
                     <tr>
                       <th className="px-4 py-2">Order</th>
                       <th className="px-4 py-2">Gross</th>
@@ -379,19 +379,19 @@ export default function MoSellPage() {
                   <tbody>
                     {(data.earnings || []).length === 0 ? (
                       <tr>
-                        <td colSpan={6} className="px-4 py-8 text-center text-slate-400">No earnings yet</td>
+                        <td colSpan={6} className="px-4 py-8 text-center text-[#6E6D66]">No earnings yet</td>
                       </tr>
                     ) : (
                       data.earnings.map((e) => (
-                        <tr key={e.id} className="border-t border-slate-100">
+                        <tr key={e.id} className="border-t border-[#EFEDE8]">
                           <td className="px-4 py-2 font-mono text-xs">{e.orderNumber || '\u2014'}</td>
                           <td className="px-4 py-2 tabular-nums">{money(e.grossAmount)}</td>
-                          <td className="px-4 py-2 tabular-nums text-violet-700">{money(e.commissionAmount)}</td>
+                          <td className="px-4 py-2 tabular-nums text-[#6B3FE7]">{money(e.commissionAmount)}</td>
                           <td className="px-4 py-2 tabular-nums font-semibold">{money(e.netAmount)} {e.currency}</td>
                           <td className="px-4 py-2">
-                            <span className="rounded-full bg-slate-100 px-2 py-0.5 text-xs">{e.status}</span>
+                            <span className="rounded-full bg-[#F1F1EE] px-2 py-0.5 text-xs">{e.status}</span>
                           </td>
-                          <td className="px-4 py-2 text-xs text-slate-500">{date(e.createdAt)}</td>
+                          <td className="px-4 py-2 text-xs text-[#5F5E5A]">{date(e.createdAt)}</td>
                         </tr>
                       ))
                     )}
