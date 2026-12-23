@@ -63,7 +63,7 @@ interface ExpenseForm {
 }
 
 export function AddExpensePage() {
-  const { showToast, user } = useApp();
+  const { showToast, user, navigateTo } = useApp();
   const { t } = useTranslation();
   const { formatMoney, currency } = useCurrency();
 
@@ -578,7 +578,7 @@ export function AddExpensePage() {
             </>
           )}
         </button>
-        <button type="button" className={styles.btnGhost}>Cancel</button>
+        <button type="button" className={styles.btnGhost} onClick={() => navigateTo('home')}>Cancel</button>
       </div>
     </div>
   );

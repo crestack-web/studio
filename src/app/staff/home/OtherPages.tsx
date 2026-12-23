@@ -1183,9 +1183,9 @@ export const SettingsPage: React.FC<SettingsPageProps> = ({
             </div>
             <button
               className="btn bsm bfull bgh"
-              onClick={() => onToast('Change PIN feature coming soon!')}
+              onClick={() => { window.location.href = '/staff/set-password'; }}
             >
-              Change PIN
+              Change password
             </button>
             {onLogout && (
               <button className="btn bsm bfull bdn" style={{ marginTop: '7px' }} onClick={onLogout}>

@@ -1,7 +1,6 @@
-'use client';
+import { redirect } from 'next/navigation';
 
-// This page is no longer used in the onboarding flow.
-// The currency is now set automatically based on the country selected in the business-info step.
+/** Currency is set automatically from the country chosen during signup; this route used to render a blank page. */
 export default function CurrencyPage() {
-  return null;
+  redirect('/welcome/signup');
 }

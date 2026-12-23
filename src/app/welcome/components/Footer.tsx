@@ -8,7 +8,7 @@ interface FooterProps {
   minimal?: boolean;
 }
 
-export const Footer: React.FC<FooterProps> = ({ onNavigate, minimal = false }) => {
+export const Footer: React.FC<FooterProps> = ({ minimal = false }) => {
   if (minimal) {
     return (
       <footer>
@@ -55,15 +55,15 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate, minimal = false }) =
         <div>
           <div className="footer-col-title">Product</div>
           <ul className="footer-links">
-            <li><a onClick={() => onNavigate('pricing')}>Pricing</a></li>
-            <li><a onClick={() => onNavigate('download')}>Download App</a></li>
+            <li><a href="/pricing">Pricing</a></li>
+            <li><a href="/welcome/download">Download App</a></li>
           </ul>
         </div>
           <div>
             <div className="footer-col-title">Support</div>
             <ul className="footer-links">
-              <li><a onClick={() => onNavigate('help')}>Help Center</a></li>
-              <li><a>Contact</a></li>
+              <li><a href="/welcome/help">Help Center</a></li>
+              <li><a href="/welcome/support">Contact</a></li>
             </ul>
           </div>
         <div>
