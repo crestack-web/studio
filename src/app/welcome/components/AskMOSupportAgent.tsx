@@ -292,7 +292,7 @@ export const AskMOSupportAgent = () => {
   return (
     <>
       {!isOpen ? (
-        <button onClick={open} className="fixed bottom-6 right-6 z-50 group" aria-label={t('ask.aria')}>
+        <button onClick={open} className="askmo-fab fixed bottom-6 right-6 z-50 group" aria-label={t('ask.aria')}>
           <div className="relative">
             <div className="absolute inset-0 bg-purple-600 rounded-full blur-lg opacity-40 group-hover:opacity-60 transition-opacity" />
             <div className="relative bg-gradient-to-br from-purple-600 to-purple-700 hover:from-purple-700 hover:to-purple-800 text-white rounded-full p-3 shadow-lg transition-all duration-300 hover:scale-110">
