@@ -6,7 +6,7 @@ import { ReceiptGenerator, type ReceiptData } from './ReceiptGenerator';
 import { loadBusinessReceiptSettings, buildSaleReceiptData } from './utils/saleReceipt';
 import { useCurrency } from './CurrencyContext';
 import { useTranslation } from './LangContext';
-import { MoAvatar } from '@/components/MoAvatar';
+import { MoAvatar, MoLoadingRow, useMoLoadingPhase } from '@/components/MoAvatar';
 import { Lightbulb, BarChart, DollarSign, Package, Heart, Plus, Cpu, Settings, Trash2 } from 'lucide-react';
 import styles from './MobileAskMOPage.module.css';
 import { useAskMO } from './useAskMO';
@@ -101,6 +101,8 @@ export function MobileAskMOPage() {
 
   const [input, setInput] = useState('');
   const [isTyping, setIsTyping] = useState(false);
+  const moPhase = useMoLoadingPhase(isTyping);
+  const moStatusText = moPhase === 'lockin' ? 'MO is locked in, working on it…' : 'MO is thinking…';
 
   // MO mascot: celebrate briefly when a reply finishes
   const [moCelebrating, setMoCelebrating] = useState(false);
@@ -144,7 +146,6 @@ export function MobileAskMOPage() {
   const [showHistory, setShowHistory] = useState(false);
   const [historySearchQuery, setHistorySearchQuery] = useState('');
   const [showCreditPurchase, setShowCreditPurchase] = useState(false);
-  const [loadingText, setLoadingText] = useState<string>('');
   const [isSending, setIsSending] = useState(false); // Prevent duplicate requests
   const [pendingAction, setPendingAction] = useState<any>(null);
   const [showSaleReceipt, setShowSaleReceipt] = useState(false);
@@ -428,7 +429,6 @@ export function MobileAskMOPage() {
     setAudioUrl(null);
     setIsTyping(false);
     setIsStreaming(false);
-    setLoadingText('');
     if (fileInputRef.current) fileInputRef.current.value = '';
   }, [resetToNewChat]);
 
@@ -440,7 +440,6 @@ export function MobileAskMOPage() {
       setShowHistory(false);
       setIsTyping(false);
       setIsStreaming(false);
-      setLoadingText('');
     } catch (error) {
       console.error('❌ [MobileAskMO] Failed to load conversation:', error);
       showToast('Failed to load conversation. Please try again.');
@@ -621,7 +620,6 @@ export function MobileAskMOPage() {
     setIsTyping(true);
     setIsStreaming(true);
     setStreamedContent('');
-    setLoadingText('Thinking');
 
     // Track conversation id in a local variable — React state is async and cannot be relied on for save
     let activeConversationId = currentConversationId;
@@ -637,7 +635,6 @@ export function MobileAskMOPage() {
     }
 
     await new Promise(resolve => setTimeout(resolve, 800));
-    setLoadingText('Generating insights');
 
     try {
       // Create a placeholder bot message for streaming
@@ -862,7 +859,6 @@ export function MobileAskMOPage() {
       setIsTyping(false);
       setIsStreaming(false);
       setStreamedContent('');
-      setLoadingText('');
       setIsSending(false);
     }
   }, [input, selectedImage, imagePreview, audioBlob, audioUrl, audioBase64, messages, user, planLimit, creditsUsed, showToast, lang, langMeta, currentConversationId, createConversation, saveMessages, updateCredits, messagesRef, creditsRemaining, businessSummary, loadBusinessData, isSending, isTranscribing]);
@@ -1077,8 +1073,13 @@ export function MobileAskMOPage() {
             <path d="M19 12H5M12 19l-7-7 7-7"/>
           </svg>
         </button>
-        <MoAvatar state={isTyping ? 'thinking' : moCelebrating ? 'celebrating' : 'idle'} size={44} />
-        <h3 className={styles.headerTitle}>Ask MO</h3>
+        <MoAvatar state={isTyping ? moPhase : moCelebrating ? 'celebrating' : 'idle'} size={44} loop />
+        <div className={styles.headerInfo}>
+          <h3 className={styles.headerTitle}>Ask MO</h3>
+          {isTyping && (
+            <div className={styles.headerStatus} role="status" aria-live="polite">{moStatusText}</div>
+          )}
+        </div>
         <div className={styles.headerActions}>
           <div
             className={styles.tokenCounter}
@@ -1136,7 +1137,7 @@ export function MobileAskMOPage() {
           <div className={styles.emptyChat}>
             <div className={styles.emptyChatContent}>
               <div style={{ display: 'flex', justifyContent: 'center', marginBottom: 16 }}>
-                <MoAvatar state="idle" size={112} />
+                <MoAvatar state="idle" size={112} loop />
               </div>
               <h3>Hi, I'm Mo</h3>
               <p style={{ marginTop: '12px', fontSize: '14px', color: 'var(--text-2)' }}>Your AI business assistant. Ask me anything about your business.</p>
@@ -1372,19 +1373,7 @@ export function MobileAskMOPage() {
 
         {isTyping && (
           <div className={`${styles.message} ${styles.bot}`}>
-            <div className={styles.botAvatarContainer}>
-              <MoAvatar state="thinking" size={36} />
-            </div>
-            <div className={`${styles.bubble} ${styles.botBubble}`}>
-              <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                <div className={styles.typingIndicator}>
-                  <span></span>
-                  <span></span>
-                  <span></span>
-                </div>
-                <span className={styles.loadingText}>{loadingText}</span>
-              </div>
-            </div>
+            <MoLoadingRow phase={moPhase} text={moStatusText} />
           </div>
         )}
         <div ref={messagesEndRef} />
@@ -1499,8 +1488,9 @@ export function MobileAskMOPage() {
             </button>
           )}
           <button
-            className={styles.sendBtn}
+            className={`${styles.sendBtn} ${isTyping ? styles.working : ''}`}
             onClick={() => send()}
+            aria-label={isTyping ? 'MO is working' : 'Send message'}
             disabled={isSending || isTranscribing || (!input.trim() && !selectedImage && !audioBlob)}
           >
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2}>

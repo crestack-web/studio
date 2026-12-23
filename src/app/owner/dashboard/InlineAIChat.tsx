@@ -6,7 +6,7 @@ import { ReceiptGenerator, type ReceiptData } from './ReceiptGenerator';
 import { loadBusinessReceiptSettings, buildSaleReceiptData } from './utils/saleReceipt';
 import { useCurrency } from './CurrencyContext';
 import { useTranslation } from './LangContext';
-import { MoAvatar } from '@/components/MoAvatar';
+import { MoAvatar, MoLoadingRow, useMoLoadingPhase } from '@/components/MoAvatar';
 import { initializeFirebase } from '@/firebase';
 import { useBranch } from '@/context/BranchContext';
 import { doc, getDoc } from 'firebase/firestore';
@@ -124,6 +124,8 @@ export function InlineAIChat({ onClose, onExpand }: InlineAIChatProps) {
 
   const [input, setInput] = useState('');
   const [isTyping, setIsTyping] = useState(false);
+  const moPhase = useMoLoadingPhase(isTyping);
+  const moStatusText = moPhase === 'lockin' ? 'MO is locked in, working on it…' : 'MO is thinking…';
 
   // MO mascot: celebrate briefly when a reply finishes
   const [moCelebrating, setMoCelebrating] = useState(false);
@@ -150,7 +152,6 @@ export function InlineAIChat({ onClose, onExpand }: InlineAIChatProps) {
   const [expandedSections, setExpandedSections] = useState<Set<string>>(new Set());
   const [showCreditPurchase, setShowCreditPurchase] = useState(false);
   const [showHistory, setShowHistory] = useState(false);
-  const [loadingText, setLoadingText] = useState<string>('');
   const [isExecuting, setIsExecuting] = useState(false);
   const [pendingAction, setPendingAction] = useState<any>(null);
   const [showSaleReceipt, setShowSaleReceipt] = useState(false);
@@ -249,7 +250,6 @@ export function InlineAIChat({ onClose, onExpand }: InlineAIChatProps) {
     setAudioBase64(null);
     setIsTyping(false);
     setIsStreaming(false);
-    setLoadingText('');
     if (fileInputRef.current) fileInputRef.current.value = '';
   }, [resetToNewChat]);
 
@@ -418,7 +418,6 @@ export function InlineAIChat({ onClose, onExpand }: InlineAIChatProps) {
     setIsTyping(true);
     setIsStreaming(true);
     setStreamedContent('');
-    setLoadingText('Thinking');
 
     // Keep a local conversation id — React state would still be stale on this turn
     let activeConversationId = currentConversationId || '';
@@ -438,7 +437,6 @@ export function InlineAIChat({ onClose, onExpand }: InlineAIChatProps) {
     }
 
     await new Promise(resolve => setTimeout(resolve, 1500));
-    setLoadingText('Generating insights');
 
     try {
       console.log('💬 Sending message to Ask MO API');
@@ -611,7 +609,6 @@ export function InlineAIChat({ onClose, onExpand }: InlineAIChatProps) {
       setIsTyping(false);
       setIsStreaming(false);
       setStreamedContent('');
-      setLoadingText('');
       setIsSending(false);
     }
   }, [input, selectedImage, imagePreview, audioBlob, audioUrl, audioBase64, messages, user, planLimit, creditsUsed, showToast, lang, langMeta, saveConversation, isSending, currentConversationId, creditsRemaining, businessSummary, loadBusinessData, createConversation, setCurrentConversationId, updateCredits, saveMessages]);
@@ -832,10 +829,13 @@ export function InlineAIChat({ onClose, onExpand }: InlineAIChatProps) {
       {/* Header */}
       <div className={styles.header}>
         <div className={styles.headerLeft}>
-          <MoAvatar state={isTyping ? 'thinking' : moCelebrating ? 'celebrating' : 'idle'} size={44} />
+          <MoAvatar state={isTyping ? moPhase : moCelebrating ? 'celebrating' : 'idle'} size={44} loop />
           <div className={styles.headerInfo}>
             <h3 className={styles.headerTitle}>Ask MO</h3>
-            <div 
+            {isTyping ? (
+              <div className={styles.headerStatus} role="status" aria-live="polite">{moStatusText}</div>
+            ) : (
+            <div
               className={styles.tokenCounter}
               onClick={() => setShowCreditPurchase(true)}
               style={{ cursor: creditsRemaining !== -1 ? 'pointer' : 'default' }}
@@ -853,6 +853,7 @@ export function InlineAIChat({ onClose, onExpand }: InlineAIChatProps) {
                 <span style={{ marginLeft: '4px', fontSize: '12px', color: 'var(--primary)' }}>+</span>
               )}
             </div>
+            )}
           </div>
         </div>
         {/* Bug #11 fix: render New Chat and History buttons */}
@@ -928,7 +929,7 @@ export function InlineAIChat({ onClose, onExpand }: InlineAIChatProps) {
           <div className={styles.emptyChat}>
             <div className={styles.emptyChatContent}>
               <div style={{ display: 'flex', justifyContent: 'center', marginBottom: 16 }}>
-                <MoAvatar state="idle" size={112} />
+                <MoAvatar state="idle" size={112} loop />
               </div>
               <h3>Hi, I'm Mo</h3>
               <p style={{ marginTop: '12px', fontSize: '14px', color: 'var(--text-2)' }}>
@@ -964,15 +965,7 @@ export function InlineAIChat({ onClose, onExpand }: InlineAIChatProps) {
             {m.role === 'bot' && (
               <div className={styles.botHeader}>
                 <MoAvatar state="idle" size={28} animated={false} />
-                <span className={styles.botStatus}>
-                  {isTyping ? (
-                    <div className={styles.typingIndicator}>
-                      <span className={styles.typingDot}></span>
-                      <span className={styles.typingDot}></span>
-                      <span className={styles.typingDot}></span>
-                    </div>
-                  ) : 'MO'}
-                </span>
+                <span className={styles.botStatus}>MO</span>
               </div>
             )}
             <div className={`${styles.bubble} ${m.role === 'user' ? styles.userBubble : styles.botBubble}`}>
@@ -1236,17 +1229,7 @@ export function InlineAIChat({ onClose, onExpand }: InlineAIChatProps) {
 
         {isTyping && (
           <div className={`${styles.message} ${styles.bot}`}>
-            <MoAvatar state="thinking" size={36} />
-            <div className={`${styles.bubble} ${styles.botBubble}`}>
-              <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                <div className={styles.typingIndicator}>
-                  <span></span>
-                  <span></span>
-                  <span></span>
-                </div>
-                <span className={styles.loadingText}>{loadingText}</span>
-              </div>
-            </div>
+            <MoLoadingRow phase={moPhase} text={moStatusText} />
           </div>
         )}
         <div ref={messagesEndRef} />
@@ -1348,8 +1331,9 @@ export function InlineAIChat({ onClose, onExpand }: InlineAIChatProps) {
             disabled={isTranscribing}
           />
           <button
-            className={`${styles.sendBtn} ${isSending ? styles.sending : ''}`}
+            className={`${styles.sendBtn} ${isTyping ? styles.working : ''}`}
             onClick={() => send()}
+            aria-label={isTyping ? 'MO is working' : 'Send message'}
             disabled={isSending || isTranscribing || (!input.trim() && !selectedImage && !audioBlob)}
           >
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} style={{ width: 20, height: 20 }}>

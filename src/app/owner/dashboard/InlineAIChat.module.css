@@ -539,59 +539,6 @@
   font-weight: 500;
 }
 
-.typingIndicator {
-  display: flex;
-  gap: 4px;
-  padding: 4px 0;
-}
-
-.typingIndicator span {
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background: var(--purple);
-  animation: typing 1.4s infinite ease-in-out;
-}
-
-.typingIndicator span:nth-child(1) {
-  animation-delay: 0s;
-}
-
-.typingIndicator span:nth-child(2) {
-  animation-delay: 0.2s;
-}
-
-.typingIndicator span:nth-child(3) {
-  animation-delay: 0.4s;
-}
-
-@keyframes typing {
-  0%, 60%, 100% {
-    transform: translateY(0);
-    opacity: 0.4;
-  }
-  30% {
-    transform: translateY(-8px);
-    opacity: 1;
-  }
-}
-
-.loadingText {
-  font-size: 13px;
-  font-weight: 500;
-  color: var(--text-2);
-  animation: fadeInOut 2s ease-in-out infinite;
-}
-
-@keyframes fadeInOut {
-  0%, 100% {
-    opacity: 0.5;
-  }
-  50% {
-    opacity: 1;
-  }
-}
-
 .suggestions {
   display: flex;
   flex-wrap: wrap;
@@ -805,10 +752,6 @@
   cursor: not-allowed;
 }
 
-.sendBtn.sending {
-  opacity: 0.6;
-  cursor: not-allowed;
-}
 
 .planLimit {
   font-size: 12px;
@@ -935,47 +878,6 @@
 .trendDown {
   background: var(--red-bg);
   color: var(--red);
-}
-
-/* Typing Indicator */
-.typingIndicator {
-  display: flex;
-  gap: 4px;
-  padding: 8px 12px;
-  background: var(--bg);
-  border-radius: 12px;
-  width: fit-content;
-}
-
-.typingDot {
-  width: 8px;
-  height: 8px;
-  background: var(--text-2);
-  border-radius: 50%;
-  animation: typingBounce 1.4s infinite ease-in-out;
-}
-
-.typingDot:nth-child(1) {
-  animation-delay: 0s;
-}
-
-.typingDot:nth-child(2) {
-  animation-delay: 0.2s;
-}
-
-.typingDot:nth-child(3) {
-  animation-delay: 0.4s;
-}
-
-@keyframes typingBounce {
-  0%, 60%, 100% {
-    transform: translateY(0);
-    opacity: 0.4;
-  }
-  30% {
-    transform: translateY(-4px);
-    opacity: 1;
-  }
 }
 
 /* Follow-up Suggestions */
@@ -1369,3 +1271,23 @@
   }
 }
 
+
+/* Ask MO loading: header status line + send-button working pulse
+   (one system with MoLoadingRow; mirrors mo-sell) */
+.headerStatus {
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--text-3);
+  white-space: nowrap;
+}
+.sendBtn.working {
+  animation: moSendPulse 1.2s ease-in-out infinite;
+  cursor: not-allowed;
+}
+@keyframes moSendPulse {
+  0%, 100% { opacity: 0.55; }
+  50% { opacity: 0.95; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sendBtn.working { animation: none; opacity: 0.7; }
+}
