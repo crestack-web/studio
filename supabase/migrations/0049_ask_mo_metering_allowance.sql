@@ -136,6 +136,7 @@ create or replace function public.mo_credits_available(w public.mo_credit_wallet
 returns integer
 language sql
 immutable
+set search_path = public
 as $$
   select greatest(
     0,
@@ -649,12 +650,14 @@ $$;
 
 -- These RPCs are service-role only. 0007 left EXECUTE granted to PUBLIC,
 -- which with security definer let any anon-key holder grant/deduct credits.
+revoke execute on function public.mo_credits_available(public.mo_credit_wallets) from public, anon, authenticated;
 revoke execute on function public.mo_credits_debit_metered(text, integer, integer, text, text, text, jsonb) from public, anon, authenticated;
 revoke execute on function public.mo_credits_refund_metered(text, text, text) from public, anon, authenticated;
 revoke execute on function public.mo_credits_deduct_for_response(text, integer, text, text, text, text) from public, anon, authenticated;
 revoke execute on function public.mo_credits_refund_usage(text, text, text) from public, anon, authenticated;
 revoke execute on function public.mo_credits_ensure_trial(text, integer) from public, anon, authenticated;
 revoke execute on function public.mo_credits_grant_purchase(text, integer, text, text, integer, text) from public, anon, authenticated;
+grant execute on function public.mo_credits_available(public.mo_credit_wallets) to service_role;
 grant execute on function public.mo_credits_debit_metered(text, integer, integer, text, text, text, jsonb) to service_role;
 grant execute on function public.mo_credits_refund_metered(text, text, text) to service_role;
 grant execute on function public.mo_credits_deduct_for_response(text, integer, text, text, text, text) to service_role;
