@@ -5,7 +5,7 @@ import { Building2, MapPin, Plus, ChevronDown } from 'lucide-react';
 import styles from './BranchSwitcher.module.css';
 
 export function BranchSwitcher() {
-  const { t } = useTranslation();
+  const { t, tx } = useTranslation();
   const {
     selectedBranchId,
     selectedBranchScope,
@@ -86,7 +86,7 @@ export function BranchSwitcher() {
           <div className={styles.divider} />
           <div className={styles.dropdownItem} onClick={handleAddBranch}>
             <Plus size={16} className={styles.dropdownIcon} />
-            <span>Add Branch</span>
+            <span>{tx('Add Branch')}</span>
           </div>
         </div>
       )}

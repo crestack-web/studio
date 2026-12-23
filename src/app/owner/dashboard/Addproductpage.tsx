@@ -98,7 +98,7 @@ function expiryIsSoon(date: string): boolean {
 
 export function AddProductPage({ onClose, onProductAdded }: AddProductPageProps) {
   const { showToast, user } = useApp();
-  const { t } = useTranslation();
+  const { t, tx } = useTranslation();
   const { formatMoney, currency } = useCurrency();
   const [isLoading, setIsLoading] = useState(false);
   const [showComingSoon, setShowComingSoon] = useState(false);
@@ -324,16 +324,16 @@ export function AddProductPage({ onClose, onProductAdded }: AddProductPageProps)
     <div className={styles.modalOverlay} onClick={() => setShowComingSoon(false)}>
       <div className={styles.modal} onClick={e => e.stopPropagation()}>
         <div className={styles.modalIcon}>🚧</div>
-        <h3>Coming Soon</h3>
-        <p>Online storefronts are currently under development. You'll be able to:</p>
+        <h3>{tx('Coming Soon')}</h3>
+        <p>{tx('Online storefronts are currently under development. You\'ll be able to:')}</p>
         <ul className={styles.modalList}>
-          <li>✅ Get a professional online storefront</li>
-          <li>✅ Accept payments with BusmoPay</li>
-          <li>✅ Use custom domains (Standard+ plans)</li>
-          <li>✅ Track sales analytics</li>
+          <li>{tx('✅ Get a professional online storefront')}</li>
+          <li>{tx('✅ Accept payments with BusmoPay')}</li>
+          <li>{tx('✅ Use custom domains (Standard+ plans)')}</li>
+          <li>{tx('✅ Track sales analytics')}</li>
         </ul>
-        <p>Stay tuned for updates!</p>
-        <button className={styles.modalBtn} onClick={() => setShowComingSoon(false)}>Got it</button>
+        <p>{tx('Stay tuned for updates!')}</p>
+        <button className={styles.modalBtn} onClick={() => setShowComingSoon(false)}>{tx('Got it')}</button>
       </div>
     </div>
   );
@@ -529,7 +529,7 @@ export function AddProductPage({ onClose, onProductAdded }: AddProductPageProps)
         onProductAdded(newProduct);
       }
 
-      showToast(draft ? `📝 "${form.name}" saved as draft` : `✅ "${form.name}" added to inventory`);
+      showToast(draft ? tx('📝 "{name}" saved as draft', { name: form.name }) : tx('✅ "{name}" added to inventory', { name: form.name }));
       
       // Mark form as not dirty since we saved successfully
       setFormDirty(false);
@@ -562,26 +562,26 @@ export function AddProductPage({ onClose, onProductAdded }: AddProductPageProps)
 
   return (
     <div className={styles.page}>
-      <h1 className={styles.heading}>Add Product</h1>
-      <p className={styles.sub}>Add a product to your inventory. It will appear in your Record Sale flow and, once verified, on your online store.</p>
+      <h1 className={styles.heading}>{tx('Add Product')}</h1>
+      <p className={styles.sub}>{tx('Add a product to your inventory. It will appear in your Record Sale flow and, once verified, on your online store.')}</p>
 
       {/* ── BASIC INFO ── */}
       <div className={styles.card}>
-        <div className={styles.cardTitle}>Basic Information</div>
-        <div className={styles.cardSub}>The core details of your product.</div>
+        <div className={styles.cardTitle}>{tx('Basic Information')}</div>
+        <div className={styles.cardSub}>{tx('The core details of your product.')}</div>
 
         {/* Product Type Selector - Only for restaurants */}
         {isRestaurant && (
           <div className={styles.group} style={{ marginBottom: '20px' }}>
-            <label className={styles.label}>Product Type <span className={styles.req}>*</span></label>
+            <label className={styles.label}>{tx('Product Type')}<span className={styles.req}>*</span></label>
             <select 
               className={styles.select} 
               value={form.productType} 
               onChange={e => set('productType', e.target.value as ProductType)}
             >
-              <option value="product">Product</option>
-              <option value="dish">Dish / Menu Item</option>
-              <option value="ingredient">Ingredient</option>
+              <option value="product">{tx('Product')}</option>
+              <option value="dish">{tx('Dish / Menu Item')}</option>
+              <option value="ingredient">{tx('Ingredient')}</option>
             </select>
           </div>
         )}
@@ -603,13 +603,13 @@ export function AddProductPage({ onClose, onProductAdded }: AddProductPageProps)
             />
           </div>
           <div className={styles.group}>
-            <label className={styles.label}>SKU / Product Code</label>
-            <input className={styles.input} placeholder="e.g. PLO-001 (auto-generated if blank)" value={form.sku} onChange={e => set('sku', e.target.value)} />
-            <label className={styles.label}>Barcode</label>
+            <label className={styles.label}>{tx('SKU / Product Code')}</label>
+            <input className={styles.input} placeholder={tx('e.g. PLO-001 (auto-generated if blank)')} value={form.sku} onChange={e => set('sku', e.target.value)} />
+            <label className={styles.label}>{tx('Barcode')}</label>
             <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
               <input
                 className={styles.input}
-                placeholder="Manufacturer barcode or Busmo code"
+                placeholder={tx('Manufacturer barcode or Busmo code')}
                 value={form.barcode}
                 onChange={(e) => {
                   setExistingMatch(null);
@@ -649,14 +649,14 @@ export function AddProductPage({ onClose, onProductAdded }: AddProductPageProps)
                       if (!res.ok) throw new Error(json.error || 'Generate failed');
                       set('barcode', json.barcode);
                     } catch (err: any) {
-                      alert(err?.message || 'Could not generate barcode');
+                      alert(err?.message || tx('Could not generate barcode'));
                     } finally {
                       setBarcodeBusy(false);
                     }
                   }}
                   style={{ fontSize: 13 }}
                 >
-                  {barcodeBusy ? 'Generating…' : 'Generate barcode'}
+                  {barcodeBusy ? tx('Generating…') : tx('Generate barcode')}
                 </button>
                 {form.barcode.trim() && (
                   <button
@@ -687,7 +687,7 @@ export function AddProductPage({ onClose, onProductAdded }: AddProductPageProps)
                     fontSize: 13,
                   }}
                 >
-                  <strong>Product already exists:</strong> {existingMatch.name}
+                  <strong>{tx('Product already exists:')}</strong> {existingMatch.name}
                   {existingMatch.sku ? ` (SKU ${existingMatch.sku})` : ''}. Do not create a
                   duplicate — edit or restock that product instead.
                 </div>
@@ -722,21 +722,21 @@ export function AddProductPage({ onClose, onProductAdded }: AddProductPageProps)
 
         <div className={styles.row2}>
           <div className={styles.group}>
-            <label className={styles.label}>Category <span className={styles.req}>*</span></label>
+            <label className={styles.label}>{tx('Category')}<span className={styles.req}>*</span></label>
             {form.productType === 'dish' ? (
               <select className={styles.select} value={form.dishCategory || ''} onChange={e => set('dishCategory', e.target.value as DishCategory)}>
-                <option value="">Select dish category</option>
-                {getDishCategories().map(c => <option key={c}>{c}</option>)}
+                <option value="">{tx('Select dish category')}</option>
+                {getDishCategories().map(c => <option key={c} value={c}>{tx(c)}</option>)}
               </select>
             ) : form.productType === 'ingredient' ? (
               <select className={styles.select} value={form.category} onChange={e => set('category', e.target.value)}>
-                <option value="">Select category</option>
-                {['Food & Groceries','Beverages','Spices & Seasonings','Dairy','Meat & Poultry','Seafood','Grains','Vegetables','Fruits','Other'].map(c => <option key={c}>{c}</option>)}
+                <option value="">{tx('Select category')}</option>
+                {['Food & Groceries','Beverages','Spices & Seasonings','Dairy','Meat & Poultry','Seafood','Grains','Vegetables','Fruits','Other'].map(c => <option key={c} value={c}>{tx(c)}</option>)}
               </select>
             ) : (
               <select className={styles.select} value={form.category} onChange={e => set('category', e.target.value)}>
-                <option value="">Select category</option>
-                {['Fashion & Clothing','Food & Groceries','Beauty & Personal Care','Electronics','Books & Education','Home & Kitchen','Health & Wellness','Sports & Fitness','Art & Crafts','Other'].map(c => <option key={c}>{c}</option>)}
+                <option value="">{tx('Select category')}</option>
+                {['Fashion & Clothing','Food & Groceries','Beauty & Personal Care','Electronics','Books & Education','Home & Kitchen','Health & Wellness','Sports & Fitness','Art & Crafts','Other'].map(c => <option key={c} value={c}>{tx(c)}</option>)}
               </select>
             )}
           </div>
@@ -746,7 +746,7 @@ export function AddProductPage({ onClose, onProductAdded }: AddProductPageProps)
             </label>
             {form.productType === 'ingredient' ? (
               <select className={styles.select} value={form.ingredientUnit || ''} onChange={e => set('ingredientUnit', e.target.value as IngredientUnit)}>
-                <option value="">Select unit type</option>
+                <option value="">{tx('Select unit type')}</option>
                 {getIngredientUnits().map(u => <option key={u}>{u}</option>)}
               </select>
             ) : (
@@ -761,10 +761,10 @@ export function AddProductPage({ onClose, onProductAdded }: AddProductPageProps)
         {form.productType === 'dish' && (
           <div className={styles.row2}>
             <div className={styles.group}>
-              <label className={styles.label}>Preparation Time</label>
+              <label className={styles.label}>{tx('Preparation Time')}</label>
               <input 
                 className={styles.input} 
-                placeholder="e.g. 30 mins" 
+                placeholder={tx('e.g. 30 mins')} 
                 value={form.preparationTime || ''} 
                 onChange={e => set('preparationTime', e.target.value)} 
               />
@@ -775,22 +775,22 @@ export function AddProductPage({ onClose, onProductAdded }: AddProductPageProps)
         {/* Supplier field - Show for all product types */}
         <div className={styles.row2}>
           <div className={styles.group}>
-            <label className={styles.label}>Supplier</label>
+            <label className={styles.label}>{tx('Supplier')}</label>
             <select 
               className={styles.select} 
               value={form.supplier || ''} 
               onChange={e => set('supplier', e.target.value)}
             >
-              <option value="">Select supplier (optional)</option>
+              <option value="">{tx('Select supplier (optional)')}</option>
               {suppliers.map(supplier => (
                 <option key={supplier.id} value={supplier.id}>{supplier.name}</option>
               ))}
             </select>
-            <span className={styles.hint}>Link this product to a supplier for easier purchase ordering</span>
+            <span className={styles.hint}>{tx('Link this product to a supplier for easier purchase ordering')}</span>
           </div>
           {form.productType === 'ingredient' && (
             <div className={styles.group}>
-              <label className={styles.label}>Reorder Level</label>
+              <label className={styles.label}>{tx('Reorder Level')}</label>
               <input 
                 className={styles.input} 
                 type="number" 
@@ -806,7 +806,7 @@ export function AddProductPage({ onClose, onProductAdded }: AddProductPageProps)
         {form.productType === 'ingredient' && (
           <div className={styles.row2}>
             <div className={styles.group}>
-              <label className={styles.label}>Expiry Date</label>
+              <label className={styles.label}>{tx('Expiry Date')}</label>
               <input 
                 type="date" 
                 className={styles.input} 
@@ -815,10 +815,10 @@ export function AddProductPage({ onClose, onProductAdded }: AddProductPageProps)
               />
             </div>
             <div className={styles.group}>
-              <label className={styles.label}>Branch</label>
+              <label className={styles.label}>{tx('Branch')}</label>
               <input 
                 className={styles.input} 
-                placeholder="e.g. Main Branch" 
+                placeholder={tx('e.g. Main Branch')} 
                 value={form.branch || ''} 
                 onChange={e => set('branch', e.target.value)} 
               />
@@ -827,16 +827,16 @@ export function AddProductPage({ onClose, onProductAdded }: AddProductPageProps)
         )}
 
         <div className={styles.group} style={{ marginBottom: 0 }}>
-          <label className={styles.label}>Product Description</label>
-          <textarea className={styles.textarea} placeholder="Describe the product — material, size range, key features..." value={form.description} onChange={e => set('description', e.target.value)} />
+          <label className={styles.label}>{tx('Product Description')}</label>
+          <textarea className={styles.textarea} placeholder={tx('Describe the product — material, size range, key features...')} value={form.description} onChange={e => set('description', e.target.value)} />
         </div>
 
         <div className={styles.group}>
-          <label className={styles.label}>Product Image</label>
+          <label className={styles.label}>{tx('Product Image')}</label>
           <div className={styles.imageUpload}>
             {imagePreview ? (
               <div className={styles.imagePreview}>
-                <img src={imagePreview} alt="Product preview" className={styles.previewImg} />
+                <img src={imagePreview} alt={tx('Product preview')} className={styles.previewImg} />
                 <button type="button" className={styles.removeImageBtn} onClick={() => {
                   setImageFile(null);
                   setImagePreview('');
@@ -848,7 +848,7 @@ export function AddProductPage({ onClose, onProductAdded }: AddProductPageProps)
                 <input type="file" accept="image/*" onChange={handleImageChange} className={styles.imageInput} />
                 <div className={styles.imageUploadContent}>
                   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} width={32} height={32}><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
-                  <span>Click to upload product image</span>
+                  <span>{tx('Click to upload product image')}</span>
                 </div>
               </label>
             )}
@@ -859,12 +859,12 @@ export function AddProductPage({ onClose, onProductAdded }: AddProductPageProps)
       {/* ── INGREDIENTS SECTION (for dishes) ── */}
       {form.productType === 'dish' && (
         <div className={styles.card}>
-          <div className={styles.cardTitle}>Ingredients</div>
-          <div className={styles.cardSub}>Select ingredients from your inventory that make up this dish.</div>
+          <div className={styles.cardTitle}>{tx('Ingredients')}</div>
+          <div className={styles.cardSub}>{tx('Select ingredients from your inventory that make up this dish.')}</div>
 
           {availableIngredients.length === 0 ? (
             <div style={{ padding: '20px', textAlign: 'center', color: 'var(--text-3)' }}>
-              <p>No ingredients available. Add ingredients first to create dishes.</p>
+              <p>{tx('No ingredients available. Add ingredients first to create dishes.')}</p>
             </div>
           ) : (
             <div style={{ marginTop: '16px' }}>
@@ -894,7 +894,7 @@ export function AddProductPage({ onClose, onProductAdded }: AddProductPageProps)
                         type="number" 
                         className={styles.input} 
                         style={{ flex: 1 }}
-                        placeholder="Quantity" 
+                        placeholder={tx('Quantity')} 
                         value={form.ingredients?.find(i => i.ingredientId === ingredient.id)?.quantity || ''}
                         onChange={(e) => {
                           const updated = form.ingredients?.map(i => 
@@ -943,10 +943,10 @@ export function AddProductPage({ onClose, onProductAdded }: AddProductPageProps)
           </div>
           {form.productType !== 'ingredient' && (
             <div className={styles.group}>
-              <label className={styles.label}>Compare-at Price</label>
+              <label className={styles.label}>{tx('Compare-at Price')}</label>
               <div className={styles.prefixWrap}>
                 <span className={styles.prefix}>{currency.symbol}</span>
-                <input className={styles.input} style={{ paddingLeft: 28 }} type="number" placeholder="(strike-through price)" />
+                <input className={styles.input} style={{ paddingLeft: 28 }} type="number" placeholder={tx('(strike-through price)')} />
               </div>
             </div>
           )}
@@ -955,26 +955,26 @@ export function AddProductPage({ onClose, onProductAdded }: AddProductPageProps)
         {margin && form.productType !== 'ingredient' && (
           <div className={styles.marginIndicator}>
             <span>📈</span>
-            <span>Profit margin: <strong>{margin.pct}%</strong> &nbsp;|&nbsp; {currency.symbol}{margin.profit} per unit</span>
+            <span>{tx('Profit margin:')}<strong>{margin.pct}%</strong> &nbsp;|&nbsp; {currency.symbol}{margin.profit} per unit</span>
           </div>
         )}
 
         <div className={styles.row2} style={{ marginTop: 14 }}>
           <div className={styles.group}>
-            <label className={styles.label}>Opening Stock <span className={styles.req}>*</span></label>
-            <input className={styles.input} type="number" placeholder="Units currently in hand" value={form.openingStock} onChange={e => set('openingStock', e.target.value)} />
+            <label className={styles.label}>{tx('Opening Stock')}<span className={styles.req}>*</span></label>
+            <input className={styles.input} type="number" placeholder={tx('Units currently in hand')} value={form.openingStock} onChange={e => set('openingStock', e.target.value)} />
           </div>
           <div className={styles.group}>
-            <label className={styles.label}>Low Stock Alert</label>
+            <label className={styles.label}>{tx('Low Stock Alert')}</label>
             <input className={styles.input} type="number" placeholder="e.g. 5" value={form.lowStockAlert} onChange={e => set('lowStockAlert', e.target.value)} />
-            <span className={styles.hint}>Busmo alerts you when stock drops to this level</span>
+            <span className={styles.hint}>{tx('Busmo alerts you when stock drops to this level')}</span>
           </div>
         </div>
 
         {/* Warehouse Assignment - Show for wholesale/distributor businesses */}
         {(businessCategory === 'wholesale' || businessCategory === 'distributor') && (
           <div className={styles.group} style={{ marginTop: 14 }}>
-            <label className={styles.label}>Warehouse Location</label>
+            <label className={styles.label}>{tx('Warehouse Location')}</label>
             <select 
               className={styles.select} 
               value={form.warehouseLocation} 
@@ -986,7 +986,7 @@ export function AddProductPage({ onClose, onProductAdded }: AddProductPageProps)
                 </option>
               ))}
             </select>
-            <span className={styles.hint}>Assign stock to this warehouse location</span>
+            <span className={styles.hint}>{tx('Assign stock to this warehouse location')}</span>
           </div>
         )}
       </div>
@@ -995,8 +995,8 @@ export function AddProductPage({ onClose, onProductAdded }: AddProductPageProps)
       <div className={styles.card}>
         <div className={styles.toggleRow}>
           <div>
-            <div className={styles.cardTitle} style={{ marginBottom: 2 }}>Expiry Tracking</div>
-            <div className={styles.cardSub} style={{ marginBottom: 0 }}>For food, medicine, cosmetics, or any perishable goods</div>
+            <div className={styles.cardTitle} style={{ marginBottom: 2 }}>{tx('Expiry Tracking')}</div>
+            <div className={styles.cardSub} style={{ marginBottom: 0 }}>{tx('For food, medicine, cosmetics, or any perishable goods')}</div>
           </div>
           <label className={styles.toggle}>
             <input type="checkbox" checked={form.hasExpiry} onChange={e => set('hasExpiry', e.target.checked)} />
@@ -1009,16 +1009,16 @@ export function AddProductPage({ onClose, onProductAdded }: AddProductPageProps)
           <div style={{ marginTop: 16 }}>
             <div className={styles.row2}>
               <div className={styles.group}>
-                <label className={styles.label}>Expiry Date</label>
+                <label className={styles.label}>{tx('Expiry Date')}</label>
                 <input type="date" className={styles.input} value={form.expiryDate} onChange={e => set('expiryDate', e.target.value)} />
               </div>
               <div className={styles.group}>
-                <label className={styles.label}>Manufacture Date</label>
+                <label className={styles.label}>{tx('Manufacture Date')}</label>
                 <input type="date" className={styles.input} />
               </div>
             </div>
             {expiryIsSoon(form.expiryDate) && (
-              <div className={styles.expiryWarn}>⚠️ This product expires within 90 days. Consider discounting it soon.</div>
+              <div className={styles.expiryWarn}>{tx('⚠️ This product expires within 90 days. Consider discounting it soon.')}</div>
             )}
           </div>
         )}
@@ -1029,8 +1029,8 @@ export function AddProductPage({ onClose, onProductAdded }: AddProductPageProps)
         <div className={styles.card}>
           <div className={styles.toggleRow}>
             <div>
-              <div className={styles.cardTitle} style={{ marginBottom: 2 }}>Product Variants</div>
-              <div className={styles.cardSub} style={{ marginBottom: 0 }}>Sizes, colours, flavours — if this product comes in options</div>
+              <div className={styles.cardTitle} style={{ marginBottom: 2 }}>{tx('Product Variants')}</div>
+              <div className={styles.cardSub} style={{ marginBottom: 0 }}>{tx('Sizes, colours, flavours — if this product comes in options')}</div>
             </div>
             <label className={styles.toggle}>
               <input type="checkbox" checked={form.hasVariants} onChange={e => set('hasVariants', e.target.checked)} />
@@ -1043,16 +1043,16 @@ export function AddProductPage({ onClose, onProductAdded }: AddProductPageProps)
             <div style={{ marginTop: 16 }}>
               <div className={styles.row2}>
                 <div className={styles.group}>
-                  <label className={styles.label}>Variant Type</label>
+                  <label className={styles.label}>{tx('Variant Type')}</label>
                   <select className={styles.select} value={form.variantType} onChange={e => set('variantType', e.target.value)}>
-                    {['Size','Colour','Flavour','Material','Weight','Volume','Style'].map(v => <option key={v}>{v}</option>)}
+                    {['Size','Colour','Flavour','Material','Weight','Volume','Style'].map(v => <option key={v} value={v}>{tx(v)}</option>)}
                   </select>
                 </div>
                 <div className={styles.group}>
-                  <label className={styles.label}>Values (comma-separated)</label>
+                  <label className={styles.label}>{tx('Values (comma-separated)')}</label>
                   <div style={{ display: 'flex', gap: 8 }}>
-                    <input className={styles.input} placeholder="e.g. S, M, L, XL" value={form.variantValues} onChange={e => set('variantValues', e.target.value)} />
-                    <button type="button" className={styles.btnGhost} onClick={generateChips}>Generate</button>
+                    <input className={styles.input} placeholder={tx('e.g. S, M, L, XL')} value={form.variantValues} onChange={e => set('variantValues', e.target.value)} />
+                    <button type="button" className={styles.btnGhost} onClick={generateChips}>{tx('Generate')}</button>
                   </div>
                 </div>
               </div>
@@ -1068,21 +1068,21 @@ export function AddProductPage({ onClose, onProductAdded }: AddProductPageProps)
 
       {/* ── SALES MODE ── */}
       <div className={styles.card}>
-        <div className={styles.cardTitle}>How will this product be sold?</div>
-        <div className={styles.cardSub}>Select all that apply. You can change this later from your Products page.</div>
+        <div className={styles.cardTitle}>{tx('How will this product be sold?')}</div>
+        <div className={styles.cardSub}>{tx('Select all that apply. You can change this later from your Products page.')}</div>
 
         <div className={`${styles.saleGate} ${styles.unlocked}`} style={{ marginBottom: 10 }}>
           <div className={styles.gateHeader}>
-            <div className={styles.gateTitle}><span>📋</span> Manual Sales Recording <span className={`${styles.pill} ${styles.pillGreen}`}>Always Available</span></div>
+            <div className={styles.gateTitle}><span>📋</span>{tx('Manual Sales Recording')}<span className={`${styles.pill} ${styles.pillGreen}`}>{tx('Always Available')}</span></div>
             <label className={styles.toggle}><input type="checkbox" checked onChange={() => {}} /><span className={styles.toggleTrack} /><span className={styles.toggleThumb} /></label>
           </div>
-          <div className={styles.gateSub}>Record sales by selecting this product from the "Record Sale" flow. Works offline for in-person sales.</div>
+          <div className={styles.gateSub}>{tx('Record sales by selecting this product from the "Record Sale" flow. Works offline for in-person sales.')}</div>
         </div>
 
         {!isRestaurant && (
           <div className={`${styles.saleGate} ${styles.unlocked}`} style={{ marginBottom: 10, opacity: 0.7 }}>
             <div className={styles.gateHeader}>
-              <div className={styles.gateTitle}><span>🛍️</span> Online Store <span className={`${styles.pill} ${styles.pillAmber}`}>Coming Soon</span></div>
+              <div className={styles.gateTitle}><span>🛍️</span>{tx('Online Store')}<span className={`${styles.pill} ${styles.pillAmber}`}>{tx('Coming Soon')}</span></div>
               <label className={styles.toggle}>
                 <input 
                   type="checkbox" 
@@ -1096,7 +1096,7 @@ export function AddProductPage({ onClose, onProductAdded }: AddProductPageProps)
                 <span className={styles.toggleThumb} />
               </label>
             </div>
-            <div className={styles.gateSub}>Product will appear on your public storefront. Customers can browse and purchase online.</div>
+            <div className={styles.gateSub}>{tx('Product will appear on your public storefront. Customers can browse and purchase online.')}</div>
           </div>
         )}
       </div>
@@ -1104,11 +1104,11 @@ export function AddProductPage({ onClose, onProductAdded }: AddProductPageProps)
       {/* ── DELIVERY ── */}
       {!isRestaurant && (
         <div className={styles.card}>
-          <div className={styles.cardTitle}>Delivery Countries</div>
-          <div className={styles.cardSub}>Choose which African countries you deliver to. Customers outside your selection see "Not available in your region" at checkout.</div>
+          <div className={styles.cardTitle}>{tx('Delivery Countries')}</div>
+          <div className={styles.cardSub}>{tx('Choose which African countries you deliver to. Customers outside your selection see "Not available in your region" at checkout.')}</div>
 
           <div className={styles.toggleRow} style={{ marginBottom: 14 }}>
-            <span className={styles.toggleRowLabel}>Use my default delivery settings</span>
+            <span className={styles.toggleRowLabel}>{tx('Use my default delivery settings')}</span>
             <label className={styles.toggle}>
               <input type="checkbox" checked={form.useDefaultDelivery} onChange={e => set('useDefaultDelivery', e.target.checked)} />
               <span className={styles.toggleTrack} />
@@ -1120,16 +1120,16 @@ export function AddProductPage({ onClose, onProductAdded }: AddProductPageProps)
             <>
               <div className={styles.row2} style={{ marginTop: 16 }}>
                 <div className={styles.group}>
-                  <label className={styles.label}>Delivery Time</label>
+                  <label className={styles.label}>{tx('Delivery Time')}</label>
                   <select className={styles.select} value={form.deliveryTime} onChange={e => set('deliveryTime', e.target.value)}>
                     {['Same as store default (3–5 days)','1–2 business days','3–5 business days','5–7 business days','7–14 business days'].map(d => <option key={d}>{d}</option>)}
                   </select>
                 </div>
                 <div className={styles.group}>
-                  <label className={styles.label}>Shipping Fee Override</label>
+                  <label className={styles.label}>{tx('Shipping Fee Override')}</label>
                   <div className={styles.prefixWrap}>
                     <span className={styles.prefix}>{currency.symbol}</span>
-                    <input type="number" className={styles.input} style={{ paddingLeft: 28 }} placeholder="Leave blank for store default" value={form.shippingFeeOverride} onChange={e => set('shippingFeeOverride', e.target.value)} />
+                    <input type="number" className={styles.input} style={{ paddingLeft: 28 }} placeholder={tx('Leave blank for store default')} value={form.shippingFeeOverride} onChange={e => set('shippingFeeOverride', e.target.value)} />
                   </div>
                 </div>
               </div>
@@ -1141,9 +1141,9 @@ export function AddProductPage({ onClose, onProductAdded }: AddProductPageProps)
       {/* ── ACTIONS ── */}
       <div className={styles.actions}>
         <button type="button" className={styles.btnPrimary} onClick={() => handleSave(false)} disabled={isLoading}>
-          {isLoading ? 'Saving...' : 'Save Product'}
+          {isLoading ? tx('Saving...') : tx('Save Product')}
         </button>
-        <button type="button" className={styles.btnGhost} onClick={() => handleSave(true)} disabled={isLoading}>Save as Draft</button>
+        <button type="button" className={styles.btnGhost} onClick={() => handleSave(true)} disabled={isLoading}>{tx('Save as Draft')}</button>
         {onClose && (
           <button type="button" className={styles.btnGhost} onClick={handleClose} disabled={isLoading}>
             Cancel

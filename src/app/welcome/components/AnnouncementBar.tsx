@@ -1,20 +1,27 @@
 import React from 'react';
+import { useWelcomeLang } from './WelcomeLang';
+import { usePublicLang } from '@/lib/i18n/PublicLang';
+import { tx } from '@/lib/i18n/strings';
 import { BUSMO_ONE_CONFIG, formatNgn, getBusmoOneChargePrice } from '@/lib/busmo-one/config';
 import { BLACK_FRIDAY, isBlackFridayActive } from '@/lib/pricing';
 
 export function AnnouncementBar() {
+  const welcome = useWelcomeLang();
+  const pub = usePublicLang();
+  const lang = welcome.hasProvider ? welcome.lang : pub.lang;
+  const t = (source: string) => tx(lang, source);
   const bf = isBlackFridayActive();
   const one = getBusmoOneChargePrice();
 
   return (
-    <div className="announcement-bar" role="region" aria-label="Promotions">
+    <div className="announcement-bar" role="region" aria-label={t('Promotions')}>
       <div className="announcement-inner">
         <span className="announcement-text">
           {bf ? (
             <>
-              <strong>{BLACK_FRIDAY.headline}</strong>
+              <strong>{t(BLACK_FRIDAY.headline)}</strong>
               {' · '}
-              {BUSMO_ONE_CONFIG.productName} from {formatNgn(one.charge)}
+              {BUSMO_ONE_CONFIG.productName} {t('from')} {formatNgn(one.charge)}
               {one.saleActive ? (
                 <>
                   {' '}
@@ -22,18 +29,18 @@ export function AnnouncementBar() {
                 </>
               ) : null}
               {' + '}
-              {BUSMO_ONE_CONFIG.promotionLabel}
+              {t(BUSMO_ONE_CONFIG.promotionLabel)}
             </>
           ) : (
             <>
               <strong>{BUSMO_ONE_CONFIG.productName}</strong>
               {' — '}
-              {formatNgn(BUSMO_ONE_CONFIG.launchPriceNgn)} + {BUSMO_ONE_CONFIG.promotionLabel}
+              {formatNgn(BUSMO_ONE_CONFIG.launchPriceNgn)} + {t(BUSMO_ONE_CONFIG.promotionLabel)}
             </>
           )}
         </span>
         <a href="/welcome#terminal" className="announcement-cta">
-          {bf ? 'Buy now' : 'Get Busmo One'}
+          {bf ? t('Buy now') : t('Get Busmo One')}
         </a>
       </div>
     </div>

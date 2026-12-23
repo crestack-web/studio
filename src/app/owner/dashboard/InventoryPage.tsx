@@ -17,7 +17,7 @@ import { sendOutOfStockAlertEmail, sendOverstockWarningEmail } from '@/services/
 import './inventory.css';
 
 const InventoryPage: React.FC = () => {
-  const { t } = useTranslation();
+  const { t, tx } = useTranslation();
   const { showToast, user } = useApp();
   const { isProUser, branches, businessId, selectedBranchId } = useBranch();
   
@@ -78,7 +78,7 @@ const InventoryPage: React.FC = () => {
 
         if (!effectiveBusinessId) {
           setProducts([]);
-          setError('Business not found for this account.');
+          setError(tx('Business not found for this account.'));
           setIsLoading(false);
           return;
         }
@@ -187,7 +187,7 @@ const InventoryPage: React.FC = () => {
         console.error('Error fetching products:', err);
         
         if (err.code === 'permission-denied' || err.message?.includes('Missing or insufficient permissions')) {
-          setError('You do not have permission to access this data. Please contact your administrator or check your account permissions.');
+          setError(tx('You do not have permission to access this data. Please contact your administrator or check your account permissions.'));
         } else {
           setError(err?.message || 'Unable to fetch inventory products.');
         }
@@ -205,7 +205,7 @@ const InventoryPage: React.FC = () => {
     try {
       const effectiveBusinessId = user.businessId || businessId;
       if (!effectiveBusinessId) {
-        showToast('❌ Business information not available');
+        showToast(tx('❌ Business information not available'));
         return;
       }
 
@@ -220,7 +220,7 @@ const InventoryPage: React.FC = () => {
       });
 
       console.log('✅ Product updated in Supabase:', updated.id);
-      showToast('✅ Product updated successfully');
+      showToast(tx('✅ Product updated successfully'));
 
       // Check for out of stock or overstock conditions and send alerts
       try {
@@ -274,19 +274,19 @@ const InventoryPage: React.FC = () => {
       );
     } catch (error) {
       console.error('Error updating product:', error);
-      showToast('❌ Failed to update product');
+      showToast(tx('❌ Failed to update product'));
     }
   };
 
   // Handle product transfer between warehouses or branches
   const handleProductTransfer = async (product: Product, target: string, quantity: number, type: 'branch' | 'warehouse') => {
     if (!businessId) {
-      showToast('❌ Business information not available');
+      showToast(tx('❌ Business information not available'));
       return;
     }
 
     if (quantity <= 0 || quantity > product.stock) {
-      showToast('❌ Invalid transfer quantity');
+      showToast(tx('❌ Invalid transfer quantity'));
       return;
     }
 
@@ -408,7 +408,7 @@ const InventoryPage: React.FC = () => {
         await runBatch(ops);
       }
 
-      showToast('✅ Product transferred successfully');
+      showToast(tx('✅ Product transferred successfully'));
       
       // Refresh products
       const effectiveBusinessId = user.businessId || businessId;
@@ -447,7 +447,7 @@ const InventoryPage: React.FC = () => {
   // Handle product deletion
   const handleDeleteProduct = async (product: Product) => {
     if (!businessId) {
-      showToast('❌ Business information not available');
+      showToast(tx('❌ Business information not available'));
       return;
     }
 
@@ -460,7 +460,7 @@ const InventoryPage: React.FC = () => {
     try {
       await sbDeleteDoc(`businesses/${businessId}/products`, product.id);
       
-      showToast('✅ Product deleted successfully');
+      showToast(tx('✅ Product deleted successfully'));
       
       // Refresh products
       const effectiveBusinessId = user.businessId || businessId;
@@ -497,7 +497,7 @@ const InventoryPage: React.FC = () => {
   // Handle product deactivation
   const handleDeactivateProduct = async (product: Product) => {
     if (!businessId) {
-      showToast('❌ Business information not available');
+      showToast(tx('❌ Business information not available'));
       return;
     }
 
@@ -510,7 +510,7 @@ const InventoryPage: React.FC = () => {
     try {
       await sbUpdateDoc(`businesses/${businessId}/products`, product.id, { status: 'inactive', updatedAt: new Date() });
       
-      showToast('✅ Product deactivated successfully');
+      showToast(tx('✅ Product deactivated successfully'));
       
       // Refresh products
       const effectiveBusinessId = user.businessId || businessId;
@@ -547,12 +547,12 @@ const InventoryPage: React.FC = () => {
     try {
       const effectiveBusinessId = user?.businessId || businessId || '';
       if (!effectiveBusinessId) {
-        showToast('No business linked');
+        showToast(tx('No business linked'));
         return;
       }
       const missing = products.filter((p: any) => !String(p.barcode || '').trim());
       if (!missing.length) {
-        showToast('All products already have barcodes');
+        showToast(tx('All products already have barcodes'));
         return;
       }
       if (!window.confirm(`Generate Busmo barcodes for ${missing.length} products without barcodes?`)) return;
@@ -560,7 +560,7 @@ const InventoryPage: React.FC = () => {
       const { data: sess } = await sb.auth.getSession();
       const token = sess.session?.access_token;
       if (!token) {
-        showToast('Please sign in again');
+        showToast(tx('Please sign in again'));
         return;
       }
       const res = await fetch('/api/products/barcode/generate', {
@@ -594,7 +594,7 @@ const InventoryPage: React.FC = () => {
   const handleBulkPrintLabels = () => {
     const withCodes = products.filter((p: any) => String(p.barcode || '').trim());
     if (!withCodes.length) {
-      showToast('No products with barcodes to print');
+      showToast(tx('No products with barcodes to print'));
       return;
     }
     openBulkLabelPrint(
@@ -611,7 +611,7 @@ const InventoryPage: React.FC = () => {
 
   const handleExportCSV = () => {
     if (products.length === 0) {
-      showToast('No products to export');
+      showToast(tx('No products to export'));
       return;
     }
 
@@ -657,7 +657,7 @@ const InventoryPage: React.FC = () => {
     link.download = `inventory_${new Date().toISOString().split('T')[0]}.csv`;
     link.click();
     
-    showToast('✅ Inventory exported successfully!');
+    showToast(tx('✅ Inventory exported successfully!'));
   };
 
   // Import from CSV
@@ -770,13 +770,13 @@ const InventoryPage: React.FC = () => {
 
   const confirmImportPreview = async () => {
     if (!importPreview?.valid?.length) {
-      showToast('Nothing to import');
+      showToast(tx('Nothing to import'));
       return;
     }
     try {
       const effectiveBusinessId = user?.businessId || businessId || '';
       if (!effectiveBusinessId) {
-        showToast('No business linked to this account');
+        showToast(tx('No business linked to this account'));
         return;
       }
       let ok = 0;
@@ -800,7 +800,7 @@ const InventoryPage: React.FC = () => {
       setShowImportModal(false);
     } catch (error) {
       console.error('Error importing products:', error);
-      showToast('❌ Error importing products');
+      showToast(tx('❌ Error importing products'));
     }
   };
 
@@ -809,7 +809,7 @@ const InventoryPage: React.FC = () => {
       <div className="inv-page">
       {importPreview && (
         <div style={{ margin: 16, padding: 16, border: '1px solid #ccc', borderRadius: 12 }}>
-          <h3 style={{ marginTop: 0 }}>CSV import preview</h3>
+          <h3 style={{ marginTop: 0 }}>{tx('CSV import preview')}</h3>
           <p>
             Ready: <strong>{importPreview.valid.length}</strong> · Invalid:{' '}
             <strong>{importPreview.invalid.length}</strong> · In-file barcode dupes:{' '}
@@ -845,8 +845,8 @@ const InventoryPage: React.FC = () => {
               </circle>
             </svg>
           </div>
-          <h3>Loading Inventory...</h3>
-          <p>Please wait while we fetch your products</p>
+          <h3>{tx('Loading Inventory...')}</h3>
+          <p>{tx('Please wait while we fetch your products')}</p>
         </div>
       </div>
     );
@@ -873,7 +873,7 @@ const InventoryPage: React.FC = () => {
           <h1 className="inv-page-title">{t('inventory.title')}</h1>
           <p className="inv-page-sub">{categoryDepth.inventoryFocus}</p>
           {products.length > 0 && (
-            <div className="inv-health-row" aria-label="Inventory health">
+            <div className="inv-health-row" aria-label={tx('Inventory health')}>
               <div className="inv-health-bar">
                 <div className="inv-health-fill" style={{ width: `${Math.max(0, Math.min(100, healthyPct))}%` }} />
               </div>
@@ -893,9 +893,7 @@ const InventoryPage: React.FC = () => {
             <button className="btn bsm bgh" onClick={() => setShowTransferModal(true)} disabled={products.length === 0}>
               <svg viewBox="0 0 13 13" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round">
                 <path d="M2 6.5h9M6.5 2v9"/>
-              </svg>
-              Transfer Stock
-            </button>
+              </svg> {tx('Transfer Stock')}</button>
           ) : null}
           <button className="btn bsm bgh" onClick={handleExportCSV} disabled={products.length === 0}>
             <svg viewBox="0 0 13 13" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round">
@@ -926,7 +924,7 @@ const InventoryPage: React.FC = () => {
 
       {error && (
         <div className="inv-error-banner">
-          <strong>Inventory load failed:</strong> {error}
+          <strong>{tx('Inventory load failed:')}</strong> {error}
         </div>
       )}
 
@@ -969,8 +967,8 @@ const InventoryPage: React.FC = () => {
               <text x="60" y="68" fontSize="10" fill="rgba(244,165,53,.3)" textAnchor="middle">?</text>
               <text x="86" y="68" fontSize="10" fill="rgba(244,165,53,.3)" textAnchor="middle">?</text>
             </svg>
-            <h4>No Products Yet</h4>
-            <p>Start by adding your first product to track inventory, sales, and stock levels</p>
+            <h4>{tx('No Products Yet')}</h4>
+            <p>{tx('Start by adding your first product to track inventory, sales, and stock levels')}</p>
             <button className="inv-add-first-btn" onClick={() => setShowAddModal(true)}>
               <svg viewBox="0 0 13 13" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round">
                 <path d="M6.5 2v9M2 6.5h9"/>
@@ -1012,8 +1010,8 @@ const InventoryPage: React.FC = () => {
               <rect x="88" y="22" width="18" height="12" rx="3" fill="rgba(29,185,84,.15)" stroke="rgba(29,185,84,.3)" strokeWidth="1"/>
               <circle cx="90" cy="25" r="1.5" fill="#1DB954" opacity=".5"/>
             </svg>
-            <h4>No Inventory Items</h4>
-            <p>Your inventory table is empty. Start by adding your first product!</p>
+            <h4>{tx('No Inventory Items')}</h4>
+            <p>{tx('Your inventory table is empty. Start by adding your first product!')}</p>
             <button className="inv-add-product-btn" onClick={() => setShowAddModal(true)}>
               + Add Product
             </button>
@@ -1040,8 +1038,8 @@ const InventoryPage: React.FC = () => {
                 <path d="M4 34l20 10"/>
               </svg>
             </div>
-            <h4>No Dead Stock Data</h4>
-            <p>Once you add products, we'll help you identify slow-moving items</p>
+            <h4>{tx('No Dead Stock Data')}</h4>
+            <p>{tx("Once you add products, we'll help you identify slow-moving items")}</p>
           </div>
         ) : (
           <DeadStockInsights
@@ -1072,7 +1070,7 @@ const InventoryPage: React.FC = () => {
               onProductAdded={(newProduct) => {
                 setProducts(prev => [...prev, newProduct]);
                 setShowAddModal(false);
-                showToast('✅ Product added successfully!');
+                showToast(tx('✅ Product added successfully!'));
               }}
             />
           </div>
@@ -1084,7 +1082,7 @@ const InventoryPage: React.FC = () => {
         <div className="modal-overlay" onClick={() => setShowImportModal(false)}>
           <div className="modal-content csv-modal" onClick={e => e.stopPropagation()}>
             <div className="modal-header">
-              <h2 className="modal-title">Import Products from CSV</h2>
+              <h2 className="modal-title">{tx('Import Products from CSV')}</h2>
               <button className="modal-close" onClick={() => setShowImportModal(false)}>×</button>
             </div>
             <div className="modal-body">
@@ -1092,7 +1090,7 @@ const InventoryPage: React.FC = () => {
                 Upload a CSV file with the following columns: Product Name, SKU, Category, Stock, Cost Price, Selling Price
               </p>
               <div className="csv-modal-example">
-                <strong>Example CSV format:</strong><br/>
+                <strong>{tx('Example CSV format:')}</strong><br/>
                 Product Name,SKU,Category,Stock,Cost Price,Selling Price<br/>
                 "Indomie","IND001","Food",50,2500,3500
               </div>
@@ -1117,7 +1115,7 @@ const InventoryPage: React.FC = () => {
         <div className="modal-overlay" onClick={() => setShowTransferModal(false)}>
           <div className="modal-content csv-modal" onClick={e => e.stopPropagation()}>
             <div className="modal-header">
-              <h2 className="modal-title">Transfer Stock</h2>
+              <h2 className="modal-title">{tx('Transfer Stock')}</h2>
               <button className="modal-close" onClick={() => setShowTransferModal(false)}>×</button>
             </div>
             <div className="modal-body">
@@ -1128,20 +1126,20 @@ const InventoryPage: React.FC = () => {
               {/* Transfer Type Selection */}
               {(isProUser && branches.length > 1) && (businessCategory.includes('retail') || businessCategory.includes('wholesale') || businessCategory.includes('distributor')) ? (
                 <div className="csv-modal-example">
-                  <label className="csv-modal-label">Transfer Type:</label>
+                  <label className="csv-modal-label">{tx('Transfer Type:')}</label>
                   <select 
                     className="csv-modal-input"
                     value={transferType}
                     onChange={(e) => setTransferType(e.target.value as 'branch' | 'warehouse')}
                   >
-                    <option value="warehouse">Between Warehouse Locations</option>
-                    <option value="branch">Between Branches</option>
+                    <option value="warehouse">{tx('Between Warehouse Locations')}</option>
+                    <option value="branch">{tx('Between Branches')}</option>
                   </select>
                 </div>
               ) : null}
               
               <div className="csv-modal-example">
-                <label className="csv-modal-label">Select Product:</label>
+                <label className="csv-modal-label">{tx('Select Product:')}</label>
                 <select 
                   className="csv-modal-input"
                   value={selectedProductForTransfer?.id || ''}
@@ -1151,7 +1149,7 @@ const InventoryPage: React.FC = () => {
                     setTransferQuantity(1);
                   }}
                 >
-                  <option value="">-- Select a product --</option>
+                  <option value="">{tx('-- Select a product --')}</option>
                   {products.filter(p => p.stock > 0).map(product => (
                     <option key={product.id} value={product.id}>
                       {product.name} (Stock: {product.stock})
@@ -1163,7 +1161,7 @@ const InventoryPage: React.FC = () => {
               {selectedProductForTransfer && (
                 <>
                   <div className="csv-modal-example">
-                    <label className="csv-modal-label">Transfer Quantity:</label>
+                    <label className="csv-modal-label">{tx('Transfer Quantity:')}</label>
                     <input
                       type="number"
                       className="csv-modal-input"
@@ -1172,13 +1170,13 @@ const InventoryPage: React.FC = () => {
                       value={transferQuantity}
                       onChange={(e) => setTransferQuantity(parseInt(e.target.value) || 1)}
                     />
-                    <small>Available: {selectedProductForTransfer.stock} units</small>
+                    <small>{tx('Available: {count} units', { count: selectedProductForTransfer.stock })}</small>
                   </div>
 
                   {transferType === 'warehouse' ? (
                     <>
                       <div className="csv-modal-example">
-                        <label className="csv-modal-label">Source Location:</label>
+                        <label className="csv-modal-label">{tx('Source Location:')}</label>
                         <select 
                           className="csv-modal-input"
                           value={sourceLocation}
@@ -1186,7 +1184,7 @@ const InventoryPage: React.FC = () => {
                           disabled={stockLocations.length === 0}
                         >
                           {stockLocations.length === 0 ? (
-                            <option value="">No locations available</option>
+                            <option value="">{tx('No locations available')}</option>
                           ) : (
                             stockLocations.map(loc => (
                               <option key={loc.id} value={loc.id}>{loc.name}</option>
@@ -1194,12 +1192,12 @@ const InventoryPage: React.FC = () => {
                           )}
                         </select>
                         {stockLocations.length === 0 && (
-                          <small>Create warehouse locations in the Warehouse page first</small>
+                          <small>{tx('Create warehouse locations in the Warehouse page first')}</small>
                         )}
                       </div>
 
                       <div className="csv-modal-example">
-                        <label className="csv-modal-label">Target Location:</label>
+                        <label className="csv-modal-label">{tx('Target Location:')}</label>
                         <select 
                           className="csv-modal-input"
                           value={targetLocation}
@@ -1207,7 +1205,7 @@ const InventoryPage: React.FC = () => {
                           disabled={stockLocations.length === 0}
                         >
                           {stockLocations.length === 0 ? (
-                            <option value="">No locations available</option>
+                            <option value="">{tx('No locations available')}</option>
                           ) : (
                             stockLocations.map(loc => (
                               <option key={loc.id} value={loc.id}>{loc.name}</option>
@@ -1218,13 +1216,13 @@ const InventoryPage: React.FC = () => {
                     </>
                   ) : (
                     <div className="csv-modal-example">
-                      <label className="csv-modal-label">Target Branch:</label>
+                      <label className="csv-modal-label">{tx('Target Branch:')}</label>
                       <select 
                         className="csv-modal-input"
                         value={targetBranchId}
                         onChange={(e) => setTargetBranchId(e.target.value)}
                       >
-                        <option value="">-- Select target branch --</option>
+                        <option value="">{tx('-- Select target branch --')}</option>
                         {branches.filter(b => b.id !== selectedBranchId).map(branch => (
                           <option key={branch.id} value={branch.id}>
                             {branch.name}
@@ -1257,7 +1255,7 @@ const InventoryPage: React.FC = () => {
                         transferQuantity > selectedProductForTransfer?.stock
                       }
                     >
-                      Transfer Stock
+                      {tx('Transfer Stock')}
                     </button>
                   </div>
                 </>

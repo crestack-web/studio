@@ -2,8 +2,18 @@
 
 import { useState } from "react";
 import React from "react";
+import { PublicLangProvider, PublicLanguagePicker, usePublicLang } from "@/lib/i18n/PublicLang";
 
 export default function ResetPasswordPage() {
+  return (
+    <PublicLangProvider>
+      <ResetPasswordInner />
+    </PublicLangProvider>
+  );
+}
+
+function ResetPasswordInner() {
+  const { t } = usePublicLang();
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
   const [status, setStatus] = useState<"form" | "loading" | "success" | "error">("form");
@@ -37,10 +47,10 @@ export default function ResetPasswordPage() {
         }}>
           <div style={{ fontSize: 48, marginBottom: 16 }}>❌</div>
           <h2 style={{ fontSize: 22, fontWeight: 800, color: "#1A1A2E", marginBottom: 8 }}>
-            Invalid Reset Link
+            {t('Invalid Reset Link')}
           </h2>
           <p style={{ fontSize: 15, color: "#555568", marginBottom: 24, lineHeight: 1.5 }}>
-            This password reset link is invalid or missing a token.
+            {t('This password reset link is invalid or missing a token.')}
           </p>
           <a
             href="/forgot"
@@ -61,7 +71,7 @@ export default function ResetPasswordPage() {
               boxShadow: "0 2px 8px rgba(107,63,231,0.10)",
             }}
           >
-            Request a new reset link
+            {t('Request a new reset link')}
           </a>
         </div>
       </div>
@@ -73,13 +83,13 @@ export default function ResetPasswordPage() {
     setMessage("");
 
     if (password.length < 6) {
-      setMessage("Password must be at least 6 characters.");
+      setMessage(t("Password must be at least 6 characters."));
       setStatus("error");
       return;
     }
 
     if (password !== confirmPassword) {
-      setMessage("Passwords do not match.");
+      setMessage(t("Passwords do not match."));
       setStatus("error");
       return;
     }
@@ -97,14 +107,14 @@ export default function ResetPasswordPage() {
 
       if (res.ok && data.success) {
         setStatus("success");
-        setMessage("Your password has been updated successfully!");
+        setMessage(t("Your password has been updated successfully!"));
       } else {
         setStatus("error");
-        setMessage(data.error || "Failed to reset password. Please try again.");
+        setMessage(data.error || t("Failed to reset password. Please try again."));
       }
     } catch {
       setStatus("error");
-      setMessage("Something went wrong. Please try again.");
+      setMessage(t("Something went wrong. Please try again."));
     }
   };
 
@@ -135,7 +145,7 @@ export default function ResetPasswordPage() {
           <>
             <div style={{ fontSize: 48, marginBottom: 16 }}>✅</div>
             <h2 style={{ fontSize: 22, fontWeight: 800, color: "#1A1A2E", marginBottom: 8 }}>
-              Password Updated!
+              {t('Password Updated!')}
             </h2>
             <p style={{ fontSize: 15, color: "#555568", marginBottom: 24, lineHeight: 1.5 }}>
               {message}
@@ -159,7 +169,7 @@ export default function ResetPasswordPage() {
                 boxShadow: "0 2px 8px rgba(107,63,231,0.10)",
               }}
             >
-              Log in to Busmo
+              {t('Log in to Busmo')}
             </a>
           </>
         )}
@@ -183,22 +193,22 @@ export default function ResetPasswordPage() {
             </div>
 
             <h2 style={{ fontSize: 22, fontWeight: 800, color: "#1A1A2E", marginBottom: 4 }}>
-              Set New Password
+              {t('Set New Password')}
             </h2>
             <p style={{ fontSize: 14, color: "#555568", marginBottom: 28, lineHeight: 1.5 }}>
-              Enter a new password for your Busmo account.
+              {t('Enter a new password for your Busmo account.')}
             </p>
 
             <form onSubmit={handleSubmit} style={{ display: "flex", flexDirection: "column", gap: 16, textAlign: "left" }}>
               <div>
                 <label style={{ display: "block", fontWeight: 600, color: "#1A1A2E", fontSize: 14, marginBottom: 6 }}>
-                  New Password
+                  {t('New Password')}
                 </label>
                 <input
                   type="password"
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
-                  placeholder="At least 6 characters"
+                  placeholder={t('At least 6 characters')}
                   required
                   minLength={6}
                   style={{
@@ -218,13 +228,13 @@ export default function ResetPasswordPage() {
 
               <div>
                 <label style={{ display: "block", fontWeight: 600, color: "#1A1A2E", fontSize: 14, marginBottom: 6 }}>
-                  Confirm Password
+                  {t('Confirm Password')}
                 </label>
                 <input
                   type="password"
                   value={confirmPassword}
                   onChange={(e) => setConfirmPassword(e.target.value)}
-                  placeholder="Re-enter your password"
+                  placeholder={t('Re-enter your password')}
                   required
                   minLength={6}
                   style={{
@@ -274,7 +284,7 @@ export default function ResetPasswordPage() {
                   transition: "all 0.2s",
                 }}
               >
-                {status === "loading" ? "Updating..." : "Update Password"}
+                {status === "loading" ? t("Updating...") : t("Update Password")}
               </button>
             </form>
 
@@ -288,8 +298,11 @@ export default function ResetPasswordPage() {
                   fontWeight: 600,
                 }}
               >
-                ← Back to Login
+                ← {t('Back to Login')}
               </a>
+              <div style={{ marginTop: 16 }}>
+                <PublicLanguagePicker />
+              </div>
             </div>
           </>
         )}

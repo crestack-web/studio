@@ -2,6 +2,7 @@
 
 import React from 'react';
 import { Page } from '../types';
+import { usePublicLang } from '@/lib/i18n/PublicLang';
 
 interface FooterProps {
   onNavigate: (page: Page) => void;
@@ -9,11 +10,12 @@ interface FooterProps {
 }
 
 export const Footer: React.FC<FooterProps> = ({ onNavigate, minimal = false }) => {
+  const { t } = usePublicLang();
   if (minimal) {
     return (
       <footer>
         <div className="footer-bottom" style={{ borderTop: '1px solid rgba(255,255,255,0.08)', padding: '24px 5%' }}>
-          <div className="footer-copy">© 2026 Busmo. All rights reserved.</div>
+          <div className="footer-copy">© 2026 Busmo. {t('All rights reserved.')}</div>
           <a className="footer-x" href="https://x.com/busmohq" target="_blank" rel="noreferrer">𝕏 @busmohq</a>
         </div>
       </footer>
@@ -25,9 +27,9 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate, minimal = false }) =
       <div className="footer-top">
         <div className="footer-brand-section">
           <div className="footer-brand">Busmo</div>
-          <div className="footer-tagline">Built for the heart of African commerce. Clarity for every business owner.</div>
+          <div className="footer-tagline">{t('Built for the heart of African commerce. Clarity for every business owner.')}</div>
           <div className="footer-description">
-            Busmo is a business clarity platform that helps African business owners track sales, manage inventory, monitor staff performance, and make data-driven decisions with AI-powered insights.
+            {t('Busmo is a business clarity platform that helps African business owners track sales, manage inventory, monitor staff performance, and make data-driven decisions with AI-powered insights.')}
           </div>
           <div className="footer-socials">
             <a href="https://x.com/busmohq" target="_blank" rel="noreferrer" className="social-link" aria-label="X (Twitter)">
@@ -53,30 +55,30 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate, minimal = false }) =
           </div>
         </div>
         <div>
-          <div className="footer-col-title">Product</div>
+          <div className="footer-col-title">{t('Product')}</div>
           <ul className="footer-links">
-            <li><a onClick={() => onNavigate('pricing')}>Pricing</a></li>
-            <li><a onClick={() => onNavigate('download')}>Download App</a></li>
+            <li><a onClick={() => onNavigate('pricing')}>{t('Pricing')}</a></li>
+            <li><a onClick={() => onNavigate('download')}>{t('Download App')}</a></li>
           </ul>
         </div>
           <div>
-            <div className="footer-col-title">Support</div>
+            <div className="footer-col-title">{t('Support')}</div>
             <ul className="footer-links">
-              <li><a onClick={() => onNavigate('help')}>Help Center</a></li>
-              <li><a>Contact</a></li>
+              <li><a onClick={() => onNavigate('help')}>{t('Help Center')}</a></li>
+              <li><a>{t('Contact')}</a></li>
             </ul>
           </div>
         <div>
-          <div className="footer-col-title">Legal</div>
+          <div className="footer-col-title">{t('Legal')}</div>
           <ul className="footer-links">
-            <li><a href="/privacy">Privacy Policy</a></li>
-            <li><a href="/terms">Terms of Service</a></li>
+            <li><a href="/privacy">{t('Privacy Policy')}</a></li>
+            <li><a href="/terms">{t('Terms of Service')}</a></li>
           </ul>
         </div>
       </div>
       <div className="footer-bottom">
         <div className="footer-bottom-content">
-          <div className="footer-copy">© 2026 Busmo. All rights reserved.</div>
+          <div className="footer-copy">© 2026 Busmo. {t('All rights reserved.')}</div>
         </div>
       </div>
       <style jsx>{`

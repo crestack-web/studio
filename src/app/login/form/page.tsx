@@ -6,6 +6,7 @@ import { getSupabase, isSupabaseConfigured, getSupabaseConfigErrorMessage } from
 import { getOAuthCallbackUrl } from "@/lib/site-url";
 import posthog from 'posthog-js';
 import { redirectAfterLogin } from '@/lib/industries/client-post-login';
+import { PublicLangProvider, PublicLanguagePicker, usePublicLang } from '@/lib/i18n/PublicLang';
 
 function getDeviceInfo() {
   const userAgent = typeof navigator !== 'undefined' ? navigator.userAgent : '';
@@ -132,6 +133,7 @@ function PrimaryBtn({ children, onClick, disabled = false }: {
 }
 
 function LoginShell({ children }: { children: React.ReactNode }) {
+  const { t } = usePublicLang();
   return (
     <div style={{
         minHeight: "100vh",
@@ -155,8 +157,11 @@ function LoginShell({ children }: { children: React.ReactNode }) {
         }}>
           {children}
         </div>
+        <div style={{ display: "flex", justifyContent: "center" }}>
+          <PublicLanguagePicker />
+        </div>
         <p style={{ textAlign: "center", fontSize: 11, color: "#8888A0" }}>
-          © {new Date().getFullYear()} Busmo · Built for African commerce
+          © {new Date().getFullYear()} Busmo · {t('Built for African commerce')}
         </p>
       </div>
     </div>
@@ -164,6 +169,7 @@ function LoginShell({ children }: { children: React.ReactNode }) {
 }
 
 function BusmoLoginInner() {
+  const { t } = usePublicLang();
   const searchParams = useSearchParams();
   const rawNext = searchParams?.get('next') || '';
   const safeNext = rawNext.startsWith('/') && !rawNext.startsWith('//') ? rawNext : '';
@@ -272,15 +278,15 @@ function BusmoLoginInner() {
     } catch (err: any) {
       const msg = err?.message || '';
       if (msg.includes('Email not confirmed') || msg.includes('email_not_confirmed')) {
-        setError('Email not confirmed. Check your inbox for the verification link, or we can resend it.');
+        setError(t('Email not confirmed. Check your inbox for the verification link, or we can resend it.'));
         try {
           const supabase = getSupabase();
           await supabase.auth.resend({ email, type: 'signup' });
         } catch {}
       } else if (msg.includes('Invalid login credentials') || msg.includes('Invalid')) {
-        setError("Invalid email or password. If you recently joined, try resetting your password below.");
+        setError(t("Invalid email or password. If you recently joined, try resetting your password below."));
       } else {
-        setError(msg || "Login failed. Please try again or reset your password.");
+        setError(msg || t("Login failed. Please try again or reset your password."));
       }
     } finally {
       setLoading(false);
@@ -299,7 +305,7 @@ function BusmoLoginInner() {
       const redirectTo = getOAuthCallbackUrl(safeNext || "/owner");
       if (typeof window !== "undefined" && /localhost|127\.0\.0\.1/i.test(redirectTo)) {
         throw new Error(
-          "Sign-in isn't available right now. Please try again shortly or contact support."
+          t("Sign-in isn't available right now. Please try again shortly or contact support.")
         );
       }
       const { error: authError } = await supabase.auth.signInWithOAuth({
@@ -314,7 +320,7 @@ function BusmoLoginInner() {
 
       if (authError) throw authError;
     } catch (err: any) {
-      setError(err?.message || "Google sign-in failed. Please try again.");
+      setError(err?.message || t("Google sign-in failed. Please try again."));
     } finally {
       setLoading(false);
     }
@@ -329,10 +335,10 @@ function BusmoLoginInner() {
       <div style={{ display: "flex", flexDirection: "column", gap: 4, marginTop: -4 }}>
         <h1 style={{ fontSize: 22, fontWeight: 800, color: "#0A0A0F",
           fontFamily: "'Sora', sans-serif", letterSpacing: "-0.025em", lineHeight: 1.22, marginBottom: 4 }}>
-          Welcome back
+          {t('Welcome back')}
         </h1>
         <p style={{ fontSize: 14, color: "#8888A0", lineHeight: 1.55 }}>
-          Log in to your Busmo dashboard.
+          {t('Log in to your Busmo dashboard.')}
         </p>
       </div>
 
@@ -340,7 +346,7 @@ function BusmoLoginInner() {
 
       <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
         <Field
-          label="Email address"
+          label={t('Email address')}
           id="email"
           type="email"
           value={email}
@@ -349,12 +355,12 @@ function BusmoLoginInner() {
           autoComplete="email"
         />
         <Field
-          label="Password"
+          label={t('Password')}
           id="password"
           type="password"
           value={password}
           onChange={setPassword}
-          placeholder="Enter your password"
+          placeholder={t('Enter your password')}
           autoComplete="current-password"
         />
         {error && (
@@ -368,11 +374,11 @@ function BusmoLoginInner() {
             lineHeight: 1.5,
           }}>
             {error}
-            {error.includes("Invalid email or password") && (
+            {error.includes(t("Invalid email or password. If you recently joined, try resetting your password below.")) && (
               <>
                 <br />
                 <a href="/forgot" style={{ color: "#6B3FE7", fontWeight: 600, textDecoration: "none" }}>
-                  Reset your password →
+                  {t('Reset your password')} →
                 </a>
               </>
             )}
@@ -381,7 +387,7 @@ function BusmoLoginInner() {
       </div>
 
       <PrimaryBtn onClick={handleLogin} disabled={!valid || loading}>
-        {loading ? "Logging in..." : "Log in"}
+        {loading ? t("Logging in...") : t("Log in")}
         <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
           <path d="M6 4l4 4-4 4" stroke="white" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
         </svg>
@@ -389,7 +395,7 @@ function BusmoLoginInner() {
 
       <div style={{ display: "flex", alignItems: "center", gap: 12, marginTop: 8 }}>
         <div style={{ flex: 1, height: 1, background: "#E8E8F0" }} />
-        <span style={{ fontSize: 12, color: "#8888A0" }}>or</span>
+        <span style={{ fontSize: 12, color: "#8888A0" }}>{t('or')}</span>
         <div style={{ flex: 1, height: 1, background: "#E8E8F0" }} />
       </div>
 
@@ -433,22 +439,22 @@ function BusmoLoginInner() {
           <path d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z" fill="#FBBC05"/>
           <path d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z" fill="#EA4335"/>
         </svg>
-        {loading ? "Signing in..." : "Sign in with Google"}
+        {loading ? t("Signing in...") : t("Sign in with Google")}
       </button>
 
       <div style={{ display: "flex", justifyContent: "space-between", fontSize: 13, color: "#8888A0", marginTop: 2 }}>
         <a href="/forgot" style={{ color: "#6B3FE7", fontWeight: 600, textDecoration: "none" }}
           onMouseEnter={(e) => (e.currentTarget.style.textDecoration = "underline")}
           onMouseLeave={(e) => (e.currentTarget.style.textDecoration = "none")}>
-          Forgot password?
+          {t('Forgot password?')}
         </a>
         <span>
-          New to Busmo?{" "}
+          {t('New to Busmo?')}{" "}
           <a href="/welcome/signup"
             style={{ color: "#6B3FE7", fontWeight: 600, textDecoration: "none" }}
             onMouseEnter={(e) => (e.currentTarget.style.textDecoration = "underline")}
             onMouseLeave={(e) => (e.currentTarget.style.textDecoration = "none")}>
-            Create account
+            {t('Create account')}
           </a>
         </span>
       </div>
@@ -458,6 +464,7 @@ function BusmoLoginInner() {
 
 export default function BusmoLogin() {
   return (
+    <PublicLangProvider>
     <Suspense fallback={
       <div style={{ minHeight: "100vh", display: "flex", alignItems: "center", justifyContent: "center", background: "#F4F4F8" }}>
         <p style={{ color: "#555568", fontSize: 14 }}>Loading…</p>
@@ -465,5 +472,6 @@ export default function BusmoLogin() {
     }>
       <BusmoLoginInner />
     </Suspense>
+    </PublicLangProvider>
   );
 }

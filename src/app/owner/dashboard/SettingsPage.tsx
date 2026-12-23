@@ -68,7 +68,7 @@ const CATEGORY_OPTIONS: [string, string][] = [
 
 export default function SettingsPage() {
   const { showToast, theme, setTheme, user } = useApp();
-  const { t, lang, setLang } = useTranslation();
+  const { t, tx, lang, setLang } = useTranslation();
   const { currency, currencyCode, setCurrencyCode, setCurrencyByCountry, formatMoney: fmt } = useCurrency();
   const [activeSection, setActiveSection] = useState('business');
   const [biz, setBiz] = useState({ name: '', category: '', phone: '', email: '', address: '' });
@@ -181,7 +181,7 @@ export default function SettingsPage() {
       }
     } catch (e) {
       console.error(e);
-      showToast('Failed to save inventory mode');
+      showToast(tx('Failed to save inventory mode'));
     }
   };
 
@@ -194,7 +194,7 @@ export default function SettingsPage() {
       }
     } catch (e) {
       console.error(e);
-      showToast('Failed to save receipt type');
+      showToast(tx('Failed to save receipt type'));
     }
   };
 
@@ -213,12 +213,12 @@ export default function SettingsPage() {
 
   const saveBusinessSettings = async () => {
     if (!user.businessId) {
-      showToast('Business not loaded yet');
+      showToast(tx('Business not loaded yet'));
       return;
     }
     const category = String(biz.category || '').trim();
     if (!category) {
-      showToast('Select a business category');
+      showToast(tx('Select a business category'));
       return;
     }
     setSavingBusiness(true);
@@ -227,7 +227,7 @@ export default function SettingsPage() {
       const { data: sessionData } = await supabase.auth.getSession();
       const token = sessionData.session?.access_token;
       if (!token) {
-        showToast('Please sign in again to save settings');
+        showToast(tx('Please sign in again to save settings'));
         return;
       }
 
@@ -310,7 +310,7 @@ export default function SettingsPage() {
             className={`${styles.chip} ${activeSection === section.id ? styles.chipActive : ''}`}
             onClick={() => setActiveSection(section.id)}>
             <span className={styles.chipIcon}>{section.icon}</span>
-            <span className={styles.chipLabel}>{section.label}</span>
+            <span className={styles.chipLabel}>{tx(section.label)}</span>
           </button>
         ))}
       </div>
@@ -355,7 +355,7 @@ export default function SettingsPage() {
             {([
               { val: 'light' as const, label: t('settings.themeLight'), icon: <Sun size={20} /> },
               { val: 'dark' as const, label: t('settings.themeDark'), icon: <Moon size={20} /> },
-              { val: 'system' as const, label: 'Device default', icon: <Monitor size={20} /> },
+              { val: 'system' as const, label: tx('Device default'), icon: <Monitor size={20} /> },
             ]).map((opt) => (
               <button key={opt.val}
                 className={`${styles.themeBtn} ${theme === opt.val ? styles.themeBtnActive : ''}`}
@@ -369,7 +369,7 @@ export default function SettingsPage() {
       )}
 
       {activeSection === 'account' && (
-        <Section title="Account">
+        <Section title={tx('Account')}>
           <div className={styles.planCard}>
             <div className={styles.planHeader}>
               <div>
@@ -391,8 +391,8 @@ export default function SettingsPage() {
             <div className={styles.formField}>
               <label className={styles.label}>{t('settings.businessCategory')}</label>
               <select className={styles.input} value={biz.category} onChange={(e) => setBiz((p) => ({ ...p, category: e.target.value }))}>
-                <option value="">Select category</option>
-                {CATEGORY_OPTIONS.map(([id, label]) => <option key={id} value={id}>{label}</option>)}
+                <option value="">{tx('Select category')}</option>
+                {CATEGORY_OPTIONS.map(([id, label]) => <option key={id} value={id}>{tx(label)}</option>)}
               </select>
             </div>
           </div>
@@ -400,21 +400,21 @@ export default function SettingsPage() {
           {showInventoryDeductionMode && (
             <div className={styles.toggleRow} style={{ marginTop: 24 }}>
               <div>
-                <div className={styles.toggleLabel}>Inventory deduction mode</div>
-                <div className={styles.rowDesc}>When stock is reduced: on sale or on warehouse release.</div>
+                <div className={styles.toggleLabel}>{tx('Inventory deduction mode')}</div>
+                <div className={styles.rowDesc}>{tx('When stock is reduced: on sale or on warehouse release.')}</div>
               </div>
               <div className={styles.radioGroup}>
                 <label className={styles.radioOption}>
                   <input type="radio" name="inventoryDeductionMode" value="immediate"
                     checked={inventoryDeductionMode === 'immediate'}
                     onChange={() => handleInventoryDeductionModeChange('immediate')} />
-                  <span>Immediate on sale</span>
+                  <span>{tx('Immediate on sale')}</span>
                 </label>
                 <label className={styles.radioOption}>
                   <input type="radio" name="inventoryDeductionMode" value="warehouse"
                     checked={inventoryDeductionMode === 'warehouse'}
                     onChange={() => handleInventoryDeductionModeChange('warehouse')} />
-                  <span>On warehouse release</span>
+                  <span>{tx('On warehouse release')}</span>
                 </label>
               </div>
             </div>
@@ -422,19 +422,19 @@ export default function SettingsPage() {
 
           <div className={styles.toggleRow} style={{ marginTop: 28, alignItems: 'flex-start' }}>
             <div style={{ flex: 1 }}>
-              <div className={styles.toggleLabel}>Mo-sell online store</div>
+              <div className={styles.toggleLabel}>{tx('Mo-sell online store')}</div>
               <div className={styles.rowDesc}>
-                Connect this Busmo business to Mo-sell so physical products can be sold online. Stock and sales stay in sync.
+                {tx('Connect this Busmo business to Mo-sell so physical products can be sold online. Stock and sales stay in sync.')}
               </div>
               {moSellLoading ? (
-                <div className={styles.rowDesc} style={{ marginTop: 8 }}>Loading…</div>
+                <div className={styles.rowDesc} style={{ marginTop: 8 }}>{tx('Loading…')}</div>
               ) : moSellLinked?.moSellBusinessId ? (
                 <div className={styles.rowDesc} style={{ marginTop: 8 }}>
-                  Linked to Mo-sell · <strong style={{ fontFamily: 'monospace' }}>{moSellLinked.moSellBusinessId}</strong>
+                  {tx('Linked to Mo-sell')} · <strong style={{ fontFamily: 'monospace' }}>{moSellLinked.moSellBusinessId}</strong>
                 </div>
               ) : (
                 <div className={styles.rowDesc} style={{ marginTop: 8 }}>
-                  Not connected. Continue in Mo-sell (same email works best).
+                  {tx('Not connected. Continue in Mo-sell (same email works best).')}
                 </div>
               )}
             </div>
@@ -446,7 +446,7 @@ export default function SettingsPage() {
               onClick={() => {
                 const businessId = user.businessId;
                 if (!businessId) {
-                  showToast('Business not loaded yet — try again in a moment');
+                  showToast(tx('Business not loaded yet — try again in a moment'));
                   return;
                 }
                 const fallback =
@@ -459,39 +459,39 @@ export default function SettingsPage() {
                 }
                 showToast(
                   moSellLinked?.moSellBusinessId
-                    ? 'Opened Mo-sell'
-                    : 'Finish connecting in Mo-sell settings (same email works best)'
+                    ? tx('Opened Mo-sell')
+                    : tx('Finish connecting in Mo-sell settings (same email works best)')
                 );
               }}
             >
               {moSellLoading
-                ? 'Loading…'
+                ? tx('Loading…')
                 : moSellLinked?.moSellBusinessId
-                  ? 'Open Mo-sell'
-                  : 'Connect Mo-sell'}
+                  ? tx('Open Mo-sell')
+                  : tx('Connect Mo-sell')}
             </button>
           </div>
 
           <button type="button" className={styles.saveBtn} disabled={savingBusiness} onClick={saveBusinessSettings}>
-            {savingBusiness ? 'Saving…' : `${t('common.save')} ${t('settings.section.business')}`}
+            {savingBusiness ? tx('Saving…') : `${t('common.save')} ${t('settings.section.business')}`}
           </button>
         </Section>
       )}
 
       {activeSection === 'receipt' && (
-        <Section title="Receipts & documents">
+        <Section title={tx('Receipts & documents')}>
           <div className={styles.radioGroup}>
             <label className={styles.radioOption}>
               <input type="radio" name="receiptTypeSection" value="supermarket"
                 checked={receiptTypeSetting === 'supermarket'}
                 onChange={() => saveReceiptType('supermarket')} />
-              <span>Supermarket</span>
+              <span>{tx('Supermarket')}</span>
             </label>
             <label className={styles.radioOption}>
               <input type="radio" name="receiptTypeSection" value="invoice"
                 checked={receiptTypeSetting === 'invoice'}
                 onChange={() => saveReceiptType('invoice')} />
-              <span>Invoice</span>
+              <span>{tx('Invoice')}</span>
             </label>
           </div>
           <div style={{ marginTop: 16 }}><ReceiptThemeConfig /></div>
@@ -501,7 +501,7 @@ export default function SettingsPage() {
 
       {activeSection === 'notifications' && (
         <Section title={t('settings.section.notifications')}>
-          <p className={styles.rowDesc}>Notification preferences.</p>
+          <p className={styles.rowDesc}>{tx('Notification preferences.')}</p>
         </Section>
       )}
 
@@ -517,7 +517,7 @@ export default function SettingsPage() {
       )}
 
       <div className={styles.footer}>
-        <div className={styles.version}>Busmo · Settings</div>
+        <div className={styles.version}>{tx('Busmo · Settings')}</div>
         <button className={styles.logoutBtn} onClick={handleLogout}>
           <LogOut size={16} style={{ marginRight: 8 }} />
           {t('settings.logout')}

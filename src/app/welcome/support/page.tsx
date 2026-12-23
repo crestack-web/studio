@@ -6,6 +6,7 @@ import { SupportSection } from '../components/SupportSection';
 import { Footer } from '../components/Footer';
 import { AskMOSupportAgent } from '../components/AskMOSupportAgent';
 import type { Page } from '../types';
+import { PublicLangProvider } from '@/lib/i18n/PublicLang';
 
 export default function SupportPage() {
   const handleNavigate = (page: Page | string) => {
@@ -29,11 +30,11 @@ export default function SupportPage() {
   };
 
   return (
-    <>
+    <PublicLangProvider>
       <Navbar currentPage="support" onNavigate={(page) => handleNavigate(page)} />
       <SupportSection onNavigate={handleNavigate} />
       <Footer onNavigate={handleNavigate} />
       <AskMOSupportAgent />
-    </>
+    </PublicLangProvider>
   );
 }

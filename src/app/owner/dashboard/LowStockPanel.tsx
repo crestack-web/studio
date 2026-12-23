@@ -12,7 +12,7 @@ interface LowStockPanelProps {
 }
 
 const LowStockPanel: React.FC<LowStockPanelProps> = ({ products, onProductClick }) => {
-  const { t } = useTranslation();
+  const { t, tx } = useTranslation();
   const { formatMoney } = useCurrency();
   const lowItems = getLowStockProducts(products);
   
@@ -21,8 +21,8 @@ const LowStockPanel: React.FC<LowStockPanelProps> = ({ products, onProductClick 
     return (
       <div className="inv-section-empty">
         <div className="inv-section-empty-icon">⚠️</div>
-        <h4>No Low Stock Alerts</h4>
-        <p>Add products to receive low stock and out of stock alerts</p>
+        <h4>{tx('No Low Stock Alerts')}</h4>
+        <p>{tx('Add products to receive low stock and out of stock alerts')}</p>
       </div>
     );
   }
@@ -32,8 +32,8 @@ const LowStockPanel: React.FC<LowStockPanelProps> = ({ products, onProductClick 
     return (
       <div className="inv-section-empty">
         <div className="inv-section-empty-icon">✅</div>
-        <h4>All Stock Levels Healthy!</h4>
-        <p>Great job! None of your products are running low</p>
+        <h4>{tx('All Stock Levels Healthy!')}</h4>
+        <p>{tx('Great job! None of your products are running low')}</p>
       </div>
     );
   }
@@ -82,7 +82,7 @@ const LowStockPanel: React.FC<LowStockPanelProps> = ({ products, onProductClick 
                   <div className="inv-ls-name">{p.name}</div>
                   <div className="inv-ls-meta">
                     {isOut ? (
-                      <span className="inv-ls-tag-out">Out of Stock</span>
+                      <span className="inv-ls-tag-out">{tx('Out of Stock')}</span>
                     ) : (
                       <span className="inv-ls-tag-low">
                         {p.stock} left (threshold: {p.reorderThreshold})
@@ -94,7 +94,7 @@ const LowStockPanel: React.FC<LowStockPanelProps> = ({ products, onProductClick 
                       </span>
                     )}
                     {isOut && (
-                      <span className="inv-ls-days urgent">Stocked out now</span>
+                      <span className="inv-ls-days urgent">{tx('Stocked out now')}</span>
                     )}
                   </div>
                 </div>

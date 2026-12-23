@@ -2,6 +2,17 @@
 
 import React from 'react';
 import { useWelcomeLang, WelcomeLanguagePicker } from './WelcomeLang';
+import { translateWelcome, type WelcomeKey } from '../translations';
+import { PublicLanguagePicker, usePublicLang } from '@/lib/i18n/PublicLang';
+
+/** Chrome copy follows the welcome provider on /welcome, and the public
+ *  provider on pricing/privacy/etc. (same cookie, same languages). */
+function useChromeT(): (key: WelcomeKey) => string {
+  const welcome = useWelcomeLang();
+  const pub = usePublicLang();
+  if (welcome.hasProvider) return welcome.t;
+  return (key) => translateWelcome(pub.lang, key);
+}
 
 /** Shared links for all public marketing pages. */
 export const SIGNUP_URL = '/welcome/signup';
@@ -37,7 +48,8 @@ export const SOCIALS = [
 
 /** The welcome-page nav. `sectionBase` keeps anchors working off the welcome page. */
 export function SiteNav({ sectionBase = '/welcome' }: { sectionBase?: string }) {
-  const { t } = useWelcomeLang();
+  const t = useChromeT();
+  const { hasProvider } = useWelcomeLang();
   return (
     <nav className="nav" aria-label={t('nav.main')}>
       <a className="logo" href="/" aria-label={t('nav.home')}>
@@ -52,7 +64,7 @@ export function SiteNav({ sectionBase = '/welcome' }: { sectionBase?: string }) 
           <span className="cta-long">{t('nav.trialLong')}</span>
           <span className="cta-short">{t('nav.trialShort')}</span>
         </a>
-        <WelcomeLanguagePicker />
+        {hasProvider ? <WelcomeLanguagePicker /> : <PublicLanguagePicker />}
       </div>
     </nav>
   );
@@ -60,7 +72,7 @@ export function SiteNav({ sectionBase = '/welcome' }: { sectionBase?: string }) 
 
 /** The welcome-page footer, including social icons. */
 export function SiteFooter() {
-  const { t } = useWelcomeLang();
+  const t = useChromeT();
   return (
     <footer className="foot">
       <span>© 2026 Busmo</span>
@@ -93,7 +105,7 @@ export function SiteCta({
   title?: string;
   text?: string;
 }) {
-  const { t } = useWelcomeLang();
+  const t = useChromeT();
   return (
     <section className="cta">
       <h2>{title ?? t('cta.title')}</h2>

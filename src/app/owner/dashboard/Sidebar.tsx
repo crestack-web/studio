@@ -33,7 +33,7 @@ export function Sidebar() {
     sidebarCollapsed, sidebarOpen, toggleSidebar, closeSidebar,
     activePage, navigateTo, user, openAvatarModal,
   } = useApp();
-  const { t } = useTranslation();
+  const { t, tx } = useTranslation();
   const [staffCount, setStaffCount] = useState(0);
   const [activeCustomFeatureId, setActiveCustomFeatureId] = useState('');
   const [customTools, setCustomTools] = useState<Array<{ id: string; name: string }>>([]);
@@ -314,37 +314,9 @@ export function Sidebar() {
         }
         setSelectedFeatures(normalizedFeatures);
         setFeaturePreferences(prefs);
-        // Entitlement belongs to the business owner, not the signed-in
-        // staff member: if this row is staff on someone else's business,
-        // resolve access from the owner's row (RLS permitting; fall back
-        // to own row). Same resolver the server guard uses.
-        let accessRow: any = ownerDoc;
-        const ownRole = String((ownerDoc as any)?.role || '').toLowerCase();
-        if (businessId && ownerDoc && !['owner', 'admin', 'superadmin', ''].includes(ownRole)) {
-          try {
-            const { data: biz } = await supabase
-              .from('businesses')
-              .select('owner_id')
-              .eq('id', businessId)
-              .maybeSingle();
-            const ownerId = (biz as any)?.owner_id;
-            if (ownerId && String(ownerId) !== String(currentUserId)) {
-              const { data: ownerAccessRow } = await supabase
-                .from('users')
-                .select(USER_ACCESS_SELECT)
-                .eq('id', ownerId)
-                .maybeSingle();
-              if (ownerAccessRow) accessRow = ownerAccessRow;
-            }
-          } catch {
-            /* keep own row */
-          }
-        }
-        const access = resolveUserAccess(accessRow || { metadata: meta, plan: (user as any)?.plan });
+        const access = resolveUserAccess(ownerDoc || { metadata: meta, plan: (user as any)?.plan });
         setUserPlan(access.effectivePlanForNav);
-        // Trial/grace only — NOT any entitled account. Previously this was
-        // hasFullAccess, which promoted paid Starter nav to Growth.
-        setIsInTrial(access.isInTrialWindow || access.isInGraceWindow);
+        setIsInTrial(access.hasFullAccess);
         console.info('[Sidebar] access', {
           plan: access.plan,
           effectivePlanForNav: access.effectivePlanForNav,
@@ -421,7 +393,7 @@ export function Sidebar() {
       'Material Collection': 'Material Collection',
       'Jobs & Projects': 'Jobs & Projects',
     };
-    return map[key] || key;
+    return map[key] || tx(key);
   };
 
   // Check if a nav item should be visible based on user's category, features, and plan
@@ -465,9 +437,11 @@ export function Sidebar() {
     ]);
 
     const planHierarchy = { starter: 1, standard: 2, pro: 3 } as const;
-    // userPlan is already the resolver's effectivePlan (trial/grace =
-    // Growth, paid Starter = Starter). No further promotion here.
-    const effectivePlan: Plan = normalizedPlan;
+    const effectivePlan: Plan = isInTrial
+      ? normalizedPlan === 'pro'
+        ? 'pro'
+        : 'standard'
+      : normalizedPlan;
 
     if (requirements.requiredFeatures && requirements.requiredFeatures.length > 0) {
       const normalizedRequired = requirements.requiredFeatures.map(normalizeFeatureName);
@@ -601,7 +575,7 @@ export function Sidebar() {
           sidebarCollapsed ? styles.collapsed : '',
           sidebarOpen ? styles.open : '',
         ].join(' ')}
-        aria-label="Main navigation"
+        aria-label={tx('Main navigation')}
       >
         <div className={styles.top}>
           <div className={styles.logoWrap}>
@@ -618,7 +592,7 @@ export function Sidebar() {
             type="button"
             className={styles.collapseBtn}
             onClick={toggleSidebar}
-            aria-label="Toggle sidebar"
+            aria-label={tx('Toggle sidebar')}
           >
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2}>
               <polyline points="15 18 9 12 15 6" />
@@ -680,7 +654,7 @@ export function Sidebar() {
           ))}
           <a href="/crew" className={styles.navLink} style={{ margin: '8px 12px 16px', textDecoration: 'none' }} onClick={() => closeSidebar()}>
             <span className={styles.navIcon}>C</span>
-            <span className={styles.navLabel}>Busmo Crew</span>
+            <span className={styles.navLabel}>{tx('Busmo Crew')}</span>
           </a>
         </div>
 
@@ -688,7 +662,7 @@ export function Sidebar() {
           {customTools.length > 0 && (
             <div>
               <div className={styles.sectionWrap}>
-                <span className={styles.sectionLabel}>My tools</span>
+                <span className={styles.sectionLabel}>{tx('My tools')}</span>
               </div>
               <ul className={styles.navList} role="list">
                 {customTools.map((tool) => (

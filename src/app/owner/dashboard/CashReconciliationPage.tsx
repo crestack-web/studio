@@ -70,6 +70,7 @@ interface StaffData {
 
 export default function CashReconciliationPage() {
   const { user, showToast, navigateTo } = useApp();
+  const { tx } = useTranslation();
   const { formatMoney } = useCurrency();
 
   const [loading, setLoading] = useState(true);
@@ -262,7 +263,7 @@ export default function CashReconciliationPage() {
       setReconciliations(recs);
     } catch (error) {
       console.error('Error loading reconciliations:', error);
-      showToast('Failed to load reconciliations');
+      showToast(tx('Failed to load reconciliations'));
     } finally {
       setLoading(false);
     }
@@ -291,7 +292,7 @@ export default function CashReconciliationPage() {
   const handleReconcile = async () => {
     const businessId = resolveBusinessId();
     if (!businessId) {
-      showToast('Business ID not found');
+      showToast(tx('Business ID not found'));
       return;
     }
 
@@ -301,7 +302,7 @@ export default function CashReconciliationPage() {
       const priorActual = Number(existingShiftRecon.actualCash) || 0;
       // If current expected cash is already covered by a prior recon for this shift, block
       if (expectedCash <= 0 || (priorExpected > 0 && salesForShift.length === 0)) {
-        showToast('This shift is already reconciled. No unreconciled cash left.');
+        showToast(tx('This shift is already reconciled. No unreconciled cash left.'));
         return;
       }
       // If expected matches prior (same sales set) and nothing new, block
@@ -317,7 +318,7 @@ export default function CashReconciliationPage() {
     }
 
     if (salesForShift.length === 0 && expectedCash <= 0) {
-      showToast('No cash sales to reconcile for this shift.');
+      showToast(tx('No cash sales to reconcile for this shift.'));
       return;
     }
 
@@ -328,7 +329,7 @@ export default function CashReconciliationPage() {
       const { data: sessionData } = await supabase.auth.getSession();
       const token = sessionData.session?.access_token;
       if (!token) {
-        showToast('Session expired. Please sign in again.');
+        showToast(tx('Session expired. Please sign in again.'));
         return;
       }
 
@@ -380,7 +381,7 @@ export default function CashReconciliationPage() {
   const ReconciliationRow = ({ rec }: { rec: CashReconciliation }) => (
     <div className={styles.reconciliationRow}>
       <div className={styles.recDate}>{rec.date.toLocaleDateString()}</div>
-      <div className={styles.recShift}>{rec.shift}</div>
+      <div className={styles.recShift}>{tx(rec.shift ?? '')}</div>
       <div className={styles.recExpected}>{formatMoney(rec.expectedCash)}</div>
       <div className={styles.recActual}>{formatMoney(rec.actualCash)}</div>
       <div className={`${styles.recVariance} ${rec.variance >= 0 ? styles.positive : styles.negative}`}>
@@ -413,10 +414,10 @@ export default function CashReconciliationPage() {
     <div className={styles.page}>
       <div className={styles.header}>
         <div>
-          <h1 className={styles.pageTitle}>Cash Reconciliation</h1>
-          <p className={styles.pageDesc}>Track daily cash collections and identify variances</p>
+          <h1 className={styles.pageTitle}>{tx('Cash Reconciliation')}</h1>
+          <p className={styles.pageDesc}>{tx('Track daily cash collections and identify variances')}</p>
         </div>
-        <Button variant="subtle" onClick={() => navigateTo('money-control')}>← Back to Money Control</Button>
+        <Button variant="subtle" onClick={() => navigateTo('money-control')}>← {tx('Back to Money Control')}</Button>
       </div>
 
       <div className={styles.content}>
@@ -434,7 +435,7 @@ export default function CashReconciliationPage() {
           <div className={styles.form}>
             <div className={styles.formRow}>
               <div className={styles.formGroup}>
-                <label className={styles.formLabel}>Date</label>
+                <label className={styles.formLabel}>{tx('Date')}</label>
                 <input
                   type="date"
                   className={styles.formInput}
@@ -443,22 +444,22 @@ export default function CashReconciliationPage() {
                 />
               </div>
               <div className={styles.formGroup}>
-                <label className={styles.formLabel}>Shift</label>
+                <label className={styles.formLabel}>{tx('Shift')}</label>
                 <select
                   className={styles.formInput}
                   value={shift}
                   onChange={(e) => setShift(e.target.value as any)}
                 >
-                  <option value="morning">Morning</option>
-                  <option value="afternoon">Afternoon</option>
-                  <option value="evening">Evening</option>
+                  <option value="morning">{tx('Morning')}</option>
+                  <option value="afternoon">{tx('Afternoon')}</option>
+                  <option value="evening">{tx('Evening')}</option>
                 </select>
               </div>
             </div>
             
             <div className={styles.formRow}>
               <div className={styles.formGroup}>
-                <label className={styles.formLabel}>Expected Cash</label>
+                <label className={styles.formLabel}>{tx('Expected Cash')}</label>
                 <input
                   type="number"
                   className={styles.formInput}
@@ -476,7 +477,7 @@ export default function CashReconciliationPage() {
                 )}
               </div>
               <div className={styles.formGroup}>
-                <label className={styles.formLabel}>Actual Cash</label>
+                <label className={styles.formLabel}>{tx('Actual Cash')}</label>
                 <input
                   type="number"
                   className={styles.formInput}
@@ -488,19 +489,19 @@ export default function CashReconciliationPage() {
             </div>
 
             <div className={styles.varianceDisplay}>
-              <div className={styles.varianceLabel}>Variance</div>
+              <div className={styles.varianceLabel}>{tx('Variance')}</div>
               <div className={`${styles.varianceValue} ${variance >= 0 ? styles.positive : styles.negative}`}>
                 {variance >= 0 ? '+' : ''}{formatMoney(variance)} ({variancePercent}%)
               </div>
             </div>
 
             <div className={styles.formGroup}>
-              <label className={styles.formLabel}>Notes (Optional)</label>
+              <label className={styles.formLabel}>{tx('Notes (Optional)')}</label>
               <input
                 className={styles.formInput}
                 value={notes}
                 onChange={(e) => setNotes(e.target.value)}
-                placeholder="Add any notes about this reconciliation..."
+                placeholder={tx('Add any notes about this reconciliation...')}
               />
             </div>
 
@@ -517,15 +518,13 @@ export default function CashReconciliationPage() {
                   lineHeight: 1.4,
                 }}
               >
-                <strong>Shift already reconciled</strong>
+                <strong>{tx('Shift already reconciled')}</strong>
                 <div style={{ marginTop: 4 }}>
-                  Expected {formatMoney(existingShiftRecon.expectedCash)} · Actual{' '}
-                  {formatMoney(existingShiftRecon.actualCash)} · Variance{' '}
+                  {tx('Expected')} {formatMoney(existingShiftRecon.expectedCash)} · {tx('Actual')}{' '}
+                  {formatMoney(existingShiftRecon.actualCash)} · {tx('Variance')}{' '}
                   {formatMoney(existingShiftRecon.variance)}
                 </div>
-                <div style={{ marginTop: 4, color: 'var(--text-3)' }}>
-                  Only new unreconciled cash for this shift can be saved again.
-                </div>
+                <div style={{ marginTop: 4, color: 'var(--text-3)' }}>{tx('Only new unreconciled cash for this shift can be saved again.')}</div>
               </div>
             )}
             <Button
@@ -539,8 +538,8 @@ export default function CashReconciliationPage() {
             >
               {existingShiftRecon &&
               Math.abs(Number(existingShiftRecon.expectedCash) - Number(expectedCash)) < 0.01
-                ? 'Shift already reconciled'
-                : 'Save Reconciliation'}
+                ? tx('Shift already reconciled')
+                : tx('Save Reconciliation')}
             </Button>
           </div>
         </Card>
@@ -557,15 +556,15 @@ export default function CashReconciliationPage() {
           </CardHeader>
           
           {salesForShift.length === 0 ? (
-            <div className={styles.empty}>No sales recorded for this shift</div>
+            <div className={styles.empty}>{tx('No sales recorded for this shift')}</div>
           ) : (
             <div className={styles.tableScroll}>
               <div className={styles.salesList}>
                 <div className={styles.salesHeader}>
-                  <div className={styles.headerTime}>Time</div>
-                  <div className={styles.headerStaff}>Staff</div>
-                  <div className={styles.headerTotal}>Total</div>
-                  <div className={styles.headerCash}>Cash</div>
+                  <div className={styles.headerTime}>{tx('Time')}</div>
+                  <div className={styles.headerStaff}>{tx('Staff')}</div>
+                  <div className={styles.headerTotal}>{tx('Total')}</div>
+                  <div className={styles.headerCash}>{tx('Cash')}</div>
                 </div>
                 {salesForShift.map(sale => (
                   <SalesRow key={sale.id} sale={sale} />
@@ -582,24 +581,22 @@ export default function CashReconciliationPage() {
               <svg viewBox="0 0 24 24" fill="none" stroke="var(--purple)" strokeWidth={2}>
                 <path d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/>
               </svg>
-            </CardIcon>
-            Reconciliation History
-          </CardHeader>
+            </CardIcon>{tx('Reconciliation History')}</CardHeader>
           
           {loading ? (
-            <div className={styles.loading}>Loading…</div>
+            <div className={styles.loading}>{tx('Loading…')}</div>
           ) : reconciliations.length === 0 ? (
-            <div className={styles.empty}>No reconciliations yet</div>
+            <div className={styles.empty}>{tx('No reconciliations yet')}</div>
           ) : (
             <div className={styles.tableScroll}>
               <div className={styles.reconciliationsList}>
                 <div className={styles.reconciliationHeader}>
-                  <div className={styles.headerDate}>Date</div>
-                  <div className={styles.headerShift}>Shift</div>
-                  <div className={styles.headerExpected}>Expected</div>
-                  <div className={styles.headerActual}>Actual</div>
-                  <div className={styles.headerVariance}>Variance</div>
-                  <div className={styles.headerNotes}>Notes</div>
+                  <div className={styles.headerDate}>{tx('Date')}</div>
+                  <div className={styles.headerShift}>{tx('Shift')}</div>
+                  <div className={styles.headerExpected}>{tx('Expected')}</div>
+                  <div className={styles.headerActual}>{tx('Actual')}</div>
+                  <div className={styles.headerVariance}>{tx('Variance')}</div>
+                  <div className={styles.headerNotes}>{tx('Notes')}</div>
                 </div>
                 {reconciliations.map(rec => (
                   <ReconciliationRow key={rec.id} rec={rec} />

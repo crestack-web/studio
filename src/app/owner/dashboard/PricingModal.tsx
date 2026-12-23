@@ -3,6 +3,7 @@
 import React, { useState } from 'react';
 import { X, Check } from 'lucide-react';
 import { BUSMO_PLANS, formatNaira, planDisplayName } from '@/lib/pricing';
+import { useTranslation } from './LangContext';
 
 interface PricingModalProps {
   isOpen: boolean;
@@ -26,6 +27,7 @@ const PLANS = BUSMO_PLANS.map((p) => ({
 }));
 
 export function PricingModal({ isOpen, onClose, onUpgrade, currentPlan = 'starter' }: PricingModalProps) {
+  const { tx } = useTranslation();
   const [selectedPlan, setSelectedPlan] = useState(currentPlan);
 
   if (!isOpen) return null;
@@ -61,9 +63,7 @@ export function PricingModal({ isOpen, onClose, onUpgrade, currentPlan = 'starte
         onClick={(e) => e.stopPropagation()}
       >
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '24px' }}>
-          <h2 style={{ fontSize: '24px', fontWeight: 700, margin: 0, color: '#0A0A0F' }}>
-            Choose your Busmo plan
-          </h2>
+          <h2 style={{ fontSize: '24px', fontWeight: 700, margin: 0, color: '#0A0A0F' }}>{tx('Choose your Busmo plan')}</h2>
           <button
             onClick={onClose}
             style={{
@@ -83,9 +83,7 @@ export function PricingModal({ isOpen, onClose, onUpgrade, currentPlan = 'starte
           </button>
         </div>
 
-        <p style={{ fontSize: '14px', color: '#555568', marginBottom: '24px', lineHeight: 1.5 }}>
-          Upgrade to unlock premium features and grow your business.
-        </p>
+        <p style={{ fontSize: '14px', color: '#555568', marginBottom: '24px', lineHeight: 1.5 }}>{tx('Upgrade to unlock premium features and grow your business.')}</p>
 
         <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
           {PLANS.map((plan) => {
@@ -129,7 +127,7 @@ export function PricingModal({ isOpen, onClose, onUpgrade, currentPlan = 'starte
                       borderRadius: '8px',
                     }}
                   >
-                    {plan.tag}
+                    {tx(plan.tag)}
                   </span>
                 )}
 
@@ -171,7 +169,7 @@ export function PricingModal({ isOpen, onClose, onUpgrade, currentPlan = 'starte
                       {plan.features.slice(0, 3).map((f) => (
                         <div key={f} style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '11px', color: '#8888A0', lineHeight: 1.3 }}>
                           <Check size={10} />
-                          <span style={{ flex: 1 }}>{f}</span>
+                          <span style={{ flex: 1 }}>{tx(f)}</span>
                         </div>
                       ))}
                     </div>
@@ -219,9 +217,7 @@ export function PricingModal({ isOpen, onClose, onUpgrade, currentPlan = 'starte
             onMouseLeave={(e) => {
               e.currentTarget.style.background = 'white';
             }}
-          >
-            Continue with Current Plan
-          </button>
+          >{tx('Continue with Current Plan')}</button>
           <button
             onClick={() => onUpgrade(selectedPlan)}
             style={{
@@ -243,9 +239,7 @@ export function PricingModal({ isOpen, onClose, onUpgrade, currentPlan = 'starte
             onMouseLeave={(e) => {
               e.currentTarget.style.opacity = '1';
             }}
-          >
-            Upgrade Plan
-          </button>
+          >{tx('Upgrade Plan')}</button>
         </div>
       </div>
     </div>

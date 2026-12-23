@@ -3,8 +3,18 @@
 import React, { useState } from "react";
 import Link from "next/link";
 import { getSupabase } from "@/lib/supabase";
+import { PublicLangProvider, PublicLanguagePicker, usePublicLang } from '@/lib/i18n/PublicLang';
 
 export default function StaffForgotPasswordPage() {
+  return (
+    <PublicLangProvider>
+      <StaffForgotInner />
+    </PublicLangProvider>
+  );
+}
+
+function StaffForgotInner() {
+  const { t } = usePublicLang();
   const [email, setEmail] = useState("");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -28,7 +38,7 @@ export default function StaffForgotPasswordPage() {
       setSuccess(true);
     } catch (err: any) {
       console.error("Password reset error:", err);
-      setError(err.message || "Failed to send reset email");
+      setError(err.message || t("Failed to send reset email"));
     } finally {
       setLoading(false);
     }
@@ -59,12 +69,12 @@ export default function StaffForgotPasswordPage() {
           }}>
             ✉️
           </div>
-          <h2 style={{ fontSize: 22, fontWeight: 700, color: "#0A0A0F", marginBottom: 12 }}>Check your email</h2>
+          <h2 style={{ fontSize: 22, fontWeight: 700, color: "#0A0A0F", marginBottom: 12 }}>{t('Check your email')}</h2>
           <p style={{ fontSize: 15, color: "#555568", lineHeight: 1.6, marginBottom: 24 }}>
-            We sent a password reset link to <strong>{email}</strong>. Click the link to set a new password.
+            {t('We sent a password reset link to')} <strong>{email}</strong>. {t('Click the link to set a new password.')}
           </p>
           <Link href="/login/staff" style={{ color: "#16A34A", fontWeight: 600, textDecoration: "none" }}>
-            ← Back to staff login
+            ← {t('Back to staff login')}
           </Link>
         </div>
       </div>
@@ -82,14 +92,14 @@ export default function StaffForgotPasswordPage() {
       fontFamily: "'DM Sans', system-ui, sans-serif",
     }}>
       <div style={{ maxWidth: 400, width: "100%", padding: 32, background: "#fff", borderRadius: 16, boxShadow: "0 2px 16px #e8e8f0" }}>
-        <h1 style={{ fontSize: 22, fontWeight: 800, color: "#0A0A0F", marginBottom: 8 }}>Reset password</h1>
+        <h1 style={{ fontSize: 22, fontWeight: 800, color: "#0A0A0F", marginBottom: 8 }}>{t('Reset password')}</h1>
         <p style={{ fontSize: 14, color: "#555568", marginBottom: 24 }}>
-          Enter your staff email and we&apos;ll send you a reset link.
+          {t("Enter your staff email and we'll send you a reset link.")}
         </p>
 
         <form onSubmit={handleResetPassword}>
           <label style={{ fontSize: 13, fontWeight: 600, color: "#16A34A", display: "block", marginBottom: 6 }}>
-            Email
+            {t('Email')}
           </label>
           <input
             type="email"
@@ -137,13 +147,13 @@ export default function StaffForgotPasswordPage() {
               cursor: loading ? "not-allowed" : "pointer",
             }}
           >
-            {loading ? "Sending…" : "Send reset link"}
+            {loading ? t("Sending…") : t("Send reset link")}
           </button>
         </form>
 
         <p style={{ textAlign: "center", marginTop: 20, fontSize: 13, color: "#6B7280" }}>
           <Link href="/login/staff" style={{ color: "#16A34A", fontWeight: 600, textDecoration: "none" }}>
-            ← Back to staff login
+            ← {t('Back to staff login')}
           </Link>
         </p>
       </div>

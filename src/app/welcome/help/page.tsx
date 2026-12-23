@@ -26,6 +26,7 @@ import {
 } from 'lucide-react';
 import styles from './HelpCenter.module.css';
 import { HELP_ARTICLES, CATEGORY_DESCRIPTIONS, type HelpArticle } from './helpArticles';
+import { PublicLangProvider, PublicLanguagePicker, usePublicLang } from '@/lib/i18n/PublicLang';
 
 const CATEGORY_META: Record<string, { icon: React.ReactNode; description: string }> = {
   'Getting Started': {
@@ -87,6 +88,15 @@ function handleNavigate(page: Page | string) {
 }
 
 export default function HelpCenterPage() {
+  return (
+    <PublicLangProvider>
+      <HelpCenterInner />
+    </PublicLangProvider>
+  );
+}
+
+function HelpCenterInner() {
+  const { t } = usePublicLang();
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedCategory, setSelectedCategory] = useState<string | null>(null);
   const [openId, setOpenId] = useState<string | null>(null);
@@ -138,26 +148,26 @@ export default function HelpCenterPage() {
           <div className={styles.detail}>
             <button type="button" className={styles.back} onClick={() => setSelectedArticle(null)}>
               <ChevronRight size={16} style={{ transform: 'rotate(180deg)' }} />
-              Back to Help Center
+              {t('Back to Help Center')}
             </button>
             <article className={styles.detailCard}>
               <div className={styles.detailCat}>
                 {CATEGORY_META[selectedArticle.category]?.icon}
-                {selectedArticle.category}
+                {t(selectedArticle.category)}
               </div>
-              <h1 className={styles.detailTitle}>{selectedArticle.title}</h1>
-              <p className={styles.detailExcerpt}>{selectedArticle.excerpt}</p>
-              <div className={styles.detailBody}>{selectedArticle.content}</div>
+              <h1 className={styles.detailTitle}>{t(selectedArticle.title)}</h1>
+              <p className={styles.detailExcerpt}>{t(selectedArticle.excerpt)}</p>
+              <div className={styles.detailBody}>{t(selectedArticle.content)}</div>
               <div className={styles.articleActions}>
                 {selectedArticle.actionLink && (
                   <a className={styles.btnPrimary} href={selectedArticle.actionLink}>
                     <ArrowRight size={16} />
-                    {selectedArticle.actionLabel || 'Open dashboard'}
+                    {selectedArticle.actionLabel ? t(selectedArticle.actionLabel) : t('Open dashboard')}
                   </a>
                 )}
                 <a className={styles.btnGhost} href="/welcome/support">
                   <Mail size={16} />
-                  Contact support
+                  {t('Contact support')}
                 </a>
               </div>
             </article>
@@ -175,22 +185,22 @@ export default function HelpCenterPage() {
 
       <main className={styles.main}>
         <header className={styles.hero}>
-          <span className={styles.eyebrow}>Help Center</span>
+          <span className={styles.eyebrow}>{t('Help Center')}</span>
           <h1 className={styles.heroTitle}>
-            How can we <em>help</em> you?
+            {t('How can we help you?')}
           </h1>
           <p className={styles.heroSub}>
-            Guides matched to real Busmo flows — sales, stock, Money Control, staff portal, MO, and more.
+            {t('Guides matched to real Busmo flows — sales, stock, Money Control, staff portal, MO, and more.')}
           </p>
           <div className={styles.searchWrap}>
             <Search className={styles.searchIcon} size={20} />
             <input
               className={styles.searchInput}
               type="search"
-              placeholder="Search… e.g. shift close, Money Control, menu"
+              placeholder={t('Search… e.g. shift close, Money Control, menu')}
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              aria-label="Search help topics"
+              aria-label={t('Search help topics')}
             />
           </div>
         </header>
@@ -198,7 +208,7 @@ export default function HelpCenterPage() {
         <div className={styles.container}>
           {!searchQuery && (
             <>
-              <h2 className={styles.sectionTitle}>Popular topics</h2>
+              <h2 className={styles.sectionTitle}>{t('Popular topics')}</h2>
               <div className={styles.chips}>
                 {popular.map((a) => (
                   <button
@@ -213,12 +223,12 @@ export default function HelpCenterPage() {
                         ?.scrollIntoView({ behavior: 'smooth', block: 'center' });
                     }}
                   >
-                    {a.title}
+                    {t(a.title)}
                   </button>
                 ))}
               </div>
 
-              <h2 className={styles.sectionTitle}>Browse by category</h2>
+              <h2 className={styles.sectionTitle}>{t('Browse by category')}</h2>
               <div className={styles.catGrid}>
                 {categories.map((cat) => (
                   <button
@@ -232,10 +242,10 @@ export default function HelpCenterPage() {
                     }
                   >
                     <div className={styles.catIcon}>{cat.icon}</div>
-                    <p className={styles.catName}>{cat.name}</p>
-                    <p className={styles.catDesc}>{cat.description}</p>
+                    <p className={styles.catName}>{t(cat.name)}</p>
+                    <p className={styles.catDesc}>{t(cat.description)}</p>
                     <span className={styles.catMeta}>
-                      {cat.count} article{cat.count === 1 ? '' : 's'}
+                      {t(cat.count === 1 ? '{count} article' : '{count} articles', { count: cat.count })}
                     </span>
                   </button>
                 ))}
@@ -246,14 +256,14 @@ export default function HelpCenterPage() {
           <div className={styles.sectionHead}>
             <h2 className={styles.sectionTitle} style={{ margin: 0 }}>
               {searchQuery
-                ? `Results for “${searchQuery}”`
+                ? t('Results for “{query}”', { query: searchQuery })
                 : selectedCategory
-                  ? selectedCategory
-                  : 'All articles'}
+                  ? t(selectedCategory)
+                  : t('All articles')}
             </h2>
             {(searchQuery || selectedCategory) && (
               <button type="button" className={styles.clearBtn} onClick={clearFilters}>
-                Clear filters
+                {t('Clear filters')}
               </button>
             )}
           </div>
@@ -261,15 +271,15 @@ export default function HelpCenterPage() {
           {filtered.length === 0 ? (
             <div className={styles.empty}>
               <Search size={32} />
-              <h3>No matching articles</h3>
-              <p>Try a different keyword or browse by category.</p>
+              <h3>{t('No matching articles')}</h3>
+              <p>{t('Try a different keyword or browse by category.')}</p>
               <button
                 type="button"
                 className={styles.btnGhost}
                 onClick={clearFilters}
                 style={{ marginTop: 12 }}
               >
-                Clear search
+                {t('Clear search')}
               </button>
             </div>
           ) : (
@@ -289,10 +299,10 @@ export default function HelpCenterPage() {
                       </div>
                       <div className={styles.articleBody}>
                         <h3 className={styles.articleTitle}>
-                          {article.title}
-                          {article.popular && <span className={styles.popular}>Popular</span>}
+                          {t(article.title)}
+                          {article.popular && <span className={styles.popular}>{t('Popular')}</span>}
                         </h3>
-                        <p className={styles.articleExcerpt}>{article.excerpt}</p>
+                        <p className={styles.articleExcerpt}>{t(article.excerpt)}</p>
                       </div>
                       <ChevronRight
                         size={18}
@@ -301,20 +311,20 @@ export default function HelpCenterPage() {
                     </button>
                     {isOpen && (
                       <div className={styles.articlePanel}>
-                        <p className={styles.articleContent}>{article.content}</p>
+                        <p className={styles.articleContent}>{t(article.content)}</p>
                         <div className={styles.articleActions}>
                           <button
                             type="button"
                             className={styles.btnGhost}
                             onClick={() => setSelectedArticle(article)}
                           >
-                            Full article
+                            {t('Full article')}
                             <ChevronRight size={14} />
                           </button>
                           {article.actionLink && (
                             <a className={styles.btnPrimary} href={article.actionLink}>
                               <ArrowRight size={14} />
-                              {article.actionLabel}
+                              {article.actionLabel ? t(article.actionLabel) : null}
                             </a>
                           )}
                         </div>
@@ -327,26 +337,26 @@ export default function HelpCenterPage() {
           )}
 
           <div className={styles.cta}>
-            <h2>Still need help?</h2>
-            <p>Our team can help with setup, sales, stock, staff, and Money Control.</p>
+            <h2>{t('Still need help?')}</h2>
+            <p>{t('Our team can help with setup, sales, stock, staff, and Money Control.')}</p>
             <div className={styles.ctaRow}>
               <a className={styles.btnPrimary} href="/welcome/support">
                 <Mail size={16} />
-                Contact support
+                {t('Contact support')}
               </a>
               <a className={styles.btnGhost} href="/welcome">
-                Back to home
+                {t('Back to home')}
               </a>
             </div>
             <div className={styles.ctaMeta}>
               <span>
-                <MessageCircle size={14} /> Live chat on site
+                <MessageCircle size={14} /> {t('Live chat on site')}
               </span>
               <span>
                 <Mail size={14} /> support@busmo.io
               </span>
               <span>
-                <Phone size={14} /> Phone support
+                <Phone size={14} /> {t('Phone support')}
               </span>
             </div>
           </div>

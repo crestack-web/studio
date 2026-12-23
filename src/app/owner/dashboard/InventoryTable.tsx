@@ -55,7 +55,7 @@ const SortArrow: React.FC<{ active: boolean; dir: SortDir }> = ({ active, dir })
 const PAGE_SIZE = 8;
 
 const InventoryTable: React.FC<InventoryTableProps> = ({ products, onProductClick, onDeleteProduct, onDeactivateProduct }) => {
-  const { t } = useTranslation();
+  const { t, tx } = useTranslation();
   const { formatMoney } = useCurrency();
   const [search, setSearch]           = useState('');
   const [category, setCategory]       = useState('All');
@@ -103,7 +103,7 @@ const InventoryTable: React.FC<InventoryTableProps> = ({ products, onProductClic
 
   const sortTh = (key: SortKey, label: string) => (
     <th className="inv-th inv-th-sort" onClick={() => handleSort(key)}>
-      {label} <SortArrow active={sortKey === key} dir={sortDir} />
+      {tx(label)} <SortArrow active={sortKey === key} dir={sortDir} />
     </th>
   );
 
@@ -260,7 +260,7 @@ const InventoryTable: React.FC<InventoryTableProps> = ({ products, onProductClic
                   </td>
                   <td className="inv-td inv-td-num">{isIngredient ? '—' : formatMoney(totalValue)}</td>
                   <td className="inv-td">
-                    <span className={`inv-badge ${badge.cls}`}>{badge.label}</span>
+                    <span className={`inv-badge ${badge.cls}`}>{tx(badge.label)}</span>
                   </td>
                   <td className="inv-td inv-td-num">{isIngredient ? '—' : p.unitsSold30d}</td>
                   <td className="inv-td">{isIngredient ? '—' : <TrendIcon dir={p.trend} />}</td>
@@ -278,7 +278,7 @@ const InventoryTable: React.FC<InventoryTableProps> = ({ products, onProductClic
                     {onDeactivateProduct && (
                       <button 
                         className="inv-act-btn" 
-                        title="Deactivate product" 
+                        title={tx('Deactivate product')} 
                         onClick={() => onDeactivateProduct(p)}
                         style={{ color: '#F59E0B' }}
                       >
@@ -291,7 +291,7 @@ const InventoryTable: React.FC<InventoryTableProps> = ({ products, onProductClic
                     {onDeleteProduct && (
                       <button 
                         className="inv-act-btn" 
-                        title="Delete product" 
+                        title={tx('Delete product')} 
                         onClick={() => onDeleteProduct(p)}
                         style={{ color: '#DC2626' }}
                       >

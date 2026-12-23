@@ -64,7 +64,7 @@ interface ExpenseForm {
 
 export function AddExpensePage() {
   const { showToast, user } = useApp();
-  const { t } = useTranslation();
+  const { t, tx } = useTranslation();
   const { formatMoney, currency } = useCurrency();
 
   const [form, setForm] = useState<ExpenseForm>({
@@ -93,14 +93,14 @@ export function AddExpensePage() {
 
     // Validate file size (max 5MB)
     if (file.size > 5 * 1024 * 1024) {
-      showToast('⚠️ File size exceeds 5MB limit');
+      showToast(tx('⚠️ File size exceeds 5MB limit'));
       return;
     }
 
     // Validate file type
     const validTypes = ['image/jpeg', 'image/png', 'application/pdf'];
     if (!validTypes.includes(file.type)) {
-      showToast('⚠️ Only JPG, PNG, and PDF files are allowed');
+      showToast(tx('⚠️ Only JPG, PNG, and PDF files are allowed'));
       return;
     }
 
@@ -109,7 +109,7 @@ export function AddExpensePage() {
     try {
       const userIds = getFirestoreUserId();
       if (!userIds) {
-        showToast('⚠️ User not authenticated');
+        showToast(tx('⚠️ User not authenticated'));
         return;
       }
 
@@ -119,7 +119,7 @@ export function AddExpensePage() {
         .eq('id', userIds.firestoreUid)
         .single();
       if (!userDoc) {
-        showToast('⚠️ User document not found');
+        showToast(tx('⚠️ User document not found'));
         return;
       }
 
@@ -129,7 +129,7 @@ export function AddExpensePage() {
         bizId = (await resolveOwnedBusinessId(userIds?.supabaseUid || userIds?.firestoreUid)) || '';
       }
       if (!bizId) {
-        showToast('⚠️ Business ID not found');
+        showToast(tx('⚠️ Business ID not found'));
         return;
       }
 
@@ -147,10 +147,10 @@ export function AddExpensePage() {
         .getPublicUrl(filePath);
 
       setReceipt(urlData.publicUrl);
-      showToast('✅ Receipt uploaded successfully');
+      showToast(tx('✅ Receipt uploaded successfully'));
     } catch (error) {
       console.error('Error uploading receipt:', error);
-      showToast('🔥 Failed to upload receipt');
+      showToast(tx('🔥 Failed to upload receipt'));
     } finally {
       setIsUploadingReceipt(false);
     }
@@ -161,12 +161,12 @@ export function AddExpensePage() {
   }
 
   async function handleSave() {
-    if (!form.category) { showToast('⚠️ Please select a category'); return; }
-    if (!form.amount)   { showToast('⚠️ Please enter an amount'); return; }
+    if (!form.category) { showToast(tx('⚠️ Please select a category')); return; }
+    if (!form.amount)   { showToast(tx('⚠️ Please enter an amount')); return; }
     if (isSubmitting) return; // Prevent duplicate submissions
 
     if (!user) {
-      showToast('⚠️ User not authenticated');
+      showToast(tx('⚠️ User not authenticated'));
       return;
     }
 
@@ -177,7 +177,7 @@ export function AddExpensePage() {
       const userIds = getFirestoreUserId();
       
       if (!userIds) {
-        showToast('⚠️ User not authenticated');
+        showToast(tx('⚠️ User not authenticated'));
         return;
       }
 
@@ -194,13 +194,13 @@ export function AddExpensePage() {
         .eq('id', currentUser.uid)
         .single();
       if (!userDoc) {
-        showToast('⚠️ User document not found');
+        showToast(tx('⚠️ User document not found'));
         return;
       }
 
       const businessId = userDoc.businessId || userDoc.business_id;
       if (!businessId) {
-        showToast('⚠️ Business ID not found');
+        showToast(tx('⚠️ Business ID not found'));
         return;
       }
 
@@ -220,7 +220,7 @@ export function AddExpensePage() {
       });
       
       if (hasRecentDuplicate) {
-        showToast('⚠️ Possible duplicate expense detected. Please wait a moment before adding the same expense again.');
+        showToast(tx('⚠️ Possible duplicate expense detected. Please wait a moment before adding the same expense again.'));
         setIsSubmitting(false);
         return;
       }
@@ -448,31 +448,31 @@ export function AddExpensePage() {
 
   return (
     <div className={styles.page}>
-      <h1 className={styles.heading}>Add Expense</h1>
-      <p className={styles.sub}>Record a business expense. Expenses are deducted from revenue on your financial statements and give you an accurate picture of your true profit.</p>
+      <h1 className={styles.heading}>{tx('Add Expense')}</h1>
+      <p className={styles.sub}>{tx('Record a business expense. Expenses are deducted from revenue on your financial statements and give you an accurate picture of your true profit.')}</p>
 
       <div className={styles.infoAmber}>
-        <strong>Why record expenses?</strong> Busmo uses your recorded expenses alongside sales to generate verified financial statements — which you can use to apply for loans, business registration, and financing within or outside the platform.
+        <strong>{tx('Why record expenses?')}</strong> Busmo uses your recorded expenses alongside sales to generate verified financial statements — which you can use to apply for loans, business registration, and financing within or outside the platform.
       </div>
 
       {/* ── EXPENSE DETAILS ── */}
       <div className={styles.card}>
-        <div className={styles.cardTitle}>Expense Details</div>
+        <div className={styles.cardTitle}>{tx('Expense Details')}</div>
 
         <div className={styles.row2}>
           <div className={styles.group}>
-            <label className={styles.label}>Category <span className={styles.req}>*</span></label>
+            <label className={styles.label}>{tx('Category')}<span className={styles.req}>*</span></label>
             <select className={styles.select} value={form.category} onChange={e => set('category', e.target.value)}>
-              <option value="">Select category</option>
+              <option value="">{tx('Select category')}</option>
               {EXPENSE_CATEGORIES.map(g => (
-                <optgroup key={g.group} label={g.group}>
-                  {g.items.map(i => <option key={i.value} value={i.value}>{i.label}</option>)}
+                <optgroup key={g.group} label={tx(g.group)}>
+                  {g.items.map(i => <option key={i.value} value={i.value}>{tx(i.label)}</option>)}
                 </optgroup>
               ))}
             </select>
           </div>
           <div className={styles.group}>
-            <label className={styles.label}>Amount ({currency.symbol}) <span className={styles.req}>*</span></label>
+            <label className={styles.label}>{tx('Amount')} ({currency.symbol}) <span className={styles.req}>*</span></label>
             <div className={styles.prefixWrap}>
               <span className={styles.prefix}>{currency.symbol}</span>
               <input type="number" className={styles.input} style={{ paddingLeft: 28 }} placeholder="0.00" value={form.amount} onChange={e => set('amount', e.target.value)} />
@@ -482,20 +482,20 @@ export function AddExpensePage() {
 
         <div className={styles.row2}>
           <div className={styles.group}>
-            <label className={styles.label}>Date of Expense <span className={styles.req}>*</span></label>
+            <label className={styles.label}>{tx('Date of Expense')}<span className={styles.req}>*</span></label>
             <input type="date" className={styles.input} value={form.date} onChange={e => set('date', e.target.value)} />
           </div>
           <div className={styles.group}>
-            <label className={styles.label}>Payment Method</label>
+            <label className={styles.label}>{tx('Payment Method')}</label>
             <select className={styles.select} value={form.paymentMethod} onChange={e => set('paymentMethod', e.target.value)}>
-              {['Cash','Bank Transfer','POS / Card','BusmoPay Wallet','Mobile Money','Cheque'].map(m => <option key={m}>{m}</option>)}
+              {['Cash','Bank Transfer','POS / Card','BusmoPay Wallet','Mobile Money','Cheque'].map(m => <option key={m} value={m}>{tx(m)}</option>)}
             </select>
           </div>
         </div>
 
         <div className={styles.group} style={{ marginBottom: 14 }}>
-          <label className={styles.label}>Description / Notes</label>
-          <textarea className={styles.textarea} placeholder="What was this expense for? e.g. Purchased 50 units of polo shirts from supplier in Aba" value={form.description} onChange={e => set('description', e.target.value)} />
+          <label className={styles.label}>{tx('Description / Notes')}</label>
+          <textarea className={styles.textarea} placeholder={tx('What was this expense for? e.g. Purchased 50 units of polo shirts from supplier in Aba')} value={form.description} onChange={e => set('description', e.target.value)} />
         </div>
 
         {showStockLink && (
@@ -510,8 +510,8 @@ export function AddExpensePage() {
         <hr className={styles.divider} />
         <div className={styles.toggleRow}>
           <div>
-            <div className={styles.toggleLabel}>This is a recurring expense</div>
-            <div className={styles.toggleSub}>Rent, utilities, salaries — expenses that repeat on a schedule</div>
+            <div className={styles.toggleLabel}>{tx('This is a recurring expense')}</div>
+            <div className={styles.toggleSub}>{tx('Rent, utilities, salaries — expenses that repeat on a schedule')}</div>
           </div>
           <label className={styles.toggle}>
             <input type="checkbox" checked={form.isRecurring} onChange={e => set('isRecurring', e.target.checked)} />
@@ -524,24 +524,24 @@ export function AddExpensePage() {
           <div style={{ marginTop: 14 }}>
             <div className={styles.row2}>
               <div className={styles.group}>
-                <label className={styles.label}>Repeat Frequency</label>
+                <label className={styles.label}>{tx('Repeat Frequency')}</label>
                 <select className={styles.select} value={form.recurFrequency} onChange={e => set('recurFrequency', e.target.value)}>
-                  {['Weekly','Monthly','Quarterly','Annually'].map(f => <option key={f}>{f}</option>)}
+                  {['Weekly','Monthly','Quarterly','Annually'].map(f => <option key={f} value={f}>{tx(f)}</option>)}
                 </select>
               </div>
               <div className={styles.group}>
-                <label className={styles.label}>Next Due Date</label>
+                <label className={styles.label}>{tx('Next Due Date')}</label>
                 <input type="date" className={styles.input} value={form.recurNextDate} onChange={e => set('recurNextDate', e.target.value)} />
               </div>
             </div>
-            <div className={styles.infoPurple}>Saved with the expense so you can spot repeating costs. Automatic reminders are not live yet.</div>
+            <div className={styles.infoPurple}>{tx('Saved with the expense so you can spot repeating costs. Automatic reminders are not live yet.')}</div>
           </div>
         )}
 
         {/* Receipt upload */}
         <hr className={styles.divider} />
-        <div className={styles.cardTitle} style={{ marginBottom: 4 }}>Receipt / Proof of Payment</div>
-        <div className={styles.cardSub} style={{ marginBottom: 12 }}>Upload a photo of your receipt. This strengthens the credibility of your financial statements when used for loan or verification purposes.</div>
+        <div className={styles.cardTitle} style={{ marginBottom: 4 }}>{tx('Receipt / Proof of Payment')}</div>
+        <div className={styles.cardSub} style={{ marginBottom: 12 }}>{tx('Upload a photo of your receipt. This strengthens the credibility of your financial statements when used for loan or verification purposes.')}</div>
         <input
           ref={fileInputRef}
           type="file"
@@ -558,9 +558,9 @@ export function AddExpensePage() {
             {isUploadingReceipt ? '⏳' : receipt ? '✅' : '🧾'}
           </div>
           <div className={styles.uploadLabel}>
-            {isUploadingReceipt ? 'Uploading...' : receipt ? 'Receipt uploaded' : 'Upload receipt (optional)'}
+            {isUploadingReceipt ? tx('Uploading...') : receipt ? tx('Receipt uploaded') : tx('Upload receipt (optional)')}
           </div>
-          <div className={styles.uploadHint}>JPG, PNG, PDF · Max 5MB</div>
+          <div className={styles.uploadHint}>{tx('JPG, PNG, PDF · Max 5MB')}</div>
         </div>
       </div>
 
@@ -578,7 +578,7 @@ export function AddExpensePage() {
             </>
           )}
         </button>
-        <button type="button" className={styles.btnGhost}>Cancel</button>
+        <button type="button" className={styles.btnGhost}>{tx('Cancel')}</button>
       </div>
     </div>
   );

@@ -90,7 +90,7 @@ interface InlineAIChatProps {
 export function InlineAIChat({ onClose, onExpand }: InlineAIChatProps) {
   const { user, showToast, theme, navigateTo, activePage } = useApp();
   const { formatMoney } = useCurrency();
-  const { t, lang, langMeta } = useTranslation();
+  const { t, tx, lang, langMeta } = useTranslation();
   const { selectedBranchId, selectedBranchScope, branches } = useBranch();
 
   // Use shared hook for data management
@@ -323,7 +323,7 @@ export function InlineAIChat({ onClose, onExpand }: InlineAIChatProps) {
       setRecordingTime(0);
     } catch (error) {
       console.error('Error starting recording:', error);
-      showToast('Could not access microphone');
+      showToast(tx('Could not access microphone'));
     }
   };
 
@@ -371,7 +371,7 @@ export function InlineAIChat({ onClose, onExpand }: InlineAIChatProps) {
     if (isSending) return;
 
     if (creditsRemaining !== -1 && creditsRemaining <= 0) {
-      showToast('You have run out of MO Credits. Please purchase more credits to continue.');
+      showToast(tx('You have run out of MO Credits. Please purchase more credits to continue.'));
       return;
     }
 
@@ -487,7 +487,6 @@ export function InlineAIChat({ onClose, onExpand }: InlineAIChatProps) {
         businessCategory: businessCategory,
         userRole: (user.role && !['user',''].includes(String(user.role).toLowerCase())) ? user.role : 'owner',
         businessSummary: businessSummary,
-        requestId: crypto.randomUUID(),
       };
       if (audioBase64) requestBody.audio = audioBase64;
       const response = await fetch('/api/ask-mo', {
@@ -560,8 +559,9 @@ export function InlineAIChat({ onClose, onExpand }: InlineAIChatProps) {
 
       setMessages(prev => [...prev, botMsg]);
 
-      // Server debited and returned the real balance.
-      await updateCredits(data.creditsCharged ?? 1, data.creditsRemaining);
+      const estimatedTokens = Math.ceil((botMsg.content.length / 4) * 0.7);
+      const creditsConsumed = Math.max(5, Math.min(100, estimatedTokens));
+      await updateCredits(creditsConsumed);
 
       // Prefer activeConversationId from this turn (state may still be empty)
       const convId = activeConversationId || currentConversationId;
@@ -756,7 +756,7 @@ export function InlineAIChat({ onClose, onExpand }: InlineAIChatProps) {
       }
     } catch (error) {
       console.error('Error executing action:', error);
-      showToast('Failed to execute action');
+      showToast(tx('Failed to execute action'));
       if (currentConversationId) {
         await saveConversation();
       }
@@ -831,17 +831,17 @@ export function InlineAIChat({ onClose, onExpand }: InlineAIChatProps) {
         <div className={styles.headerLeft}>
           <MoAvatar state={moCelebrating ? 'celebrating' : 'idle'} size={44} loop />
           <div className={styles.headerInfo}>
-            <h3 className={styles.headerTitle}>Ask MO</h3>
+            <h3 className={styles.headerTitle}>{tx('Ask MO')}</h3>
             {(
             <div
               className={styles.tokenCounter}
               onClick={() => setShowCreditPurchase(true)}
               style={{ cursor: creditsRemaining !== -1 ? 'pointer' : 'default' }}
-              title={creditsRemaining !== -1 ? 'Click to purchase more credits' : 'Unlimited credits'}
+              title={creditsRemaining !== -1 ? tx('Click to purchase more credits') : tx('Unlimited credits')}
             >
               <img
                 src="https://res.cloudinary.com/dzjoqbg2u/image/upload/q_auto/f_auto/v1781081246/Untitled_design_1_aphwas.png"
-                alt="Token"
+                alt={tx('Token')}
                 width={14}
                 height={14}
                 style={{ borderRadius: '50%' }}
@@ -859,7 +859,7 @@ export function InlineAIChat({ onClose, onExpand }: InlineAIChatProps) {
           <button
             className={styles.newChatBtn}
             onClick={handleNewChat}
-            title="New chat"
+            title={tx('New chat')}
           >
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} style={{ width: 16, height: 16 }}>
               <line x1="12" y1="5" x2="12" y2="19"/>
@@ -869,7 +869,7 @@ export function InlineAIChat({ onClose, onExpand }: InlineAIChatProps) {
           <button
             className={`${styles.closeBtn} ${styles.historyBtn}`}
             onClick={() => setShowHistory(true)}
-            title="Conversation history"
+            title={tx('Conversation history')}
           >
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} style={{ width: 16, height: 16 }}>
               <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/>
@@ -881,7 +881,7 @@ export function InlineAIChat({ onClose, onExpand }: InlineAIChatProps) {
             <button
               className={styles.expanderBtn}
               onClick={onExpand ?? (() => navigateTo('mo'))}
-              title="Open Ask MO in full page"
+              title={tx('Open Ask MO in full page')}
             >
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} style={{ width: 16, height: 16 }}>
                 <polyline points="15 3 21 3 21 9"/>
@@ -929,7 +929,7 @@ export function InlineAIChat({ onClose, onExpand }: InlineAIChatProps) {
               <div style={{ display: 'flex', justifyContent: 'center', marginBottom: 16 }}>
                 <MoAvatar state="idle" size={112} loop />
               </div>
-              <h3>Hi, I'm Mo</h3>
+              <h3>{tx("Hi, I'm Mo")}</h3>
               <p style={{ marginTop: '12px', fontSize: '14px', color: 'var(--text-2)' }}>
                 Your AI business assistant. Ask me anything about your business.
               </p>
@@ -941,12 +941,12 @@ export function InlineAIChat({ onClose, onExpand }: InlineAIChatProps) {
                       key={index}
                       className={styles.quickActionChip}
                       onClick={() => {
-                        setInput(suggestion.label);
+                        setInput(tx(suggestion.label));
                         textareaRef.current?.focus();
                       }}
                     >
                       {suggestion.icon}
-                      <span>{suggestion.label}</span>
+                      <span>{tx(suggestion.label)}</span>
                     </button>
                   ))}
                 </div>
@@ -970,7 +970,7 @@ export function InlineAIChat({ onClose, onExpand }: InlineAIChatProps) {
               {m.imageUrl && (
                 <img
                   src={m.imageUrl}
-                  alt="Uploaded"
+                  alt={tx('Uploaded')}
                   style={{
                     maxWidth: '200px',
                     borderRadius: '8px',
@@ -1162,7 +1162,7 @@ export function InlineAIChat({ onClose, onExpand }: InlineAIChatProps) {
               )}
               {m.role === 'bot' && m.followUpSuggestions && m.followUpSuggestions.length > 0 && (
                 <div className={styles.followUpSuggestions}>
-                  <span className={styles.followUpLabel}>Explore:</span>
+                  <span className={styles.followUpLabel}>{tx('Explore:')}</span>
                   {m.followUpSuggestions.map((suggestion, idx) => (
                     <button
                       key={idx}
@@ -1238,7 +1238,7 @@ export function InlineAIChat({ onClose, onExpand }: InlineAIChatProps) {
       <div className={styles.inputArea}>
         {imagePreview && (
           <div className={styles.imagePreview}>
-            <img src={imagePreview} alt="Preview" />
+            <img src={imagePreview} alt={tx('Preview')} />
             <button
               className={styles.removeImage}
               onClick={() => {
@@ -1269,7 +1269,7 @@ export function InlineAIChat({ onClose, onExpand }: InlineAIChatProps) {
           <button
             className={styles.attachBtn}
             onClick={() => fileInputRef.current?.click()}
-            title="Attach image"
+            title={tx('Attach image')}
           >
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} style={{ width: 20, height: 20 }}>
               <rect x="3" y="3" width="18" height="18" rx="2" ry="2"/>
@@ -1309,7 +1309,7 @@ export function InlineAIChat({ onClose, onExpand }: InlineAIChatProps) {
             <button
               className={styles.cancelRecordingBtn}
               onClick={cancelRecording}
-              title="Cancel recording"
+              title={tx('Cancel recording')}
             >
               ✕
             </button>
@@ -1318,7 +1318,7 @@ export function InlineAIChat({ onClose, onExpand }: InlineAIChatProps) {
             ref={textareaRef}
             data-mo-input="true"
             className={styles.textInput}
-            placeholder="Ask MO..."
+            placeholder={tx('Ask MO...')}
             value={input}
             onChange={(e) => {
               setInput(e.target.value);
@@ -1331,7 +1331,7 @@ export function InlineAIChat({ onClose, onExpand }: InlineAIChatProps) {
           <button
             className={`${styles.sendBtn} ${isTyping ? styles.working : ''}`}
             onClick={() => send()}
-            aria-label={isTyping ? 'MO is working' : 'Send message'}
+            aria-label={isTyping ? tx('MO is working') : tx('Send message')}
             disabled={isSending || isTranscribing || (!input.trim() && !selectedImage && !audioBlob)}
           >
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} style={{ width: 20, height: 20 }}>
@@ -1346,20 +1346,20 @@ export function InlineAIChat({ onClose, onExpand }: InlineAIChatProps) {
           <div className={styles.historyBackdrop} onClick={() => setShowHistory(false)} />
           <div className={styles.historyPanel}>
             <div className={styles.historyHeader}>
-              <h3 className={styles.historyTitle}>Conversation History</h3>
+              <h3 className={styles.historyTitle}>{tx('Conversation History')}</h3>
               <button className={styles.closeHistoryBtn} onClick={() => setShowHistory(false)}>✕</button>
             </div>
             <div className={styles.historySearch}>
               <input
                 className={styles.historySearchInput}
-                placeholder="Search conversations..."
+                placeholder={tx('Search conversations...')}
                 value={historySearchQuery}
                 onChange={(e) => setHistorySearchQuery(e.target.value)}
               />
             </div>
             <div className={styles.historyList}>
               {filteredConversations.length === 0 && (
-                <div className={styles.historyEmpty}>No conversations yet</div>
+                <div className={styles.historyEmpty}>{tx('No conversations yet')}</div>
               )}
               {filteredConversations.map(conv => (
                 <div
@@ -1371,7 +1371,7 @@ export function InlineAIChat({ onClose, onExpand }: InlineAIChatProps) {
                   }}
                 >
                   <div className={styles.historyItemHeader}>
-                    <span className={styles.historyItemTitle}>{conv.title || 'Untitled conversation'}</span>
+                    <span className={styles.historyItemTitle}>{conv.title || tx('Untitled conversation')}</span>
                   </div>
                   <div className={styles.historyItemMeta}>
                     <span>{conv.updatedAt ? new Date(conv.updatedAt).toLocaleDateString() : ''}</span>
