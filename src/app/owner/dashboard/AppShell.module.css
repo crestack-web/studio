@@ -78,3 +78,8 @@
   font-size: 0.82rem;
   color: var(--text-3);
 }
+
+/* ── Clean professional redesign (2026-12-23) ── */
+.page { padding: 26px 28px 56px; max-width: 1240px; margin: 0 auto; width: 100%; }
+.pageArea { scroll-behavior: smooth; }
+@media (max-width: 768px) { .page { padding: 18px 16px 88px; } }

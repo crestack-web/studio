@@ -54,3 +54,14 @@
   width: 13px;
   height: 13px;
 }
+
+/* ── Clean professional redesign (2026-12-23) ── */
+.card {
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-lg);
+  padding: 20px 22px;
+  box-shadow: var(--shadow-sm);
+}
+.card:hover { box-shadow: var(--shadow); border-color: var(--border); }
+.title { font-family: var(--font-body); font-size: 0.98rem; font-weight: 700; letter-spacing: -0.015em; }
+.header { margin-bottom: 16px; }
