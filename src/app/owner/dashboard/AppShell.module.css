@@ -83,3 +83,8 @@
 .page { padding: 26px 28px 56px; max-width: 1240px; margin: 0 auto; width: 100%; }
 .pageArea { scroll-behavior: smooth; }
 @media (max-width: 768px) { .page { padding: 18px 16px 88px; } }
+
+/* Full-height Ask MO page: undo the generic .page padding/cap that the
+   later redesign block re-imposed on .pageFullHeight. */
+.page.pageFullHeight { padding: 0; max-width: none; margin: 0; }
+.shell { height: 100dvh; }

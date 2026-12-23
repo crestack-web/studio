@@ -1704,3 +1704,32 @@
 }
 .botBubble { padding: 0; max-width: 100%; }
 .msgText { font-size: 15.5px; line-height: 1.65; }
+
+/* ===== Ask MO composer/responsive fix 2026-12-23 ===== */
+.container { min-width: 0; min-height: 0; }
+.header { gap: 8px; min-width: 0; }
+.messages { min-height: 0; overflow-x: hidden; overscroll-behavior: contain; }
+.bubble, .msgText { overflow-wrap: anywhere; }
+.bubble img, .bubble table, .bubble pre { max-width: 100%; }
+.bubble table { display: block; overflow-x: auto; }
+.suggestion, .quickActionChip, .followUpSuggestion { white-space: normal; overflow-wrap: anywhere; max-width: 100%; text-align: start; }
+.inputWrapper {
+  border: none;
+  box-shadow: 0 10px 34px rgba(25,25,25,0.11), 0 2px 6px rgba(25,25,25,0.06);
+}
+.inputWrapper:focus-within {
+  border: none;
+  box-shadow: 0 12px 38px rgba(25,25,25,0.13), 0 0 0 3px rgba(107,63,231,0.14);
+}
+.input { min-width: 0; max-height: min(180px, 32dvh); }
+.historyPanel { inset-inline-end: 0; right: auto; width: min(380px, 92vw); }
+.historyList { min-height: 0; overscroll-behavior: contain; }
+@media (max-width: 400px) {
+  .attachBtn, .micBtn { width: 36px; height: 36px; }
+  .sendBtn { width: 38px; height: 38px; }
+  .inputWrapper { padding: 7px 7px 7px 9px; border-radius: 24px; }
+  .message.user .bubble, .userBubble { max-width: 90%; }
+}
+@media (min-width: 1200px) {
+  .header, .messages, .inputArea { padding-inline: max(24px, calc((100% - 840px) / 2)); }
+}

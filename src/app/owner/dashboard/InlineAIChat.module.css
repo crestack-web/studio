@@ -1390,3 +1390,73 @@
   .message { animation: none; }
   .statusDot { animation: none; }
 }
+
+/* ===== Ask MO composer/responsive/side-panel fix 2026-12-23 =====
+   Borderless composer, container-aware responsiveness (full page,
+   Home side panel, narrow embeds), history as a true side drawer. */
+.container { container-type: inline-size; min-width: 0; min-height: 0; height: 100%; }
+.header { gap: 10px; min-width: 0; }
+.headerLeft { min-width: 0; }
+.headerInfo { min-width: 0; }
+.tokenCounter { white-space: nowrap; max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
+.messages { min-height: 0; overscroll-behavior: contain; }
+.bubble { overflow-wrap: anywhere; }
+.bubble img, .bubble table, .bubble pre { max-width: 100%; }
+.bubble table { display: block; overflow-x: auto; }
+.suggestion, .quickActionChip, .followUpSuggestion { white-space: normal; overflow-wrap: anywhere; max-width: 100%; text-align: start; }
+.suggestions { max-height: 33dvh; overflow-y: auto; }
+.inputArea { flex-shrink: 0; }
+.inputRow, .inputWrapper {
+  border: none;
+  box-shadow: 0 10px 34px rgba(25,25,25,0.11), 0 2px 6px rgba(25,25,25,0.06);
+}
+.inputRow:focus-within, .inputWrapper:focus-within {
+  border: none;
+  box-shadow: 0 12px 38px rgba(25,25,25,0.13), 0 0 0 3px rgba(107,63,231,0.14);
+}
+.textInput, .input { min-width: 0; max-height: min(180px, 32dvh); }
+
+/* History: side drawer anchored to the chat, not a centered modal */
+.historyBackdrop { position: absolute; inset: 0; z-index: 60; }
+.historyPanel {
+  position: absolute; top: 0; bottom: 0; inset-inline-end: 0; left: auto;
+  transform: none; width: min(380px, 92%); max-width: 92%;
+  max-height: none; height: 100%; border: none; border-radius: 0;
+  box-shadow: -18px 0 44px rgba(25,25,25,0.18); z-index: 61;
+  animation: historySlideIn 0.24s ease-out;
+}
+[dir="rtl"] .historyPanel { box-shadow: 18px 0 44px rgba(25,25,25,0.18); }
+@keyframes historySlideIn { from { opacity: 0; translate: 24px 0; } to { opacity: 1; translate: 0 0; } }
+.historyHeader, .historySearch { flex-shrink: 0; }
+.historyList { min-height: 0; overscroll-behavior: contain; }
+.historyItemTitle { min-width: 0; }
+
+/* Narrow container: Home side panel / embeds at any viewport width */
+@container (max-width: 560px) {
+  .header { padding: 12px 14px 4px; }
+  .messages { padding: 16px 14px 8px; }
+  .suggestions { padding-inline: 14px; }
+  .inputArea { padding: 14px 12px max(14px, env(safe-area-inset-bottom, 14px)); }
+  .message.user { max-width: 88%; }
+  .emptyChatContent h3 { font-size: 21px; }
+  .tokenCounter { font-size: 10.5px; padding: 4px 8px; }
+}
+@container (max-width: 400px) {
+  .tokenCounter span { max-width: 86px; overflow: hidden; text-overflow: ellipsis; }
+  .attachBtn, .micBtn { width: 36px; height: 36px; }
+  .sendBtn { width: 38px; height: 38px; }
+  .inputRow, .inputWrapper { padding: 7px 7px 7px 9px; border-radius: 24px; }
+  .quickActions { gap: 8px; }
+  .quickActionChip { padding: 9px 13px; font-size: 13px; }
+}
+@media (max-width: 480px) {
+  .message.user { max-width: 90%; }
+  .bubble { font-size: 15px; }
+  .historyPanel { width: 100%; max-width: 100%; }
+}
+@media (min-width: 1600px) {
+  .header, .messages, .suggestions, .inputArea {
+    padding-inline: max(24px, calc((100% - 840px) / 2));
+  }
+}
+@media (prefers-reduced-motion: reduce) { .historyPanel { animation: none; } }

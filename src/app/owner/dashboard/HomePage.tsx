@@ -632,7 +632,7 @@ export function HomePage() {
       {/* ── Right column ── */}
       <div className={styles.right}>
         {aiPanelOpen ? (
-          <Card style={{ height: 'calc(100vh - 80px)', overflow: 'hidden' }}>
+          <Card style={{ height: 'calc(100dvh - 120px)', minHeight: '520px', overflow: 'hidden' }}>
             <InlineAIChat onClose={toggleAIPanel} />
           </Card>
         ) : (
