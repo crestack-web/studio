@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { createServerClient } from '@supabase/ssr';
 
 /**
  * Next.js Middleware
@@ -37,12 +38,69 @@ function setCached(domain: string, data: { storeSlug: string; businessId: string
   domainCache.set(domain, { ...data, expiresAt: Date.now() + CACHE_TTL_MS });
 }
 
+
+/**
+ * Refresh the Supabase auth session cookie (SSR pattern).
+ * Without this, server-side reads (e.g. /auth/callback, route
+ * handlers using the cookie client) see an expired session once
+ * the access token ages out, even though the browser client is
+ * still signed in. No-op when env is missing or there is no
+ * Supabase session cookie, so public pages pay nothing.
+ */
+async function updateSupabaseSession(request: NextRequest): Promise<NextResponse> {
+  const url = process.env.NEXT_PUBLIC_SUPABASE_URL?.trim();
+  const anon = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY?.trim();
+  const hasSessionCookie = request.cookies
+    .getAll()
+    .some((c) => c.name.startsWith('sb-') && c.name.includes('auth-token'));
+  if (!url || !anon || !hasSessionCookie) {
+    return NextResponse.next();
+  }
+
+  let response = NextResponse.next({ request });
+  try {
+    const supabase = createServerClient(
+      (url.startsWith('http') ? url : `https://${url}`).replace(/\/$/, ''),
+      anon,
+      {
+        cookies: {
+          getAll() {
+            return request.cookies.getAll();
+          },
+          setAll(cookiesToSet) {
+            cookiesToSet.forEach(({ name, value }) =>
+              request.cookies.set(name, value)
+            );
+            response = NextResponse.next({ request });
+            cookiesToSet.forEach(({ name, value, options }) =>
+              response.cookies.set(name, value, options)
+            );
+          },
+        },
+      }
+    );
+    // Validates/refreshes the token and writes rotated cookies
+    // through setAll above. Result intentionally unused: route
+    // protection stays in the pages/API routes themselves.
+    await supabase.auth.getUser();
+  } catch {
+    return NextResponse.next();
+  }
+  return response;
+}
+
 export async function middleware(request: NextRequest) {
   const host = request.headers.get('host') ?? '';
 
-  // Pass through all Busmo-hosted requests untouched
+  // Busmo-hosted requests: only refresh the Supabase session
+  // (skipped for API routes and the OAuth callback, which manage
+  // auth themselves), otherwise pass through untouched.
   if (isBusmoHost(host)) {
-    return NextResponse.next();
+    const { pathname } = request.nextUrl;
+    if (pathname.startsWith('/api/') || pathname.startsWith('/auth/callback')) {
+      return NextResponse.next();
+    }
+    return updateSupabaseSession(request);
   }
 
   const domain = host.split(':')[0];
