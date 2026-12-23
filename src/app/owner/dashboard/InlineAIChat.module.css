@@ -1291,3 +1291,102 @@
 @media (prefers-reduced-motion: reduce) {
   .sendBtn.working { animation: none; opacity: 0.7; }
 }
+
+/* ===== Ask MO redesign 2026-12-23: Muse-style desktop chat =====
+   Centered conversation column, bold clean composer, one loading design.
+   Overrides legacy rules above; chat logic untouched. */
+.container { background: var(--bg); border-radius: 0; min-height: 0; }
+.header {
+  background: transparent; border-bottom: none;
+  padding: 18px max(20px, calc((100% - 800px) / 2)) 8px;
+}
+.headerTitle { font-size: 16px; font-weight: 700; letter-spacing: -0.01em; }
+.tokenCounter { background: var(--surface); border: 1px solid var(--border); border-radius: 999px; padding: 5px 10px; }
+.closeBtn, .expanderBtn, .historyBtn {
+  width: 34px; height: 34px; border-radius: 50%;
+  background: transparent; border: 1px solid transparent; color: var(--text-2);
+}
+.closeBtn:hover, .expanderBtn:hover, .historyBtn:hover { background: var(--surface); border-color: var(--border); color: var(--text-1); }
+.newChatBtn { width: 34px; height: 34px; border-radius: 50%; background: var(--text-1); }
+.messages {
+  padding: 24px max(20px, calc((100% - 800px) / 2)) 16px;
+  gap: 0; overflow-x: hidden;
+}
+.message { max-width: 100%; margin-bottom: 28px; gap: 6px; }
+.message.user { max-width: 72%; }
+.message.bot { width: 100%; }
+.botHeader { gap: 7px; }
+.botStatus { font-size: 13px; font-weight: 700; color: var(--text-1); }
+.bubble { font-size: 15.5px; line-height: 1.65; }
+.userBubble {
+  background: var(--surface); color: var(--text-1);
+  border: 1px solid var(--border); border-radius: 20px;
+  padding: 11px 16px;
+}
+.userBubble strong { color: var(--text-1); }
+.botBubble { padding: 0; background: transparent; border: none; }
+.emptyChat { padding: 24px 0; }
+.emptyChatContent { max-width: 560px; }
+.emptyChatContent h3 { font-size: 26px; font-weight: 700; letter-spacing: -0.02em; }
+.quickActions { justify-content: center; gap: 10px; margin-top: 22px; }
+.quickActionChip {
+  background: var(--surface); border: 1px solid var(--border);
+  border-radius: 999px; padding: 10px 16px; font-size: 13.5px;
+  box-shadow: 0 1px 2px rgba(25,25,25,0.04);
+}
+.quickActionChip:hover { border-color: var(--text-3); background: var(--surface); }
+.quickAction, .followUpSuggestion {
+  background: var(--surface); border: 1px solid var(--border); border-radius: 999px;
+}
+.suggestions { border-top: none; padding-inline: max(20px, calc((100% - 800px) / 2)); }
+.suggestion { background: var(--surface); border-radius: 999px; }
+
+/* Bold, clean Muse-style composer */
+.inputArea {
+  background: linear-gradient(to bottom, transparent, var(--bg) 32%);
+  border-top: none;
+  padding: 18px max(20px, calc((100% - 800px) / 2)) max(20px, env(safe-area-inset-bottom, 20px));
+  overflow: visible;
+}
+.inputRow, .inputWrapper {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 28px;
+  padding: 10px 10px 10px 14px;
+  gap: 6px;
+  box-shadow: 0 8px 28px rgba(25,25,25,0.08), 0 1px 3px rgba(25,25,25,0.05);
+}
+.inputRow:focus-within, .inputWrapper:focus-within {
+  border-color: var(--text-3);
+  box-shadow: 0 10px 32px rgba(25,25,25,0.10), 0 0 0 3px rgba(107,63,231,0.12);
+}
+.textInput, .input { font-size: 16px; min-height: 40px; padding: 9px 4px; }
+.attachBtn, .micBtn {
+  width: 40px; height: 40px; border-radius: 50%;
+  background: transparent; color: var(--text-2);
+}
+.attachBtn:hover, .micBtn:hover { background: var(--bg); color: var(--text-1); transform: none; }
+.sendBtn {
+  width: 40px; height: 40px; border-radius: 50%;
+  background: var(--purple); box-shadow: 0 2px 8px rgba(107,63,231,0.28);
+}
+.sendBtn svg { width: 18px; height: 18px; }
+.sendBtn:hover:not(:disabled) { opacity: 1; transform: none; filter: brightness(1.06); }
+.sendBtn:disabled { opacity: 1; background: var(--border); color: var(--text-3); box-shadow: none; cursor: not-allowed; }
+.sendBtn.working { background: var(--purple); color: #fff; }
+@media (max-width: 768px) {
+  .header { padding: 12px 14px 4px; }
+  .messages { padding: 16px 14px 8px; }
+  .message { margin-bottom: 20px; }
+  .message.user { max-width: 86%; }
+  .bubble { font-size: 15px; }
+  .userBubble { padding: 10px 14px; }
+  .emptyChatContent h3 { font-size: 22px; }
+  .inputArea { padding: 14px 12px max(14px, env(safe-area-inset-bottom, 14px)); }
+  .inputRow, .inputWrapper { border-radius: 26px; padding: 8px 8px 8px 10px; }
+  .textInput, .input { font-size: 16px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .message { animation: none; }
+  .statusDot { animation: none; }
+}

@@ -1073,12 +1073,9 @@ export function MobileAskMOPage() {
             <path d="M19 12H5M12 19l-7-7 7-7"/>
           </svg>
         </button>
-        <MoAvatar state={isTyping ? moPhase : moCelebrating ? 'celebrating' : 'idle'} size={44} loop />
+        <MoAvatar state={moCelebrating ? 'celebrating' : 'idle'} size={44} loop />
         <div className={styles.headerInfo}>
           <h3 className={styles.headerTitle}>Ask MO</h3>
-          {isTyping && (
-            <div className={styles.headerStatus} role="status" aria-live="polite">{moStatusText}</div>
-          )}
         </div>
         <div className={styles.headerActions}>
           <div
