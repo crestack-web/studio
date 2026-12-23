@@ -8,7 +8,8 @@
 // owner sees it on their phone. Pauses off-screen, on hover/focus, via
 // the pause button, and for prefers-reduced-motion (shows the end state).
 
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useState } from 'react';
+import { useMotionCycle } from './useMotionCycle';
 import { useWelcomeLang } from './WelcomeLang';
 import type { WelcomeKey } from '../translations';
 
@@ -50,52 +51,34 @@ function NavIcon({ d }: { d: string }) {
 
 export function DashboardMotion() {
   const { t } = useWelcomeLang();
-  const [step, setStep] = useState(0);
-  const [playing, setPlaying] = useState(true);
-  const [inView, setInView] = useState(false);
-  const [reduced, setReduced] = useState(false);
-  const rootRef = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    const mq = window.matchMedia('(prefers-reduced-motion: reduce)');
-    setReduced(mq.matches);
-    if (mq.matches) setStep(3);
-    const onChange = (e: MediaQueryListEvent) => setReduced(e.matches);
-    mq.addEventListener?.('change', onChange);
-    return () => mq.removeEventListener?.('change', onChange);
-  }, []);
-
-  useEffect(() => {
-    const el = rootRef.current;
-    if (!el || typeof IntersectionObserver === 'undefined') {
-      setInView(true);
-      return;
-    }
-    const io = new IntersectionObserver(
-      ([entry]) => setInView(entry.isIntersecting),
-      { threshold: 0.25 },
-    );
-    io.observe(el);
-    return () => io.disconnect();
-  }, []);
-
-  const animating = playing && inView && !reduced;
-
-  useEffect(() => {
-    if (!animating) return;
-    const id = setInterval(() => setStep((s) => (s + 1) % STEPS.length), STEP_MS);
-    return () => clearInterval(id);
-  }, [animating]);
+  const { step, playing, setPlaying, reduced, animating, rootRef, jumpTo } =
+    useMotionCycle(STEPS.length, STEP_MS);
 
   const revenue = useCountUp(REVENUE_BY_STEP[step], animating && step === 0);
 
-  const nav: { label: WelcomeKey; icon: string; activeWhen?: number }[] = [
-    { label: 'demo.navHome', icon: 'M3 10.5 12 3l9 7.5V21h-6v-6H9v6H3z', activeWhen: 0 },
-    { label: 'demo.navSale', icon: 'M4 7h16M4 12h16M4 17h10' },
-    { label: 'demo.navInventory', icon: 'M21 8 12 3 3 8v8l9 5 9-5zM3 8l9 5 9-5M12 13v8' },
-    { label: 'demo.navCashflow', icon: 'M3 17l6-6 4 4 8-8M15 7h6v6' },
-    { label: 'nav.money', icon: 'M12 3v18M7 7.5c0-1.7 2.2-3 5-3s5 1.3 5 3-2 2.6-5 3.2-5 1.5-5 3.3 2.2 3 5 3 5-1.3 5-3', activeWhen: 2 },
-    { label: 'demo.navAskMo', icon: 'M21 12a8 8 0 0 1-8 8H4l2-3a8 8 0 1 1 15-5z' },
+  // Mirrors Sidebar.tsx: Main / Growth / Account sections, nav filtered
+  // by category+features+plan in the real app.
+  const navSections: {
+    section: WelcomeKey;
+    items: { label: WelcomeKey; icon: string; activeWhen?: number }[];
+  }[] = [
+    {
+      section: 'demo.main',
+      items: [
+        { label: 'demo.navHome', icon: 'M3 10.5 12 3l9 7.5V21h-6v-6H9v6H3z', activeWhen: 0 },
+        { label: 'demo.navSale', icon: 'M4 7h16M4 12h16M4 17h10' },
+        { label: 'demo.navInventory', icon: 'M21 8 12 3 3 8v8l9 5 9-5zM3 8l9 5 9-5M12 13v8' },
+        { label: 'demo.navCashflow', icon: 'M3 17l6-6 4 4 8-8M15 7h6v6' },
+        { label: 'nav.money', icon: 'M12 3v18M7 7.5c0-1.7 2.2-3 5-3s5 1.3 5 3-2 2.6-5 3.2-5 1.5-5 3.3 2.2 3 5 3 5-1.3 5-3', activeWhen: 2 },
+      ],
+    },
+    {
+      section: 'demo.account',
+      items: [
+        { label: 'demo.navAskMo', icon: 'M21 12a8 8 0 0 1-8 8H4l2-3a8 8 0 1 1 15-5z' },
+        { label: 'demo.staff', icon: 'M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM22 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8' },
+      ],
+    },
   ];
 
   return (
@@ -114,15 +97,21 @@ export function DashboardMotion() {
           <aside className="dm-side">
             <div className="dm-logo">
               <img src="/welcome/welcome-logo.png" alt="" />
+              <strong>Busmo</strong>
             </div>
-            {nav.map((item) => (
-              <div
-                key={item.label}
-                className={`dm-nav${item.activeWhen === step || (item.label === 'demo.navHome' && step !== 2) ? ' is-active' : ''}`}
-              >
-                <NavIcon d={item.icon} />
-                <span>{t(item.label)}</span>
-              </div>
+            {navSections.map(({ section, items }) => (
+              <React.Fragment key={section}>
+                <div className="dm-section">{t(section)}</div>
+                {items.map((item) => (
+                  <div
+                    key={item.label}
+                    className={`dm-nav${item.activeWhen === step || (item.label === 'demo.navHome' && step !== 2) ? ' is-active' : ''}`}
+                  >
+                    <NavIcon d={item.icon} />
+                    <span>{t(item.label)}</span>
+                  </div>
+                ))}
+              </React.Fragment>
             ))}
             <div className="dm-side-mo">
               <span className="dm-mo-dot">MO</span>
@@ -132,9 +121,17 @@ export function DashboardMotion() {
 
           {/* Main — HomePage: greeting, Business Health, Daily Check */}
           <div className="dm-main">
-            <div className="dm-greet">
-              <strong>{t('demo.greeting')} 👋</strong>
+            <div className="dm-topbar">
+              <div className="dm-greet">
+                <strong>{t('demo.greeting')} 👋</strong>
+                <span className="dm-date">{t('demo.dailyCheck')} · {t('demo.todayOnly')}</span>
+              </div>
               <span className="dm-live"><i />LIVE</span>
+              <span className="dm-wallet">◈ {t('demo.wallet')} · ₦396,500</span>
+              <span className="dm-askmo">{t('demo.navAskMo')}</span>
+              <span className="dm-bell">🔔<i>2</i></span>
+              <span className="dm-avatar">A</span>
+              <span className="dm-user"><b>Ada</b><small>{t('demo.owner')}</small></span>
             </div>
 
             <div className="dm-cols">
@@ -184,6 +181,22 @@ export function DashboardMotion() {
                   </div>
                   <strong className="dm-sale-amt">+₦54,000</strong>
                 </div>
+
+                <div className="dm-card dm-qa-card">
+                  <div className="dm-card-head">
+                    <span className="dm-card-ico dm-ico-amber">
+                      <NavIcon d="M13 2 3 14h7l-1 8 10-12h-7z" />
+                    </span>
+                    {t('demo.quickActions')}
+                  </div>
+                  <div className="dm-qa">
+                    <span className="dm-qa-btn is-primary">{t('demo.navSale')}</span>
+                    <span className="dm-qa-btn">{t('demo.addProduct')}</span>
+                    <span className="dm-qa-btn">{t('demo.navCashflow')}</span>
+                    <span className="dm-qa-btn">{t('demo.addExpense')}</span>
+                    <span className="dm-qa-btn">{t('demo.reports')}</span>
+                  </div>
+                </div>
               </div>
 
               <div className="dm-right">
@@ -201,6 +214,12 @@ export function DashboardMotion() {
                     <span className="dm-progress"><i style={{ width: step >= 1 ? '96%' : '72%' }} /></span>
                     <small><b className="dm-up">↑ 18%</b> {t('demo.vsYesterday')}</small>
                   </div>
+                  <div className="dm-daily-grid">
+                    <div><label>{t('demo.netProfit')}</label><b className="dm-green">₦98,400</b></div>
+                    <div><label>{t('demo.dailyCash')}</label><b>₦252,500</b></div>
+                    <div><label>{t('demo.dailySales')}</label><b>128</b></div>
+                    <div><label>{t('demo.alerts')}</label><b className={step >= 2 ? 'dm-red' : ''}>{step >= 2 ? '1' : '0'}</b></div>
+                  </div>
                 </div>
 
                 <div className={`dm-card dm-money${step >= 2 ? ' is-flagged' : ''}`}>
@@ -210,10 +229,13 @@ export function DashboardMotion() {
                     </span>
                     {t('nav.money')}
                   </div>
-                  <div className="dm-money-row"><span>{t('hero.expected')}</span><b>₦412,000</b></div>
-                  <div className="dm-money-row"><span>{t('hero.confirmed')}</span><b>₦396,500</b></div>
+                  <div className="dm-collections">{t('demo.collections')}</div>
+                  <div className="dm-money-row"><span>{t('demo.expectedCash')}</span><b>₦268,000</b></div>
+                  <div className="dm-money-row"><span>{t('demo.expectedBank')}</span><b>₦144,000</b></div>
+                  <div className="dm-money-row"><span>{t('demo.confirmedCash')}</span><b>₦252,500</b></div>
+                  <div className="dm-money-row"><span>{t('demo.confirmedBank')}</span><b>₦144,000</b></div>
                   <div className="dm-money-row dm-gap">
-                    <span>{t('hero.toCheck')}</span><b>₦15,500</b>
+                    <span>{t('demo.outstanding')} · {t('hero.toCheck')}</span><b>₦15,500</b>
                   </div>
                 </div>
               </div>
@@ -239,7 +261,7 @@ export function DashboardMotion() {
                 type="button"
                 className={i === step ? 'is-active' : ''}
                 aria-current={i === step ? 'step' : undefined}
-                onClick={() => { setStep(i); setPlaying(false); }}
+                onClick={() => jumpTo(i)}
               >
                 {t(key)}
                 {i === step && animating ? <span className="dm-step-bar" key={`bar-${step}`} /> : null}
