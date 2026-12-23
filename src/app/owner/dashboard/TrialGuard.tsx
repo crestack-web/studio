@@ -79,6 +79,10 @@ async function markExpired(supabase: ReturnType<typeof getSupabase>, userId: str
  * Ensure a public.users row exists with an active 14-day trial.
  * Onboarding historically wrote trial only to Firestore; dashboard reads Supabase.
  * Missing rows previously failed closed ("Trial Ended") for brand-new users.
+ *
+ * Bootstrap is server-side (POST /api/user/trial-bootstrap): clients
+ * must not write their own trial dates/plan/role — migration 0047
+ * reverts those columns for non-admins.
  */
 async function ensureTrialUserRow(
   supabase: ReturnType<typeof getSupabase>,
@@ -89,71 +93,40 @@ async function ensureTrialUserRow(
   trialStartDate: Date;
 }> {
   const now = new Date();
-  const trialStart = now;
-  const trialEnd = new Date(now.getTime() + TRIAL_DAYS * 24 * 60 * 60 * 1000);
-  const nowIso = now.toISOString();
-  const trialEndIso = trialEnd.toISOString();
-
-  const payload: Record<string, unknown> = {
-    id: userId,
-    email: sessionEmail || null,
-    role: 'Owner',
-    plan: 'standard',
-    subscription_status: 'trial',
-    trial_start_date: nowIso,
-    trial_end_date: trialEndIso,
-    business_id: userId,
-    updated_at: nowIso,
-    metadata: {
-      plan: 'standard',
-      subscriptionStatus: 'trial',
-      trialStartDate: nowIso,
-      trialEndDate: trialEndIso,
-      source: 'trial_guard_bootstrap',
-    },
+  const fallback = {
+    trialStartDate: now,
+    trialEndDate: new Date(now.getTime() + TRIAL_DAYS * 24 * 60 * 60 * 1000),
   };
 
-  // Prefer upsert so concurrent first visits don't race
-  const { error: upsertErr } = await supabase.from('users').upsert(
-    {
-      ...payload,
-      created_at: nowIso,
-    },
-    { onConflict: 'id' }
-  );
+  try {
+    const {
+      data: { session },
+    } = await supabase.auth.getSession();
+    if (!session?.access_token) return fallback;
 
-  if (upsertErr) {
-    console.warn('[TrialGuard] upsert bootstrap failed, trying insert/update:', upsertErr.message);
-    const { data: existing } = await supabase
-      .from('users')
-      .select('id')
-      .eq('id', userId)
-      .maybeSingle();
-
-    if (existing) {
-      await supabase
-        .from('users')
-        .update({
-          subscription_status: 'trial',
-          trial_start_date: nowIso,
-          trial_end_date: trialEndIso,
-          plan: 'standard',
-          updated_at: nowIso,
-          metadata: payload.metadata,
-        })
-        .eq('id', userId);
-    } else {
-      const { error: insErr } = await supabase.from('users').insert({
-        ...payload,
-        created_at: nowIso,
-      });
-      if (insErr) {
-        console.error('[TrialGuard] insert bootstrap failed:', insErr.message);
-      }
+    const res = await fetch('/api/user/trial-bootstrap', {
+      method: 'POST',
+      headers: {
+        Authorization: `Bearer ${session.access_token}`,
+        'Content-Type': 'application/json',
+      },
+    });
+    const data = await res.json().catch(() => null);
+    const trialStartDate = asDate(data?.trial_start_date);
+    const trialEndDate = asDate(data?.trial_end_date);
+    if (res.ok && trialStartDate && trialEndDate) {
+      return { trialStartDate, trialEndDate };
     }
+    console.warn('[TrialGuard] trial bootstrap failed:', data?.error || res.status);
+  } catch (e) {
+    console.warn('[TrialGuard] trial bootstrap error:', e);
   }
 
-  return { trialEndDate: trialEnd, trialStartDate: trialStart };
+  // Soft-open locally so a transient failure does not lock a
+  // brand-new owner out; the server row is retried next visit.
+  void userId;
+  void sessionEmail;
+  return fallback;
 }
 
 export const TrialGuard: React.FC<TrialGuardProps> = ({ children }) => {
