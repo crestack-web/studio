@@ -2,7 +2,7 @@
 
 import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { X, Send, Smartphone, Maximize2, Minimize2, UserRound } from 'lucide-react';
-import { MoAvatar } from '@/components/MoAvatar';
+import { MoAvatar, MoLoadingRow, useMoLoadingPhase } from '@/components/MoAvatar';
 import { useWelcomeLang } from './WelcomeLang';
 import type { WelcomeKey } from '../translations';
 
@@ -47,6 +47,7 @@ export const AskMOSupportAgent = () => {
   const [messages, setMessages] = useState<Message[]>([]);
   const [input, setInput] = useState('');
   const [isLoading, setIsLoading] = useState(false);
+  const moPhase = useMoLoadingPhase(isLoading);
 
   // MO mascot: celebrate briefly when a reply finishes
   const [moCelebrating, setMoCelebrating] = useState(false);
@@ -305,11 +306,8 @@ export const AskMOSupportAgent = () => {
     <>
       {!isOpen ? (
         <button onClick={open} className="askmo-fab fixed bottom-6 right-6 z-50 group" aria-label={t('ask.aria')}>
-          <div className="relative">
-            <div className="absolute inset-0 bg-purple-600 rounded-full blur-lg opacity-40 group-hover:opacity-60 transition-opacity" />
-            <div className="relative rounded-full shadow-lg transition-all duration-300 hover:scale-110">
-              <MoAvatar state="idle" size={56} />
-            </div>
+          <div className="relative transition-all duration-300 hover:scale-110">
+            <MoAvatar state="idle" size={56} loop />
           </div>
         </button>
       ) : (
@@ -334,16 +332,18 @@ export const AskMOSupportAgent = () => {
                       <UserRound size={18} />
                     </div>
                   ) : (
-                    <MoAvatar state={isLoading ? 'thinking' : moCelebrating ? 'celebrating' : 'idle'} size={44} />
+                    <MoAvatar state={isLoading ? moPhase : moCelebrating ? 'celebrating' : 'idle'} size={44} loop />
                   )}
                   <div className="min-w-0">
                     <h2 className="font-bold text-base leading-tight">
                       {humanMode ? t('ask.supportTitle') : t('ask.title')}
                     </h2>
-                    <p className="text-xs text-white/80 truncate">
+                    <p className="text-xs text-white/80 truncate" role={isLoading && !humanMode ? 'status' : undefined} aria-live={isLoading && !humanMode ? 'polite' : undefined}>
                       {humanMode
                         ? t('ask.humanSub')
-                        : t('ask.aiSub')}
+                        : isLoading
+                          ? t(moPhase === 'lockin' ? 'ask.lockedIn' : 'ask.thinking')
+                          : t('ask.aiSub')}
                     </p>
                   </div>
                 </div>
@@ -391,12 +391,15 @@ export const AskMOSupportAgent = () => {
                   </div>
                 </div>
               ))}
-              {isLoading && (
-                <div className="flex items-center gap-2 text-xs text-slate-500 px-1">
-                  {!humanMode && <MoAvatar state="thinking" size={32} />}
-                  <span>{humanMode ? t('ask.sending') : t('ask.typing')}</span>
+              {isLoading && (humanMode ? (
+                <div className="flex items-center gap-2 text-xs text-slate-500 px-1" role="status" aria-live="polite">
+                  <span>{t('ask.sending')}</span>
                 </div>
-              )}
+              ) : (
+                <div className="text-slate-600 px-1">
+                  <MoLoadingRow phase={moPhase} text={t(moPhase === 'lockin' ? 'ask.lockedIn' : 'ask.thinking')} />
+                </div>
+              ))}
               <div ref={messagesEndRef} />
             </div>
 
@@ -449,7 +452,8 @@ export const AskMOSupportAgent = () => {
                 <button
                   type="submit"
                   disabled={isLoading || !input.trim()}
-                  className="p-2.5 bg-purple-600 text-white rounded-xl hover:bg-purple-700 disabled:opacity-50"
+                  aria-label={isLoading ? t('ask.working') : t('ask.send')}
+                  className={`p-2.5 bg-purple-600 text-white rounded-xl hover:bg-purple-700 disabled:opacity-50 ${isLoading ? 'motion-safe:animate-pulse' : ''}`}
                 >
                   <Send size={18} />
                 </button>
