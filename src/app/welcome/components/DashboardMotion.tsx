@@ -251,6 +251,32 @@ export function DashboardMotion() {
             </div>
           </div>
         </div>
+
+        {/* Mobile bottom nav — mirrors MobileBottomNav.tsx (home, sale,
+            cashflow, MO, staff); only shown at the mobile breakpoint,
+            where the sidebar disappears like the real app. */}
+        <div className="dm-mobile-nav" aria-hidden="true">
+          <span className={step < 2 ? 'is-active' : ''}>
+            <NavIcon d="M3 10.5 12 3l9 7.5V21h-6v-6H9v6H3z" />
+            <small>{t('demo.navHome')}</small>
+          </span>
+          <span>
+            <NavIcon d="M4 7h16M4 12h16M4 17h10" />
+            <small>{t('demo.navSale')}</small>
+          </span>
+          <span className="dm-mobile-mo">
+            <i>MO</i>
+            <small>{t('demo.navAskMo')}</small>
+          </span>
+          <span className={step >= 2 ? 'is-active' : ''}>
+            <NavIcon d="M3 17l6-6 4 4 8-8M15 7h6v6" />
+            <small>{t('demo.navCashflow')}</small>
+          </span>
+          <span>
+            <NavIcon d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM22 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8" />
+            <small>{t('demo.staff')}</small>
+          </span>
+        </div>
       </div>
 
       <div className="dm-controls">
