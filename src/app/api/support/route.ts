@@ -264,10 +264,11 @@ KEY FEATURES:
    - Business health checks
    - Action execution (record sales, add products, etc.)
 
-PRICING PLANS:
-- Starter: Basic features, 10 MO messages/day
-- Standard: Advanced features, 50 MO messages/day  
-- Pro: Unlimited MO messages, premium features
+PRICING PLANS (14-day free trial on every plan, no card required to start):
+- Starter: ₦5,000/month — sales & inventory tracking, MO assistant, limited staff access, mobile access
+- Growth: ₦15,000/month — everything in Starter plus Money Control, cash-flow tracking, bank reconciliation, credit sales & supplier credit, menu/ingredients/expiry for restaurants
+- Business: ₦40,000/month — everything in Growth plus multiple branches, warehouse & stock transfers, payroll, production tracking, priority support
+- Yearly billing = 10 months (two months free). Busmo One terminal founding offer: ₦299,000 including one year of Busmo Scale free.
 
 ACCOUNT & BILLING:
 - Subscription management
