@@ -64,7 +64,9 @@ type InboundResult = {
 
 function verifyWebhookSecret(req: NextRequest): boolean {
   const secret = process.env.INFOBIP_WEBHOOK_SECRET?.trim();
-  if (!secret) return true;
+  // Fail closed in production: an unset secret previously accepted forged
+  // inbound messages (free AI replies + drained merchant credits).
+  if (!secret) return process.env.NODE_ENV !== 'production';
   const header =
     req.headers.get('authorization') ||
     req.headers.get('x-infobip-signature') ||

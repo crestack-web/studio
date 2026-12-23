@@ -92,12 +92,11 @@ const AttendanceTab: React.FC<AttendanceTabProps> = ({ staffMembers }) => {
         const supabase = getSupabase();
         const { data: ownerDoc } = await supabase
           .from('users')
-          .select('business_id, businessId')
+          .select('business_id')
           .eq('id', currentUserId)
           .maybeSingle();
 
-        const businessId =
-          ownerDoc?.business_id || ownerDoc?.businessId || '';
+        const businessId = ownerDoc?.business_id || '';
         if (!businessId) {
           if (!cancelled) setAttendanceRecords([]);
           return;

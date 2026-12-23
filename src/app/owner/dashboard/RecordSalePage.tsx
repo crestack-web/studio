@@ -651,6 +651,8 @@ export function RecordSalePage() {
 
       // Save sale — prefer shared API (service role), fall back to client Supabase
       let saleId = '';
+      let saleRecordedViaApi = false;
+      const idempotencyKey = crypto.randomUUID();
       try {
         const { getSupabase } = await import('@/lib/supabase');
         const supabase = getSupabase();
@@ -679,11 +681,14 @@ export function RecordSalePage() {
               staffName: saleData.recordedBy?.displayName,
               staffRole: saleData.recordedBy?.role || 'Owner',
               staffId: saleData.recordedBy?.staffId || saleData.recordedBy?.uid,
+              idempotencyKey,
+              inventoryDeductionMode,
             }),
           });
           const json = await res.json().catch(() => ({}));
           if (!res.ok) throw new Error(json.error || `Sale API ${res.status}`);
           saleId = json.saleId;
+          saleRecordedViaApi = true;
         }
       } catch (apiErr) {
         console.warn('[RecordSale] API write failed, client fallback', apiErr);
@@ -937,7 +942,9 @@ export function RecordSalePage() {
         await sbAddDoc(`businesses/${businessId}/invoices`, invoiceData);
       }
 
-      // Only deduct inventory if mode is immediate
+      // Stock is deducted exactly once: by /api/sales/record when it
+      // recorded the sale, otherwise here on the client-fallback path.
+      // (This previously deducted up to three times per sale.)
       if (inventoryDeductionMode === 'immediate') {
       // Update product stock sequentially (no true atomicity on client, best-effort)
       for (const item of cart) {
@@ -947,18 +954,19 @@ export function RecordSalePage() {
           if (productData) {
             const currentStock = (productData as any).stock || (productData as any).stock_level || (productData as any).quantity || 0;
             
-            // Double-check stock availability (prevents race conditions)
-            if (currentStock < item.qty) {
+            if (!saleRecordedViaApi && currentStock < item.qty) {
               throw new Error(`Insufficient stock for ${item.name}. Only ${currentStock} available.`);
             }
-            
-            const newStock = Math.max(0, currentStock - item.qty);
+
+            const newStock = saleRecordedViaApi
+              ? currentStock
+              : Math.max(0, currentStock - item.qty);
             
             // Update stockByLocation - use dynamic locations
             const stockByLocation = (productData as any).stockByLocation || {};
             
             // Only deduct from location if sourceLocation is specified and exists
-            if (sourceLocation && stockByLocation[sourceLocation] !== undefined) {
+            if (!saleRecordedViaApi && sourceLocation && stockByLocation[sourceLocation] !== undefined) {
               const currentLocationStock = stockByLocation[sourceLocation] || 0;
               
               // Double-check location stock availability
@@ -1129,50 +1137,6 @@ export function RecordSalePage() {
           });
 
           showToast('Credit sale recorded successfully');
-        }
-      }
-
-      // Update product stock sequentially (no true atomicity on client, best-effort)
-      for (const item of cart) {
-        try {
-          const productData = await fetchDoc(`businesses/${businessId}/products`, item.id.toString());
-          
-          if (productData) {
-            const currentStock = (productData as any).stock || (productData as any).stock_level || (productData as any).quantity || 0;
-            
-            // Double-check stock availability (prevents race conditions)
-            if (currentStock < item.qty) {
-              throw new Error(`Insufficient stock for ${item.name}. Only ${currentStock} available.`);
-            }
-            
-            const newStock = Math.max(0, currentStock - item.qty);
-            
-            // Update stockByLocation - use dynamic locations
-            const stockByLocation = (productData as any).stockByLocation || {};
-            
-            // Only deduct from location if sourceLocation is specified and exists
-            if (sourceLocation && stockByLocation[sourceLocation] !== undefined) {
-              const currentLocationStock = stockByLocation[sourceLocation] || 0;
-              
-              // Double-check location stock availability
-              if (currentLocationStock < item.qty) {
-                throw new Error(`Insufficient stock at ${sourceLocationName} for ${item.name}. Only ${currentLocationStock} available.`);
-              }
-              
-              const newLocationStock = Math.max(0, currentLocationStock - item.qty);
-              stockByLocation[sourceLocation] = newLocationStock;
-            }
-            
-            await sbUpdateDoc(`businesses/${saleBusinessId}/products`, item.id.toString(), {
-              stock: newStock,
-              stockByLocation: stockByLocation,
-              lastSaleLocation: sourceLocation,
-              lastSaleLocationName: sourceLocationName,
-            });
-          }
-        } catch (err) {
-          console.error(`Failed to update stock for ${item.name}:`, err);
-          throw err; // Re-throw to abort sale
         }
       }
 
@@ -1389,7 +1353,8 @@ export function RecordSalePage() {
                   ) : (
                     <div>
                       <div style={{ fontWeight: 600, marginBottom: '4px' }}>{t('sale.noProducts')}</div>
-                      <div style={{ fontSize: '0.8rem' }}>{t('sale.addProductsFirst')}</div>
+                      <div style={{ fontSize: '0.8rem', marginBottom: '12px' }}>{t('sale.addProductsFirst')}</div>
+                      <Button onClick={() => navigateTo('add-product')}>+ Add your first product</Button>
                     </div>
                   )}
                 </div>

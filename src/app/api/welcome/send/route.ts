@@ -1,7 +1,13 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { getRequestUser, rateLimit } from '@/lib/api-auth';
 import { sendTransactionalEmail } from '@/services/email/brevo-service';
 
 export async function POST(request: NextRequest) {
+  const caller = await getRequestUser(request);
+  if (!caller) return NextResponse.json({ error: 'Not authenticated' }, { status: 401 });
+  if (!rateLimit(request, 'email-relay', 20, 60 * 60 * 1000)) {
+    return NextResponse.json({ error: 'Too many requests' }, { status: 429 });
+  }
   try {
     const body = await request.json();
     const { to, name, planFrom, planTo } = body;

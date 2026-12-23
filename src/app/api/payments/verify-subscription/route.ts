@@ -5,7 +5,7 @@ import { sendReferralConvertedToPaidEmail, sendReferralRewardEarnedEmail } from 
 import { createPostHogClient } from '@/lib/posthog-server';
 import { recordSubscriptionPayment } from '@/lib/payments/record-subscription-payment';
 import { getSupabaseAdmin } from '@/lib/supabase-server';
-import { planDisplayName, getPlanById } from '@/lib/pricing';
+import { planDisplayName, getPlanById, getPlanChargePrice } from '@/lib/pricing';
 import { sendTikTokServerEvent } from '@/lib/tiktok/events-api';
 
 const COMMISSION_RATE = 0.2;
@@ -56,9 +56,32 @@ export async function POST(request: NextRequest) {
     const transaction = verifyData.data;
     const metadata = transaction.metadata || {};
 
+    // Only subscription payments may unlock a plan. Without this, any
+    // cheaper successful Paystack transaction on the account (MO credits,
+    // wallet top-up) could be replayed here to unlock a month.
+    if (metadata.purpose && metadata.purpose !== 'subscription') {
+      return NextResponse.json(
+        { error: 'This payment is not a subscription payment' },
+        { status: 400 }
+      );
+    }
+
     const planId = String(metadata.planId || metadata.plan || 'starter').toLowerCase();
     const plan = getPlanById(planId);
     const billing = String(metadata.billing || 'monthly').toLowerCase();
+
+    // Amount must cover the plan being unlocked (metadata amount is what
+    // initialize-subscription charged; fall back to current plan price).
+    const paidNaira = (Number(transaction.amount) || 0) / 100;
+    const expectedNaira =
+      Number(metadata.amountNaira) ||
+      getPlanChargePrice(plan, billing === 'yearly' ? 'yearly' : 'monthly').charge;
+    if (expectedNaira > 0 && paidNaira + 1 < expectedNaira) {
+      return NextResponse.json(
+        { error: 'Payment amount does not cover this plan' },
+        { status: 400 }
+      );
+    }
     const email = String(transaction.customer?.email || metadata.email || '').toLowerCase();
     let userId = metadata.userId || metadata.user_id || null;
 

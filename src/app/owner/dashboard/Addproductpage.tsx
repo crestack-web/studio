@@ -501,6 +501,11 @@ export function AddProductPage({ onClose, onProductAdded }: AddProductPageProps)
           if (form.expiryDateIngredient) {
             productData.expiryDate = form.expiryDateIngredient;
           }
+          // Normal-product expiry was collected in the form but dropped on
+          // save, so Expiry Alerts was always empty for grocery/pharmacy.
+          if (form.hasExpiry && form.expiryDate) {
+            productData.expiryDate = form.expiryDate;
+          }
           productData.branch = form.branch;
         }
       }

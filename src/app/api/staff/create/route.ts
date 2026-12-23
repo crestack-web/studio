@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { getSupabaseAdmin } from '@/lib/supabase-server';
 import { getAdminDb, getNativeAdminFirestore, isAdminInitialized } from '@/lib/firebase-admin';
 import { sendStaffInvitationEmail } from '@/services/email/brevo-service';
+import { getRequestUser, isBusinessOwner } from '@/lib/api-auth';
 
 /**
  * Staff may belong to exactly one business at a time.
@@ -35,6 +36,19 @@ export async function POST(request: NextRequest) {
       return NextResponse.json(
         { error: 'Missing required fields' },
         { status: 400 }
+      );
+    }
+
+    // Only the business owner may create staff. Without this check anyone
+    // could POST an owner's businessId + email and reset their password.
+    const caller = await getRequestUser(request);
+    if (!caller) {
+      return NextResponse.json({ error: 'Not authenticated' }, { status: 401 });
+    }
+    if (!(await isBusinessOwner(caller.id, String(businessId)))) {
+      return NextResponse.json(
+        { error: 'Only the business owner can add staff' },
+        { status: 403 }
       );
     }
 

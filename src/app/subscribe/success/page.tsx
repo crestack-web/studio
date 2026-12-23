@@ -32,7 +32,7 @@ function SubscriptionSuccessContent() {
 
         const data = await response.json();
 
-        if (!response.ok || !data?.success) {
+        if (!response.ok || !(data?.success || data?.ok || data?.status === 'success')) {
           try {
             trackPaymentFailed({ reference: String(reference || '') });
           } catch (_) {}

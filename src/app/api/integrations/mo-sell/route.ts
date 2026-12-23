@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { createClient } from '@supabase/supabase-js';
+import { isBusinessOwner } from '@/lib/api-auth';
 
 const MO_SELL_APP_URL = process.env.MO_SELL_APP_URL?.replace(/\/$/, '') || 'https://mo-sell.store';
 
@@ -40,6 +41,9 @@ export async function GET(req: NextRequest) {
       .eq('id', businessId)
       .maybeSingle();
     if (error || !biz) return NextResponse.json({ error: 'Business not found' }, { status: 404 });
+    if (!(await isBusinessOwner(auth.user.id, businessId))) {
+      return NextResponse.json({ error: 'Not your business' }, { status: 403 });
+    }
     const connectUrl =
       `${MO_SELL_APP_URL}/dashboard/settings?connectFromBusmo=1&busmoBusinessId=${encodeURIComponent(businessId)}`;
     return NextResponse.json({
@@ -68,6 +72,9 @@ export async function POST(req: NextRequest) {
     const action = String(body.action || '');
     const businessId = String(body.businessId || '');
     if (!businessId) return NextResponse.json({ error: 'businessId required' }, { status: 400 });
+    if (!(await isBusinessOwner(auth.user.id, businessId))) {
+      return NextResponse.json({ error: 'Not your business' }, { status: 403 });
+    }
     if (action === 'unlink') {
       const { error } = await sb.from('businesses').update({
         mo_sell_business_id: null, mo_sell_store_url: null, mo_sell_linked_at: null,

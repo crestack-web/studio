@@ -37,11 +37,19 @@ const nextConfig: NextConfig = {
   typescript: {
     ignoreBuildErrors: false,
   },
-  env: {
-    MISTRAL_API_KEY: process.env.MISTRAL_API_KEY,
-  },
   async redirects() {
     return [
+      // Dead / duplicate / mock surfaces (feature-justification audit
+      // 2026-12-23). Non-permanent so each is trivially reversible.
+      { source: '/plans', destination: '/pricing', permanent: false },
+      { source: '/plans/subscribe', destination: '/subscribe', permanent: false },
+      { source: '/signup', destination: '/welcome/signup', permanent: false },
+      { source: '/role', destination: '/login', permanent: false },
+      { source: '/record-sale', destination: '/owner/dashboard', permanent: false },
+      { source: '/record-expense', destination: '/owner/dashboard', permanent: false },
+      { source: '/capital', destination: '/owner/dashboard', permanent: false },
+      { source: '/customer', destination: '/welcome/support', permanent: false },
+      { source: '/customer/:path*', destination: '/welcome/support', permanent: false },
       // Landing-page rename only (not full app tree — login/dashboard stay under industries internally)
       {
         source: '/industries',
