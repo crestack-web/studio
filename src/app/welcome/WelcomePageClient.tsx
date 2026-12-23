@@ -5,6 +5,8 @@ import { AskMOSupportAgent } from './components/AskMOSupportAgent';
 import { BusmoOnePreorderModal } from './components/BusmoOnePreorderModal';
 import { SiteNav, SiteFooter, SIGNUP_URL, PRICING_URL, WHATSAPP_URL } from './components/SiteChrome';
 import { useWelcomeLang } from './components/WelcomeLang';
+import { DashboardMotion } from './components/DashboardMotion';
+import { WelcomeFaq } from './components/WelcomeFaq';
 import type { WelcomeKey } from './translations';
 import { formatNgn, getBusmoOneChargePrice } from '@/lib/busmo-one/config';
 import './welcome-new.css';
@@ -133,6 +135,15 @@ export default function WelcomePageClient() {
           </section>
         </div>
 
+        <section className="sec" id="demo" style={{ borderTop: '1px solid var(--line)' }}>
+          <div className="w">
+            <span className="tag">{t('demo.tag')}</span>
+            <h2 style={{ marginTop: 16 }}>{t('demo.h2')}</h2>
+            <p className="lead" style={{ marginTop: 16, marginBottom: 36 }}>{t('demo.lead')}</p>
+            <DashboardMotion />
+          </div>
+        </section>
+
         <section className="sec" style={{ borderTop: '1px solid var(--line)' }}>
           <div className="w">
             <h2>{t('get.h2')}</h2>
@@ -244,6 +255,8 @@ export default function WelcomePageClient() {
             </div>
           </section>
         </div>
+
+        <WelcomeFaq />
 
         <div className="w">
           <section className="cta">
