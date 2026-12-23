@@ -33,6 +33,11 @@ export type MoWalletSnapshot = {
   purchasedCredits: number;
   purchasedCreditsUsed: number;
   purchasedCreditsRemaining: number;
+  /** Monthly plan allowance (migration 0049); shared Ask MO + MO Sales. */
+  allowanceCreditsGranted: number;
+  allowanceCreditsUsed: number;
+  allowanceCreditsRemaining: number;
+  allowancePeriod: string | null;
   totalCreditsUsed: number;
   availableCredits: number;
   trialStartedAt: string | null;
@@ -56,11 +61,13 @@ function availableFromWallet(w: {
   trial_credits_used: number;
   purchased_credits: number;
   purchased_credits_used: number;
+  allowance_credits_granted?: number | null;
+  allowance_credits_used?: number | null;
 }): number {
   return Math.max(
     0,
-    w.trial_credits_granted -
-      w.trial_credits_used +
+    Math.max(0, (w.allowance_credits_granted || 0) - (w.allowance_credits_used || 0)) +
+      (w.trial_credits_granted - w.trial_credits_used) +
       (w.purchased_credits - w.purchased_credits_used)
   );
 }
@@ -104,12 +111,18 @@ function deriveStatus(
   snap: Omit<MoWalletSnapshot, 'status'>,
   cfg: MoCreditConfig
 ): MoWalletSnapshot['status'] {
-  if (snap.trialCreditsGranted === 0 && snap.purchasedCredits === 0 && snap.availableCredits === 0) {
+  if (
+    snap.trialCreditsGranted === 0 &&
+    snap.purchasedCredits === 0 &&
+    snap.allowanceCreditsGranted === 0 &&
+    snap.availableCredits === 0
+  ) {
     return 'no_wallet';
   }
   if (snap.availableCredits <= 0) return 'empty';
 
-  const lifetimeGranted = snap.trialCreditsGranted + snap.purchasedCredits;
+  const lifetimeGranted =
+    snap.trialCreditsGranted + snap.purchasedCredits + snap.allowanceCreditsGranted;
   if (lifetimeGranted <= 0) return 'empty';
 
   const remainingPct = (snap.availableCredits / lifetimeGranted) * 100;
@@ -137,6 +150,10 @@ export function snapshotFromRow(
       purchasedCredits: 0,
       purchasedCreditsUsed: 0,
       purchasedCreditsRemaining: 0,
+      allowanceCreditsGranted: 0,
+      allowanceCreditsUsed: 0,
+      allowanceCreditsRemaining: 0,
+      allowancePeriod: null,
       totalCreditsUsed: 0,
       availableCredits: 0,
       trialStartedAt: null,
@@ -156,6 +173,13 @@ export function snapshotFromRow(
     purchasedCredits: purchased,
     purchasedCreditsUsed: purchasedUsed,
     purchasedCreditsRemaining: Math.max(0, purchased - purchasedUsed),
+    allowanceCreditsGranted: Number(row.allowance_credits_granted) || 0,
+    allowanceCreditsUsed: Number(row.allowance_credits_used) || 0,
+    allowanceCreditsRemaining: Math.max(
+      0,
+      (Number(row.allowance_credits_granted) || 0) - (Number(row.allowance_credits_used) || 0)
+    ),
+    allowancePeriod: row.allowance_period || null,
     totalCreditsUsed: Number(row.total_credits_used) || 0,
     availableCredits: availableFromWallet(row),
     trialStartedAt: row.trial_started_at || null,

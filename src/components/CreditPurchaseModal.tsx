@@ -2,22 +2,29 @@
 
 import React, { useState, useEffect } from 'react';
 import { useApp } from '@/app/owner/dashboard/AppContext';
-import { getUserCountryCode } from '@/lib/currency';
+import { getSupabase } from '@/lib/supabase';
 import styles from './CreditPurchaseModal.module.css';
 
 interface CreditPack {
+  id: string;
   credits: number;
-  amount: number;
+  priceKobo: number;
   name: string;
-  description?: string;
+  description?: string | null;
   popular?: boolean;
 }
 
-const CREDIT_PACKS: CreditPack[] = [
-  { credits: 1500, amount: 5 * 1500, name: 'Starter Pack', description: 'Perfect for trying out MO' },
-  { credits: 3000, amount: 10 * 1500, name: 'Standard Pack', description: 'Great for regular use' },
-  { credits: 5000, amount: 15 * 1500, name: 'Premium Pack', description: 'Best value for businesses', popular: true },
-];
+async function authHeaders(): Promise<Record<string, string>> {
+  const supabase = getSupabase();
+  let { data: { session } } = await supabase.auth.getSession();
+  if (!session?.access_token) {
+    const { data } = await supabase.auth.refreshSession();
+    session = data.session;
+  }
+  const token = session?.access_token;
+  if (!token) throw new Error('Please sign in again');
+  return { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' };
+}
 
 interface CreditPurchaseModalProps {
   isOpen: boolean;
@@ -30,58 +37,67 @@ export function CreditPurchaseModal({ isOpen, onClose, onSuccess }: CreditPurcha
   const [selectedPack, setSelectedPack] = useState<string | null>(null);
   const [isProcessing, setIsProcessing] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [countryCode, setCountryCode] = useState<string>('US');
+  const [packs, setPacks] = useState<CreditPack[]>([]);
+  const [loadingPacks, setLoadingPacks] = useState(false);
 
-  // Detect user country code on mount
+  // Packages + prices are server-defined (mo_credit_packages); the old
+  // modal invented packs and posted to a dead Firebase function that
+  // never granted credits.
   useEffect(() => {
-    const detectedCountry = getUserCountryCode();
-    setCountryCode(detectedCountry);
-  }, []);
+    if (!isOpen || !user?.businessId) return;
+    let cancelled = false;
+    (async () => {
+      setLoadingPacks(true);
+      try {
+        const headers = await authHeaders();
+        const res = await fetch(
+          `/api/mo-sales/credits?businessId=${encodeURIComponent(user.businessId!)}`,
+          { headers }
+        );
+        const json = await res.json().catch(() => ({}));
+        if (!res.ok) throw new Error(json.error || 'Could not load credit packs');
+        if (!cancelled) {
+          setPacks(
+            (json.packages || []).map((pkg: any, i: number) => ({
+              ...pkg,
+              popular: i === 1,
+            }))
+          );
+        }
+      } catch (e: any) {
+        if (!cancelled) setError(e?.message || 'Could not load credit packs');
+      } finally {
+        if (!cancelled) setLoadingPacks(false);
+      }
+    })();
+    return () => { cancelled = true; };
+  }, [isOpen, user?.businessId]);
 
-  const handlePurchase = async (packKey: string, pack: CreditPack) => {
-    if (!user?.email) {
-      setError('Unable to process payment. Please try again.');
+  const handlePurchase = async (pack: CreditPack) => {
+    if (!user?.businessId) {
+      setError('No business found for this account. Please try again.');
       return;
     }
-
-    setSelectedPack(packKey);
+    setSelectedPack(pack.id);
     setIsProcessing(true);
     setError(null);
-
     try {
-      console.log('Initializing payment for pack:', packKey, 'amount:', pack.amount);
-      
-      // Call Firebase Function to initialize payment
-      const response = await fetch('https://initializepayment-6kxikgkcjq-uc.a.run.app', {
+      const headers = await authHeaders();
+      const res = await fetch('/api/mo-sales/credits/checkout', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          email: user.email,
-          amount: pack.amount,
-          userId: user.id,
-          metadata: {
-            payment_type: 'credit_purchase',
-            pack: packKey,
-            credits: pack.credits,
-          },
-        }),
+        headers,
+        body: JSON.stringify({ businessId: user.businessId, packageId: pack.id }),
       });
-
-      const data = await response.json();
-
-      if (!response.ok) {
-        throw new Error(data.error || 'Failed to initialize payment');
-      }
-
-      // Redirect to Paystack checkout
-      if (data.data && data.data.authorization_url) {
-        window.location.href = data.data.authorization_url;
+      const json = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(json.error || 'Failed to initialize payment');
+      if (json.authorizationUrl) {
+        window.location.href = json.authorizationUrl;
       } else {
         throw new Error('No checkout URL returned');
       }
-    } catch (err) {
+    } catch (err: any) {
       console.error('Payment initialization error:', err);
-      setError('We are having issues connecting with payment processors. Please try again later.');
+      setError(err?.message || 'We are having issues connecting with payment processors. Please try again later.');
       setIsProcessing(false);
       setSelectedPack(null);
     }
@@ -115,13 +131,14 @@ export function CreditPurchaseModal({ isOpen, onClose, onSuccess }: CreditPurcha
           )}
 
           <div className={styles.packGrid}>
-            {CREDIT_PACKS.map((pack, index) => {
-              const packKey = ['starter', 'standard', 'premium'][index];
+            {loadingPacks && <p>Loading credit packs…</p>}
+            {packs.map((pack) => {
+              const packKey = pack.id;
               return (
                 <div
                   key={packKey}
                   className={`${styles.packCard} ${pack.popular ? styles.popular : ''}`}
-                  onClick={() => !isProcessing && handlePurchase(packKey, pack)}
+                  onClick={() => !isProcessing && handlePurchase(pack)}
                 >
                   {pack.popular && <div className={styles.popularBadge}>Popular</div>}
 
@@ -133,7 +150,7 @@ export function CreditPurchaseModal({ isOpen, onClose, onSuccess }: CreditPurcha
                   </div>
 
                   <div className={styles.packPrice}>
-                    ₦{pack.amount.toLocaleString()}
+                    ₦{(pack.priceKobo / 100).toLocaleString()}
                   </div>
 
                   {pack.description && (

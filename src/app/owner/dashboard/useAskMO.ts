@@ -107,10 +107,12 @@ export function useAskMO({ userId, userPlan, businessId, branchId, branchName }:
   const [totalConversationsStarted, setTotalConversationsStarted] = useState(0);
   const [averageConversationTime, setAverageConversationTime] = useState(0);
 
+  // Display-only fallback. Real allowance/balance come from
+  // GET /api/ask-mo/usage (server wallet); enforcement is server-side.
   const PLAN_LIMITS = {
-    starter: { messagesPerDay: 10, totalCredits: 2000 },
-    standard: { messagesPerDay: 50, totalCredits: 10000 },
-    pro: { messagesPerDay: -1, totalCredits: -1 },
+    starter: { messagesPerDay: -1, totalCredits: 100 },
+    standard: { messagesPerDay: -1, totalCredits: 400 },
+    pro: { messagesPerDay: -1, totalCredits: 1200 },
   };
 
   useEffect(() => {
@@ -131,22 +133,48 @@ export function useAskMO({ userId, userPlan, businessId, branchId, branchName }:
         setPlanLimit(limits.messagesPerDay);
 
         try {
-          const { data: userRow } = await supabase.from('users').select('metadata').eq('id', userId).maybeSingle();
-          const meta = (userRow?.metadata as Record<string, any>) || {};
-          let storedCredits = meta.moCreditsRemaining;
-          if (storedCredits === undefined || storedCredits === null) {
-            storedCredits = limits.totalCredits !== -1 ? limits.totalCredits : -1;
-            if (limits.totalCredits !== -1) {
-              await supabase.from('users').update({ metadata: { ...meta, moCreditsRemaining: storedCredits } }).eq('id', userId);
+          // Top-up return: Paystack redirects back with ?moCredits=1&reference=
+          // (or trxref). Verify server-side, then clean the URL.
+          if (typeof window !== 'undefined' && businessId) {
+            const params = new URLSearchParams(window.location.search);
+            const reference = params.get('reference') || params.get('trxref');
+            if (params.get('moCredits') === '1' && reference) {
+              try {
+                const { data: sessionData } = await supabase.auth.getSession();
+                const token = sessionData.session?.access_token;
+                await fetch('/api/mo-sales/credits/verify', {
+                  method: 'POST',
+                  headers: {
+                    'Content-Type': 'application/json',
+                    ...(token ? { Authorization: `Bearer ${token}` } : {}),
+                  },
+                  body: JSON.stringify({ reference, businessId }),
+                });
+              } catch {
+                /* balance refresh below shows the truth either way */
+              }
+              params.delete('moCredits');
+              params.delete('reference');
+              params.delete('trxref');
+              const qs = params.toString();
+              window.history.replaceState({}, '', window.location.pathname + (qs ? `?${qs}` : ''));
             }
           }
-          setCreditsRemaining(storedCredits);
-          setTotalCreditsConsumed(meta.moCreditsConsumed || 0);
-          setTotalConversationsStarted(meta.moTotalConversations || 0);
-          setAverageConversationTime(meta.moAverageConversationTime || 0);
+
+          const usageRes = await fetch(
+            `/api/ask-mo/usage${businessId ? `?businessId=${encodeURIComponent(businessId)}` : ''}`
+          );
+          const usageJson = await usageRes.json().catch(() => ({}));
+          const usage = usageJson.usage;
+          if (usageRes.ok && usage) {
+            setCreditsRemaining(usage.balance === null ? -1 : usage.balance);
+            setTotalCreditsConsumed(usage.allowanceUsed || 0);
+          } else {
+            setCreditsRemaining(limits.totalCredits);
+          }
         } catch (e) {
           console.error('MO credits load error:', e);
-          setCreditsRemaining(PLAN_LIMITS.starter.totalCredits);
+          setCreditsRemaining(limits.totalCredits);
         }
 
         try {
@@ -544,31 +572,22 @@ export function useAskMO({ userId, userPlan, businessId, branchId, branchName }:
     await saveMessages(currentConversationId, messagesRef.current);
   }, [currentConversationId, saveMessages]);
 
+  // Server debits before the provider call and returns creditsRemaining;
+  // this only syncs the display. It must never write credits itself —
+  // the old version wrote users.metadata from the browser (forgeable).
   const updateCredits = useCallback(
-    async (creditsConsumed: number) => {
-      if ((userPlan || 'starter').toLowerCase() === 'pro') return;
-      setCreditsRemaining((prev) => {
-        const newRemaining = Math.max(0, prev - creditsConsumed);
-        const newConsumed = totalCreditsConsumed + creditsConsumed;
-        (async () => {
-          try {
-            const supabase = getSupabase();
-            const { data: userRow } = await supabase.from('users').select('metadata').eq('id', userId).maybeSingle();
-            const meta = (userRow?.metadata as Record<string, any>) || {};
-            await supabase
-              .from('users')
-              .update({ metadata: { ...meta, moCreditsRemaining: newRemaining, moCreditsConsumed: newConsumed } })
-              .eq('id', userId);
-          } catch (err) {
-            console.error('updateCredits error:', err);
-          }
-        })();
-        return newRemaining;
-      });
+    async (creditsConsumed: number, serverBalance?: number | null) => {
+      if (typeof serverBalance === 'number') {
+        setCreditsRemaining(serverBalance);
+      } else if (serverBalance === null) {
+        setCreditsRemaining(-1);
+      } else {
+        setCreditsRemaining((prev) => (prev === -1 ? -1 : Math.max(0, prev - creditsConsumed)));
+      }
       setCreditsUsed((prev) => prev + creditsConsumed);
       setTotalCreditsConsumed((prev) => prev + creditsConsumed);
     },
-    [userPlan, userId, totalCreditsConsumed]
+    []
   );
 
   const resetToNewChat = useCallback(() => {

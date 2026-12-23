@@ -487,6 +487,7 @@ export function InlineAIChat({ onClose, onExpand }: InlineAIChatProps) {
         businessCategory: businessCategory,
         userRole: (user.role && !['user',''].includes(String(user.role).toLowerCase())) ? user.role : 'owner',
         businessSummary: businessSummary,
+        requestId: crypto.randomUUID(),
       };
       if (audioBase64) requestBody.audio = audioBase64;
       const response = await fetch('/api/ask-mo', {
@@ -559,9 +560,8 @@ export function InlineAIChat({ onClose, onExpand }: InlineAIChatProps) {
 
       setMessages(prev => [...prev, botMsg]);
 
-      const estimatedTokens = Math.ceil((botMsg.content.length / 4) * 0.7);
-      const creditsConsumed = Math.max(5, Math.min(100, estimatedTokens));
-      await updateCredits(creditsConsumed);
+      // Server debited and returned the real balance.
+      await updateCredits(data.creditsCharged ?? 1, data.creditsRemaining);
 
       // Prefer activeConversationId from this turn (state may still be empty)
       const convId = activeConversationId || currentConversationId;

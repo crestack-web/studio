@@ -323,26 +323,21 @@ export default function MoSalesPage() {
   }, [businessId]);
 
   const loadAccountCredits = useCallback(async () => {
-    if (!user?.id) return;
+    // One server wallet for Ask MO + MO Sales (plan allowance + top-ups).
+    // Previously this read client-written users.metadata.moCreditsRemaining,
+    // a second fake balance that never matched the wallet below.
+    if (!businessId) return;
     try {
-      const supabase = getSupabase();
-      const { data: userRow } = await supabase
-        .from('users')
-        .select('metadata, plan')
-        .eq('id', user.id)
-        .maybeSingle();
-      const meta = (userRow?.metadata as Record<string, any>) || {};
-      let remaining = meta.moCreditsRemaining;
-      if (remaining === undefined || remaining === null) {
-        const plan = String(userRow?.plan || user?.plan || 'starter').toLowerCase();
-        remaining = plan === 'pro' ? -1 : 2000;
+      const res = await fetch(`/api/ask-mo/usage?businessId=${encodeURIComponent(businessId)}`);
+      const json = await res.json().catch(() => ({}));
+      if (res.ok && json.usage) {
+        setAccountCredits(json.usage.balance === null ? -1 : json.usage.balance);
+        setAccountCreditsConsumed(json.usage.allowanceUsed || 0);
       }
-      setAccountCredits(typeof remaining === 'number' ? remaining : Number(remaining) || 0);
-      setAccountCreditsConsumed(Number(meta.moCreditsConsumed) || 0);
     } catch (e) {
       console.error('[mo-sales] account credits load', e);
     }
-  }, [user?.id, user?.plan]);
+  }, [businessId]);
 
   const loadCredits = useCallback(async () => {
     if (!businessId) return;
@@ -1087,7 +1082,7 @@ export default function MoSalesPage() {
                 <p className={styles.muted} style={{ marginTop: 6, maxWidth: 420 }}>
                   Same credits as Ask MO. MO uses them for WhatsApp sales replies and in-app AI.
                   {accountCredits !== null && accountCredits !== -1 ? (
-                    <> · Lifetime used: {accountCreditsConsumed.toLocaleString()}</>
+                    <> · Used this period: {accountCreditsConsumed.toLocaleString()}</>
                   ) : null}
                 </p>
                 {accountCredits !== null && accountCredits !== -1 && accountCredits <= 0 && (

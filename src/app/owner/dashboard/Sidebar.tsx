@@ -314,9 +314,37 @@ export function Sidebar() {
         }
         setSelectedFeatures(normalizedFeatures);
         setFeaturePreferences(prefs);
-        const access = resolveUserAccess(ownerDoc || { metadata: meta, plan: (user as any)?.plan });
+        // Entitlement belongs to the business owner, not the signed-in
+        // staff member: if this row is staff on someone else's business,
+        // resolve access from the owner's row (RLS permitting; fall back
+        // to own row). Same resolver the server guard uses.
+        let accessRow: any = ownerDoc;
+        const ownRole = String((ownerDoc as any)?.role || '').toLowerCase();
+        if (businessId && ownerDoc && !['owner', 'admin', 'superadmin', ''].includes(ownRole)) {
+          try {
+            const { data: biz } = await supabase
+              .from('businesses')
+              .select('owner_id')
+              .eq('id', businessId)
+              .maybeSingle();
+            const ownerId = (biz as any)?.owner_id;
+            if (ownerId && String(ownerId) !== String(currentUserId)) {
+              const { data: ownerAccessRow } = await supabase
+                .from('users')
+                .select(USER_ACCESS_SELECT)
+                .eq('id', ownerId)
+                .maybeSingle();
+              if (ownerAccessRow) accessRow = ownerAccessRow;
+            }
+          } catch {
+            /* keep own row */
+          }
+        }
+        const access = resolveUserAccess(accessRow || { metadata: meta, plan: (user as any)?.plan });
         setUserPlan(access.effectivePlanForNav);
-        setIsInTrial(access.hasFullAccess);
+        // Trial/grace only — NOT any entitled account. Previously this was
+        // hasFullAccess, which promoted paid Starter nav to Growth.
+        setIsInTrial(access.isInTrialWindow || access.isInGraceWindow);
         console.info('[Sidebar] access', {
           plan: access.plan,
           effectivePlanForNav: access.effectivePlanForNav,
@@ -437,11 +465,9 @@ export function Sidebar() {
     ]);
 
     const planHierarchy = { starter: 1, standard: 2, pro: 3 } as const;
-    const effectivePlan: Plan = isInTrial
-      ? normalizedPlan === 'pro'
-        ? 'pro'
-        : 'standard'
-      : normalizedPlan;
+    // userPlan is already the resolver's effectivePlan (trial/grace =
+    // Growth, paid Starter = Starter). No further promotion here.
+    const effectivePlan: Plan = normalizedPlan;
 
     if (requirements.requiredFeatures && requirements.requiredFeatures.length > 0) {
       const normalizedRequired = requirements.requiredFeatures.map(normalizeFeatureName);

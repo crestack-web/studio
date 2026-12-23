@@ -17,6 +17,16 @@ import {
   toolValidateFeatureDefinition,
 } from '@/lib/custom-features/builder-tools';
 import { refineDefinitionFromNaturalLanguage } from '@/lib/custom-features/refine-definition';
+import { requireEntitlement } from '@/lib/subscription/entitlement-server';
+import { ASK_MO_MEDIA_CREDITS } from '@/lib/subscription/entitlement-core';
+import { debitAskMoCredits } from '@/lib/ask-mo/metering';
+
+/** Tools that call a model (provider spend) vs plain CRUD/reads. */
+const AI_BUILDER_TOOLS = new Set([
+  'plan_from_natural_language',
+  'build_from_natural_language',
+  'edit_draft_from_natural_language',
+]);
 import {
   formatChangeSummary,
   summarizeDefinitionChanges,
@@ -67,6 +77,36 @@ export async function POST(req: NextRequest) {
 
     const auth = { userId: user.id, businessId };
     const tool = String(body.tool || body.action || '').trim();
+
+    // Business Builder is a Growth differentiator (report verdict: gate
+    // above Starter). AI tools also debit MO credits (heavier than a
+    // chat message); reads/CRUD of existing tools stay available to any
+    // entitled account so published tools never break on downgrade.
+    const isAiTool = AI_BUILDER_TOOLS.has(tool);
+    const entCheck = await requireEntitlement({
+      feature: isAiTool ? 'builder_ai' : 'custom_features',
+      requiredPlan: isAiTool ? 'standard' : 'starter',
+      businessId,
+      userId: user.id,
+    });
+    if (!entCheck.ok) {
+      return NextResponse.json(entCheck.body, { status: entCheck.status });
+    }
+    if (isAiTool) {
+      const meter = await debitAskMoCredits({
+        businessId,
+        entitlement: entCheck.entitlement,
+        credits: ASK_MO_MEDIA_CREDITS,
+        requestId:
+          typeof body.requestId === 'string' && body.requestId.trim()
+            ? body.requestId.trim().slice(0, 128)
+            : crypto.randomUUID(),
+        feature: 'builder_ai',
+      });
+      if (!meter.ok) {
+        return NextResponse.json(meter.body, { status: meter.status });
+      }
+    }
 
     switch (tool) {
       case 'get_feature_builder_context': {
