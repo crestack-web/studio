@@ -121,6 +121,13 @@ export default function WelcomePageClient() {
                 <a className="btn o" href="#terminal">{t('hero.seeTerminal')}</a>
               </div>
               <p className="fine">{t('hero.fine')}</p>
+              <div className="mo-hero">
+                <img src="/welcome/mo-waving.svg" alt="" width={800} height={800} />
+                <div>
+                  <strong>{t('ask.title')}</strong>
+                  <p>{t('ask.aiSub')}</p>
+                </div>
+              </div>
             </div>
             <div>
               <div className="stage">
@@ -185,6 +192,7 @@ export default function WelcomePageClient() {
                 <ul className="chk">
                   {moneyChecks.map((key) => <li key={key}>{t(key)}</li>)}
                 </ul>
+                <img className="mo-pose" src="/welcome/mo-thinking.svg" alt="" width={800} height={800} loading="lazy" />
               </div>
               <div>
                 <div className="tbl">
@@ -278,6 +286,7 @@ export default function WelcomePageClient() {
 
         <div className="w">
           <section className="cta">
+            <img className="mo-pose mo-cta" src="/welcome/mo-celebrating.svg" alt="" width={800} height={800} loading="lazy" />
             <h2>{t('final.h2')}</h2>
             <p className="lead" style={{ margin: '16px auto 0' }}>{t('final.lead')}</p>
             <div className="row">

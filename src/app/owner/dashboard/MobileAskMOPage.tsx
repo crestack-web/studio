@@ -6,7 +6,7 @@ import { ReceiptGenerator, type ReceiptData } from './ReceiptGenerator';
 import { loadBusinessReceiptSettings, buildSaleReceiptData } from './utils/saleReceipt';
 import { useCurrency } from './CurrencyContext';
 import { useTranslation } from './LangContext';
-import { MoIcon } from './NavIcons';
+import { MoAvatar } from '@/components/MoAvatar';
 import { Lightbulb, BarChart, DollarSign, Package, Heart, Plus, Cpu, Settings, Trash2 } from 'lucide-react';
 import styles from './MobileAskMOPage.module.css';
 import { useAskMO } from './useAskMO';
@@ -101,6 +101,18 @@ export function MobileAskMOPage() {
 
   const [input, setInput] = useState('');
   const [isTyping, setIsTyping] = useState(false);
+
+  // MO mascot: celebrate briefly when a reply finishes
+  const [moCelebrating, setMoCelebrating] = useState(false);
+  const moWasTyping = useRef(false);
+  useEffect(() => {
+    if (moWasTyping.current && !isTyping) {
+      setMoCelebrating(true);
+      const t = setTimeout(() => setMoCelebrating(false), 2600);
+      return () => clearTimeout(t);
+    }
+    moWasTyping.current = isTyping;
+  }, [isTyping]);
   const [isStreaming, setIsStreaming] = useState(false);
   const [streamedContent, setStreamedContent] = useState('');
   const [selectedImage, setSelectedImage] = useState<File | null>(null);
@@ -1065,9 +1077,7 @@ export function MobileAskMOPage() {
             <path d="M19 12H5M12 19l-7-7 7-7"/>
           </svg>
         </button>
-        <div className={styles.moAvatar}>
-          <MoIcon size={18} />
-        </div>
+        <MoAvatar state={isTyping ? 'thinking' : moCelebrating ? 'celebrating' : 'idle'} size={44} />
         <h3 className={styles.headerTitle}>Ask MO</h3>
         <div className={styles.headerActions}>
           <div
@@ -1125,8 +1135,8 @@ export function MobileAskMOPage() {
         {messages.length === 0 && conversationsLoaded && conversations.length === 0 && (
           <div className={styles.emptyChat}>
             <div className={styles.emptyChatContent}>
-              <div className={styles.moAvatarLg}>
-                <MoIcon size={48} />
+              <div style={{ display: 'flex', justifyContent: 'center', marginBottom: 16 }}>
+                <MoAvatar state="idle" size={112} />
               </div>
               <h3>Hi, I'm Mo</h3>
               <p style={{ marginTop: '12px', fontSize: '14px', color: 'var(--text-2)' }}>Your AI business assistant. Ask me anything about your business.</p>
@@ -1159,9 +1169,7 @@ export function MobileAskMOPage() {
           >
             {m.role === 'bot' && (
               <div className={styles.botAvatarContainer}>
-                <div className={styles.moAvatarSm}>
-                  <MoIcon size={18} />
-                </div>
+                <MoAvatar state="idle" size={28} animated={false} />
               </div>
             )}
             <div className={`${styles.bubble} ${m.role === 'user' ? styles.userBubble : styles.botBubble}`}>
@@ -1365,9 +1373,7 @@ export function MobileAskMOPage() {
         {isTyping && (
           <div className={`${styles.message} ${styles.bot}`}>
             <div className={styles.botAvatarContainer}>
-              <div className={styles.moAvatarSm}>
-                <MoIcon size={18} />
-              </div>
+              <MoAvatar state="thinking" size={36} />
             </div>
             <div className={`${styles.bubble} ${styles.botBubble}`}>
               <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>

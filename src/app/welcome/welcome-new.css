@@ -326,3 +326,15 @@ body:has(.bw) nav#main-nav{display:none}
   .bw .sticky-cta-wa{flex:1;text-align:center;padding:13px;background:#25d366;color:#fff;font-weight:700;font-size:15px;border-radius:12px;text-decoration:none}
   .askmo-fab{bottom:92px!important}
 }
+
+/* MO 3D mascot poses (decorative; copy stays in translations.ts) */
+.bw .mo-hero{display:flex;align-items:center;gap:16px;margin-top:28px}
+.bw .mo-hero img{width:104px;height:104px;aspect-ratio:1;object-fit:cover;border-radius:24px;border:1px solid var(--line);flex:none}
+.bw .mo-hero strong{font-family:'Space Grotesk',Inter,sans-serif;font-size:18px;display:block}
+.bw .mo-hero p{color:var(--mut);font-size:15px;margin-top:2px}
+.bw .mo-pose{display:block;width:168px;height:168px;aspect-ratio:1;object-fit:cover;border-radius:28px;border:1px solid var(--line);margin-top:32px}
+.bw .mo-cta{margin:0 auto 28px}
+@media (max-width:760px){
+  .bw .mo-hero img{width:84px;height:84px;border-radius:20px}
+  .bw .mo-pose{width:132px;height:132px;border-radius:22px}
+}
