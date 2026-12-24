@@ -4,8 +4,6 @@ import React, { useState } from 'react';
 import {
   BUSMO_ONE_CONFIG,
   formatNgn,
-  bundleValueNgn,
-  savingsNgn,
   getBusmoOneChargePrice,
 } from '@/lib/busmo-one/config';
 import { isBlackFridayActive } from '@/lib/pricing';
@@ -211,7 +209,7 @@ export function BusmoOneSection() {
               <span>{pricing.saleActive ? 'Black Friday terminal price' : 'Terminal price'}</span>
             </div>
             <p className="busmo-one-offer">
-              Bundle value up to {formatNgn(bundleValueNgn())} · save about {formatNgn(savingsNgn())} on Scale
+              Founding offer includes {BUSMO_ONE_CONFIG.promotionLabel}
               {pricing.saleActive ? ` · extra ${pricing.percentOff}% off terminal this Black Friday` : ''}
             </p>
             <div className="busmo-one-ctas">

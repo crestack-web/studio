@@ -89,7 +89,7 @@ function escapeHtml(s: string) {
 
 /**
  * POST — public pre-order interest registration (not a paid purchase).
- * Does NOT activate Busmo Scale subscription.
+ * Does NOT activate a Busmo Business subscription automatically.
  */
 export async function POST(req: NextRequest) {
   try {
@@ -169,11 +169,10 @@ export async function POST(req: NextRequest) {
         source: String(body.source || 'welcome_page').slice(0, 40),
         metadata: {
           launchPriceNgn: BUSMO_ONE_CONFIG.launchPriceNgn,
-          scaleAnnualValueNgn: BUSMO_ONE_CONFIG.scaleAnnualValueNgn,
           priceConfirmed: BUSMO_ONE_CONFIG.priceConfirmed,
-          scaleOffer: BUSMO_ONE_CONFIG.promotionLabel,
+          includedPlanOffer: BUSMO_ONE_CONFIG.promotionLabel,
           // Eligibility recorded only — subscription is NOT activated here
-          scaleEntitlementActivated: false,
+          includedPlanEntitlementActivated: false,
         },
       })
       .select('id')

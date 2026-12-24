@@ -40,9 +40,9 @@ export const HELP_ARTICLES: HelpArticle[] = [
     excerpt: 'Sidebar items depend on plan (starter / standard / pro) and business category.',
     content:
       'Busmo gates some tools by plan and category (see product nav requirements):\n\n' +
-      '• Standard examples: Bank Reconciliation, Money Control, Credit Tracking, Document Templates, Menu Management, Ingredients, Expiry Alerts.\n' +
-      '• Pro examples: Branches, Production Tracking, Payroll.\n' +
-      '• Category examples: Menu & Ingredients for restaurant/cafe; Production for manufacturing; Warehouse & Stock Transfers for retail/wholesale/distributor.\n\n' +
+      '• Growth examples: Money Control, Credit Tracking, Menu Management, Ingredients, Expiry Alerts, MO Sales.\n' +
+      '• Business examples: Production Tracking, highest Ask MO allowance.\n' +
+      '• Category examples: Menu & Ingredients for restaurant/cafe; Production for manufacturing.\n\n' +
       'If a page is missing, check Settings → plan and business category, or upgrade from pricing. Trial is available from the marketing site; TrialGuard limits access when a trial ends.',
     popular: false,
     actionLink: '/pricing',
@@ -114,21 +114,19 @@ export const HELP_ARTICLES: HelpArticle[] = [
     content:
       'Owner → Add Product: name, SKU, selling price, cost, opening stock, reorder/low-stock level, category, image, unit.\n\n' +
       'Owner → Inventory: search stock, see low stock, open product detail, adjust quantities.\n\n' +
-      'Sales reduce stock. Restock / Receive Stock increases stock when goods arrive. Warehouse and Stock Transfers apply when your category supports multi-location.',
+      'Sales reduce stock. Restock / Receive Stock increases stock when goods arrive.',
     popular: true,
     actionLink: '/owner/dashboard',
     actionLabel: 'Open dashboard',
   },
   {
     id: 'inv-2',
-    title: 'Receive stock, restock, warehouse, transfers',
+    title: 'Receive stock and restock',
     category: 'Inventory',
-    excerpt: 'Inbound goods and moves between store, warehouse, or branch.',
+    excerpt: 'Log inbound goods and apply them to inventory.',
     content:
       'Receive Stock (owner) logs inbound deliveries and can apply quantities to inventory.\n' +
       'Staff with Receive permission can submit receipt notes for the owner to confirm.\n\n' +
-      'Warehouse (retail/wholesale/distributor) manages location stock.\n' +
-      'Stock Transfers moves quantity between locations; staff can request transfers when Transfers permission is on.\n\n' +
       'Restock is the quick path to top up product quantities from Inventory workflows.',
     popular: false,
   },
@@ -195,13 +193,12 @@ export const HELP_ARTICLES: HelpArticle[] = [
   },
   {
     id: 'fin-4',
-    title: 'Bank accounts and bank reconciliation',
+    title: 'Bank accounts and collections',
     category: 'Finance',
-    excerpt: 'Track bank accounts; reconcile statements against Busmo records.',
+    excerpt: 'Track bank accounts and how collections landed.',
     content:
       'Bank Accounts holds account name, bank, and balances metadata.\n' +
-      'Bank Reconciliation (Standard+) matches bank activity to recorded sales/expenses to find gaps.\n' +
-      'Bank Statement Import supports bringing statement lines in where enabled.\n\n' +
+      'Money Control (Growth+) compares expected collections with confirmed cash, transfer and POS.\n\n' +
       'Payment methods on sales (cash vs transfer) should match how money actually landed so reconciliation stays meaningful.',
     popular: false,
   },
@@ -234,13 +231,12 @@ export const HELP_ARTICLES: HelpArticle[] = [
   },
   {
     id: 'st-2',
-    title: 'Attendance, payroll, and accountability',
+    title: 'Attendance and accountability',
     category: 'Staff',
-    excerpt: 'Clock in/out, payroll (Pro), activity and accountability views.',
+    excerpt: 'Clock in/out, activity and accountability views.',
     content:
       'Staff Attendance permission: clock in and out; records land in attendance for the business.\n' +
       'Owner can review attendance from Staff tools.\n\n' +
-      'Payroll (Pro) configures salaries and runs payroll-related workflows.\n' +
       'Staff Activity and Staff Accountability help owners see who sold what and how cash shifts closed.',
     popular: false,
   },
@@ -322,12 +318,11 @@ export const HELP_ARTICLES: HelpArticle[] = [
   },
   {
     id: 'set-1',
-    title: 'Settings, branches, and offline',
+    title: 'Settings and offline',
     category: 'Settings',
-    excerpt: 'Business profile, currency, multi-branch (Pro), offline sync.',
+    excerpt: 'Business profile, currency and offline sync.',
     content:
       'Settings: business profile, category, currency, notifications preferences, and account controls.\n\n' +
-      'Branches (Pro, not for all categories): manage multiple locations.\n\n' +
       'Busmo is designed offline-first for core recording (sales, expenses, inventory actions). When the network returns, data syncs. Use the in-app network status indicator if something fails to save.',
     popular: false,
   },
@@ -349,12 +344,12 @@ export const HELP_ARTICLES: HelpArticle[] = [
 export const CATEGORY_DESCRIPTIONS: Record<string, string> = {
   'Getting Started': 'Signup, plans, owner vs staff',
   Sales: 'Record Sale, payments, credit sales',
-  Inventory: 'Products, stock, menu, warehouse',
+  Inventory: 'Products, stock and menu',
   Finance: 'Expenses, cashflow, Money Control, banks',
-  Staff: 'Invite, permissions, attendance, payroll',
+  Staff: 'Invite, permissions and attendance',
   Customers: 'Profiles and credit customers',
   Suppliers: 'Suppliers and payables',
   'MO & Growth': 'Ask MO, MO Sales, MO Sell',
   Documents: 'Receipts and templates',
-  Settings: 'Profile, branches, offline, download',
+  Settings: 'Profile, offline, download',
 };
