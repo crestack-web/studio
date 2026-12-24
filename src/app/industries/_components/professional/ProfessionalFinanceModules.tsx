@@ -1,5 +1,6 @@
 'use client';
 
+import { usePublicLang } from '@/lib/i18n/PublicLang';
 import React, { useState } from 'react';
 import Link from 'next/link';
 import type { IndustryConfig } from '@/lib/industries/types';
@@ -25,6 +26,7 @@ function RecordModulePage({
   defaultStatus: string;
   cta: string;
 }) {
+  const { t: tx } = usePublicLang();
   const { data, loading, post } = useWorkspace();
   const keyMap: Record<string, string> = {
     invoices: 'invoices',
@@ -89,7 +91,7 @@ function RecordModulePage({
             {amount ? (
               <div>
                 <label className={styles.label}>
-                  {moduleName === 'time-tracking' ? 'Hours / amount' : 'Amount (₦)'}
+                  {moduleName === 'time-tracking' ? tx('Hours / amount') : tx('Amount (₦)')}
                 </label>
                 <input
                   className={styles.input}
@@ -102,16 +104,16 @@ function RecordModulePage({
               </div>
             ) : null}
             <div>
-              <label className={styles.label}>Notes</label>
+              <label className={styles.label}>{tx('Notes')}</label>
               <input
                 className={styles.input}
                 value={notes}
                 onChange={(e) => setNotes(e.target.value)}
-                placeholder="Optional"
+                placeholder={tx('Optional')}
               />
             </div>
             <button type="submit" className={styles.btnPrimary} disabled={busy}>
-              {busy ? 'Saving…' : cta}
+              {busy ? tx('Saving…') : cta}
             </button>
           </form>
         </div>
@@ -133,15 +135,15 @@ function RecordModulePage({
             ))}
           </div>
           {loading ? (
-            <p className={styles.empty}>Loading…</p>
+            <p className={styles.empty}>{tx('Loading…')}</p>
           ) : !filtered.length ? (
-            <p className={styles.empty}>Nothing here yet.</p>
+            <p className={styles.empty}>{tx('Nothing here yet.')}</p>
           ) : (
             <ul className={styles.list}>
               {filtered.map((r: any) => (
                 <li key={r.id} className={styles.item}>
                   <div>
-                    <div className={styles.itemTitle}>{r.title}</div>
+                    <div className={styles.itemTitle}>{tx(r.title)}</div>
                     <div className={styles.itemMeta}>
                       {amount && Number(r.amount) ? naira(Number(r.amount)) : null}
                       {r.notes ? ` · ${String(r.notes).slice(0, 70)}` : ''}
@@ -182,158 +184,167 @@ function RecordModulePage({
 }
 
 export function ProfessionalInvoicesPage({ config }: { config: IndustryConfig }) {
+  const { t: tx } = usePublicLang();
   void config;
   return (
     <RecordModulePage
       module="invoices"
-      title="Invoices"
-      subtitle="Raise, send and track client invoices — outstanding vs collected at a glance."
+      title={tx('Invoices')}
+      subtitle={tx('Raise, send and track client invoices — outstanding vs collected at a glance.')}
       titleField="Invoice / client"
       amount
       statuses={['draft', 'sent', 'paid', 'overdue']}
       defaultStatus="draft"
-      cta="Create invoice"
+      cta={tx('Create invoice')}
     />
   );
 }
 
 export function ProfessionalTimePage({ config }: { config: IndustryConfig }) {
+  const { t: tx } = usePublicLang();
   void config;
   return (
     <RecordModulePage
       module="time-tracking"
-      title="Time tracking"
-      subtitle="Log billable and non-billable time against work. Amount can be hours or value."
+      title={tx('Time tracking')}
+      subtitle={tx('Log billable and non-billable time against work. Amount can be hours or value.')}
       titleField="Work item"
       amount
       statuses={['logged', 'approved']}
       defaultStatus="logged"
-      cta="Log time"
+      cta={tx('Log time')}
     />
   );
 }
 
 export function ProfessionalCalendarPage({ config }: { config: IndustryConfig }) {
+  const { t: tx } = usePublicLang();
   void config;
   return (
     <RecordModulePage
       module="calendar"
-      title="Calendar"
-      subtitle="Meetings, deadlines and client sessions for the firm."
+      title={tx('Calendar')}
+      subtitle={tx('Meetings, deadlines and client sessions for the firm.')}
       titleField="Event"
       statuses={['scheduled', 'done', 'cancelled']}
       defaultStatus="scheduled"
-      cta="Add event"
+      cta={tx('Add event')}
     />
   );
 }
 
 export function ProfessionalTeamPage({ config }: { config: IndustryConfig }) {
+  const { t: tx } = usePublicLang();
   void config;
   return (
     <RecordModulePage
       module="team"
-      title="Team"
-      subtitle="People in the firm — start with a clear roster."
+      title={tx('Team')}
+      subtitle={tx('People in the firm — start with a clear roster.')}
       titleField="Team member"
       statuses={['active', 'inactive']}
       defaultStatus="active"
-      cta="Add member"
+      cta={tx('Add member')}
     />
   );
 }
 
 export function ProfessionalWorkloadPage({ config }: { config: IndustryConfig }) {
+  const { t: tx } = usePublicLang();
   void config;
   return (
     <RecordModulePage
       module="workload"
-      title="Workload"
-      subtitle="Balance assignments across the team so delivery stays realistic."
+      title={tx('Workload')}
+      subtitle={tx('Balance assignments across the team so delivery stays realistic.')}
       titleField="Assignment"
       statuses={['open', 'in_progress', 'done']}
       defaultStatus="open"
-      cta="Assign work"
+      cta={tx('Assign work')}
     />
   );
 }
 
 export function ProfessionalDeliverablesPage({ config }: { config: IndustryConfig }) {
+  const { t: tx } = usePublicLang();
   void config;
   return (
     <RecordModulePage
       module="deliverables"
-      title="Deliverables"
-      subtitle="Track what you owe clients — pending, delivered, accepted."
+      title={tx('Deliverables')}
+      subtitle={tx('Track what you owe clients — pending, delivered, accepted.')}
       titleField="Deliverable"
       statuses={['pending', 'delivered', 'accepted']}
       defaultStatus="pending"
-      cta="Add deliverable"
+      cta={tx('Add deliverable')}
     />
   );
 }
 
 export function ProfessionalExpensesPage({ config }: { config: IndustryConfig }) {
+  const { t: tx } = usePublicLang();
   void config;
   return (
     <RecordModulePage
       module="expenses"
-      title="Expenses"
-      subtitle="Firm and project spend so profitability stays honest."
+      title={tx('Expenses')}
+      subtitle={tx('Firm and project spend so profitability stays honest.')}
       titleField="Expense"
       amount
       statuses={['recorded', 'pending', 'approved']}
       defaultStatus="recorded"
-      cta="Add expense"
+      cta={tx('Add expense')}
     />
   );
 }
 
 export function ProfessionalPaymentsPage({ config }: { config: IndustryConfig }) {
+  const { t: tx } = usePublicLang();
   void config;
   return (
     <RecordModulePage
       module="payments"
-      title="Payments"
-      subtitle="Money received against invoices and retainers."
+      title={tx('Payments')}
+      subtitle={tx('Money received against invoices and retainers.')}
       titleField="Payment reference"
       amount
       statuses={['pending', 'paid', 'failed']}
       defaultStatus="paid"
-      cta="Record payment"
+      cta={tx('Record payment')}
     />
   );
 }
 
 export function ProfessionalReportsPage({ config }: { config: IndustryConfig }) {
+  const { t: tx } = usePublicLang();
   const { data, loading } = useWorkspace();
   const m = data?.metrics || {};
   return (
     <Shell
-      title="Reports"
-      subtitle="Ownership view of delivery and cash — export-grade reports come next."
+      title={tx('Reports')}
+      subtitle={tx('Ownership view of delivery and cash — export-grade reports come next.')}
     >
       <div className={styles.metrics}>
         <div className={styles.metric}>
-          <div className={styles.metricLabel}>Clients</div>
+          <div className={styles.metricLabel}>{tx('Clients')}</div>
           <div className={styles.metricValue}>{loading ? '—' : m.clients ?? 0}</div>
         </div>
         <div className={styles.metric}>
-          <div className={styles.metricLabel}>Active projects</div>
+          <div className={styles.metricLabel}>{tx('Active projects')}</div>
           <div className={styles.metricValue}>{loading ? '—' : m.activeProjects ?? 0}</div>
         </div>
         <div className={styles.metric}>
-          <div className={styles.metricLabel}>Open tasks</div>
+          <div className={styles.metricLabel}>{tx('Open tasks')}</div>
           <div className={styles.metricValue}>{loading ? '—' : m.openTasks ?? 0}</div>
         </div>
         <div className={styles.metric}>
-          <div className={styles.metricLabel}>Collected</div>
+          <div className={styles.metricLabel}>{tx('Collected')}</div>
           <div className={styles.metricValue} style={{ fontSize: '1.05rem' }}>
             {naira(Number(m.paid || 0))}
           </div>
         </div>
         <div className={styles.metric}>
-          <div className={styles.metricLabel}>Outstanding</div>
+          <div className={styles.metricLabel}>{tx('Outstanding')}</div>
           <div className={styles.metricValue} style={{ fontSize: '1.05rem' }}>
             {naira(Number(m.outstanding || 0))}
           </div>
@@ -341,21 +352,19 @@ export function ProfessionalReportsPage({ config }: { config: IndustryConfig }) 
       </div>
       <div className={styles.panel}>
         <div className={styles.panelHead}>
-          <h3 className={styles.panelTitle}>How to use this workspace</h3>
+          <h3 className={styles.panelTitle}>{tx('How to use this workspace')}</h3>
         </div>
         <ol style={{ margin: 0, paddingLeft: 18, color: '#475569', fontSize: 14, lineHeight: 1.6 }}>
-          <li>Add clients, then create projects with contract value.</li>
-          <li>Break work into tasks with due dates and priority.</li>
-          <li>Log time and raise invoices as delivery progresses.</li>
-          <li>Use Ask MO for a daily brief on what needs attention.</li>
+          <li>{tx('Add clients, then create projects with contract value.')}</li>
+          <li>{tx('Break work into tasks with due dates and priority.')}</li>
+          <li>{tx('Log time and raise invoices as delivery progresses.')}</li>
+          <li>{tx('Use Ask MO for a daily brief on what needs attention.')}</li>
         </ol>
         <div className={styles.row} style={{ marginTop: 14 }}>
           <Link href={config.dashboardPath} className={styles.btnGhost}>
-            Overview
-          </Link>
+            {tx('Overview')}{' '}</Link>
           <Link href={`${config.dashboardPath}/invoices`} className={styles.btnGhost}>
-            Invoices
-          </Link>
+            {tx('Invoices')}{' '}</Link>
         </div>
       </div>
     </Shell>

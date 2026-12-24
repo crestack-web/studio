@@ -1,5 +1,6 @@
 'use client';
 
+import { usePublicLang } from '@/lib/i18n/PublicLang';
 import React from 'react';
 import Link from 'next/link';
 import { ArrowRight, Clock } from 'lucide-react';
@@ -30,6 +31,7 @@ const QUICK_LINKS = [
 const GRADE_PROGRESS: Record<string, number> = { A: 100, B: 76, C: 52 };
 
 export function AgricultureOverview({ hrefFor }: { hrefFor?: (sectionId: string) => string }) {
+  const { t: tx } = usePublicLang();
   const href = hrefFor ?? ((section: string) => `#${section}`);
   const today = todayISO();
   const month = today.slice(0, 7);
@@ -91,23 +93,19 @@ export function AgricultureOverview({ hrefFor }: { hrefFor?: (sectionId: string)
           <div className="sol-hero-date">
             <Clock size={13} aria-hidden /> {fmtDate(today, { weekday: true, year: true })} · {farm.season}
           </div>
-          <h1>Good morning, {farm.ownerName.replace(/^Mrs\.\s*/, '')}.</h1>
+          <h1>{tx('Good morning,')}{' '}{farm.ownerName.replace(/^Mrs\.\s*/, '')}.</h1>
           <p className="sol-hero-sub">
-            {activeCrops.length} crop cycles are in the field, {readyBatches.length} harvest batches are ready for
-            lifting and {lowStock.length} stock items need attention. Here is how {farm.name} is tracking this season.
-          </p>
+            {activeCrops.length} {' '}{tx('crop cycles are in the field,')}{' '}{readyBatches.length} {' '}{tx('harvest batches are ready for lifting and')}{' '}{lowStock.length} {' '}{tx('stock items need attention. Here is how')}{' '}{tx(farm.name)} {' '}{tx('is tracking this season.')}{' '}</p>
         </div>
         <div className="sol-hero-side">
           <div className="sol-hero-actions">
             <Link href={href('harvest')} className="sol-btn sol-btn-primary">
-              <Icon name="clipboard" size={15} /> Open harvest board
-            </Link>
+              <Icon name="clipboard" size={15} /> {' '}{tx('Open harvest board')}{' '}</Link>
             <Link href={href('activities')} className="sol-btn sol-btn-subtle">
-              <Icon name="calendar" size={15} /> Field schedule
-            </Link>
+              <Icon name="calendar" size={15} /> {' '}{tx('Field schedule')}{' '}</Link>
           </div>
           <div className="sol-row sol-small sol-muted">
-            <span className="sol-dot green" /> {schedule.length} tasks coming up · first due{' '}
+            <span className="sol-dot green" /> {schedule.length} {' '}{tx('tasks coming up · first due')}{' '}
             {fmtDate(String(schedule[0]?.meta.due || schedule[0]?.occurred_at || today))}
           </div>
         </div>
@@ -115,49 +113,49 @@ export function AgricultureOverview({ hrefFor }: { hrefFor?: (sectionId: string)
 
       <div className="sol-kpis">
         <Kpi
-          label="Planted area"
+          label={tx('Planted area')}
           value={`${Math.round(plantedArea)} ha`}
           icon="layers"
-          delta={`${plots.length} plots registered`}
+          delta={tx('{p1} plots registered', { p1: plots.length })}
           deltaDir="up"
-          foot={`${farm.totalHectares} ha across the network`}
+          foot={tx('{p1} ha across the network', { p1: farm.totalHectares })}
           accent
           spark={<MiniBars data={plots.map((plot) => Number(plot.meta.area_ha) || 0)} />}
         />
         <Kpi
-          label="Active crop cycles"
+          label={tx('Active crop cycles')}
           value={activeCrops.length}
           icon="checklist"
-          delta={`${crops.filter((crop) => crop.status === 'ready').length} nearing harvest`}
+          delta={tx('{p1} nearing harvest', { p1: crops.filter((crop) => crop.status === 'ready').length })}
           deltaDir="up"
-          foot={`${crops.length} cycles on record`}
+          foot={tx('{p1} cycles on record', { p1: crops.length })}
           spark={<MiniBars data={crops.map((crop) => Number(crop.meta.progress) || 0)} color="var(--sol-chart-2)" />}
         />
         <Kpi
-          label="Harvest ready"
+          label={tx('Harvest ready')}
           value={`${readyTonnes.toFixed(1)} t`}
           icon="clipboard"
-          delta={`${readyBatches.length} batches to lift`}
+          delta={tx('{p1} batches to lift', { p1: readyBatches.length })}
           deltaDir="up"
-          foot={`${harvest.reduce((sum, item) => sum + (Number(item.meta.quantity_t) || 0), 0).toFixed(0)} t harvested this season`}
+          foot={tx('{p1} t harvested this season', { p1: harvest.reduce((sum, item) => sum + (Number(item.meta.quantity_t) || 0), 0).toFixed(0) })}
         />
         <Kpi
-          label="Revenue this month"
+          label={tx('Revenue this month')}
           value={compactMoney(revenue)}
           icon="trend"
-          delta={`${receiptsThisMonth} receipts posted`}
+          delta={tx('{p1} receipts posted', { p1: receiptsThisMonth })}
           deltaDir="up"
-          foot={`${sales.filter((sale) => sale.status === 'pending').length} orders awaiting payment`}
+          foot={tx('{p1} orders awaiting payment', { p1: sales.filter((sale) => sale.status === 'pending').length })}
         />
       </div>
 
       <div className="sol-grid sol-grid-main">
         <Card
-          title="Yield & revenue trend"
-          subtitle="Weekly harvest tonnage and sales value · last 8 weeks"
+          title={tx('Yield & revenue trend')}
+          subtitle={tx('Weekly harvest tonnage and sales value · last 8 weeks')}
           action={
             <Link href={href('sales')} className="sol-btn sol-btn-ghost sol-btn-sm">
-              Sales register <ArrowRight size={13} aria-hidden />
+              {tx('Sales register')}{' '}<ArrowRight size={13} aria-hidden />
             </Link>
           }
         >
@@ -173,19 +171,17 @@ export function AgricultureOverview({ hrefFor }: { hrefFor?: (sectionId: string)
           <div className="sol-between sol-mt-3">
             <div className="sol-legend">
               <span className="sol-legend-item">
-                <span className="sol-swatch" /> Yield in tonnes
-              </span>
+                <span className="sol-swatch" /> {' '}{tx('Yield in tonnes')}{' '}</span>
               <span className="sol-legend-item">
-                <span className="sol-swatch" style={{ background: 'var(--sol-chart-2)' }} /> Revenue in ₦ millions
-              </span>
+                <span className="sol-swatch" style={{ background: 'var(--sol-chart-2)' }} /> {' '}{tx('Revenue in ₦ millions')}{' '}</span>
             </div>
             <span className="sol-small sol-muted">
-              Season to date <strong className="sol-num">{compactMoney(sales.reduce((sum, s) => sum + s.amount, 0))}</strong>
+              {tx('Season to date')}{' '}<strong className="sol-num">{compactMoney(sales.reduce((sum, s) => sum + s.amount, 0))}</strong>
             </span>
           </div>
         </Card>
 
-        <Card title="Harvest readiness" subtitle={`${harvestBoard.length} batches moving through grading`}>
+        <Card title={tx('Harvest readiness')} subtitle={tx('{p1} batches moving through grading', { p1: harvestBoard.length })}>
           <div className="sol-stack-2">
             {harvestBoard.map((item) => {
               const pct = GRADE_PROGRESS[String(item.meta.grade)] ?? 52;
@@ -194,7 +190,7 @@ export function AgricultureOverview({ hrefFor }: { hrefFor?: (sectionId: string)
                   <div className="sol-between">
                     <div>
                       <div className="sol-list-title" style={{ fontSize: 13 }}>
-                        {item.title}
+                        {tx(item.title)}
                       </div>
                       <div className="sol-small sol-muted">
                         {item.meta.plot} · {fmtDate(String(item.meta.date || item.occurred_at || ''))}
@@ -202,16 +198,16 @@ export function AgricultureOverview({ hrefFor }: { hrefFor?: (sectionId: string)
                     </div>
                     <div className="sol-row sol-gap-2">
                       <Badge tone={item.meta.grade === 'A' ? 'green' : item.meta.grade === 'B' ? 'blue' : 'amber'}>
-                        Grade {item.meta.grade}
+                        {tx('Grade')}{' '}{tx(item.meta.grade)}
                       </Badge>
-                      <strong className="sol-num">{Number(item.meta.quantity_t) || 0} t</strong>
+                      <strong className="sol-num">{Number(item.meta.quantity_t) || 0} {' '}{tx('t')}</strong>
                     </div>
                   </div>
                   <div className="sol-mt-2">
                     <Progress
                       value={pct}
                       tone={pct >= 100 ? 'green' : pct >= 76 ? undefined : 'amber'}
-                      label={`Readiness of ${item.title}`}
+                      label={tx('Readiness of {p1}', { p1: item.title })}
                     />
                   </div>
                 </div>
@@ -220,19 +216,19 @@ export function AgricultureOverview({ hrefFor }: { hrefFor?: (sectionId: string)
           </div>
           <div className="sol-divider sol-mt-3" />
           <Link href={href('harvest')} className="sol-btn sol-btn-subtle sol-btn-sm">
-            View harvest board <ArrowRight size={13} aria-hidden />
+            {tx('View harvest board')}{' '}<ArrowRight size={13} aria-hidden />
           </Link>
         </Card>
       </div>
 
       <div className="sol-grid sol-grid-2">
         <Card
-          title="Field activity schedule"
-          subtitle="Next tasks across every plot"
+          title={tx('Field activity schedule')}
+          subtitle={tx('Next tasks across every plot')}
           flush
           action={
             <Link href={href('activities')} className="sol-btn sol-btn-ghost sol-btn-sm">
-              All activities <ArrowRight size={13} aria-hidden />
+              {tx('All activities')}{' '}<ArrowRight size={13} aria-hidden />
             </Link>
           }
         >
@@ -243,7 +239,7 @@ export function AgricultureOverview({ hrefFor }: { hrefFor?: (sectionId: string)
                   <Icon name="checklist" size={15} />
                 </span>
                 <div className="sol-list-main">
-                  <div className="sol-list-title">{item.title}</div>
+                  <div className="sol-list-title">{tx(item.title)}</div>
                   <div className="sol-list-sub">
                     {String(item.meta.type || '').replace(/_/g, ' ')} · {item.meta.plot} · {item.meta.assignee}
                   </div>
@@ -255,18 +251,18 @@ export function AgricultureOverview({ hrefFor }: { hrefFor?: (sectionId: string)
               </Link>
             ))}
             {!schedule.length ? (
-              <div className="sol-list-row sol-small sol-muted">No field activities scheduled.</div>
+              <div className="sol-list-row sol-small sol-muted">{tx('No field activities scheduled.')}</div>
             ) : null}
           </div>
         </Card>
 
         <Card
-          title="Stock alerts"
-          subtitle={`${lowStock.length} items at or below reorder level`}
+          title={tx('Stock alerts')}
+          subtitle={tx('{p1} items at or below reorder level', { p1: lowStock.length })}
           flush
           action={
             <Link href={href('inputs')} className="sol-btn sol-btn-ghost sol-btn-sm">
-              Inputs <ArrowRight size={13} aria-hidden />
+              {tx('Inputs')}{' '}<ArrowRight size={13} aria-hidden />
             </Link>
           }
         >
@@ -277,45 +273,42 @@ export function AgricultureOverview({ hrefFor }: { hrefFor?: (sectionId: string)
                   <Icon name="alert" size={15} />
                 </span>
                 <div className="sol-list-main">
-                  <div className="sol-list-title">{item.title}</div>
-                  <div className="sol-list-sub">{item.meta.supplier || item.meta.location || item.meta.unit}</div>
+                  <div className="sol-list-title">{tx(item.title)}</div>
+                  <div className="sol-list-sub">{item.meta.supplier || item.meta.location || tx(item.meta.unit)}</div>
                 </div>
                 <div className="sol-list-side">
                   <StatusBadge status={item.status} />
                   <small className="sol-num">
-                    {Number(item.meta.quantity) || 0} / {Number(item.meta.reorder_level) || 0} {item.meta.unit}
+                    {Number(item.meta.quantity) || 0} / {Number(item.meta.reorder_level) || 0} {tx(item.meta.unit)}
                   </small>
                 </div>
               </Link>
             ))}
             {!lowStock.length ? (
-              <div className="sol-list-row sol-small sol-muted">Everything is above reorder level.</div>
+              <div className="sol-list-row sol-small sol-muted">{tx('Everything is above reorder level.')}</div>
             ) : null}
           </div>
         </Card>
       </div>
 
-      <Banner tone="accent" icon="mo" title="MO insight">
-        {readyBatches.length} batches are ready for lifting — about {readyTonnes.toFixed(1)} tonnes. With{' '}
-        {lowStock.length} stock items below reorder level and {activeCrops.length} cycles still in the field, MO would
-        send the grading crew to {readyBatches[0]?.meta.plot || 'the earliest plot'} first and raise a purchase order
-        for the shortfall items today.
-      </Banner>
+      <Banner tone="accent" icon="mo" title={tx('MO insight')}>
+        {readyBatches.length} {' '}{tx('batches are ready for lifting — about')}{' '}{readyTonnes.toFixed(1)} {' '}{tx('tonnes. With')}{' '}
+        {lowStock.length} {' '}{tx('stock items below reorder level and')}{' '}{activeCrops.length} {' '}{tx('cycles still in the field, MO would send the grading crew to')}{' '}{readyBatches[0]?.meta.plot || tx('the earliest plot')} {' '}{tx('first and raise a purchase order for the shortfall items today.')}{' '}</Banner>
 
       <Card
-        title="Quick links"
-        subtitle="Jump straight into the busiest parts of the farm"
+        title={tx('Quick links')}
+        subtitle={tx('Jump straight into the busiest parts of the farm')}
         className="sol-mt-3"
         action={
           <Link href={href('plots')} className="sol-btn sol-btn-ghost sol-btn-sm">
-            All operations <ArrowRight size={13} aria-hidden />
+            {tx('All operations')}{' '}<ArrowRight size={13} aria-hidden />
           </Link>
         }
       >
         <div className="sol-row" style={{ flexWrap: 'wrap', gap: 8 }}>
           {QUICK_LINKS.map((link) => (
             <Link key={link.id} href={href(link.id)} className="sol-btn sol-btn-subtle">
-              <Icon name={link.icon} size={15} /> {link.label}
+              <Icon name={link.icon} size={15} /> {tx(link.label)}
             </Link>
           ))}
         </div>

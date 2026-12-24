@@ -1,5 +1,6 @@
 'use client';
 
+import { usePublicLang } from '@/lib/i18n/PublicLang';
 import React, { useId, useMemo, useState } from 'react';
 import {
   Badge,
@@ -89,6 +90,7 @@ function cellValue(row: AgriRecord, col: ResourceColumn): unknown {
  * own domain vocabulary, fields and columns.
  */
 export function ResourceScreen({ config, rows }: { config: ResourceConfig; rows: AgriRecord[] }) {
+  const { t: tx } = usePublicLang();
   const { toast } = useToast();
   const { mutate, version } = useSolutionsLive();
   const [query, setQuery] = useState('');
@@ -102,7 +104,7 @@ export function ResourceScreen({ config, rows }: { config: ResourceConfig; rows:
   const formFields = useMemo<ResourceField[]>(() => {
     const base = config.fields.filter((field) => field.key !== 'status');
     return config.statusOptions.length
-      ? [...base, { key: 'status', label: 'Status', type: 'select', options: config.statusOptions }]
+      ? [...base, { key: 'status', label: tx('Status'), type: 'select', options: config.statusOptions }]
       : base;
   }, [config]);
 
@@ -122,7 +124,7 @@ export function ResourceScreen({ config, rows }: { config: ResourceConfig; rows:
   }, [rows, query, status, config, version]);
 
   const chips = [
-    { id: 'all', label: 'All', count: rows.length },
+    { id: 'all', label: tx('All'), count: rows.length },
     ...config.statusOptions.map((option) => ({
       id: option,
       label: config.statusLabels?.[option] ?? option.replace(/_/g, ' '),
@@ -147,14 +149,14 @@ export function ResourceScreen({ config, rows }: { config: ResourceConfig; rows:
     const amountKey = config.amountKey ?? 'amount';
     const title = String(values[titleKey] ?? '').trim();
     if (!title) {
-      toast(`Enter a ${config.singular.toLowerCase()} name.`);
+      toast(tx('Enter a {p1} name.', { p1: tx(config.singular) }));
       return;
     }
     const inviteEmail = config.invite
       ? String(values[config.invite.emailKey] ?? '').trim().toLowerCase()
       : '';
     if (config.invite && (!inviteEmail || !inviteEmail.includes('@'))) {
-      toast(`Enter a valid email to invite this ${config.singular.toLowerCase()}.`);
+      toast(tx('Enter a valid email to invite this {p1}.', { p1: tx(config.singular) }));
       return;
     }
     const meta: Record<string, any> = {};
@@ -178,7 +180,7 @@ export function ResourceScreen({ config, rows }: { config: ResourceConfig; rows:
     });
     setSaving(false);
     if (!res.ok) {
-      toast(res.error || `Could not add the ${config.singular.toLowerCase()}.`);
+      toast(res.error || tx('Could not add the {p1}.', { p1: tx(config.singular) }));
       return;
     }
     if (config.invite) {
@@ -188,7 +190,7 @@ export function ResourceScreen({ config, rows }: { config: ResourceConfig; rows:
         result: res,
       });
     } else {
-      toast(`${config.singular} added.`);
+      toast(tx('{p1} added.', { p1: tx(config.singular) }));
     }
     setOpen(false);
   };
@@ -196,17 +198,17 @@ export function ResourceScreen({ config, rows }: { config: ResourceConfig; rows:
   const advance = async (row: AgriRecord) => {
     const next = config.nextStatus?.(row) ?? nextInList(row.status, config.statusOptions);
     if (!next) {
-      toast(`No next status available for this ${config.singular.toLowerCase()}.`);
+      toast(tx('No next status available for this {p1}.', { p1: tx(config.singular) }));
       return;
     }
     const res = await mutate({ action: 'record_update', id: row.id, status: next });
     if (!res.ok) {
       // Seed ids are not live UUIDs, so the API can reject this — surface it, never crash.
-      toast(res.error || `Could not update the ${config.singular.toLowerCase()}.`);
+      toast(res.error || tx('Could not update the {p1}.', { p1: tx(config.singular) }));
       return;
     }
     const label = config.statusLabels?.[next] ?? next.replace(/_/g, ' ');
-    toast(`${config.singular} moved to ${label}.`);
+    toast(tx('{p1} moved to {p2}.', { p1: tx(config.singular), p2: tx(label) }));
   };
 
   return (
@@ -214,15 +216,15 @@ export function ResourceScreen({ config, rows }: { config: ResourceConfig; rows:
       <PageHeader
         eyebrow={
           <>
-            <Icon name={config.icon} size={13} /> {config.plural}
+            <Icon name={config.icon} size={13} /> {tx(config.plural)}
           </>
         }
         title={config.plural}
         subtitle={config.description}
-        meta={<span className="sol-small sol-muted">{rows.length} records in the current season</span>}
+        meta={<span className="sol-small sol-muted">{rows.length} {' '}{tx('records in the current season')}</span>}
         actions={
           <button type="button" className="sol-btn sol-btn-primary" onClick={openCreate}>
-            <Icon name="plus" size={15} /> Add {config.singular}
+            <Icon name="plus" size={15} /> {tx('Add {p1}', { p1: tx(config.singular) })}
           </button>
         }
       />
@@ -233,8 +235,8 @@ export function ResourceScreen({ config, rows }: { config: ResourceConfig; rows:
             <SearchInput
               value={query}
               onChange={setQuery}
-              placeholder={`Search ${config.plural.toLowerCase()}…`}
-              ariaLabel={`Search ${config.plural.toLowerCase()}`}
+              placeholder={tx('Search {p1}…', { p1: tx(config.plural).toLowerCase() })}
+              ariaLabel={tx('Search {p1}', { p1: tx(config.plural).toLowerCase() })}
             />
             <div className="sol-toolbar-spacer" />
             <Chips items={chips} value={status} onChange={setStatus} />
@@ -247,10 +249,10 @@ export function ResourceScreen({ config, rows }: { config: ResourceConfig; rows:
               <tr>
                 {config.columns.map((col) => (
                   <Th key={col.key} align={col.align}>
-                    {col.label}
+                    {tx(col.label)}
                   </Th>
                 ))}
-                <Th align="right">Action</Th>
+                <Th align="right">{tx('Action')}</Th>
               </tr>
             </thead>
             <tbody>
@@ -261,9 +263,9 @@ export function ResourceScreen({ config, rows }: { config: ResourceConfig; rows:
                     if (index === 0) {
                       return (
                         <Td key={col.key}>
-                          <div className="sol-list-title">{row.title}</div>
+                          <div className="sol-list-title">{tx(row.title)}</div>
                           {config.primarySub ? (
-                            <div className="sol-list-sub">{String(row.meta?.[config.primarySub] ?? '')}</div>
+                            <div className="sol-list-sub">{tx(String(row.meta?.[config.primarySub] ?? ''))}</div>
                           ) : null}
                         </Td>
                       );
@@ -302,7 +304,7 @@ export function ResourceScreen({ config, rows }: { config: ResourceConfig; rows:
                         <Td key={col.key}>
                           <div className="sol-meter-row">
                             <span className="sol-meter-main">
-                              <Progress value={pct} label={`${col.label} for ${row.title}`} />
+                              <Progress value={pct} label={tx('{p1} for {p2}', { p1: tx(col.label), p2: row.title })} />
                             </span>
                             <small className="sol-num">{Math.round(pct)}{col.suffix ?? '%'}</small>
                           </div>
@@ -319,12 +321,11 @@ export function ResourceScreen({ config, rows }: { config: ResourceConfig; rows:
                     <button
                       type="button"
                       className="sol-btn sol-btn-ghost sol-btn-sm"
-                      aria-label={`Advance ${config.singular}: ${row.title}`}
-                      title={`Advance ${config.singular}`}
+                      aria-label={tx('Advance {p1}: {p2}', { p1: tx(config.singular), p2: row.title })}
+                      title={tx('Advance {p1}', { p1: tx(config.singular) })}
                       onClick={() => void advance(row)}
                     >
-                      Advance
-                    </button>
+                      {tx('Advance')}{' '}</button>
                   </Td>
                 </tr>
               ))}
@@ -333,8 +334,8 @@ export function ResourceScreen({ config, rows }: { config: ResourceConfig; rows:
                   <Td colSpan={config.columns.length + 1}>
                     <EmptyState
                       icon={config.icon}
-                      title={`No ${config.plural.toLowerCase()} found`}
-                      message="Try another search or status, or add a new record."
+                      title={tx('No {p1} found', { p1: tx(config.plural).toLowerCase() })}
+                      message={tx('Try another search or status, or add a new record.')}
                     />
                   </Td>
                 </tr>
@@ -347,15 +348,14 @@ export function ResourceScreen({ config, rows }: { config: ResourceConfig; rows:
       <Sheet
         open={open}
         onClose={() => setOpen(false)}
-        title={`Add ${config.singular}`}
-        subtitle={`Record a new entry in ${config.plural.toLowerCase()}.`}
+        title={tx('Add {p1}', { p1: tx(config.singular) })}
+        subtitle={tx('Record a new entry in {p1}.', { p1: tx(config.plural).toLowerCase() })}
         footer={
           <>
             <button type="button" className="sol-btn sol-btn-subtle" onClick={() => setOpen(false)}>
-              Cancel
-            </button>
+              {tx('Cancel')}{' '}</button>
             <button type="button" className="sol-btn sol-btn-primary" onClick={() => void create()} disabled={saving}>
-              {saving ? 'Saving…' : `Add ${config.singular}`}
+              {saving ? tx('Saving…') : tx('Add {p1}', { p1: tx(config.singular) })}
             </button>
           </>
         }
@@ -374,7 +374,7 @@ export function ResourceScreen({ config, rows }: { config: ResourceConfig; rows:
                   >
                     {(field.options ?? []).map((option) => (
                       <option key={option} value={option}>
-                        {option.replace(/_/g, ' ')}
+                        {tx(config.statusLabels?.[option] ?? option.replace(/_/g, ' '))}
                       </option>
                     ))}
                   </select>
@@ -383,7 +383,7 @@ export function ResourceScreen({ config, rows }: { config: ResourceConfig; rows:
                     id={inputId}
                     className="sol-input"
                     type={field.type ?? 'text'}
-                    placeholder={field.placeholder}
+                    placeholder={field.placeholder ? tx(field.placeholder) : undefined}
                     value={values[field.key] ?? ''}
                     onChange={(event) => setValue(field.key, event.target.value)}
                   />
@@ -391,7 +391,7 @@ export function ResourceScreen({ config, rows }: { config: ResourceConfig; rows:
               </Field>
             );
           })}
-          <Field label="Notes (optional)" htmlFor={`${uid}-notes`}>
+          <Field label={tx('Notes (optional)')} htmlFor={`${uid}-notes`}>
             <textarea
               id={`${uid}-notes`}
               className="sol-textarea"

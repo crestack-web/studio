@@ -1,5 +1,6 @@
 'use client';
 
+import { usePublicLang } from '@/lib/i18n/PublicLang';
 import React from 'react';
 import Link from 'next/link';
 import { ArrowRight, ArrowUpRight, Clock } from 'lucide-react';
@@ -42,6 +43,7 @@ const kindIcon: Record<string, string> = {
 const WEEKDAY_SHORT = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'] as const;
 
 export function EducationOverview({ hrefFor }: { hrefFor: (s: string) => string }) {
+  const { t: tx } = usePublicLang();
   const revenueChart = revenueSeries.map((p) => ({
     label: fmtDate(p.date),
     Billed: p.billed,
@@ -73,26 +75,22 @@ export function EducationOverview({ hrefFor }: { hrefFor: (s: string) => string 
       <section className="sol-hero">
         <div className="sol-hero-body">
           <div className="sol-hero-date">
-            <Clock size={13} aria-hidden /> {fmtDate(todayISO(), { weekday: true, year: true })} · {school.term}
+            <Clock size={13} aria-hidden /> {fmtDate(todayISO(), { weekday: true, year: true })} · {tx(school.term)}
           </div>
-          <h1>Good morning, Mrs. Lawal.</h1>
+          <h1>{tx('Good morning, Mrs. Lawal.')}</h1>
           <p className="sol-hero-sub">
-            {attendanceStats.present} students are in today, {feeSummary.overdueInvoices} fee accounts are
-            overdue and {enrollmentStats.open} applications are moving through admissions. Here is how{' '}
-            {school.name} is tracking this term.
-          </p>
+            {attendanceStats.present} {' '}{tx('students are in today,')}{' '}{feeSummary.overdueInvoices} {' '}{tx('fee accounts are overdue and')}{' '}{enrollmentStats.open} {' '}{tx('applications are moving through admissions. Here is how')}{' '}
+            {tx(school.name)} {' '}{tx('is tracking this term.')}{' '}</p>
         </div>
         <div className="sol-hero-side">
           <div className="sol-hero-actions">
             <Link href={hrefFor('students')} className="sol-btn sol-btn-primary">
-              <Icon name="plus" size={15} /> Enroll a student
-            </Link>
+              <Icon name="plus" size={15} /> {' '}{tx('Enroll a student')}{' '}</Link>
             <Link href={hrefFor('attendance')} className="sol-btn sol-btn-subtle">
-              <Icon name="checklist" size={15} /> Take attendance
-            </Link>
+              <Icon name="checklist" size={15} /> {' '}{tx('Take attendance')}{' '}</Link>
           </div>
           <div className="sol-row sol-small sol-muted">
-            <span className="sol-dot green" /> {todayLessons.length} lessons scheduled {lessonWhen} · first at{' '}
+            <span className="sol-dot green" /> {todayLessons.length} {' '}{tx('lessons scheduled')}{' '}{lessonWhen} {' '}{tx('· first at')}{' '}
             {todayLessons[0]?.start || '08:00'}
           </div>
         </div>
@@ -100,47 +98,47 @@ export function EducationOverview({ hrefFor }: { hrefFor: (s: string) => string 
 
       <div className="sol-kpis">
         <Kpi
-          label="Students enrolled"
+          label={tx('Students enrolled')}
           value={studentStats.total}
           icon="graduation"
-          delta={`${studentStats.newThisTerm} new this term`}
+          delta={tx('{p1} new this term', { p1: studentStats.newThisTerm })}
           deltaDir="up"
-          foot={`${classes.length} classes · ${enrollmentStats.seatsAvailable} seats open`}
+          foot={tx('{p1} classes · {p2} seats open', { p1: classes.length, p2: enrollmentStats.seatsAvailable })}
           accent
           spark={<MiniBars data={revenueSeries.map((p) => p.enrollment)} />}
         />
         <Kpi
-          label="Attendance today"
+          label={tx('Attendance today')}
           value={`${attendanceStats.today.rate}%`}
           icon="checklist"
-          delta={`${attendanceStats.absent} absent`}
+          delta={tx('{p1} absent', { p1: attendanceStats.absent })}
           deltaDir={attendanceStats.absent > 12 ? 'down' : 'flat'}
-          foot={`${attendanceStats.present} present · ${attendanceStats.late} late`}
+          foot={tx('{p1} present · {p2} late', { p1: attendanceStats.present, p2: attendanceStats.late })}
           spark={<MiniBars data={attendanceSpark} color="var(--sol-chart-2)" />}
         />
         <Kpi
-          label="Fees collected"
+          label={tx('Fees collected')}
           value={compactMoney(feeSummary.collected)}
           icon="receipt"
-          delta={`${feeSummary.collectionRate}% of billed`}
+          delta={tx('{p1}% of billed', { p1: feeSummary.collectionRate })}
           deltaDir="up"
-          foot={`${compactMoney(feeSummary.outstanding)} outstanding`}
+          foot={tx('{p1} outstanding', { p1: compactMoney(feeSummary.outstanding) })}
         />
         <Kpi
-          label="Open applications"
+          label={tx('Open applications')}
           value={enrollmentStats.open}
           icon="sparkles"
-          foot={`${enrollmentStats.offered} offers · ${enrollmentStats.conversion}% conversion`}
+          foot={tx('{p1} offers · {p2}% conversion', { p1: enrollmentStats.offered, p2: enrollmentStats.conversion })}
         />
       </div>
 
       <div className="sol-grid sol-grid-main">
         <Card
-          title="Fees billed & collected"
-          subtitle="Last 14 days across every class"
+          title={tx('Fees billed & collected')}
+          subtitle={tx('Last 14 days across every class')}
           action={
             <Link href={hrefFor('reports')} className="sol-btn sol-btn-ghost sol-btn-sm">
-              Fees report <ArrowUpRight size={13} aria-hidden />
+              {tx('Fees report')}{' '}<ArrowUpRight size={13} aria-hidden />
             </Link>
           }
         >
@@ -157,46 +155,40 @@ export function EducationOverview({ hrefFor }: { hrefFor: (s: string) => string 
           <div className="sol-between sol-mt-3">
             <div className="sol-legend">
               <span className="sol-legend-item">
-                <span className="sol-swatch" /> Billed
-              </span>
+                <span className="sol-swatch" /> {' '}{tx('Billed')}{' '}</span>
               <span className="sol-legend-item">
-                <span className="sol-swatch" style={{ background: 'var(--sol-chart-2)' }} /> Collected
-              </span>
+                <span className="sol-swatch" style={{ background: 'var(--sol-chart-2)' }} /> {' '}{tx('Collected')}{' '}</span>
             </div>
             <span className="sol-small sol-muted">
-              Term collected{' '}
-              <strong className="sol-num">{compactMoney(feeSummary.collected)}</strong> · Outstanding{' '}
+              {tx('Term collected')}{' '}
+              <strong className="sol-num">{compactMoney(feeSummary.collected)}</strong> {' '}{tx('· Outstanding')}{' '}
               <strong className="sol-num">{compactMoney(feeSummary.outstanding)}</strong>
             </span>
           </div>
         </Card>
 
-        <Card title="Attendance this week" subtitle="Daily rate across the whole school">
+        <Card title={tx('Attendance this week')} subtitle={tx('Daily rate across the whole school')}>
           <div className="sol-ring-card">
             <Ring value={attendanceStats.average} label={`${attendanceStats.average}%`} sub="Average" />
             <div className="sol-ring-stats">
               <div className="sol-ring-stat">
                 <span>
-                  <span className="sol-dot green" /> Present
-                </span>
+                  <span className="sol-dot green" /> {' '}{tx('Present')}{' '}</span>
                 <strong>{attendanceStats.present}</strong>
               </div>
               <div className="sol-ring-stat">
                 <span>
-                  <span className="sol-dot red" /> Absent
-                </span>
+                  <span className="sol-dot red" /> {' '}{tx('Absent')}{' '}</span>
                 <strong>{attendanceStats.absent}</strong>
               </div>
               <div className="sol-ring-stat">
                 <span>
-                  <span className="sol-dot amber" /> Late
-                </span>
+                  <span className="sol-dot amber" /> {' '}{tx('Late')}{' '}</span>
                 <strong>{attendanceStats.late}</strong>
               </div>
               <div className="sol-ring-stat">
                 <span>
-                  <span className="sol-dot violet" /> Excused
-                </span>
+                  <span className="sol-dot violet" /> {' '}{tx('Excused')}{' '}</span>
                 <strong>{attendanceStats.excused}</strong>
               </div>
             </div>
@@ -204,9 +196,9 @@ export function EducationOverview({ hrefFor }: { hrefFor: (s: string) => string 
           <div className="sol-divider sol-mt-3" />
           <div className="sol-row sol-between sol-mt-3">
             <div>
-              <div className="sol-kpi-label">Fee collection target</div>
+              <div className="sol-kpi-label">{tx('Fee collection target')}</div>
               <div className="sol-small sol-muted sol-mt-2">
-                {compactMoney(feeSummary.collected)} of{' '}
+                {compactMoney(feeSummary.collected)} {' '}{tx('of')}{' '}
                 {compactMoney(feeSummary.collected + feeSummary.outstanding)}
               </div>
             </div>
@@ -215,19 +207,19 @@ export function EducationOverview({ hrefFor }: { hrefFor: (s: string) => string 
             </Badge>
           </div>
           <div className="sol-mt-2">
-            <Progress value={targetPct} label="Fee collection target" />
+            <Progress value={targetPct} label={tx('Fee collection target')} />
           </div>
         </Card>
       </div>
 
       <div className="sol-grid sol-grid-2">
         <Card
-          title="Admissions pipeline"
-          subtitle={`${enrollmentStats.open} applications in progress`}
+          title={tx('Admissions pipeline')}
+          subtitle={tx('{p1} applications in progress', { p1: enrollmentStats.open })}
           flush
           action={
             <Link href={hrefFor('enrollment')} className="sol-btn sol-btn-ghost sol-btn-sm">
-              All applications <ArrowRight size={13} aria-hidden />
+              {tx('All applications')}{' '}<ArrowRight size={13} aria-hidden />
             </Link>
           }
         >
@@ -238,13 +230,13 @@ export function EducationOverview({ hrefFor }: { hrefFor: (s: string) => string 
                 return (
                   <div key={stage.id}>
                     <div className="sol-between sol-small">
-                      <span className="sol-muted">{stage.label}</span>
+                      <span className="sol-muted">{tx(stage.label)}</span>
                       <Badge tone={stage.tone}>{count}</Badge>
                     </div>
                     <div className="sol-mt-2">
                       <Progress
                         value={(count / Math.max(1, enrollments.length)) * 100}
-                        label={`${stage.label} applications`}
+                        label={tx('{p1} applications', { p1: stage.label })}
                       />
                     </div>
                   </div>
@@ -262,7 +254,7 @@ export function EducationOverview({ hrefFor }: { hrefFor: (s: string) => string 
                   <div className="sol-list-main">
                     <div className="sol-list-title">{e.applicant}</div>
                     <div className="sol-list-sub">
-                      {e.class_name} · guardian {e.guardian}
+                      {e.class_name} {' '}{tx('· guardian')}{' '}{e.guardian}
                     </div>
                   </div>
                   <div className="sol-list-side">
@@ -275,12 +267,12 @@ export function EducationOverview({ hrefFor }: { hrefFor: (s: string) => string 
         </Card>
 
         <Card
-          title="Outstanding fees"
-          subtitle={`${collecting.length} largest balances to follow up`}
+          title={tx('Outstanding fees')}
+          subtitle={tx('{p1} largest balances to follow up', { p1: collecting.length })}
           flush
           action={
             <Link href={hrefFor('fees')} className="sol-btn sol-btn-ghost sol-btn-sm">
-              Fee register <ArrowRight size={13} aria-hidden />
+              {tx('Fee register')}{' '}<ArrowRight size={13} aria-hidden />
             </Link>
           }
         >
@@ -296,14 +288,13 @@ export function EducationOverview({ hrefFor }: { hrefFor: (s: string) => string 
                 </div>
                 <div className="sol-list-side">
                   <strong className="sol-num">{compactMoney(s.balance)}</strong>
-                  <small className="sol-muted">balance</small>
+                  <small className="sol-muted">{tx('balance')}</small>
                 </div>
               </Link>
             ))}
             {!collecting.length ? (
               <div className="sol-list-row sol-small sol-muted">
-                <Icon name="checkCircle" size={15} /> No outstanding balances this term.
-              </div>
+                <Icon name="checkCircle" size={15} /> {' '}{tx('No outstanding balances this term.')}{' '}</div>
             ) : null}
           </div>
         </Card>
@@ -311,18 +302,18 @@ export function EducationOverview({ hrefFor }: { hrefFor: (s: string) => string 
 
       <div className="sol-split">
         <Card
-          title="Classes"
-          subtitle={`${classes.length} classes · ${studentStats.averageAttendance}% average attendance`}
+          title={tx('Classes')}
+          subtitle={tx('{p1} classes · {p2}% average attendance', { p1: classes.length, p2: studentStats.averageAttendance })}
           action={
             <Link href={hrefFor('classes')} className="sol-btn sol-btn-ghost sol-btn-sm">
-              All classes <ArrowRight size={13} aria-hidden />
+              {tx('All classes')}{' '}<ArrowRight size={13} aria-hidden />
             </Link>
           }
         >
           <div className="sol-mini-rooms">
             {classes.slice(0, 10).map((c) => (
               <Link key={c.id} href={hrefFor('classes')} className="sol-mini-room" data-status="available">
-                <strong>{c.name}</strong>
+                <strong>{tx(c.name)}</strong>
                 <small>
                   {c.students}/{c.capacity} · {c.attendance_rate}%
                 </small>
@@ -332,19 +323,19 @@ export function EducationOverview({ hrefFor }: { hrefFor: (s: string) => string 
           <div className="sol-divider sol-mt-3" />
           <div className="sol-grid sol-grid-3 sol-mt-3">
             <div>
-              <div className="sol-kpi-label">Students</div>
+              <div className="sol-kpi-label">{tx('Students')}</div>
               <div className="sol-kpi-value" style={{ fontSize: 21 }}>
                 {studentStats.total}
               </div>
             </div>
             <div>
-              <div className="sol-kpi-label">Teachers</div>
+              <div className="sol-kpi-label">{tx('Teachers')}</div>
               <div className="sol-kpi-value" style={{ fontSize: 21 }}>
                 {teachers.filter((t) => t.status === 'active').length}
               </div>
             </div>
             <div>
-              <div className="sol-kpi-label">Average score</div>
+              <div className="sol-kpi-label">{tx('Average score')}</div>
               <div className="sol-kpi-value" style={{ fontSize: 21 }}>
                 {studentStats.averageScore}%
               </div>
@@ -355,11 +346,10 @@ export function EducationOverview({ hrefFor }: { hrefFor: (s: string) => string 
         <div className="sol-aside-stack">
           <Card
             title={lessonsLabel}
-            subtitle={`${todayLessons.length} on the timetable`}
+            subtitle={tx('{p1} on the timetable', { p1: todayLessons.length })}
             action={
               <Link href={hrefFor('timetable')} className="sol-btn sol-btn-ghost sol-btn-sm">
-                Timetable
-              </Link>
+                {tx('Timetable')}{' '}</Link>
             }
           >
             <div className="sol-stack-2">
@@ -367,7 +357,7 @@ export function EducationOverview({ hrefFor }: { hrefFor: (s: string) => string 
                 <div key={slot.id} className="sol-between">
                   <div>
                     <div className="sol-list-title">
-                      {slot.subject} · {slot.class_name}
+                      {tx(slot.subject)} · {slot.class_name}
                     </div>
                     <div className="sol-small sol-muted">
                       {slot.teacher} · {slot.room}
@@ -377,12 +367,12 @@ export function EducationOverview({ hrefFor }: { hrefFor: (s: string) => string 
                 </div>
               ))}
               {!todayLessons.length ? (
-                <div className="sol-small sol-muted">No lessons scheduled today.</div>
+                <div className="sol-small sol-muted">{tx('No lessons scheduled today.')}</div>
               ) : null}
             </div>
           </Card>
 
-          <Card title="Recent activity" subtitle="Across the school" flush>
+          <Card title={tx('Recent activity')} subtitle={tx('Across the school')} flush>
             <div className="sol-card-body" style={{ padding: '14px 18px' }}>
               <div className="sol-timeline">
                 {activity.slice(0, 5).map((a) => (
@@ -391,8 +381,8 @@ export function EducationOverview({ hrefFor }: { hrefFor: (s: string) => string 
                       <Icon name={kindIcon[a.kind] || 'dot'} size={14} />
                     </span>
                     <div className="sol-timeline-body">
-                      <strong>{a.title}</strong>
-                      <small>{a.detail}</small>
+                      <strong>{tx(a.title)}</strong>
+                      <small>{tx(a.detail)}</small>
                     </div>
                     <span className="sol-timeline-time">{a.time}</span>
                   </div>
@@ -414,7 +404,7 @@ export function EducationOverview({ hrefFor }: { hrefFor: (s: string) => string 
                   <Avatar name={t.full_name} />
                   <div>
                     <div className="sol-list-title">{t.full_name}</div>
-                    <div className="sol-list-sub">{t.subject}</div>
+                    <div className="sol-list-sub">{tx(t.subject)}</div>
                   </div>
                 </div>
                 <Badge tone={t.attendance_rate >= 95 ? 'green' : 'amber'}>{t.attendance_rate}%</Badge>
@@ -423,12 +413,11 @@ export function EducationOverview({ hrefFor }: { hrefFor: (s: string) => string 
                 <Progress
                   value={t.attendance_rate}
                   tone={t.attendance_rate >= 95 ? 'green' : 'amber'}
-                  label={`${t.full_name} attendance`}
+                  label={tx('{p1} attendance', { p1: t.full_name })}
                 />
               </div>
               <div className="sol-small sol-muted sol-mt-2">
-                {t.classes} classes · {t.students} students
-              </div>
+                {t.classes} {' '}{tx('classes ·')}{' '}{t.students} {' '}{tx('students')}{' '}</div>
             </Card>
           ))}
       </div>

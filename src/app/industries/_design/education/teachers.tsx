@@ -1,5 +1,6 @@
 'use client';
 
+import { usePublicLang } from '@/lib/i18n/PublicLang';
 import React, { useMemo, useState } from 'react';
 import { Download } from 'lucide-react';
 import {
@@ -24,6 +25,7 @@ import { toastInviteResult } from '../invite-feedback';
 import { teacherStats, teachers } from './mock';
 
 export function EducationTeachers() {
+  const { t: tx } = usePublicLang();
   const { toast } = useToast();
   const { mutate } = useSolutionsLive();
   const [query, setQuery] = useState('');
@@ -61,11 +63,11 @@ export function EducationTeachers() {
     const name = form.full_name.trim();
     const email = form.email.trim().toLowerCase();
     if (!name || !form.subject.trim()) {
-      toast('Enter the teacher name and subject.');
+      toast(tx('Enter the teacher name and subject.'));
       return;
     }
     if (!email || !email.includes('@')) {
-      toast('Enter a valid email so we can send the invitation.');
+      toast(tx('Enter a valid email so we can send the invitation.'));
       return;
     }
     setSaving(true);
@@ -96,39 +98,36 @@ export function EducationTeachers() {
       <PageHeader
         eyebrow={
           <>
-            <Icon name="badge" size={13} /> Teachers
-          </>
+            <Icon name="badge" size={13} /> {' '}{tx('Teachers')}{' '}</>
         }
-        title="Teachers"
-        subtitle="Faculty roster, subject load and attendance across the staff."
+        title={tx('Teachers')}
+        subtitle={tx('Faculty roster, subject load and attendance across the staff.')}
         actions={
           <>
-            <button type="button" className="sol-btn sol-btn-subtle" onClick={() => { const { downloadCsv } = require('../action-helpers'); downloadCsv('teachers.csv', list.map((t) => ({ name: t.full_name, email: t.email, subject: t.subject, classes: t.classes, students: t.students, status: t.status, attendance: t.attendance_rate, qualification: t.qualification }))); toast('Staff register exported as CSV.'); }}>
-              <Download size={15} aria-hidden /> Export
-            </button>
+            <button type="button" className="sol-btn sol-btn-subtle" onClick={() => { const { downloadCsv } = require('../action-helpers'); downloadCsv('teachers.csv', list.map((t) => ({ name: t.full_name, email: t.email, subject: t.subject, classes: t.classes, students: t.students, status: t.status, attendance: t.attendance_rate, qualification: t.qualification }))); toast(tx('Staff register exported as CSV.')); }}>
+              <Download size={15} aria-hidden /> {' '}{tx('Export')}{' '}</button>
             <button type="button" className="sol-btn sol-btn-primary" onClick={() => setAddOpen(true)}>
-              <Icon name="plus" size={15} aria-hidden /> Add teacher
-            </button>
+              <Icon name="plus" size={15} aria-hidden /> {' '}{tx('Add teacher')}{' '}</button>
           </>
         }
       />
 
       <div className="sol-kpis">
-        <Kpi label="Teachers" value={teacherStats.total} icon="badge" foot={`${teacherStats.active} active`} accent />
-        <Kpi label="On leave" value={teacherStats.onLeave} icon="heartPulse" foot="Away this term" />
-        <Kpi label="Students taught" value={teacherStats.students} icon="graduation" foot="Across all assignments" />
-        <Kpi label="Avg attendance" value={`${teacherStats.averageAttendance}%`} icon="checklist" foot="Staff roll" />
+        <Kpi label={tx('Teachers')} value={teacherStats.total} icon="badge" foot={tx('{p1} active', { p1: teacherStats.active })} accent />
+        <Kpi label={tx('On leave')} value={teacherStats.onLeave} icon="heartPulse" foot={tx('Away this term')} />
+        <Kpi label={tx('Students taught')} value={teacherStats.students} icon="graduation" foot={tx('Across all assignments')} />
+        <Kpi label={tx('Avg attendance')} value={`${teacherStats.averageAttendance}%`} icon="checklist" foot={tx('Staff roll')} />
       </div>
 
       <Card flush className="sol-mt-3">
         <div className="sol-card-body" style={{ paddingBottom: 0 }}>
           <div className="sol-toolbar">
-            <SearchInput value={query} onChange={setQuery} placeholder="Search teacher or subject…" ariaLabel="Search teachers" />
+            <SearchInput value={query} onChange={setQuery} placeholder={tx('Search teacher or subject…')} ariaLabel="Search teachers" />
             <div className="sol-toolbar-spacer" />
             <div className="sol-chips" style={{ flexWrap: 'wrap' }}>
               {['all', 'active', 'on_leave', 'inactive'].map((s) => (
                 <button key={s} type="button" className="sol-chip" aria-pressed={status === s} onClick={() => setStatus(s)}>
-                  {s === 'all' ? 'All' : s.replace(/_/g, ' ')}
+                  {s === 'all' ? tx('All') : s.replace(/_/g, ' ')}
                 </button>
               ))}
             </div>
@@ -139,13 +138,13 @@ export function EducationTeachers() {
           <table className="sol-table">
             <thead>
               <tr>
-                <Th>Teacher</Th>
-                <Th>Subject</Th>
-                <Th align="right">Classes</Th>
-                <Th align="right">Students</Th>
-                <Th>Status</Th>
-                <Th>Attendance</Th>
-                <Th>Qualification</Th>
+                <Th>{tx('Teacher')}</Th>
+                <Th>{tx('Subject')}</Th>
+                <Th align="right">{tx('Classes')}</Th>
+                <Th align="right">{tx('Students')}</Th>
+                <Th>{tx('Status')}</Th>
+                <Th>{tx('Attendance')}</Th>
+                <Th>{tx('Qualification')}</Th>
               </tr>
             </thead>
             <tbody>
@@ -160,7 +159,7 @@ export function EducationTeachers() {
                       </div>
                     </div>
                   </Td>
-                  <Td className="muted">{t.subject}</Td>
+                  <Td className="muted">{tx(t.subject)}</Td>
                   <Td align="right" className="num">{t.classes}</Td>
                   <Td align="right" className="num">{t.students}</Td>
                   <Td>
@@ -191,17 +190,16 @@ export function EducationTeachers() {
                   <Avatar name={t.full_name} />
                   <div>
                     <div className="sol-list-title">{t.full_name}</div>
-                    <div className="sol-list-sub">{t.subject}</div>
+                    <div className="sol-list-sub">{tx(t.subject)}</div>
                   </div>
                 </div>
                 <Badge tone={t.attendance_rate >= 95 ? 'green' : 'amber'}>{t.attendance_rate}%</Badge>
               </div>
               <div className="sol-mt-3">
-                <Progress value={t.attendance_rate} tone={t.attendance_rate >= 95 ? 'green' : 'amber'} label={`${t.full_name} attendance`} />
+                <Progress value={t.attendance_rate} tone={t.attendance_rate >= 95 ? 'green' : 'amber'} label={tx('{p1} attendance', { p1: t.full_name })} />
               </div>
               <div className="sol-small sol-muted sol-mt-2">
-                {t.classes} classes · {t.students} students
-              </div>
+                {t.classes} {' '}{tx('classes ·')}{' '}{t.students} {' '}{tx('students')}{' '}</div>
             </div>
           </Card>
         ))}
@@ -210,35 +208,34 @@ export function EducationTeachers() {
       <Sheet
         open={addOpen}
         onClose={() => setAddOpen(false)}
-        title="Add a teacher"
-        subtitle="Onboard faculty with subject load and contact details."
+        title={tx('Add a teacher')}
+        subtitle={tx('Onboard faculty with subject load and contact details.')}
         width={480}
         footer={
           <>
             <button type="button" className="sol-btn sol-btn-subtle" onClick={() => setAddOpen(false)}>
-              Cancel
-            </button>
+              {tx('Cancel')}{' '}</button>
             <button type="button" className="sol-btn sol-btn-primary" onClick={addTeacher} disabled={saving}>
-              <Icon name="plus" size={15} /> {saving ? 'Saving…' : 'Add teacher'}
+              <Icon name="plus" size={15} /> {saving ? tx('Saving…') : tx('Add teacher')}
             </button>
           </>
         }
       >
         <div className="sol-form-grid">
-          <Field label="Full name" className="full">
-            <input className="sol-input" value={form.full_name} onChange={set('full_name')} placeholder="e.g. Mrs. Kemi Ojo" />
+          <Field label={tx('Full name')} className="full">
+            <input className="sol-input" value={form.full_name} onChange={set('full_name')} placeholder={tx('e.g. Mrs. Kemi Ojo')} />
           </Field>
-          <Field label="Email">
-            <input className="sol-input" type="email" value={form.email} onChange={set('email')} placeholder="name@school.edu.ng" />
+          <Field label={tx('Email')}>
+            <input className="sol-input" type="email" value={form.email} onChange={set('email')} placeholder={tx('name@school.edu.ng')} />
           </Field>
-          <Field label="Phone">
+          <Field label={tx('Phone')}>
             <input className="sol-input" value={form.phone} onChange={set('phone')} placeholder="+234 …" />
           </Field>
-          <Field label="Subject" className="full">
-            <input className="sol-input" value={form.subject} onChange={set('subject')} placeholder="e.g. Mathematics" />
+          <Field label={tx('Subject')} className="full">
+            <input className="sol-input" value={form.subject} onChange={set('subject')} placeholder={tx('e.g. Mathematics')} />
           </Field>
-          <Field label="Qualification" className="full">
-            <input className="sol-input" value={form.qualification} onChange={set('qualification')} placeholder="e.g. B.Sc Mathematics, PGDE" />
+          <Field label={tx('Qualification')} className="full">
+            <input className="sol-input" value={form.qualification} onChange={set('qualification')} placeholder={tx('e.g. B.Sc Mathematics, PGDE')} />
           </Field>
         </div>
       </Sheet>
