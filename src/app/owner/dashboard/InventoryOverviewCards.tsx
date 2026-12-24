@@ -20,7 +20,7 @@ interface StatCard {
 }
 
 const InventoryOverviewCards: React.FC<InventoryOverviewCardsProps> = ({ products }) => {
-  const { t } = useTranslation();
+  const { t, tx } = useTranslation();
   const { formatMoney } = useCurrency();
   const { user } = useApp();
   const [isRestaurant, setIsRestaurant] = useState(false);
@@ -64,8 +64,8 @@ const InventoryOverviewCards: React.FC<InventoryOverviewCardsProps> = ({ product
           <path d="M30 67 Q26 64 22 58" stroke="#F5C9A0" strokeWidth="4" strokeLinecap="round" fill="none"/>
           <path d="M50 67 Q54 64 58 58" stroke="#F5C9A0" strokeWidth="4" strokeLinecap="round" fill="none"/>
         </svg>
-        <h4>No Inventory Overview</h4>
-        <p>Add products to see your inventory statistics and insights</p>
+        <h4>{tx('No Inventory Overview')}</h4>
+        <p>{tx('Add products to see your inventory statistics and insights')}</p>
       </div>
     );
   }

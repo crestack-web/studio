@@ -24,7 +24,7 @@ export function Topbar() {
     activePage,
     navigateTo,
   } = useApp();
-  const { t } = useTranslation();
+  const { t, tx } = useTranslation();
   const { formatMoney } = useCurrency();
   const trialInfo = useTrialInfo();
   const [timeLeft, setTimeLeft] = useState(trialInfo);
@@ -114,14 +114,14 @@ export function Topbar() {
   const fullLabel = !timeLeft
     ? ''
     : timeLeft.daysRemaining === 0
-      ? `${timeLeft.hoursRemaining}h ${timeLeft.minutesRemaining}m left`
-      : `${timeLeft.daysRemaining}d ${timeLeft.hoursRemaining}h left`;
+      ? tx('{hours}h {minutes}m left', { hours: timeLeft.hoursRemaining, minutes: timeLeft.minutesRemaining })
+      : tx('{days}d {hours}h left', { days: timeLeft.daysRemaining, hours: timeLeft.hoursRemaining });
 
   const isGrace = !!timeLeft?.isGrace;
-  const chipPrefix = isGrace ? 'Extension' : 'Trial';
+  const chipPrefix = isGrace ? tx('Extension') : tx('Trial');
   const chipTitle = isGrace
-    ? `Free extension ends in ${fullLabel} — subscribe to keep access`
-    : `Trial ends in ${fullLabel}`;
+    ? tx('Free extension ends in {time} — subscribe to keep access', { time: fullLabel })
+    : tx('Trial ends in {time}', { time: fullLabel });
 
   return (
     <header className={`${styles.topbar} ${timeLeft ? styles.topbarWithTrial : ''}`}>
@@ -129,7 +129,7 @@ export function Topbar() {
         type="button"
         className={styles.hamburger}
         onClick={openSidebar}
-        aria-label="Open navigation"
+        aria-label={tx('Open navigation')}
       >
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2}>
           <line x1="3" y1="12" x2="21" y2="12" />
@@ -150,7 +150,7 @@ export function Topbar() {
       {activePage === 'home' && (
         <div className={styles.titleBlock}>
           <div className={styles.title}>
-            {t('topbar.greeting')}, {user.shortName || 'there'} 👋
+            {t('topbar.greeting')}, {user.shortName || tx('there')} 👋
           </div>
           <div className={styles.subtitle}>
             {new Date().toLocaleDateString(undefined, {
@@ -202,11 +202,11 @@ export function Topbar() {
           type="button"
           className={styles.walletChip}
           onClick={() => navigateTo('wallet')}
-          title="Busmo Wallet"
+          title={tx('Busmo Wallet')}
           aria-label={
             walletBalance == null
-              ? 'Open wallet'
-              : `Wallet balance ${formatMoney(walletBalance)}`
+              ? tx('Open wallet')
+              : tx('Wallet balance {amount}', { amount: formatMoney(walletBalance) })
           }
         >
           <svg
@@ -224,7 +224,7 @@ export function Topbar() {
             <path d="M16 14h.01" />
           </svg>
           <span className={styles.walletAmount}>
-            {walletBalance == null ? 'Wallet' : formatMoney(walletBalance)}
+            {walletBalance == null ? tx('Wallet') : formatMoney(walletBalance)}
           </span>
         </button>
 
@@ -232,10 +232,10 @@ export function Topbar() {
           type="button"
           className={`${styles.iconBtn} ${styles.aiBtn}`}
           onClick={toggleAIPanel}
-          title="Ask MO AI Assistant"
+          title={tx('Ask MO AI Assistant')}
         >
           <MoIcon size={18} />
-          <span>Ask MO</span>
+          <span>{tx('Ask MO')}</span>
         </button>
 
         <button
@@ -284,8 +284,8 @@ export function Topbar() {
           title={t('topbar.notifications')}
           aria-label={
             unreadNotificationCount > 0
-              ? `Notifications, ${unreadNotificationCount} unread`
-              : 'Notifications'
+              ? tx('Notifications, {count} unread', { count: unreadNotificationCount })
+              : tx('Notifications')
           }
           aria-expanded={notificationsPanelOpen}
           data-notif-bell

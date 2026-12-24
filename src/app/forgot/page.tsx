@@ -2,8 +2,18 @@
 
 import React, { useState } from "react";
 import Link from "next/link";
+import { PublicLangProvider, PublicLanguagePicker, usePublicLang } from "@/lib/i18n/PublicLang";
 
 export default function ForgotPasswordPage() {
+  return (
+    <PublicLangProvider>
+      <ForgotPasswordInner />
+    </PublicLangProvider>
+  );
+}
+
+function ForgotPasswordInner() {
+  const { t } = usePublicLang();
   const [email, setEmail] = useState("");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -24,14 +34,14 @@ export default function ForgotPasswordPage() {
       const data = await res.json();
 
       if (!res.ok) {
-        throw new Error(data.error || "Failed to send reset email");
+        throw new Error(data.error || t("Failed to send reset email"));
       }
 
       // Always show success to avoid email enumeration
       setSuccess(true);
     } catch (err: any) {
       console.error("Password reset error:", err);
-      setError(err.message || "Failed to send reset email");
+      setError(err.message || t("Failed to send reset email"));
     } finally {
       setLoading(false);
     }
@@ -56,11 +66,11 @@ export default function ForgotPasswordPage() {
           </div>
           
           <h2 style={{ fontSize: 22, fontWeight: 700, marginBottom: 12, color: "#0A1F14" }}>
-            Check Your Email
+            {t('Check Your Email')}
           </h2>
           
           <p style={{ fontSize: 15, color: "#3D6652", marginBottom: 24, lineHeight: 1.6 }}>
-            We've sent a password reset link to <strong>{email}</strong>
+            {t("We've sent a password reset link to")} <strong>{email}</strong>
           </p>
           
           <div style={{
@@ -72,11 +82,11 @@ export default function ForgotPasswordPage() {
             textAlign: "left",
           }}>
             <p style={{ fontSize: 13, color: "#0369A1", margin: 0 }}>
-              <strong>Didn't receive the email?</strong>
+              <strong>{t("Didn't receive the email?")}</strong>
               <br />
-              • Check your spam folder<br />
-              • Make sure you entered the correct email<br />
-              • Contact support if you need help
+              • {t('Check your spam folder')}<br />
+              • {t('Make sure you entered the correct email')}<br />
+              • {t('Contact support if you need help')}
             </p>
           </div>
           
@@ -93,8 +103,11 @@ export default function ForgotPasswordPage() {
               fontSize: 15,
             }}
           >
-            Back to Login
+            {t('Back to Login')}
           </Link>
+          <div style={{ marginTop: 20 }}>
+            <PublicLanguagePicker />
+          </div>
         </div>
       </main>
     );
@@ -105,17 +118,17 @@ export default function ForgotPasswordPage() {
       <div style={{ maxWidth: 400, margin: "60px auto", padding: 32, background: "#fff", borderRadius: 16, boxShadow: "0 2px 16px #e8e8f0" }}>
         <div style={{ textAlign: "center", marginBottom: 24 }}>
           <h2 style={{ fontSize: 22, fontWeight: 700, color: "#0A1F14", marginBottom: 8 }}>
-            Forgot Password?
+            {t('Forgot Password?')}
           </h2>
           <p style={{ fontSize: 14, color: "#82A993", margin: 0 }}>
-            No worries! We'll send you reset instructions.
+            {t("No worries! We'll send you reset instructions.")}
           </p>
         </div>
 
         <form onSubmit={handleResetPassword} style={{ display: "flex", flexDirection: "column", gap: 20 }}>
           <div>
             <label htmlFor="email" style={{ display: "block", fontWeight: 600, color: "#0A1F14", marginBottom: 8 }}>
-              Email Address
+              {t('Email Address')}
             </label>
             <input
               id="email"
@@ -123,7 +136,7 @@ export default function ForgotPasswordPage() {
               required
               value={email}
               onChange={e => setEmail(e.target.value)}
-              placeholder="Enter your email"
+              placeholder={t('Enter your email')}
               style={{
                 width: "100%",
                 borderRadius: 10,
@@ -165,7 +178,7 @@ export default function ForgotPasswordPage() {
               opacity: loading ? 0.7 : 1,
             }}
           >
-            {loading ? "Sending..." : "Send Reset Link"}
+            {loading ? t("Sending...") : t("Send Reset Link")}
           </button>
         </form>
 
@@ -179,8 +192,11 @@ export default function ForgotPasswordPage() {
               fontWeight: 500,
             }}
           >
-            ← Back to Login
+            ← {t('Back to Login')}
           </Link>
+          <div style={{ marginTop: 16 }}>
+            <PublicLanguagePicker />
+          </div>
         </div>
       </div>
     </main>

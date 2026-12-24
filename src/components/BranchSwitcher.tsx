@@ -5,7 +5,7 @@ import { Building2, MapPin, ChevronDown } from 'lucide-react';
 import styles from './BranchSwitcher.module.css';
 
 export function BranchSwitcher() {
-  const { t } = useTranslation();
+  const { t, tx } = useTranslation();
   const {
     selectedBranchId,
     selectedBranchScope,
@@ -77,6 +77,7 @@ export function BranchSwitcher() {
               )}
             </div>
           ))}
+
         </div>
       )}
     </div>

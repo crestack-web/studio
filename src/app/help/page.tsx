@@ -3,6 +3,7 @@
 
 import InvestorLayout from '@/components/app/investor-layout';
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
+import { PublicLangProvider, PublicLanguagePicker, usePublicLang } from '@/lib/i18n/PublicLang';
 
 const faqItems = [
     { value: 'item-1', question: "Is Busmo another accounting app?", answer: "No. Busmo is designed for business clarity, not complex accounting. We focus on the key metrics you need to make decisions—daily profit, cash flow, and inventory—without the confusing jargon or features built for accountants." },
@@ -14,25 +15,34 @@ const faqItems = [
 
 export default function HelpCenterPage() {
   return (
+    <PublicLangProvider>
+      <HelpCenterInner />
+    </PublicLangProvider>
+  );
+}
+
+function HelpCenterInner() {
+  const { t } = usePublicLang();
+  return (
     <InvestorLayout>
       <div className="container mx-auto px-4 py-12 sm:py-16">
         <section className="text-center">
           <h1 className="text-4xl font-bold tracking-tight sm:text-5xl font-headline">
-            Help Center
+            {t('Help Center')}
           </h1>
           <p className="mt-6 max-w-2xl mx-auto text-lg text-muted-foreground">
-            Have a question? We're here to help. Find answers to common questions below.
+            {t("Have a question? We're here to help. Find answers to common questions below.")}
           </p>
         </section>
 
         <section className="mt-16 max-w-3xl mx-auto">
-            <h2 className="text-2xl font-bold font-headline mb-6 text-center">Frequently Asked Questions</h2>
+            <h2 className="text-2xl font-bold font-headline mb-6 text-center">{t('Frequently Asked Questions')}</h2>
             <Accordion type="single" collapsible className="w-full">
                 {faqItems.map(item => (
                 <AccordionItem key={item.value} value={item.value}>
-                    <AccordionTrigger className="text-lg font-semibold text-left">{item.question}</AccordionTrigger>
+                    <AccordionTrigger className="text-lg font-semibold text-left">{t(item.question)}</AccordionTrigger>
                     <AccordionContent className="text-base text-muted-foreground">
-                        {item.answer}
+                        {t(item.answer)}
                     </AccordionContent>
                 </AccordionItem>
                 ))}
@@ -40,14 +50,17 @@ export default function HelpCenterPage() {
         </section>
 
         <section className="mt-24 text-center">
-             <h2 className="text-2xl font-bold font-headline">Still have questions?</h2>
-             <p className="mt-2 text-muted-foreground">Our support team is ready to assist you.</p>
+             <h2 className="text-2xl font-bold font-headline">{t('Still have questions?')}</h2>
+             <p className="mt-2 text-muted-foreground">{t('Our support team is ready to assist you.')}</p>
              <p className="mt-4 font-semibold">
-               Contact us at:{' '}
+               {t('Contact us at:')}{' '}
                <a href="mailto:support@busmo.io" className="hover:underline">support@busmo.io</a>
              </p>
         </section>
 
+        <div className="mt-10 flex justify-center">
+          <PublicLanguagePicker />
+        </div>
       </div>
     </InvestorLayout>
   );

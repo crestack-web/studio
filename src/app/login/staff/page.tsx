@@ -6,6 +6,7 @@ import { STAFF_BRAND_LOGO_URL, STAFF_BRAND_NAME } from "@/lib/staffBrand";
 import { initializeFirebase } from "@/firebase";
 import { doc, getDoc } from "firebase/firestore";
 import { ensureFirebaseAuth } from "@/lib/ensure-firebase-auth";
+import { PublicLangProvider, PublicLanguagePicker, usePublicLang } from "@/lib/i18n/PublicLang";
 
 // ── Staff Logo ────────────────────────────────
 function StaffLogo({ size = 32 }: { size?: number }) {
@@ -107,6 +108,7 @@ function StaffBtn({ children, onClick, disabled = false }: {
 
 // ── Shell ──────────────────────────────────────
 function StaffLoginShell({ children }: { children: React.ReactNode }) {
+  const { t } = usePublicLang();
   return (
     <div
       style={{
@@ -135,7 +137,7 @@ function StaffLoginShell({ children }: { children: React.ReactNode }) {
           {children}
         </div>
         <p style={{ textAlign: "center", fontSize: 11, color: "#8888A0" }}>
-          © {new Date().getFullYear()} Busmo Staff · Empowering your team
+          © {new Date().getFullYear()} Busmo Staff · {t('Empowering your team')}
         </p>
       </div>
     </div>
@@ -146,6 +148,15 @@ function StaffLoginShell({ children }: { children: React.ReactNode }) {
 // ROOT
 // ══════════════════════════════════════════════
 export default function StaffLogin() {
+  return (
+    <PublicLangProvider>
+      <StaffLoginInner />
+    </PublicLangProvider>
+  );
+}
+
+function StaffLoginInner() {
+  const { t } = usePublicLang();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [loading, setLoading] = useState(false);
@@ -170,7 +181,7 @@ export default function StaffLogin() {
     setError("");
     try {
       if (!isSupabaseConfigured()) {
-        setError(getSupabaseConfigErrorMessage() || "Authentication is not configured. Please contact support.");
+        setError(getSupabaseConfigErrorMessage() || t("Authentication is not configured. Please contact support."));
         return;
       }
       console.log('🔐 [Staff Login] Attempting login with:', email);
@@ -244,7 +255,7 @@ export default function StaffLogin() {
         (!isOwnerRole && roleLc.length > 0);
 
       if (isOwnerRole && !hasStaffProfile) {
-        setError("This account is an owner account. Please use the owner login.");
+        setError(t("This account is an owner account. Please use the owner login."));
         await supabase.auth.signOut();
         return;
       }
@@ -275,17 +286,17 @@ export default function StaffLogin() {
         msg.includes('invalid credentials') ||
         msg.includes('invalid email or password')
       ) {
-        setError("Invalid email or password. Please try again.");
+        setError(t("Invalid email or password. Please try again."));
       } else if (
         error?.code === 'auth/too-many-requests' ||
         msg.includes('rate limit') ||
         msg.includes('too many')
       ) {
-        setError("Too many failed attempts. Please try again later.");
+        setError(t("Too many failed attempts. Please try again later."));
       } else if (msg.includes('not configured') || msg.includes('missing next_public_supabase')) {
-        setError(error.message || "Authentication is not configured. Please contact support.");
+        setError(error.message || t("Authentication is not configured. Please contact support."));
       } else {
-        setError("Login failed. Please try again.");
+        setError(t("Login failed. Please try again."));
       }
     } finally {
       setLoading(false);
@@ -308,10 +319,10 @@ export default function StaffLogin() {
       <div style={{ display: "flex", flexDirection: "column", gap: 4, marginTop: -4 }}>
         <h1 style={{ fontSize: 22, fontWeight: 800, color: "#0A0A0F",
           fontFamily: "'Sora', sans-serif", letterSpacing: "-0.025em", lineHeight: 1.22, marginBottom: 4 }}>
-          Staff Login
+          {t('Staff Login')}
         </h1>
         <p style={{ fontSize: 14, color: "#16A34A", lineHeight: 1.55 }}>
-          Enter your email and password to access your workspace.
+          {t('Enter your email and password to access your workspace.')}
         </p>
       </div>
 
@@ -319,7 +330,7 @@ export default function StaffLogin() {
 
       <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
         <Field
-          label="Email"
+          label={t('Email')}
           id="email"
           value={email}
           onChange={setEmail}
@@ -327,7 +338,7 @@ export default function StaffLogin() {
           autoComplete="username"
         />
         <Field
-          label="Password"
+          label={t('Password')}
           id="password"
           type="password"
           value={password}
@@ -347,17 +358,20 @@ export default function StaffLogin() {
         )}
 
         <StaffBtn onClick={handleLogin} disabled={!valid || loading}>
-          {loading ? "Signing in…" : "Sign in"}
+          {loading ? t("Signing in…") : t("Sign in")}
         </StaffBtn>
 
         <p style={{ textAlign: "center", fontSize: 13, color: "#6B7280", margin: 0 }}>
-          Forgot password?{" "}
-          <a href="/staff/forgot" style={{ color: "#16A34A", fontWeight: 600 }}>Reset it</a>
+          {t('Forgot password?')}{" "}
+          <a href="/staff/forgot" style={{ color: "#16A34A", fontWeight: 600 }}>{t('Reset it')}</a>
         </p>
         <p style={{ textAlign: "center", fontSize: 13, color: "#6B7280", margin: 0 }}>
-          Business owner?{" "}
-          <a href="/login" style={{ color: "#16A34A", fontWeight: 600 }}>Owner login</a>
+          {t('Business owner?')}{" "}
+          <a href="/login" style={{ color: "#16A34A", fontWeight: 600 }}>{t('Owner login')}</a>
         </p>
+      </div>
+      <div style={{ display: "flex", justifyContent: "center" }}>
+        <PublicLanguagePicker />
       </div>
     </StaffLoginShell>
   );

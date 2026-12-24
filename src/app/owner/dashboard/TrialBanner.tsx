@@ -3,12 +3,14 @@
 import React from 'react';
 import { useRouter } from 'next/navigation';
 import { useTrialInfo } from './TrialGuard';
+import { useTranslation } from './LangContext';
 
 /**
  * Persistent trial/grace countdown on the owner dashboard.
  * Non-dismissible in the last 3 days.
  */
 export function TrialBanner() {
+  const { tx } = useTranslation();
   const info = useTrialInfo();
   const router = useRouter();
 
@@ -20,13 +22,13 @@ export function TrialBanner() {
 
   let message: string;
   if (isGrace) {
-    if (days <= 0) message = 'Grace period ends today — subscribe to keep access.';
-    else if (days === 1) message = 'Grace period ends tomorrow — subscribe to keep access.';
-    else message = `Grace period: ${days} days left — subscribe to keep full access.`;
+    if (days <= 0) message = tx('Grace period ends today — subscribe to keep access.');
+    else if (days === 1) message = tx('Grace period ends tomorrow — subscribe to keep access.');
+    else message = tx('Grace period: {days} days left — subscribe to keep full access.', { days });
   } else {
-    if (days <= 0) message = 'Trial ends today — subscribe to keep access after today.';
-    else if (days === 1) message = 'Trial ends tomorrow — subscribe to keep access.';
-    else message = `Free trial: ${days} days remaining.`;
+    if (days <= 0) message = tx('Trial ends today — subscribe to keep access after today.');
+    else if (days === 1) message = tx('Trial ends tomorrow — subscribe to keep access.');
+    else message = tx('Free trial: {days} days remaining.', { days });
   }
 
   return (
@@ -62,7 +64,7 @@ export function TrialBanner() {
           whiteSpace: 'nowrap',
         }}
       >
-        {isGrace ? 'Subscribe now' : 'Upgrade'}
+        {isGrace ? tx('Subscribe now') : tx('Upgrade')}
       </button>
     </div>
   );

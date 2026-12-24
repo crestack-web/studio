@@ -18,6 +18,7 @@ import {
   getPlanChargePrice,
   type BusmoPlan,
 } from '@/lib/pricing';
+import { PublicLangProvider, usePublicLang } from '@/lib/i18n/PublicLang';
 import '../welcome/welcome-new.css';
 import './pricing-new.css';
 
@@ -26,6 +27,15 @@ const FEATURE_LIMIT = 6;
 
 /** Software plans page — same design language as the Welcome page. */
 export default function PricingPage() {
+  return (
+    <PublicLangProvider>
+      <PricingInner />
+    </PublicLangProvider>
+  );
+}
+
+function PricingInner() {
+  const { t } = usePublicLang();
   useEffect(() => {
     try {
       trackViewContent('Pricing');
@@ -89,7 +99,7 @@ export default function PricingPage() {
   const handlePayment = async () => {
     if (!selectedPlan) return;
     if (!userEmail || !userEmail.includes('@')) {
-      alert('Please enter a valid email address');
+      alert(t('Please enter a valid email address'));
       return;
     }
 
@@ -117,17 +127,17 @@ export default function PricingPage() {
       const data = await response.json();
 
       if (!response.ok) {
-        throw new Error(data.error || 'Failed to initialize payment');
+        throw new Error(data.error || t('Failed to initialize payment'));
       }
 
       if (data.data && data.data.authorization_url) {
         window.location.href = data.data.authorization_url;
       } else {
-        throw new Error('No checkout URL returned');
+        throw new Error(t('No checkout URL returned'));
       }
     } catch (error) {
       console.error('Payment error:', error);
-      alert('Payment failed. Please try again.');
+      alert(t('Payment failed. Please try again.'));
     } finally {
       setIsPaying(false);
     }
@@ -141,19 +151,19 @@ export default function PricingPage() {
 
       <div className="w">
         <header className="p-head">
-          <span className="tag">Software plans</span>
-          <h1>Control sales, stock, cash and staff.</h1>
+          <span className="tag">{t('Software plans')}</span>
+          <h1>{t('Control sales, stock, cash and staff.')}</h1>
           <p className="lead">
-            One system for the whole counter. Clear pricing, and a 14-day free trial on every paid plan.
+            {t('One system for the whole counter. Clear pricing, and a 14-day free trial on every paid plan.')}
           </p>
-          <div className="p-toggle" role="group" aria-label="Billing period">
+          <div className="p-toggle" role="group" aria-label={t('Billing period')}>
             <button
               type="button"
               className={mode === 'monthly' ? 'active' : ''}
               aria-pressed={mode === 'monthly'}
               onClick={() => setMode('monthly')}
             >
-              Monthly
+              {t('Monthly')}
             </button>
             <button
               type="button"
@@ -161,18 +171,18 @@ export default function PricingPage() {
               aria-pressed={mode === 'yearly'}
               onClick={() => setMode('yearly')}
             >
-              Yearly <span className="p-save">save 2 months</span>
+              {t('Yearly')} <span className="p-save">{t('save 2 months')}</span>
             </button>
           </div>
           {bfActive ? (
             <div className="p-banner">
-              <strong>{BLACK_FRIDAY.badge}</strong>
-              {BLACK_FRIDAY.headline}
+              <strong>{t(BLACK_FRIDAY.badge)}</strong>
+              {t(BLACK_FRIDAY.headline)}
             </div>
           ) : null}
         </header>
 
-        <section className="p-grid" aria-label="Busmo software plans">
+        <section className="p-grid" aria-label={t('Busmo software plans')}>
           {BUSMO_PLANS.map((plan) => {
             const pricing = getPlanChargePrice(plan, mode);
             const features = plan.features.slice(0, FEATURE_LIMIT);
@@ -183,30 +193,30 @@ export default function PricingPage() {
                 className={`card p-plan${plan.popular ? ' best' : ''}`}
               >
                 {pricing.saleActive ? (
-                  <span className="p-badge sale">{BLACK_FRIDAY.badge}</span>
+                  <span className="p-badge sale">{t(BLACK_FRIDAY.badge)}</span>
                 ) : plan.popular ? (
-                  <span className="p-badge">Most popular</span>
+                  <span className="p-badge">{t('Most popular')}</span>
                 ) : null}
 
                 <h3>{plan.name}</h3>
-                <p className="p-tagline">{plan.tagline}</p>
+                <p className="p-tagline">{t(plan.tagline)}</p>
 
                 <div className="p-price">
                   {formatNaira(pricing.charge)}
-                  <span className="p-per">/{mode === 'monthly' ? 'mo' : 'yr'}</span>
+                  <span className="p-per">/{mode === 'monthly' ? t('mo') : t('yr')}</span>
                 </div>
                 {pricing.saleActive ? (
                   <div className="p-list">
                     <s>{formatNaira(pricing.list)}</s>
-                    <span className="p-off">{pricing.percentOff}% off</span>
+                    <span className="p-off">{pricing.percentOff}% {t('off')}</span>
                   </div>
                 ) : (
                   <div className="p-list" aria-hidden="true">&nbsp;</div>
                 )}
 
                 <ul className="chk p-features">
-                  {features.map((f) => <li key={f}>{f}</li>)}
-                  {more > 0 ? <li key="more">+{more} more in product</li> : null}
+                  {features.map((f) => <li key={f}>{t(f)}</li>)}
+                  {more > 0 ? <li key="more">+{more} {t('more in product')}</li> : null}
                 </ul>
 
                 <button
@@ -214,41 +224,41 @@ export default function PricingPage() {
                   className={`btn p-plan-btn${plan.popular ? '' : ' o'}`}
                   onClick={() => handleSelectPlan(plan)}
                 >
-                  {plan.cta || 'Get started'}
+                  {t(plan.cta || 'Get started')}
                 </button>
               </article>
             );
           })}
         </section>
 
-        <p className="p-fine">No card needed to start · Works offline · Cancel anytime</p>
+        <p className="p-fine">{t('No card needed to start · Works offline · Cancel anytime')}</p>
 
         <div className="dark p-ent">
           <div className="split">
             <div>
-              <span className="tag">Custom</span>
+              <span className="tag">{t('Custom')}</span>
               <h2 style={{ marginTop: 18 }}>{ENTERPRISE.name}</h2>
-              <p className="lead">{ENTERPRISE.tagline}</p>
+              <p className="lead">{t(ENTERPRISE.tagline)}</p>
               <p className="sm" style={{ marginTop: 16 }}>
-                Custom contracts, implementation and support for complex operations.
+                {t('Custom contracts, implementation and support for complex operations.')}
               </p>
             </div>
             <div>
-              <div className="p-ent-price">{ENTERPRISE.priceLabel}</div>
+              <div className="p-ent-price">{t(ENTERPRISE.priceLabel)}</div>
               <button type="button" className="btn" onClick={handleEnterprise}>
-                {ENTERPRISE.cta}
+                {t(ENTERPRISE.cta)}
               </button>
-              <p className="sm" style={{ marginTop: 16 }}>Talk to our team about your operations.</p>
+              <p className="sm" style={{ marginTop: 16 }}>{t('Talk to our team about your operations.')}</p>
             </div>
           </div>
         </div>
 
         <section className="cta">
-          <h2>Know your numbers. Control your business.</h2>
-          <p className="lead">Start free, or talk to us first on WhatsApp.</p>
+          <h2>{t('Know your numbers. Control your business.')}</h2>
+          <p className="lead">{t('Start free, or talk to us first on WhatsApp.')}</p>
           <div className="row">
-            <a className="btn" href={SIGNUP_URL}>Start 14-day free trial</a>
-            <a className="btn o" href={WHATSAPP_URL} target="_blank" rel="noreferrer">Chat on WhatsApp</a>
+            <a className="btn" href={SIGNUP_URL}>{t('Start 14-day free trial')}</a>
+            <a className="btn o" href={WHATSAPP_URL} target="_blank" rel="noreferrer">{t('Chat on WhatsApp')}</a>
           </div>
         </section>
 
@@ -265,11 +275,11 @@ export default function PricingPage() {
         >
           <div className="p-sheet" onClick={(e) => e.stopPropagation()}>
             <div className="p-headrow">
-              <h2 id="pay-modal-title">Subscribe</h2>
+              <h2 id="pay-modal-title">{t('Subscribe')}</h2>
               <button
                 type="button"
                 className="p-close"
-                aria-label="Close"
+                aria-label={t('Close')}
                 disabled={isPaying}
                 onClick={() => setShowPaymentModal(false)}
               >
@@ -282,12 +292,12 @@ export default function PricingPage() {
               <span>
                 {formatNaira(getPlanChargePrice(selectedPlan, mode).charge)}
                 <span style={{ fontWeight: 500, color: 'var(--mut)', fontSize: '0.85rem' }}>
-                  /{mode === 'monthly' ? 'mo' : 'yr'}
+                  /{mode === 'monthly' ? t('mo') : t('yr')}
                 </span>
               </span>
             </div>
 
-            <label className="p-label" htmlFor="payment-email">Email</label>
+            <label className="p-label" htmlFor="payment-email">{t('Email')}</label>
             <input
               id="payment-email"
               type="email"
@@ -300,8 +310,8 @@ export default function PricingPage() {
               disabled={isPaying}
             />
             <p className="p-hint">
-              Secure checkout with Paystack
-              {bfActive ? ' · Black Friday price applied' : ''}
+              {t('Secure checkout with Paystack')}
+              {bfActive ? ` · ${t('Black Friday price applied')}` : ''}
             </p>
 
             <div className="p-actions">
@@ -311,7 +321,7 @@ export default function PricingPage() {
                 onClick={handlePayment}
                 disabled={isPaying}
               >
-                {isPaying ? 'Redirecting…' : 'Pay with Paystack'}
+                {isPaying ? t('Redirecting…') : t('Pay with Paystack')}
               </button>
               <button
                 type="button"
@@ -319,7 +329,7 @@ export default function PricingPage() {
                 onClick={handleStartFreeTrial}
                 disabled={isPaying}
               >
-                Start 14-day free trial
+                {t('Start 14-day free trial')}
               </button>
             </div>
           </div>

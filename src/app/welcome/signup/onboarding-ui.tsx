@@ -1,6 +1,7 @@
 "use client";
 
 import React from "react";
+import { usePublicLang } from "@/lib/i18n/PublicLang";
 
 type FieldProps = {
   label: string;
@@ -99,6 +100,7 @@ function SelectField({
   placeholder,
   options,
 }: SelectFieldProps) {
+  const { t } = usePublicLang();
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: 5 }}>
       <label
@@ -134,11 +136,11 @@ function SelectField({
         }}
       >
         <option value="" disabled>
-          {placeholder || "Select an option"}
+          {placeholder || t("Select an option")}
         </option>
         {options.map((opt) => (
           <option key={opt.value} value={opt.value}>
-            {opt.label}
+            {t(opt.label)}
           </option>
         ))}
       </select>

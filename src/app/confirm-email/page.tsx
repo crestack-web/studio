@@ -3,8 +3,10 @@
 import { useEffect, useState, Suspense } from 'react';
 import { useSearchParams } from 'next/navigation';
 import Link from 'next/link';
+import { PublicLangProvider, PublicLanguagePicker, usePublicLang } from '@/lib/i18n/PublicLang';
 
 function ConfirmEmailInner() {
+  const { t } = usePublicLang();
   const searchParams = useSearchParams();
   const token = searchParams.get('token') || '';
   const [status, setStatus] = useState<'loading' | 'success' | 'error'>('loading');
@@ -84,13 +86,13 @@ function ConfirmEmailInner() {
           }}
         >
           {status === 'loading'
-            ? 'Confirming email'
+            ? t('Confirming email')
             : status === 'success'
-              ? 'Email confirmed'
-              : 'Confirmation failed'}
+              ? t('Email confirmed')
+              : t('Confirmation failed')}
         </h1>
         <p style={{ fontSize: 15, color: '#555568', lineHeight: 1.55, margin: '0 0 24px' }}>
-          {message}
+          {t(message)}
         </p>
 
         {status === 'success' && (
@@ -107,7 +109,7 @@ function ConfirmEmailInner() {
                 textDecoration: 'none',
               }}
             >
-              Owner login
+              {t('Owner login')}
             </Link>
             <Link
               href="/login/staff"
@@ -121,7 +123,7 @@ function ConfirmEmailInner() {
                 textDecoration: 'none',
               }}
             >
-              Staff login
+              {t('Staff login')}
             </Link>
           </div>
         )}
@@ -131,7 +133,7 @@ function ConfirmEmailInner() {
             href="/login"
             style={{ color: '#6B3FE7', fontWeight: 600, fontSize: 14 }}
           >
-            Back to login
+            {t('Back to login')}
           </Link>
         )}
       </div>
@@ -141,6 +143,7 @@ function ConfirmEmailInner() {
 
 export default function ConfirmEmailPage() {
   return (
+    <PublicLangProvider>
     <Suspense
       fallback={
         <div
@@ -158,5 +161,6 @@ export default function ConfirmEmailPage() {
     >
       <ConfirmEmailInner />
     </Suspense>
+    </PublicLangProvider>
   );
 }

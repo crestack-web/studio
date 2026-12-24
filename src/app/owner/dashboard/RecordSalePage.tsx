@@ -25,7 +25,7 @@ import styles from './RecordSalePage.module.css';
 export function RecordSalePage() {
   const { navigateTo, showToast, user } = useApp();
   const contextBusinessId = user?.businessId;
-  const { t } = useTranslation();
+  const { t, tx } = useTranslation();
   const { formatMoney, currencyCode } = useCurrency();
   const { branches, isProUser } = useBranch();
 
@@ -256,7 +256,7 @@ export function RecordSalePage() {
       void offlineManager.cacheProducts(targetBusinessId, fetchedProducts as any);
     } catch (error) {
       console.error('Error refreshing products:', error);
-      showToast('Failed to load products');
+      showToast(tx('Failed to load products'));
     }
   }
 
@@ -285,7 +285,7 @@ export function RecordSalePage() {
         const bId = await resolveSaleBusinessId();
         if (!bId) {
           if (!cancelled) {
-            showToast('Could not find your business. Refresh or sign in again.');
+            showToast(tx('Could not find your business. Refresh or sign in again.'));
             setLoading(false);
           }
           return;
@@ -377,7 +377,7 @@ export function RecordSalePage() {
         } catch (_) {}
       } catch (error) {
         console.error('Error fetching products:', error);
-        if (!cancelled) showToast('Failed to load products');
+        if (!cancelled) showToast(tx('Failed to load products'));
       } finally {
         if (!cancelled) setLoading(false);
       }
@@ -404,7 +404,7 @@ export function RecordSalePage() {
 
   function addToCart(product: Product) {
     if (isIngredientProduct(product as any)) {
-      showToast('Ingredients cannot be sold. Use dishes or menu items.');
+      showToast(tx('Ingredients cannot be sold. Use dishes or menu items.'));
       return;
     }
     setCart(prev => {
@@ -455,7 +455,7 @@ export function RecordSalePage() {
 
     // Validate stock availability before processing sale
     if (!businessId) {
-      return showToast('System not ready. Please refresh the page.');
+      return showToast(tx('System not ready. Please refresh the page.'));
     }
 
     const stockValidationErrors: string[] = [];
@@ -490,7 +490,7 @@ export function RecordSalePage() {
     const creditPayment = paymentBreakdown.find(pb => pb.method === 'credit');
     if (creditPayment && creditPayment.amount > 0) {
       if (!selectedCreditCustomer && !creditCustomerName) {
-        return showToast('Please select an existing customer or enter a new customer name for credit payment');
+        return showToast(tx('Please select an existing customer or enter a new customer name for credit payment'));
       }
     }
     
@@ -507,7 +507,7 @@ export function RecordSalePage() {
         (user as any)?.id ||
         '';
       if (!uid) {
-        showToast('Authentication required — refresh the page and try again');
+        showToast(tx('Authentication required — refresh the page and try again'));
         setIsProcessingSale(false);
         return;
       }
@@ -529,7 +529,7 @@ export function RecordSalePage() {
         if (saleBusinessId) setBusinessId(saleBusinessId);
       }
       if (!saleBusinessId) {
-        showToast('Business ID not found. Please ensure you are associated with a business.');
+        showToast(tx('Business ID not found. Please ensure you are associated with a business.'));
         setIsProcessingSale(false);
         return;
       }
@@ -642,7 +642,7 @@ export function RecordSalePage() {
             role: userRole || 'Owner',
           },
         });
-        showToast('Sale saved offline. It will sync when you are back online.');
+        showToast(tx('Sale saved offline. It will sync when you are back online.'));
         setIsProcessingSale(false);
         // clear cart if handlers exist
         try { setCart([]); } catch { /* ignore */ }
@@ -1096,7 +1096,7 @@ export function RecordSalePage() {
         if (customerId) {
           // Require due date for credit sales
           if (!creditDueDate) {
-            showToast('Please specify a due date for credit sales');
+            showToast(tx('Please specify a due date for credit sales'));
             setIsProcessingSale(false);
             return;
           }
@@ -1136,7 +1136,7 @@ export function RecordSalePage() {
             currentBalance: (creditCustomers.find(c => c.id === customerId)?.currentBalance || 0) + creditPayment.amount,
           });
 
-          showToast('Credit sale recorded successfully');
+          showToast(tx('Credit sale recorded successfully'));
         }
       }
 
@@ -1274,7 +1274,7 @@ export function RecordSalePage() {
       // navigateTo('home');
     } catch (error) {
       console.error('Error saving sale:', error);
-      showToast('Failed to save sale. Please try again.');
+      showToast(tx('Failed to save sale. Please try again.'));
     } finally {
       setIsProcessingSale(false);
     }
@@ -1296,7 +1296,7 @@ export function RecordSalePage() {
     <div className={styles.wrapper}>
       <div className={`${styles.pageHeader} ${styles.pageHeaderV2}`}>
         <div>
-          <div className={styles.eyebrow}>Checkout</div>
+          <div className={styles.eyebrow}>{tx('Checkout')}</div>
           <h2 className={styles.pageTitle}>{t('sale.title')}</h2>
           <p className={styles.pageDesc}>{t('sale.subtitle')}</p>
         </div>
@@ -1305,7 +1305,7 @@ export function RecordSalePage() {
 
       <div className={styles.layout}>
         {/* Section 1 — product picker (always above checkout on mobile; left on desktop) */}
-        <section className={styles.left} aria-label="Product picker">
+        <section className={styles.left} aria-label={tx('Product picker')}>
           <Card style={{ marginBottom: 12 }}>
             <CardHeader
               action={<span className={styles.selCount}>{cart.length} {t('sale.quantity')}</span>}
@@ -1354,7 +1354,7 @@ export function RecordSalePage() {
                     <div>
                       <div style={{ fontWeight: 600, marginBottom: '4px' }}>{t('sale.noProducts')}</div>
                       <div style={{ fontSize: '0.8rem', marginBottom: '12px' }}>{t('sale.addProductsFirst')}</div>
-                      <Button onClick={() => navigateTo('add-product')}>+ Add your first product</Button>
+                      <Button onClick={() => navigateTo('add-product')}>+ {tx('Add your first product')}</Button>
                     </div>
                   )}
                 </div>
@@ -1450,9 +1450,9 @@ export function RecordSalePage() {
         </section>
 
         {/* Section 2 — cart & checkout (below products on mobile; right column on desktop) */}
-        <section className={styles.right} aria-label="Checkout">
+        <section className={styles.right} aria-label={tx('Checkout')}>
           <Card>
-            <CardHeader action={<Button variant="danger" size="xs" onClick={clearCart}>Clear</Button>}>
+            <CardHeader action={<Button variant="danger" size="xs" onClick={clearCart}>{tx('Clear')}</Button>}>
               <CardIcon bg="var(--purple-lt)">
                 <svg viewBox="0 0 24 24" fill="none" stroke="var(--purple)" strokeWidth={2}>
                   <circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/>
@@ -1475,7 +1475,7 @@ export function RecordSalePage() {
                       <div className={styles.cartPrice}>{formatMoney(item.price * item.qty)}</div>
                       {showStockSource && sourceLocation && (
                         <div className={styles.cartSource}>
-                          Source: {stockLocations.find(loc => loc.id === sourceLocation)?.name || 'Main Store'}
+                          {tx('Source:')} {stockLocations.find(loc => loc.id === sourceLocation)?.name || tx('Main Store')}
                         </div>
                       )}
                     </div>
@@ -1500,7 +1500,7 @@ export function RecordSalePage() {
           {/* Discount Section */}
           <div className={styles.discountSection}>
             <div className={styles.discountRow}>
-              <span>Discount:</span>
+              <span>{tx('Discount:')}</span>
               <select
                 className={styles.discountSelect}
                 value={discountType}
@@ -1509,8 +1509,8 @@ export function RecordSalePage() {
                   setDiscountValue(0);
                 }}
               >
-                <option value="fixed">Fixed Amount</option>
-                <option value="percentage">Percentage (%)</option>
+                <option value="fixed">{tx('Fixed Amount')}</option>
+                <option value="percentage">{tx('Percentage (%)')}</option>
               </select>
             </div>
             <div className={styles.discountInputRow}>
@@ -1547,7 +1547,7 @@ export function RecordSalePage() {
             {cart.length > 0 && showStockSource && (
               <div className={styles.sourceLocationSection}>
                 <div className={styles.formGroup}>
-                  <label className={styles.formLabel}>Stock Source</label>
+                  <label className={styles.formLabel}>{tx('Stock Source')}</label>
                   <select
                     className={styles.formInput}
                     value={sourceLocation}
@@ -1559,7 +1559,7 @@ export function RecordSalePage() {
                       </option>
                     ))}
                   </select>
-                  <div className={styles.formHint}>Select where stock is being deducted from</div>
+                  <div className={styles.formHint}>{tx('Select where stock is being deducted from')}</div>
                 </div>
               </div>
             )}
@@ -1567,11 +1567,11 @@ export function RecordSalePage() {
       {/* Optional customer — any business can attach a sale to a customer */}
       {cart.length > 0 && (
         <div className={styles.customerSection}>
-          <div className={styles.customerLabel}>Customer <span className={styles.optionalTag}>Optional</span></div>
-          <p className={styles.customerHint}>Attach this sale to a customer for history and credit tracking. Leave blank for walk-in.</p>
+          <div className={styles.customerLabel}>{tx('Customer')} <span className={styles.optionalTag}>{tx('Optional')}</span></div>
+          <p className={styles.customerHint}>{tx('Attach this sale to a customer for history and credit tracking. Leave blank for walk-in.')}</p>
           
           <div className={styles.formGroup}>
-            <label className={styles.formLabel}>Select Existing Customer</label>
+            <label className={styles.formLabel}>{tx('Select Existing Customer')}</label>
             <select 
               className={styles.formInput}
               value={selectedCustomer}
@@ -1582,7 +1582,7 @@ export function RecordSalePage() {
                 }
               }}
             >
-              <option value="">-- Select Customer (Optional) --</option>
+              <option value="">{tx('-- Select Customer (Optional) --')}</option>
               {creditCustomers.map(customer => (
                 <option key={customer.id} value={customer.id}>
                   {customer.name} {customer.currentBalance > 0 ? `(Balance: ${formatMoney(customer.currentBalance)})` : ''}
@@ -1593,21 +1593,21 @@ export function RecordSalePage() {
 
           {!selectedCustomer && showNewCustomer && (
             <>
-              <div className={styles.creditDivider}>OR</div>
+              <div className={styles.creditDivider}>{tx('OR')}</div>
               <div className={styles.formGroup}>
-                <label className={styles.formLabel}>Customer Name</label>
+                <label className={styles.formLabel}>{tx('Customer Name')}</label>
                 <input 
                   className={styles.formInput}
-                  placeholder="Enter customer name"
+                  placeholder={tx('Enter customer name')}
                   value={customerName}
                   onChange={(e) => setCustomerName(e.target.value)}
                 />
               </div>
               <div className={styles.formGroup}>
-                <label className={styles.formLabel}>Phone Number</label>
+                <label className={styles.formLabel}>{tx('Phone Number')}</label>
                 <input 
                   className={styles.formInput}
-                  placeholder="Enter phone number"
+                  placeholder={tx('Enter phone number')}
                   value={customerPhone}
                   onChange={(e) => setCustomerPhone(e.target.value)}
                 />
@@ -1621,20 +1621,18 @@ export function RecordSalePage() {
               className={styles.addNewCustomerBtn}
               onClick={() => setShowNewCustomer(!showNewCustomer)}
             >
-              {showNewCustomer ? '− Hide New Customer Form' : '+ Add New Customer'}
+              {showNewCustomer ? `− ${tx('Hide New Customer Form')}` : `+ ${tx('Add New Customer')}`}
             </button>
           )}
           
           {selectedCustomer && (
             <div className={styles.selectedCustomerInfo}>
-              <span>Selected: {creditCustomers.find(c => c.id === selectedCustomer)?.name}</span>
+              <span>{tx('Selected:')} {creditCustomers.find(c => c.id === selectedCustomer)?.name}</span>
               <button 
                 type="button"
                 className={styles.clearCustomerBtn}
                 onClick={() => setSelectedCustomer('')}
-              >
-                Clear
-              </button>
+              >{tx('Clear')}</button>
             </div>
           )}
         </div>
@@ -1643,15 +1641,15 @@ export function RecordSalePage() {
       {/* Payment method — include credit; multi-select = split */}
       <div className={styles.paymentSection}>
         <div className={styles.paymentLabel}>{t('sale.paymentMethod')}</div>
-        <p className={styles.paymentHint}>Tap one or more methods. Amounts must add up to the total. Use <strong>Credit</strong> for pay-later sales.</p>
+        <p className={styles.paymentHint}>{tx('Tap one or more methods. Amounts must add up to the total. Use')} <strong>{tx('Credit')}</strong> {tx('for pay-later sales.')}</p>
 
         {/* Credit Customer Selection - Show only when credit is selected */}
         {paymentBreakdown.some(pb => pb.method === 'credit') && (
                 <div className={styles.creditSection}>
-                  <div className={styles.creditLabel}>Credit Customer Details</div>
+                  <div className={styles.creditLabel}>{tx('Credit Customer Details')}</div>
                   
                   <div className={styles.formGroup}>
-                    <label className={styles.formLabel}>Select Existing Customer</label>
+                    <label className={styles.formLabel}>{tx('Select Existing Customer')}</label>
                     <select 
                       className={styles.formInput}
                       value={selectedCreditCustomer}
@@ -1664,7 +1662,7 @@ export function RecordSalePage() {
                         }
                       }}
                     >
-                      <option value="">-- Select Customer --</option>
+                      <option value="">{tx('-- Select Customer --')}</option>
                       {creditCustomers.map(customer => (
                         <option key={customer.id} value={customer.id}>
                           {customer.name} {customer.currentBalance > 0 ? `(Balance: ${formatMoney(customer.currentBalance)})` : ''}
@@ -1675,21 +1673,21 @@ export function RecordSalePage() {
 
                   {!selectedCreditCustomer && (
                     <>
-                      <div className={styles.creditDivider}>OR</div>
+                      <div className={styles.creditDivider}>{tx('OR')}</div>
                       <div className={styles.formGroup}>
-                        <label className={styles.formLabel}>New Customer Name *</label>
+                        <label className={styles.formLabel}>{tx('New Customer Name *')}</label>
                         <input 
                           className={styles.formInput}
-                          placeholder="Enter customer name"
+                          placeholder={tx('Enter customer name')}
                           value={creditCustomerName}
                           onChange={e => setCreditCustomerName(e.target.value)}
                         />
                       </div>
                       <div className={styles.formGroup}>
-                        <label className={styles.formLabel}>Phone Number</label>
+                        <label className={styles.formLabel}>{tx('Phone Number')}</label>
                         <input 
                           className={styles.formInput}
-                          placeholder="Enter phone number"
+                          placeholder={tx('Enter phone number')}
                           value={creditCustomerPhone}
                           onChange={e => setCreditCustomerPhone(e.target.value)}
                         />
@@ -1698,7 +1696,7 @@ export function RecordSalePage() {
                   )}
 
                   <div className={styles.formGroup}>
-                    <label className={styles.formLabel}>Due Date</label>
+                    <label className={styles.formLabel}>{tx('Due Date')}</label>
                     <input 
                       className={styles.formInput}
                       type="date"
@@ -1706,7 +1704,7 @@ export function RecordSalePage() {
                       onChange={e => setCreditDueDate(e.target.value)}
                       min={new Date().toISOString().split('T')[0]}
                     />
-                    <div className={styles.formHint}>Default: 7 days from today</div>
+                    <div className={styles.formHint}>{tx('Default: 7 days from today')}</div>
                   </div>
                 </div>
               )}
@@ -1733,7 +1731,7 @@ export function RecordSalePage() {
                         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} width={16} height={16}>
                           <path d={pm.icon}/>
                         </svg>
-                        <div className={styles.payLabel}>{pm.label}</div>
+                        <div className={styles.payLabel}>{tx(pm.label)}</div>
                       </button>
                       {isActive && (
                         <input
@@ -1744,7 +1742,7 @@ export function RecordSalePage() {
                             const value = e.target.value === '' ? 0 : Math.max(0, Number(e.target.value));
                             setPaymentBreakdown(prev => prev.map(pb => pb.method === pm.id ? { ...pb, amount: value } : pb));
                           }}
-                          placeholder="Amount"
+                          placeholder={tx('Amount')}
                           min="0"
                         />
                       )}
@@ -1753,12 +1751,12 @@ export function RecordSalePage() {
                 })}
               </div>
               <div className={styles.paymentTotal}>
-                <span>Total: {formatMoney(paymentBreakdown.reduce((sum, pb) => sum + pb.amount, 0))}</span>
+                <span>{tx('Total:')} {formatMoney(paymentBreakdown.reduce((sum, pb) => sum + pb.amount, 0))}</span>
                 {paymentBreakdown.reduce((sum, pb) => sum + pb.amount, 0) !== finalTotal && (
                   <span className={styles.paymentWarning}>
                     {paymentBreakdown.reduce((sum, pb) => sum + pb.amount, 0) < finalTotal ? 
-                      `Missing ${formatMoney(finalTotal - paymentBreakdown.reduce((sum, pb) => sum + pb.amount, 0))}` : 
-                      `Over by ${formatMoney(paymentBreakdown.reduce((sum, pb) => sum + pb.amount, 0) - finalTotal)}`
+                      tx('Missing {amount}', { amount: formatMoney(finalTotal - paymentBreakdown.reduce((sum, pb) => sum + pb.amount, 0)) }) : 
+                      tx('Over by {amount}', { amount: formatMoney(paymentBreakdown.reduce((sum, pb) => sum + pb.amount, 0) - finalTotal) })
                     }
                   </span>
                 )}
@@ -1821,7 +1819,7 @@ export function RecordSalePage() {
             padding: '24px',
           }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px' }}>
-              <h3 style={{ margin: 0, fontSize: '18px', fontWeight: 600 }}>Receipt</h3>
+              <h3 style={{ margin: 0, fontSize: '18px', fontWeight: 600 }}>{tx('Receipt')}</h3>
               <button
                 onClick={() => {
                   setShowReceipt(false);
@@ -1852,9 +1850,7 @@ export function RecordSalePage() {
                 variant="primary"
                 onClick={() => window.print()}
                 style={{ flex: 1 }}
-              >
-                Print Receipt
-              </Button>
+              >{tx('Print Receipt')}</Button>
               <Button
                 variant="subtle"
                 onClick={() => {
@@ -1862,9 +1858,7 @@ export function RecordSalePage() {
                   navigateTo('home');
                 }}
                 style={{ flex: 1 }}
-              >
-                Done
-              </Button>
+              >{tx('Done')}</Button>
             </div>
           </div>
         </div>

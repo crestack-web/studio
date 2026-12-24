@@ -4,7 +4,8 @@ import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { X, Send, Smartphone, Maximize2, Minimize2, UserRound } from 'lucide-react';
 import { MoAvatar, MoLoadingRow, useMoLoadingPhase } from '@/components/MoAvatar';
 import { useWelcomeLang } from './WelcomeLang';
-import type { WelcomeKey } from '../translations';
+import { translateWelcome, type WelcomeKey } from '../translations';
+import { usePublicLang } from '@/lib/i18n/PublicLang';
 
 const WHATSAPP_NUMBER = '+2349124559388';
 const WHATSAPP_URL = `https://wa.me/${WHATSAPP_NUMBER.replace('+', '')}`;
@@ -41,7 +42,14 @@ function getSessionId(): string {
 }
 
 export const AskMOSupportAgent = () => {
-  const { t } = useWelcomeLang();
+  const welcome = useWelcomeLang();
+  const pub = usePublicLang();
+  // On pricing/public pages there is no welcome provider; follow the
+  // public language (same cookie) instead of falling back to English.
+  const t = welcome.hasProvider
+    ? welcome.t
+    : (key: WelcomeKey, params?: Record<string, string | number>) =>
+        translateWelcome(pub.lang, key, params);
   const [isOpen, setIsOpen] = useState(false);
   const [isExpanded, setIsExpanded] = useState(false);
   const [messages, setMessages] = useState<Message[]>([]);
@@ -443,7 +451,7 @@ export const AskMOSupportAgent = () => {
                   onChange={(e) => setInput(e.target.value)}
                   placeholder={humanMode ? t('ask.messagePh') : t('ask.askPh')}
                   disabled={isLoading}
-                  className="flex-1 min-w-0 px-5 py-3.5 bg-white border-0 rounded-[26px] shadow-[0_10px_34px_rgba(25,25,25,0.11),0_2px_6px_rgba(25,25,25,0.06)] focus:outline-none focus:ring-[3px] focus:ring-purple-500/20 text-base"
+                  className="flex-1 px-5 py-3.5 bg-white border border-gray-200 rounded-[26px] shadow-[0_8px_28px_rgba(25,25,25,0.08)] focus:outline-none focus:ring-2 focus:ring-purple-500/30 focus:border-gray-400 text-base"
                 />
                 <button
                   type="submit"
