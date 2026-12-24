@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import React from "react";
 
 export default function ResetPasswordPage() {
@@ -9,11 +9,16 @@ export default function ResetPasswordPage() {
   const [status, setStatus] = useState<"form" | "loading" | "success" | "error">("form");
   const [message, setMessage] = useState("");
 
-  const params =
-    typeof window !== "undefined"
-      ? new URLSearchParams(window.location.search)
-      : null;
-  const token = params?.get("token") || "";
+  // Read the token after mount: reading window during render makes the
+  // server render ("invalid link") differ from the first client render.
+  const [token, setToken] = useState<string | null>(null);
+  useEffect(() => {
+    setToken(new URLSearchParams(window.location.search).get("token") || "");
+  }, []);
+
+  if (token === null) {
+    return null;
+  }
 
   if (!token) {
     return (

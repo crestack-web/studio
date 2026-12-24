@@ -176,6 +176,7 @@ export const useAdminAuth = () => {
       // Remove mock authentication from localStorage
       localStorage.removeItem('admin_authenticated');
       localStorage.removeItem('admin_user');
+      localStorage.removeItem('admin_token');
     } catch (error) {
       console.error('Logout error:', error);
     }

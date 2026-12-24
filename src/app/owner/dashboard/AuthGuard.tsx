@@ -54,13 +54,12 @@ export const AuthGuard: React.FC<AuthGuardProps> = ({ children, requiredRole = '
             });
             if (res.ok) {
               const json = await res.json();
-              const edition = json.session?.productEdition as string | undefined;
-              if (edition === 'hospitality') {
-                router.replace('/industries/hospitality/dashboard');
-                return;
-              }
-              if (edition === 'professional') {
-                router.replace('/industries/professional/dashboard');
+              // All industry editions belong in their suite dashboard, not
+              // the SME dashboard (previously only hospitality/professional
+              // were redirected; healthcare/education/agriculture fell through).
+              const dashboardPath = json.dashboardPath as string | undefined;
+              if (dashboardPath && dashboardPath !== '/owner/dashboard' && dashboardPath !== '/owner') {
+                router.replace(dashboardPath);
                 return;
               }
             }

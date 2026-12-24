@@ -151,7 +151,7 @@ const PlanCard = ({ plan, billingCycle, isSelected }: { plan: (typeof plans)[0],
                 createdAt: serverTimestamp(),
             });
             await batch.commit();
-            router.replace('/owner/home?onboarding=complete');
+            router.replace('/owner/dashboard');
         } catch (error) {
             let errorMsg = 'Could not save your plan choice. Please try again.';
             if (error && typeof error === 'object') {

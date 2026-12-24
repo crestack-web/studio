@@ -145,7 +145,7 @@ function SubscribePageContent() {
           url.searchParams.delete('paid');
           window.history.replaceState({}, '', url.pathname + url.search);
           setTimeout(() => {
-            router.replace('/owner/home');
+            router.replace('/owner/dashboard');
           }, 1500);
         } else {
           toast({

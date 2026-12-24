@@ -1,13 +1,6 @@
-// src/app/admin/support/messages/page.tsx
-'use client';
+import { redirect } from 'next/navigation';
 
-import { useState, useEffect } from 'react';
-
-export default function MessagesPage() {
-  
-  return (
-    <main className="min-h-screen">
-      {/* ... existing content ... */}
-    </main>
-  );
+/** Support inbox lives at /admin/support; this route used to render a blank placeholder page. */
+export default function AdminSupportMessagesPage() {
+  redirect('/admin/support');
 }

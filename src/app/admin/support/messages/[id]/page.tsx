@@ -1,7 +1,6 @@
-export default function ChatMessagesPage() {
-  return (
-    <main className="min-h-screen">
-      {/* ... existing content ... */}
-    </main>
-  );
+import { redirect } from 'next/navigation';
+
+/** Support inbox lives at /admin/support; this route used to render a blank placeholder page. */
+export default function AdminSupportMessagePage() {
+  redirect('/admin/support');
 }

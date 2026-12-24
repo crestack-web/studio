@@ -70,7 +70,6 @@ export const Navbar: React.FC<NavbarProps> = ({ currentPage }) => {
         </ul>
 
         <div className="nav-actions nav-actions-desktop">
-          <button className="btn-ghost" onClick={() => go('verify')}>Verify Statement</button>
           <button className="btn-ghost" onClick={() => go('pricing')}>See Pricing</button>
           <button className="btn-ghost" onClick={() => go('login')}>Sign In</button>
           <button className="btn-primary" onClick={() => go('signup')}>Get Started</button>
@@ -106,14 +105,6 @@ export const Navbar: React.FC<NavbarProps> = ({ currentPage }) => {
                 </button>
               </li>
             ))}
-            <li>
-              <button
-                className={currentPage === 'verify' ? 'active' : ''}
-                onClick={() => go('verify')}
-              >
-                Verify Statement
-              </button>
-            </li>
             <li>
               <button
                 className={currentPage === 'pricing' ? 'active' : ''}

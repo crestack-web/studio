@@ -1,15 +1,6 @@
-// src/app/signup/page.tsx
-// Update imports to use SupportChatWidget instead of ChatwootWidget
-'use client';
+import { redirect } from 'next/navigation';
 
-import { useState, useEffect } from 'react';
-
+/** Signup lives at /welcome/signup (also enforced by next.config redirects); this route used to render a blank page. */
 export default function SignupPage() {
-  
-  return (
-    <main className="min-h-screen">
-      {/* ... existing content ... */}
-      
-    </main>
-  );
+  redirect('/welcome/signup');
 }
