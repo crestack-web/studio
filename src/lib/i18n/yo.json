@@ -6914,5 +6914,6 @@
  "You don't have permission to view {page}. Ask the owner to turn it on for you.": "O kò ní àṣẹ láti wo {page}. Béèrè lọ́wọ́ olówó láti tan án fún ọ.",
  "You're on shift · {time}": "O wà ní iṣẹ́ · {time}",
  "Your counter, powered by MO": "Kọ́ńtà rẹ, tí MO ń ṣiṣẹ́ fún",
- "{count} items are low on stock": "Ohun {count} ti dín kù ní ọjà"
+ "{count} items are low on stock": "Ohun {count} ti dín kù ní ọjà",
+ "{stock} in stock": "{stock} wa ni ibi ipamọ"
 }
