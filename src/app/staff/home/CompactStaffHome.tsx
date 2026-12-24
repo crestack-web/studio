@@ -1,9 +1,26 @@
 'use client';
 
+/**
+ * Terminal counter home (Busmo One / demo mode) — Smart Counter.
+ * Same sales loading as before; big touch targets for 1024×600 and
+ * 1280×800 landscape, MO presence, honest owner-visibility copy.
+ */
+
 import React, { useEffect, useState } from 'react';
 import type { PageId, Permissions } from './types';
 import { fetchDocs } from '@/lib/supabase-client-data';
 import { formatCurrency } from '@/lib/currency';
+import { MoAvatar } from '@/components/MoAvatar';
+import { usePublicLang } from '@/lib/i18n/PublicLang';
+import {
+  ShoppingCart,
+  Package,
+  History,
+  Calculator,
+  Settings,
+  Users,
+  Receipt,
+} from 'lucide-react';
 
 interface CompactStaffHomeProps {
   staffName: string;
@@ -16,10 +33,6 @@ interface CompactStaffHomeProps {
   onNav: (p: PageId) => void;
 }
 
-/**
- * Refined mobile/browser staff home — compact header, summary, New Sale CTA.
- * Does not replace backend metrics; loads today's sales when possible.
- */
 export function CompactStaffHome({
   staffName,
   businessName,
@@ -81,77 +94,84 @@ export function CompactStaffHome({
   const avg =
     transactions > 0 ? salesTotal / transactions : 0;
   const first = staffName.split(' ')[0] || staffName;
+  const { t } = usePublicLang();
+
+
+  const shortcuts: Array<{ page: PageId; label: string; show: boolean; icon: React.ReactNode }> = [
+    { page: 'sale', label: 'Record Sale', show: !!permissions.sale, icon: <ShoppingCart size={22} aria-hidden /> },
+    { page: 'inv', label: 'Inventory', show: !!permissions.inv, icon: <Package size={22} aria-hidden /> },
+    { page: 'customers', label: 'Customers', show: !!permissions.customers, icon: <Users size={22} aria-hidden /> },
+    { page: 'expenses', label: 'Expenses', show: !!permissions.expenses, icon: <Receipt size={22} aria-hidden /> },
+    { page: 'hist', label: 'History', show: !!permissions.hist, icon: <History size={22} aria-hidden /> },
+    { page: 'shift', label: 'Shift close', show: !!permissions.shift, icon: <Calculator size={22} aria-hidden /> },
+    { page: 'settings', label: 'Settings', show: true, icon: <Settings size={22} aria-hidden /> },
+  ];
 
   return (
     <div className="staff-home-compact">
       <div className="sh-header">
-        <div>
-          <div className="sh-name">Hi, {first}</div>
+        <div style={{ minWidth: 0 }}>
+          <div className="sh-name">{t('Hi, {name}', { name: first })}</div>
           <div className="sh-meta">
-            {businessName} · Shift {shiftElapsed}
+            {businessName} · {t("You're on shift · {time}", { time: shiftElapsed })}
           </div>
         </div>
+        <MoAvatar state="idle" size={64} loop />
       </div>
 
-      <div className="sh-summary" aria-label="Today summary">
+      <div className="sh-summary" aria-label={t("Today's sales")}>
         <div className="sh-metric">
           <strong>{formatCurrency(salesTotal, currency)}</strong>
-          <span>Today</span>
+          <span>{t("Today's sales")}</span>
         </div>
         <div className="sh-metric">
           <strong>{transactions}</strong>
-          <span>Sales</span>
+          <span>{t('Sales')}</span>
         </div>
         <div className="sh-metric">
           <strong>{itemsSold}</strong>
-          <span>Items</span>
+          <span>{t('Items sold')}</span>
         </div>
       </div>
 
       {permissions.sale && (
         <button type="button" className="sh-cta" onClick={() => onNav('sale')}>
-          + New Sale
+          {t('New sale')}
         </button>
       )}
 
-      <p className="sh-section-title">Performance</p>
+      <p className="sh-section-title">{t('Performance')}</p>
       <div className="sh-perf">
         <div className="sh-perf-item">
           <strong>{formatCurrency(avg, currency)}</strong>
-          <span>Average sale</span>
+          <span>{t('Average sale')}</span>
         </div>
         <div className="sh-perf-item">
           <strong>{shiftElapsed}</strong>
-          <span>Shift duration</span>
+          <span>{t('Shift duration')}</span>
         </div>
       </div>
 
-      <p className="sh-section-title">Shortcuts</p>
+      <p className="sh-section-title">{t('Shortcuts')}</p>
       <div className="sh-actions">
-        {permissions.sale && (
-          <button type="button" className="sh-action" onClick={() => onNav('sale')}>
-            Record sale
-          </button>
-        )}
-        {permissions.inv && (
-          <button type="button" className="sh-action" onClick={() => onNav('inv')}>
-            Inventory
-          </button>
-        )}
-        {permissions.hist && (
-          <button type="button" className="sh-action" onClick={() => onNav('hist')}>
-            History
-          </button>
-        )}
-        {permissions.shift && (
-          <button type="button" className="sh-action" onClick={() => onNav('shift')}>
-            Shift close
-          </button>
-        )}
-        <button type="button" className="sh-action" onClick={() => onNav('settings')}>
-          Settings
-        </button>
+        {shortcuts
+          .filter((s) => s.show)
+          .map((s) => (
+            <button
+              key={s.page}
+              type="button"
+              className="sh-action"
+              onClick={() => onNav(s.page)}
+            >
+              {s.icon}
+              {t(s.label)}
+            </button>
+          ))}
       </div>
+
+      <p style={{ marginTop: 16, fontSize: '0.82rem', color: 'var(--t2)', fontWeight: 600 }}>
+        {t('The owner sees every sale, stock change and expense instantly.')}
+      </p>
     </div>
   );
 }

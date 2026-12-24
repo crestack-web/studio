@@ -12,6 +12,8 @@ import {
 import { fetchProducts, fetchRecentSales, getStaffBusinessId, fetchAttendance, clockInAttendance, clockOutAttendance } from './services/dataService';
 import { getSupabase } from '@/lib/supabase';
 import chatStyles from './TeamChat.module.css';
+import { usePublicLang } from '@/lib/i18n/PublicLang';
+import { CounterLoading } from './components/SmartCounter';
 
 /* ═══════════════════════════════════════
    INVENTORY PAGE
@@ -32,6 +34,7 @@ export const InventoryPage: React.FC<InventoryPageProps> = ({
   staffId,
   staffName,
 }) => {
+  const { t } = usePublicLang();
   const [search, setSearch] = useState('');
   const [products, setProducts] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
@@ -144,13 +147,13 @@ export const InventoryPage: React.FC<InventoryPageProps> = ({
   const estValue = products.reduce((s, p) => s + p.price * p.stock, 0);
   const lowCount = products.filter((p) => p.stock <= (p.lowStockThreshold || 10)).length;
 
-  if (!hasAccess) return <LockedPage pageName="Inventory"/>;
+  if (!hasAccess) return <LockedPage pageName={t('Inventory')}/>;
 
   if (loading) {
     return (
       <div className="pg act full" id="pg-inventory">
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', height: '200px' }}>
-          <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-gray-900"></div>
+          <CounterLoading />
         </div>
       </div>
     );
@@ -159,8 +162,8 @@ export const InventoryPage: React.FC<InventoryPageProps> = ({
   return (
     <div className="pg act full" id="pg-inventory">
       <div className="phd">
-        <h2>Inventory</h2>
-        <p>View stock levels. Contact your owner to make changes.</p>
+        <h2>{t('Inventory')}</h2>
+        <p>{t('View stock levels. Contact your owner to make changes.')}</p>
       </div>
 
       <div className="mg" style={{ marginBottom: '14px' }}>
@@ -283,6 +286,7 @@ interface HistoryPageProps {
 }
 
 export const HistoryPage: React.FC<HistoryPageProps> = ({ hasAccess, sessionSales, businessId, staffId, currency: currencyProp }) => {
+  const { t } = usePublicLang();
   const [filter, setFilter] = useState<'all' | 'today' | 'week' | 'month'>('all');
   const [allRecords, setAllRecords] = useState<SalesHistoryItem[]>([]);
   const [loading, setLoading] = useState(true);
@@ -326,13 +330,13 @@ export const HistoryPage: React.FC<HistoryPageProps> = ({ hasAccess, sessionSale
     return () => { cancelled = true; };
   }, [businessId, staffId]);
 
-  if (!hasAccess) return <LockedPage pageName="Sale History"/>;
+  if (!hasAccess) return <LockedPage pageName={t('Sale History')}/>;
 
   if (loading) {
     return (
       <div className="pg act full" id="pg-history">
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', height: '200px' }}>
-          <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-gray-900"></div>
+          <CounterLoading />
         </div>
       </div>
     );
@@ -349,8 +353,8 @@ export const HistoryPage: React.FC<HistoryPageProps> = ({ hasAccess, sessionSale
   return (
     <div className="pg act full" id="pg-history">
       <div className="phd">
-        <h2>Sale History</h2>
-        <p>All sales recorded during your shifts.</p>
+        <h2>{t('Sale History')}</h2>
+        <p>{t('All sales recorded during your shifts.')}</p>
       </div>
 
       <div className="hist-filters">
@@ -450,6 +454,7 @@ export const AttendancePage: React.FC<AttendancePageProps> = ({
   staffId: staffIdProp,
   staffName,
 }) => {
+  const { t } = usePublicLang();
   const clock = useLiveClock();
   const [clockedIn, setClockedIn] = useState(false);
   const [attendanceData, setAttendanceData] = useState<any[]>([]);
@@ -646,13 +651,13 @@ export const AttendancePage: React.FC<AttendancePageProps> = ({
     return date.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' });
   };
 
-  if (!hasAccess) return <LockedPage pageName="Attendance" />;
+  if (!hasAccess) return <LockedPage pageName={t('Attendance')} />;
 
   if (loading) {
     return (
       <div className="pg act full" id="pg-attendance">
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', height: '200px' }}>
-          <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-gray-900"></div>
+          <CounterLoading />
         </div>
       </div>
     );
@@ -662,8 +667,8 @@ export const AttendancePage: React.FC<AttendancePageProps> = ({
     <div className="pg act full" id="pg-attendance">
       <div className="shift-hero">
         <div className="shl">
-          <h2>Shift & Attendance</h2>
-          <p>Track your daily clock-ins, clock-outs and shift hours.</p>
+          <h2>{t('Shift & Attendance')}</h2>
+          <p>{t('Track your daily clock-ins, clock-outs and shift hours.')}</p>
         </div>
         <div className="shr">
           <div className="big-time">{clock}</div>
@@ -834,6 +839,7 @@ interface Conversation {
 }
 
 export const MessagesPage: React.FC<MessagesPageProps> = ({ hasAccess, businessId: businessIdProp, staffId: staffIdProp }) => {
+  const { t } = usePublicLang();
   const [convId, setConvId] = useState<ConvId>('owner');
   const [mobileThreadOpen, setMobileThreadOpen] = useState(false);
   const [convos, setConvos] = useState<Conversations>({ owner: [], team: [] });
@@ -935,13 +941,13 @@ export const MessagesPage: React.FC<MessagesPageProps> = ({ hasAccess, businessI
     }
   }, [convos, convId]);
 
-  if (!hasAccess) return <LockedPage pageName="Messages"/>;
+  if (!hasAccess) return <LockedPage pageName={t('Messages')}/>;
 
   if (loading) {
     return (
       <div className="pg act full" id="pg-messages">
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', height: '200px' }}>
-          <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-gray-900"></div>
+          <CounterLoading />
         </div>
       </div>
     );
@@ -971,14 +977,14 @@ export const MessagesPage: React.FC<MessagesPageProps> = ({ hasAccess, businessI
   return (
     <div className="pg act full" id="pg-messages">
       <div className="phd" style={{ marginBottom: 12 }}>
-        <h2>Messages</h2>
-        <p>Clean chat with the owner and your team.</p>
+        <h2>{t('Messages')}</h2>
+        <p>{t('Clean chat with the owner and your team.')}</p>
       </div>
 
       <div className={`${chatStyles.wrap} ${mobileThreadOpen ? chatStyles.openThread : ''}`}>
         <aside className={chatStyles.list}>
           <div className={chatStyles.listHead}>
-            <h2>Conversations</h2>
+            <h2>{t('Conversations')}</h2>
             <p>Owner · Team</p>
           </div>
           <button
@@ -1104,14 +1110,13 @@ interface SettingsPageProps {
 export const SettingsPage: React.FC<SettingsPageProps> = ({
   staff, theme, onToggleTheme, onLogout, onToast, businessName,
 }) => {
-  const [sound, setSound] = useState(true);
-  const [confirm, setConfirm] = useState(true);
+  const { t } = usePublicLang();
 
   return (
     <div className="pg act full" id="pg-settings">
       <div className="phd">
-        <h2>Settings</h2>
-        <p>Personalise your staff portal experience.</p>
+        <h2>{t('Settings')}</h2>
+        <p>{t('Personalise your Smart Counter.')}</p>
       </div>
 
       <div className="settings-grid">
@@ -1125,36 +1130,16 @@ export const SettingsPage: React.FC<SettingsPageProps> = ({
                   <path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 010 2.83 2 2 0 01-2.83 0l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-4 0v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 01-2.83-2.83l.06-.06A1.65 1.65 0 004.68 15a1.65 1.65 0 00-1.51-1H3a2 2 0 010-4h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 012.83-2.83l.06.06A1.65 1.65 0 009 4.68a1.65 1.65 0 001-1.51V3a2 2 0 014 0v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 012.83 2.83l-.06.06A1.65 1.65 0 0019.4 9a1.65 1.65 0 001.51 1H21a2 2 0 010 4h-.09a1.65 1.65 0 00-1.51 1z"/>
                 </svg>
               </div>
-              Preferences
+              {t('Preferences')}
             </div>
           </div>
           <div className="tog-row">
             <div>
-              <div className="tr-lbl">Dark Mode</div>
-              <div className="tr-desc">Switch to dark interface</div>
+              <div className="tr-lbl">{t('Dark Mode')}</div>
+              <div className="tr-desc">{t('Switch to dark interface')}</div>
             </div>
             <label className="toggle">
               <input type="checkbox" checked={theme === 'dark'} onChange={onToggleTheme}/>
-              <span className="tsl"/>
-            </label>
-          </div>
-          <div className="tog-row">
-            <div>
-              <div className="tr-lbl">Sound Alerts</div>
-              <div className="tr-desc">Beep on successful sale</div>
-            </div>
-            <label className="toggle">
-              <input type="checkbox" checked={sound} onChange={(e) => setSound(e.target.checked)}/>
-              <span className="tsl"/>
-            </label>
-          </div>
-          <div className="tog-row">
-            <div>
-              <div className="tr-lbl">Sale Confirmations</div>
-              <div className="tr-desc">Ask before confirming</div>
-            </div>
-            <label className="toggle">
-              <input type="checkbox" checked={confirm} onChange={(e) => setConfirm(e.target.checked)}/>
               <span className="tsl"/>
             </label>
           </div>
@@ -1170,7 +1155,7 @@ export const SettingsPage: React.FC<SettingsPageProps> = ({
                   <circle cx="9" cy="7" r="4"/>
                 </svg>
               </div>
-              My Profile
+              {t('My Profile')}
             </div>
           </div>
           <div style={{ textAlign: 'center', padding: '10px 0' }}>
@@ -1185,11 +1170,11 @@ export const SettingsPage: React.FC<SettingsPageProps> = ({
               className="btn bsm bfull bgh"
               onClick={() => { window.location.href = '/staff/set-password'; }}
             >
-              Change password
+              {t('Change password')}
             </button>
             {onLogout && (
               <button className="btn bsm bfull bdn" style={{ marginTop: '7px' }} onClick={onLogout}>
-                Log Out
+                {t('Log Out')}
               </button>
             )}
           </div>

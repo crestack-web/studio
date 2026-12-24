@@ -42,6 +42,9 @@ import './sidebar-nav.css';
 import { NetworkStatus, NetworkStatusStyles } from '@/components/app/NetworkStatus';
 import { resolveStaffExperienceMode, type StaffExperienceMode } from '@/lib/terminal/terminal-session';
 import './busmo-one-theme.css';
+import './smart-counter.css';
+import { PublicLangProvider, usePublicLang } from '@/lib/i18n/PublicLang';
+import { MoSheet, CounterLoading } from './components/SmartCounter';
 
 interface StaffDashboardProps {
   staff?: StaffUser;
@@ -52,7 +55,7 @@ interface StaffDashboardProps {
   onLogout?: () => void;
 }
 
-export const StaffDashboard: React.FC<StaffDashboardProps> = ({
+const StaffDashboardInner: React.FC<StaffDashboardProps> = ({
   staff: staffProp,
   permissions: permissionsProp,
   businessId: businessIdProp,
@@ -60,6 +63,8 @@ export const StaffDashboard: React.FC<StaffDashboardProps> = ({
   currency: currencyProp,
   onLogout,
 }) => {
+  const { t } = usePublicLang();
+  const [moOpen, setMoOpen] = useState(false);
   const workspace = useStaffWorkspaceOptional();
   const staff = staffProp || workspace?.staff;
   const permissions = permissionsProp || workspace?.permissions;
@@ -123,10 +128,10 @@ export const StaffDashboard: React.FC<StaffDashboardProps> = ({
 
   const getGreeting = () => {
     const hour = new Date().getHours();
-    const name = staff?.firstName || staff?.name?.split(' ')[0] || 'there';
-    if (hour < 12) return `Good morning, ${name}`;
-    if (hour < 17) return `Good afternoon, ${name}`;
-    return `Good evening, ${name}`;
+    const name = staff?.firstName || staff?.name?.split(' ')[0] || '';
+    if (hour < 12) return t('Good morning, {name}', { name });
+    if (hour < 17) return t('Good afternoon, {name}', { name });
+    return t('Good evening, {name}', { name });
   };
 
   const [theme, setTheme] = useState<'light' | 'dark' | 'system'>(() => {
@@ -190,10 +195,10 @@ export const StaffDashboard: React.FC<StaffDashboardProps> = ({
 
   if (!staff || !permissions || !businessId) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-gray-50 p-6">
-        <p className="text-gray-600 text-sm">
-          Workspace incomplete. Please sign in again.
-        </p>
+      <div className="sc-auth-shell">
+        <div className="sc-auth-card">
+          <CounterLoading label={t('Session expired or incomplete. Please sign in again.')} />
+        </div>
       </div>
     );
   }
@@ -211,6 +216,9 @@ export const StaffDashboard: React.FC<StaffDashboardProps> = ({
           onChangePage={navigate}
           permissions={permissions}
           open={sidebarOpen}
+          staffName={staff.name}
+          staffInitials={staff.initials}
+          onAskMo={() => setMoOpen(true)}
         />
       )}
 
@@ -225,26 +233,12 @@ export const StaffDashboard: React.FC<StaffDashboardProps> = ({
         )}
 
         {!isTerminal && (
-          <div
-            style={{
-              padding: '8px 16px',
-              fontSize: '0.75rem',
-              color: 'var(--t2, #3D6652)',
-              borderBottom: '1px solid var(--bdrS, #eee)',
-              background: 'var(--brand-lt, #dcfce7)',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'space-between',
-              gap: 8,
-              flexWrap: 'wrap',
-            }}
-          >
+          <div className="sc-owner-strip">
             <span>
-              Linked business:{' '}
-              <strong style={{ color: 'var(--brand, #16A34A)' }}>{businessName}</strong>
+              {t('Linked business')}: <strong>{businessName}</strong>
             </span>
-            <span style={{ fontSize: '0.65rem', color: 'var(--t3)', opacity: 0.9 }}>
-              Sales & stock stay on this business only
+            <span className="sc-owner-note">
+              {t('The owner sees every sale, stock change and expense instantly.')}
             </span>
           </div>
         )}
@@ -290,7 +284,7 @@ export const StaffDashboard: React.FC<StaffDashboardProps> = ({
                 canCreateProducts={Boolean(permissions.receive || permissions.inv)}
               />
             ) : (
-              <LockedPage pageName="Busmo One Terminal" />
+              <LockedPage pageName="Busmo One" />
             ))}
           {page === 'sale' &&
             (permissions.sale ? (
@@ -300,10 +294,10 @@ export const StaffDashboard: React.FC<StaffDashboardProps> = ({
                 staffName={staff.name}
                 staffRole={staff.role}
                 currency={currency}
-                onComplete={() => showToast('✅ Sale recorded for ' + businessName)}
+                onComplete={() => showToast(t('Sale recorded for {business}', { business: businessName }))}
               />
             ) : (
-              <LockedPage pageName="Record Sale" />
+              <LockedPage pageName={t('Record Sale')} />
             ))}
           {page === 'inv' && (
             <InventoryPage hasAccess={permissions.inv} businessId={businessId} currency={currency} staffId={staff?.id} staffName={staff?.name} />
@@ -391,7 +385,7 @@ export const StaffDashboard: React.FC<StaffDashboardProps> = ({
         permissions={permissions}
         onNav={navigate}
         onToast={showToast}
-        hasMessage={true}
+        onAskMo={() => setMoOpen(true)}
       />
       )}
 
@@ -407,11 +401,25 @@ export const StaffDashboard: React.FC<StaffDashboardProps> = ({
           permissions={permissions}
           onChange={navigate}
           onLocked={showToast}
+          onAskMo={() => setMoOpen(true)}
         />
       )}
       <NetworkStatus />
+      <MoSheet
+        open={moOpen}
+        permissions={permissions}
+        onClose={() => setMoOpen(false)}
+        onNav={navigate}
+        onLocked={showToast}
+      />
     </div>
   );
 };
+
+export const StaffDashboard: React.FC<StaffDashboardProps> = (props) => (
+  <PublicLangProvider>
+    <StaffDashboardInner {...props} />
+  </PublicLangProvider>
+);
 
 export default StaffDashboard;

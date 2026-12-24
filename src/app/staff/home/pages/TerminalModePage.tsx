@@ -17,6 +17,8 @@ import {
   type ReceiptData as PrintReceipt,
 } from '@/lib/terminal/receipt-printer';
 import { isDemoMode } from '@/lib/terminal/terminal-session';
+import { MoAvatar } from '@/components/MoAvatar';
+import { usePublicLang } from '@/lib/i18n/PublicLang';
 
 type TerminalProduct = DsProduct & { barcode?: string; sku?: string };
 
@@ -58,6 +60,7 @@ export function TerminalModePage({
   onExit,
   canCreateProducts = false,
 }: TerminalModePageProps) {
+  const { t } = usePublicLang();
   const [products, setProducts] = useState<TerminalProduct[]>([]);
   const [cart, setCart] = useState<CartLine[]>([]);
   const [search, setSearch] = useState('');
@@ -494,8 +497,8 @@ export function TerminalModePage({
         maxHeight: '100%',
         minHeight: 0,
         overflow: 'hidden',
-        background: 'var(--s-bg, #101513)',
-        color: 'var(--s-text, #F5F7F5)',
+        background: 'var(--s-bg, #F7F6F3)',
+        color: 'var(--s-text, #191919)',
         fontFamily: 'inherit',
       }}
     >
@@ -503,8 +506,8 @@ export function TerminalModePage({
         className="terminal-sale-tools"
         style={{
           flexShrink: 0,
-          background: 'var(--s-surface, #1B2420)',
-          borderBottom: '1px solid var(--s-border, #344139)',
+          background: 'var(--s-surface, #FFFFFF)',
+          borderBottom: '1px solid var(--s-border, #E7E5E0)',
           zIndex: 5,
         }}
       >
@@ -519,13 +522,14 @@ export function TerminalModePage({
           flexWrap: 'wrap',
         }}
       >
-        <div style={{ minWidth: 0 }}>
-          <div style={{ fontWeight: 700, fontSize: 15 }}>{businessName}</div>
+        <MoAvatar state="idle" size={44} loop />
+        <div style={{ minWidth: 0, flex: 1 }}>
+          <div style={{ fontWeight: 800, fontSize: 16, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{businessName}</div>
           <div style={{ fontSize: 12, opacity: 0.7 }}>
             {branchName ? `${branchName} · ` : ''}
             {staffName}
-             · <span style={{ color: online ? 'var(--s-brand, #42B775)' : '#fbbf24' }}>
-              {online ? 'Online' : 'Offline'}
+             · <span style={{ color: online ? '#137A45' : '#9A5B00' }}>
+              {online ? t('Online') : t('Offline')}
             </span>
           </div>
         </div>
@@ -533,10 +537,11 @@ export function TerminalModePage({
           <span
             style={{
               fontSize: 11,
-              fontWeight: 600,
-              background: 'var(--s-brand, #42B775)',
-              padding: '4px 8px',
-              borderRadius: 6,
+              fontWeight: 700,
+              color: '#fff',
+              background: 'var(--s-brand, #6B3FE7)',
+              padding: '6px 12px',
+              borderRadius: 999,
             }}
           >
             Busmo One
@@ -546,8 +551,8 @@ export function TerminalModePage({
               type="button"
               onClick={onExit}
               style={{
-                background: 'var(--s-border, #344139)',
-                color: '#fff',
+                background: 'var(--s-border, #E7E5E0)',
+                color: 'var(--s-text, #191919)',
                 border: 'none',
                 borderRadius: 8,
                 padding: '6px 10px',
@@ -555,19 +560,20 @@ export function TerminalModePage({
                 cursor: 'pointer',
               }}
             >
-              Exit
+              {t('Exit')}
             </button>
           )}
         </div>
       </header>
 
       {/* Scan input */}
-      <div style={{ padding: '10px 12px', background: 'var(--s-surface, #1B2420)' }}>
+      <div style={{ padding: '10px 12px', background: 'var(--s-surface, #FFFFFF)' }}>
         <input
           ref={scanInputRef}
           data-barcode-input="true"
           autoFocus
-          placeholder="Scan barcode or type + Enter"
+          placeholder={t('Scan barcode or type + Enter')}
+          aria-label={t('Scan barcode or type + Enter')}
           onKeyDown={(e) => {
             if (e.key === 'Enter') {
               const v = (e.target as HTMLInputElement).value.trim();
@@ -580,17 +586,17 @@ export function TerminalModePage({
           style={{
             width: '100%',
             height: 48,
-            borderRadius: 12,
-            border: '2px solid var(--s-brand, #42B775)',
-            background: 'var(--s-bg, #101513)',
-            color: '#fff',
+            border: '2px solid var(--s-brand, #6B3FE7)',
+            borderRadius: 999,
+            background: 'var(--s-bg, #F7F6F3)',
+            color: 'var(--s-text, #191919)',
             padding: '0 14px',
             fontSize: 16,
             outline: 'none',
           }}
         />
         {flash && (
-          <div style={{ marginTop: 6, color: 'var(--s-brand, #42B775)', fontSize: 13, fontWeight: 600 }}>
+          <div style={{ marginTop: 6, color: 'var(--s-brand, #6B3FE7)', fontSize: 13, fontWeight: 600 }}>
             + {flash}
           </div>
         )}
@@ -603,11 +609,11 @@ export function TerminalModePage({
             margin: '8px 12px',
             padding: 12,
             borderRadius: 12,
-            background: 'rgba(244,181,68,0.15)',
+            background: '#FFF4E0',
             border: '1px solid var(--s-warn, #F4B544)',
           }}
         >
-          <div style={{ fontWeight: 600, marginBottom: 6 }}>Product not found</div>
+          <div style={{ fontWeight: 700, marginBottom: 6 }}>{t('Product not found')}</div>
           <div style={{ fontSize: 13, opacity: 0.9, marginBottom: 10 }}>
             Barcode <code>{unknownBarcode}</code> is not in this business catalogue.
           </div>
@@ -649,11 +655,11 @@ export function TerminalModePage({
           placeholder="Search name / SKU"
           style={{
             flex: 1,
-            height: 40,
+            height: 48,
             borderRadius: 10,
-            border: '1px solid var(--s-border, #344139)',
-            background: 'var(--s-surface, #1B2420)',
-            color: '#fff',
+            border: '1px solid var(--s-border, #E7E5E0)',
+            background: 'var(--s-surface, #FFFFFF)',
+            color: 'var(--s-text, #191919)',
             padding: '0 12px',
             fontSize: 14,
           }}
@@ -701,11 +707,11 @@ export function TerminalModePage({
                 disabled={availableStock(p) <= 0}
                 style={{
                   textAlign: 'left',
-                  background: 'var(--s-elevated, #26312B)',
-                  border: '1px solid var(--s-border, #344139)',
+                  background: 'var(--s-elevated, #FFFFFF)',
+                  border: '1px solid var(--s-border, #E7E5E0)',
                   borderRadius: 10,
                   padding: 10,
-                  color: '#fff',
+                  color: 'var(--s-text, #191919)',
                   cursor: availableStock(p) <= 0 ? 'not-allowed' : 'pointer',
                   minHeight: 64,
                   opacity: availableStock(p) <= 0 ? 0.45 : 1,
@@ -744,7 +750,7 @@ export function TerminalModePage({
                 alignItems: 'center',
                 gap: 10,
                 padding: '10px 0',
-                borderBottom: '1px solid var(--s-border, #344139)',
+                borderBottom: '1px solid var(--s-border, #E7E5E0)',
               }}
             >
               <div style={{ flex: 1, minWidth: 0 }}>
@@ -792,8 +798,8 @@ export function TerminalModePage({
         style={{
           flexShrink: 0,
           padding: 12,
-          background: 'var(--s-surface, #1B2420)',
-          borderTop: '1px solid var(--s-border, #344139)',
+          background: 'var(--s-surface, #FFFFFF)',
+          borderTop: '1px solid var(--s-border, #E7E5E0)',
         }}
       >
         <div style={{ marginBottom: 6, fontSize: 12, opacity: 0.75 }}>
@@ -818,12 +824,12 @@ export function TerminalModePage({
                   height: 44,
                   borderRadius: 10,
                   border: active
-                    ? '2px solid var(--s-brand, #42B775)'
-                    : '1px solid var(--s-border, #344139)',
+                    ? '2px solid var(--s-brand, #6B3FE7)'
+                    : '1px solid var(--s-border, #E7E5E0)',
                   background: active
-                    ? 'var(--s-brand-soft, rgba(66,183,117,0.2))'
-                    : 'var(--s-elevated, #26312B)',
-                  color: '#fff',
+                    ? 'var(--s-brand-soft, #EFE9FD)'
+                    : 'var(--s-elevated, #FFFFFF)',
+                  color: 'var(--s-text, #191919)',
                   fontWeight: 600,
                   fontSize: 13,
                   cursor: 'pointer',
@@ -859,11 +865,11 @@ export function TerminalModePage({
                   onChange={(e) => setPayAmount(line.method, parseFloat(e.target.value) || 0)}
                   style={{
                     flex: 1,
-                    height: 40,
+                    height: 48,
                     borderRadius: 8,
-                    border: '1px solid var(--s-border, #344139)',
-                    background: 'var(--s-bg, #101513)',
-                    color: '#fff',
+                    border: '1px solid var(--s-border, #E7E5E0)',
+                    background: 'var(--s-bg, #F7F6F3)',
+                    color: 'var(--s-text, #191919)',
                     padding: '0 10px',
                     fontSize: 15,
                     fontWeight: 600,
@@ -874,7 +880,7 @@ export function TerminalModePage({
             <div
               style={{
                 fontSize: 12,
-                color: Math.abs(payTotal - total) > 0.05 ? '#fbbf24' : 'var(--s-brand, #42B775)',
+                color: Math.abs(payTotal - total) > 0.05 ? '#fbbf24' : 'var(--s-brand, #6B3FE7)',
               }}
             >
               Paid {money(payTotal, currency)}
@@ -926,8 +932,8 @@ export function TerminalModePage({
               minWidth: 160,
               borderRadius: 14,
               border: 'none',
-              background: cart.length === 0 || submitting ? 'var(--s-border, #344139)' : 'var(--s-brand, #42B775)',
-              color: '#fff',
+              background: cart.length === 0 || submitting ? 'var(--s-border, #E7E5E0)' : 'var(--s-brand, #6B3FE7)',
+              color: cart.length === 0 || submitting ? 'var(--s-text, #191919)' : '#fff',
               fontWeight: 700,
               fontSize: 16,
               cursor: cart.length === 0 || submitting ? 'not-allowed' : 'pointer',
@@ -957,11 +963,12 @@ export function TerminalModePage({
 }
 
 const btnSecondary: React.CSSProperties = {
-  background: 'var(--s-border, #344139)',
-  color: '#fff',
-  border: 'none',
-  borderRadius: 8,
-  padding: '8px 12px',
+  background: 'var(--surf2, #F1EFE9)',
+  color: 'var(--s-text, #191919)',
+  border: '1px solid var(--s-border, #E7E5E0)',
+  borderRadius: 999,
+  minHeight: 48,
+  padding: '8px 18px',
   fontSize: 13,
   fontWeight: 600,
   cursor: 'pointer',
@@ -969,21 +976,22 @@ const btnSecondary: React.CSSProperties = {
 
 const btnGhost: React.CSSProperties = {
   background: 'transparent',
-  color: 'var(--s-text-2, #A3B3A9)',
-  border: '1px solid var(--s-border, #344139)',
-  borderRadius: 8,
-  padding: '8px 12px',
+  color: 'var(--s-text-2, #5F5E5A)',
+  border: '1px solid var(--s-border, #E7E5E0)',
+  borderRadius: 999,
+  minHeight: 48,
+  padding: '8px 18px',
   fontSize: 13,
   cursor: 'pointer',
 };
 
 const qtyBtn: React.CSSProperties = {
-  width: 36,
-  height: 36,
-  borderRadius: 8,
-  border: '1px solid var(--s-border, #344139)',
-  background: 'var(--s-elevated, #26312B)',
-  color: '#fff',
+  width: 48,
+  height: 48,
+  borderRadius: 999,
+  border: '1px solid var(--s-border, #E7E5E0)',
+  background: 'var(--s-elevated, #FFFFFF)',
+  color: 'var(--s-text, #191919)',
   fontSize: 18,
   fontWeight: 700,
   cursor: 'pointer',

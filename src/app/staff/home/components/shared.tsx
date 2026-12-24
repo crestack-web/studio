@@ -1,121 +1,77 @@
+'use client';
+
 import React from 'react';
-import {
-  Home,
-  ShoppingCart,
-  Package,
-  Clock,
-  MessageSquare,
-  UserCheck,
-  Settings,
-} from 'lucide-react';
+import { Home, ShoppingCart, Package, Settings } from 'lucide-react';
+import { MoAvatar } from '@/components/MoAvatar';
+import { usePublicLang } from '@/lib/i18n/PublicLang';
 import type { PageId, Permissions } from '../types';
 
-/* ═══════════════════════════════
-   BOTTOM NAV
-═══════════════════════════════ */
+/* Bottom nav — Smart Counter: Home · Sale · [MO] · Stock · More.
+   Centre MO opens the Ask MO suggestion sheet. */
 interface BottomNavProps {
   page: PageId;
   permissions: Permissions;
   onNav: (p: PageId) => void;
   onToast: (msg: string) => void;
+  onAskMo: () => void;
   hasMessage?: boolean;
 }
-
-type BnItem = {
-  id: PageId;
-  label: string;
-  icon: React.ReactNode;
-  permKey?: keyof Permissions;
-  dot?: boolean;
-};
 
 export const BottomNav: React.FC<BottomNavProps> = ({
   page,
   permissions,
   onNav,
   onToast,
-  hasMessage = true,
+  onAskMo,
 }) => {
-  const BN_ITEMS: BnItem[] = [
-    {
-      id: 'home',
-      label: 'Home',
-      icon: <Home size={26} strokeWidth={2.25} aria-hidden />,
-    },
-    {
-      id: 'sale',
-      label: 'Sale',
-      permKey: 'sale',
-      icon: <ShoppingCart size={26} strokeWidth={2.25} aria-hidden />,
-    },
-    ...(permissions.inv
-      ? [
-          {
-            id: 'inv' as PageId,
-            label: 'Stock',
-            icon: <Package size={26} strokeWidth={2.25} aria-hidden />,
-          },
-        ]
-      : []),
-    {
-      id: 'atd',
-      label: 'Check-in',
-      permKey: 'atd',
-      icon: <UserCheck size={26} strokeWidth={2.25} aria-hidden />,
-    },
-    ...(permissions.msg
-      ? [
-          {
-            id: 'msg' as PageId,
-            label: 'Chat',
-            dot: hasMessage,
-            icon: <MessageSquare size={26} strokeWidth={2.25} aria-hidden />,
-          },
-        ]
-      : [
-          {
-            id: 'settings' as PageId,
-            label: 'More',
-            icon: <Settings size={26} strokeWidth={2.25} aria-hidden />,
-          },
-        ]),
-  ];
+  const { t } = usePublicLang();
 
-  const handleNav = (item: BnItem) => {
-    if (item.permKey && !permissions[item.permKey]) {
-      onToast('🔒 Access blocked by owner');
-      return;
-    }
-    onNav(item.id);
+  const item = (
+    id: PageId,
+    labelKey: string,
+    icon: React.ReactNode,
+    permKey?: keyof Permissions
+  ) => {
+    const locked = !!(permKey && !permissions[permKey]);
+    const active = page === id || (id === 'sale' && page === 'terminal');
+    return (
+      <button
+        key={id}
+        type="button"
+        className={`bn-item${active ? ' act' : ''}${locked ? ' locked-nav' : ''}`}
+        onClick={() => {
+          if (locked) {
+            onToast(t('Access blocked by owner'));
+            return;
+          }
+          onNav(id);
+        }}
+        aria-current={active ? 'page' : undefined}
+        aria-label={t(labelKey)}
+        aria-disabled={locked}
+      >
+        <span className="bn-icon">{icon}</span>
+        <span className="bn-label">{t(labelKey)}</span>
+      </button>
+    );
   };
 
   return (
-    <nav className="bot-nav" aria-label="Mobile navigation">
-      {BN_ITEMS.map((item) => {
-        const locked = !!(item.permKey && !permissions[item.permKey]);
-        const active = page === item.id;
-        return (
-          <button
-            key={item.id}
-            type="button"
-            className={`bn-item${active ? ' act' : ''}${locked ? ' locked-nav' : ''}`}
-            onClick={() => handleNav(item)}
-            aria-current={active ? 'page' : undefined}
-            aria-label={item.label}
-          >
-            <span className="bn-icon">{item.icon}</span>
-            <span className="bn-label">{item.label}</span>
-            {item.dot && !locked ? <span className="bn-dot" /> : null}
-          </button>
-        );
-      })}
+    <nav className="bot-nav" aria-label={t('Smart Counter')}>
+      {item('home', 'Home', <Home size={24} strokeWidth={2.1} aria-hidden />)}
+      {item('sale', 'Sale', <ShoppingCart size={24} strokeWidth={2.1} aria-hidden />, 'sale')}
+      <button type="button" className="bn-mo" onClick={onAskMo} aria-label={t('Ask MO')}>
+        <span className="bn-mo-disc">
+          <MoAvatar state="idle" size={52} loop />
+        </span>
+        <span>{t('Ask MO')}</span>
+      </button>
+      {item('inv', 'Stock', <Package size={24} strokeWidth={2.1} aria-hidden />, 'inv')}
+      {item('settings', 'More', <Settings size={24} strokeWidth={2.1} aria-hidden />)}
     </nav>
   );
 };
 
-/* ═══════════════════════════════
-   TOAST
-═══════════════════════════════ */
 interface ToastProps {
   message: string;
   visible: boolean;
@@ -123,29 +79,28 @@ interface ToastProps {
 }
 
 export const Toast: React.FC<ToastProps> = ({ message, visible, onClose }) => (
-  <div className={`toast${visible ? ' show' : ''}`} role="status" onClick={onClose}>
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-      <polyline points="20 6 9 17 4 12" />
-    </svg>
+  <div
+    className={`toast${visible ? ' show' : ''}`}
+    role="status"
+    aria-live="polite"
+    onClick={onClose}
+  >
     <span>{message}</span>
   </div>
 );
 
-/* ═══════════════════════════════
-   LOCKED PAGE OVERLAY
-═══════════════════════════════ */
-export const LockedPage: React.FC<{ pageName: string }> = ({ pageName }) => (
-  <div className="locked-pg">
-    <div className="lock-circle">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-        <rect x="3" y="11" width="18" height="11" rx="2" ry="2" />
-        <path d="M7 11V7a5 5 0 0110 0v4" />
-      </svg>
+/* Locked page — honest owner-ask state with MO. */
+export const LockedPage: React.FC<{ pageName: string }> = ({ pageName }) => {
+  const { t } = usePublicLang();
+  return (
+    <div className="locked-pg">
+      <MoAvatar state="idle" size={84} loop />
+      <h2>{t('Access restricted')}</h2>
+      <p>
+        {t("You don't have permission to view {page}. Ask the owner to turn it on for you.", {
+          page: pageName,
+        })}
+      </p>
     </div>
-    <h2>Access Restricted</h2>
-    <p>
-      You don&apos;t have permission to view <strong>{pageName}</strong>. Contact
-      your business owner to request access.
-    </p>
-  </div>
-);
+  );
+};

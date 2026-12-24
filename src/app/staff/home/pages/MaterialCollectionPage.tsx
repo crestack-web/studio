@@ -11,6 +11,9 @@ import {
 } from '@/lib/recycling';
 import { formatCurrency } from '@/lib/currency';
 import { Scale } from 'lucide-react';
+import { usePublicLang } from '@/lib/i18n/PublicLang';
+import { CounterLoading } from '../components/SmartCounter';
+import { LockedPage } from '../components/shared';
 
 interface Props {
   hasAccess: boolean;
@@ -32,6 +35,7 @@ export default function MaterialCollectionPage({
   staffName = 'Staff',
   currency = 'NGN',
 }: Props) {
+  const { t } = usePublicLang();
   const money = (n: number) => formatCurrency(n, currency);
 
   const [loading, setLoading] = useState(true);
@@ -279,19 +283,19 @@ export default function MaterialCollectionPage({
   };
 
   if (!hasAccess) {
+    return <LockedPage pageName={t('Material collection')} />;
+  }
+
+  if (loading) {
     return (
-      <div style={{ padding: 24, color: 'var(--text-3)' }}>
-        Material collection is not enabled for your role. Ask the owner to grant access.
+      <div className="sc-shell">
+        <CounterLoading />
       </div>
     );
   }
 
-  if (loading) {
-    return <div style={{ padding: 24, color: 'var(--text-3)' }}>Loading materials…</div>;
-  }
-
   return (
-    <div style={{ padding: '12px 14px 88px', maxWidth: 560, margin: '0 auto' }}>
+    <div className="sc-shell">
       {toast && (
         <div
           style={{
@@ -328,7 +332,7 @@ export default function MaterialCollectionPage({
           <Scale size={20} />
         </div>
         <div>
-          <h1 style={{ margin: 0, fontSize: '1.15rem', color: 'var(--text-1)' }}>Collect materials</h1>
+          <h1 style={{ margin: 0, fontSize: '1.35rem', fontWeight: 800, letterSpacing: '-0.02em', color: 'var(--t1)' }}>{t('Collect materials')}</h1>
           <p style={{ margin: 0, fontSize: 12, color: 'var(--text-3)' }}>
             Uses owner prices · {materials.length} materials
           </p>
@@ -503,17 +507,19 @@ export default function MaterialCollectionPage({
 }
 
 const inputStyle: React.CSSProperties = {
-  padding: '10px 12px',
-  borderRadius: 10,
-  border: '1px solid var(--border)',
-  background: 'var(--bg, var(--surface))',
-  color: 'var(--text-1)',
-  fontSize: 14,
+  minHeight: 52,
+  padding: '12px 16px',
+  borderRadius: 14,
+  border: '1px solid var(--bdr, #E7E5E0)',
+  background: 'var(--surf, #fff)',
+  color: 'var(--t1, #191919)',
+  fontSize: 16,
 };
 
 const primaryBtn: React.CSSProperties = {
-  padding: '12px 16px',
-  borderRadius: 12,
+  minHeight: 52,
+  padding: '12px 24px',
+  borderRadius: 999,
   border: 'none',
   background: 'var(--purple, #6B3FE7)',
   color: '#fff',
@@ -523,11 +529,12 @@ const primaryBtn: React.CSSProperties = {
 };
 
 const ghostBtn: React.CSSProperties = {
-  padding: '8px 12px',
-  borderRadius: 10,
-  border: '1px solid var(--border)',
-  background: 'var(--surface)',
-  color: 'var(--text-1)',
+  minHeight: 48,
+  padding: '8px 18px',
+  borderRadius: 999,
+  border: '1px solid var(--bdr, #E7E5E0)',
+  background: 'var(--surf, #fff)',
+  color: 'var(--t1, #191919)',
   fontWeight: 600,
   fontSize: 13,
   cursor: 'pointer',
