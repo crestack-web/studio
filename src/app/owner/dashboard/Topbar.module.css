@@ -21,7 +21,7 @@
   align-items: center;
   gap: 8px;
   flex-shrink: 0;
-  margin-right: 4px;
+  margin-inline-end: 4px;
 }
 
 .brandLogo {
@@ -35,7 +35,7 @@
   font-family: var(--font-display, 'Poppins', sans-serif);
   font-weight: 700;
   font-size: 1rem;
-  color: var(--purple, #6B3FE7);
+  color: var(--text-1);
   letter-spacing: -0.01em;
   white-space: nowrap;
   display: inline;
@@ -161,30 +161,30 @@
   height: auto;
   padding: 8px 16px;
   gap: 8px;
-  background: linear-gradient(135deg, #7C3AED 0%, #1DB954 100%);
+  background: var(--text-1);
   border: none;
-  color: white;
+  color: var(--surface);
   font-weight: 600;
   font-size: 0.85rem;
   transition: all 0.3s ease;
-  box-shadow: 0 2px 8px rgba(124, 58, 237, 0.25);
+  box-shadow: 0 2px 8px rgba(25, 25, 25, 0.18);
   white-space: nowrap;
 }
 
 .aiBtn:hover {
-  background: linear-gradient(135deg, #6D28D9 0%, #16A34A 100%);
-  box-shadow: 0 4px 12px rgba(124, 58, 237, 0.4);
+  background: color-mix(in srgb, var(--text-1) 86%, var(--surface));
+  box-shadow: 0 4px 12px rgba(25, 25, 25, 0.22);
   transform: translateY(-1px);
 }
 
 .aiBtn svg {
-  color: white;
+  color: inherit;
 }
 
 .notifDot {
   position: absolute;
   top: 4px;
-  right: 4px;
+  inset-inline-end: 4px;
   width: 6px;
   height: 6px;
   border-radius: 50%;
@@ -195,7 +195,7 @@
 .notifBadge {
   position: absolute;
   top: -4px;
-  right: -4px;
+  inset-inline-end: -4px;
   min-width: 16px;
   height: 16px;
   padding: 0 4px;
@@ -244,8 +244,8 @@
   width: 28px;
   height: 28px;
   border-radius: 50%;
-  background: var(--purple);
-  color: #fff;
+  background: var(--surface-2);
+  color: var(--text-2);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -298,9 +298,9 @@
 }
 
 .trial_normal {
-  color: var(--purple, #6B3FE7);
-  background: color-mix(in srgb, var(--purple, #6B3FE7) 12%, transparent);
-  border: 1px solid color-mix(in srgb, var(--purple, #6B3FE7) 28%, transparent);
+  color: var(--text-2);
+  background: var(--surface-2);
+  border: 1px solid var(--border-subtle);
 }
 
 .trial_warn {
@@ -435,9 +435,9 @@
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  border: 1px solid var(--border, #e2e8f0);
-  background: var(--card, #fff);
-  color: var(--text, #0f172a);
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text-1);
   border-radius: 999px;
   padding: 5px 10px 5px 8px;
   font-size: 0.8rem;
@@ -448,14 +448,15 @@
 }
 
 .walletChip:hover {
-  border-color: var(--purple);
-  color: var(--purple);
+  border-color: var(--text-3);
+  color: var(--text-1);
 }
 
 .walletIcon {
   flex-shrink: 0;
-  color: var(--purple);
+  color: var(--text-2);
 }
+.walletChip:hover .walletIcon { color: var(--text-1); }
 
 .walletAmount {
   overflow: hidden;
@@ -489,11 +490,11 @@
 .hamburger:hover { background: var(--hover); }
 .aiBtn {
   padding: 9px 16px; border-radius: 999px;
-  background: var(--purple); color: #fff;
+  background: var(--text-1); color: var(--surface);
   font-size: 0.86rem; font-weight: 600;
-  box-shadow: 0 1px 2px rgba(75, 36, 193, 0.25);
+  box-shadow: 0 1px 2px rgba(25, 25, 25, 0.18);
 }
-.aiBtn:hover { background: var(--purple-dk); transform: none; box-shadow: 0 4px 14px -4px rgba(75, 36, 193, 0.45); }
+.aiBtn:hover { background: color-mix(in srgb, var(--text-1) 86%, var(--surface)); transform: none; box-shadow: 0 4px 14px -4px rgba(25, 25, 25, 0.35); }
 .divider { background: var(--border-subtle); height: 22px; }
 .userBtn { padding: 5px 10px 5px 5px; border-radius: 999px; }
 .userBtn:hover { background: var(--hover); }
@@ -503,7 +504,35 @@
 @media (max-width: 768px) { .topbar { padding: 0 12px; } }
 
 /* ── Quality pass 2026-12-23 ── */
-.aiBtn { background: var(--purple); border-radius: 999px; min-height: 38px; box-shadow: none; }
-.aiBtn:hover { background: var(--purple-dk); box-shadow: 0 6px 16px -8px rgba(75,36,193,.55); transform: none; }
+.aiBtn { background: var(--text-1); color: var(--surface); border-radius: 999px; min-height: 38px; box-shadow: none; }
+.aiBtn:hover { background: color-mix(in srgb, var(--text-1) 86%, var(--surface)); box-shadow: 0 6px 16px -8px rgba(25,25,25,.45); transform: none; }
 .iconBtn, .themeBtn, .userBtn { min-width: 38px; min-height: 38px; }
 @media (max-width: 480px) { .aiBtn { padding-inline: 12px; } .subtitle { display: none; } }
+
+/* ── Monochrome icons (2026-12-24): gray/ink, purple only active ── */
+.iconBtn:hover svg, .hamburger:hover svg { color: var(--text-1); }
+.aiBtnActive, .aiBtnActive:hover { background: var(--purple); color: #fff; }
+[data-theme='dark'] .iconBtnActive svg { color: #C4B0FA; }
+.iconBtn:focus-visible, .hamburger:focus-visible, .userBtn:focus-visible,
+.walletChip:focus-visible, .aiBtn:focus-visible {
+  outline: 2px solid var(--purple); outline-offset: -2px;
+}
+.userText { min-width: 0; }
+.userName, .userRole {
+  max-width: 140px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+/* Small phones: compact so hamburger + brand + trial + wallet +
+   theme + bell + avatar fit 320px without clipping (the layered
+   rules above otherwise widen padding/gaps back up). */
+@media (max-width: 480px) {
+  .topbar { padding-inline: 8px; gap: 6px; }
+  .actions { gap: 4px; }
+}
+@media (max-width: 400px) {
+  .iconBtn, .hamburger, .userBtn { min-width: 34px; min-height: 34px; }
+  .iconBtn, .hamburger { width: 34px; height: 34px; }
+  .walletAmount { display: none; }
+  .walletChip { padding: 6px; }
+  .trialIcon { display: none; }
+  .brand { gap: 6px; }
+}

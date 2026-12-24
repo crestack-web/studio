@@ -42,8 +42,14 @@ export function MobileBottomNav() {
           <button
             key={item.id}
             type="button"
-            className={styles.moBtn}
+            className={[
+              styles.moBtn,
+              activePage === 'mo' || activePage === 'mo-mobile' ? styles.active : '',
+            ].join(' ')}
             onClick={() => navigateTo('mo-mobile')}
+            aria-current={
+              activePage === 'mo' || activePage === 'mo-mobile' ? 'page' : undefined
+            }
             aria-label={item.label}
           >
             <div className={styles.moIcon}>

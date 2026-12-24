@@ -21,6 +21,7 @@ export function Topbar() {
     toggleAIPanel,
     unreadNotificationCount,
     notificationsPanelOpen,
+    aiPanelOpen,
     activePage,
     navigateTo,
   } = useApp();
@@ -230,8 +231,9 @@ export function Topbar() {
 
         <button
           type="button"
-          className={`${styles.iconBtn} ${styles.aiBtn}`}
+          className={`${styles.iconBtn} ${styles.aiBtn} ${aiPanelOpen ? styles.aiBtnActive : ''}`}
           onClick={toggleAIPanel}
+          aria-pressed={aiPanelOpen}
           title={tx('Ask MO AI Assistant')}
         >
           <MoIcon size={18} />

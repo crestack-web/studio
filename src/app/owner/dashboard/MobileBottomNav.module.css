@@ -2,8 +2,7 @@
   display: none;
   position: fixed;
   bottom: 0;
-  left: 0;
-  right: 0;
+  inset-inline: 0;
   height: var(--bottom-nav-height);
   background: var(--surface);
   border-top: 1px solid var(--border);
@@ -57,11 +56,11 @@
   width: 48px;
   height: 48px;
   border-radius: 50%;
-  background: var(--purple);
+  background: var(--text-1);
   display: flex;
   align-items: center;
   justify-content: center;
-  box-shadow: 0 4px 12px rgba(124, 58, 237, 0.4);
+  box-shadow: 0 4px 12px rgba(25, 25, 25, 0.25);
   margin-top: -12px;
 }
 
@@ -69,8 +68,8 @@
 
 .moLabel {
   font-size: 0.6rem;
-  font-weight: 700;
-  color: var(--mo-color);
+  font-weight: 600;
+  color: var(--text-2);
 }
 
 /* ── Clean professional redesign (2026-12-23) ── */
@@ -81,8 +80,22 @@
   box-shadow: none;
   padding-bottom: env(safe-area-inset-bottom);
 }
-.item { color: var(--text-3); border-radius: 12px; }
+.item { color: var(--text-2); border-radius: 12px; }
 .item span { font-size: 0.64rem; font-weight: 500; }
 .item.active { color: var(--purple); }
 .item.active span { font-weight: 700; }
-.moIcon { box-shadow: 0 6px 18px -4px rgba(75, 36, 193, 0.5); border: 3px solid var(--surface); }
+.moIcon { box-shadow: 0 6px 18px -4px rgba(25, 25, 25, 0.35); border: 3px solid var(--surface); }
+
+/* ── Monochrome icons (2026-12-24): gray/ink, purple only active ── */
+.item, .moBtn { min-width: 0; }
+.item span, .moLabel {
+  max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.item:hover { color: var(--text-1); }
+.item:focus-visible, .moBtn:focus-visible {
+  outline: 2px solid var(--purple); outline-offset: -2px;
+}
+.moBtn.active .moIcon { background: var(--purple); }
+.moBtn.active .moLabel { color: var(--purple); font-weight: 700; }
+[data-theme='dark'] .item.active,
+[data-theme='dark'] .moBtn.active .moLabel { color: #C4B0FA; }
