@@ -6842,5 +6842,6 @@
  "You don't have permission to view {page}. Ask the owner to turn it on for you.": "Jy het nie toestemming om {page} te sien nie. Vra die eienaar om dit vir jou aan te skakel.",
  "You're on shift · {time}": "Jy is op skof · {time}",
  "Your counter, powered by MO": "Jou toonbank, aangedryf deur MO",
- "{count} items are low on stock": "{count} items is laag in voorraad"
+ "{count} items are low on stock": "{count} items is laag in voorraad",
+ "{stock} in stock": "{stock} in voorraad"
 }
