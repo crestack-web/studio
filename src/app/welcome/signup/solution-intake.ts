@@ -192,8 +192,8 @@ export const SOLUTION_INTAKE: Record<string, SolutionIntakeProfile> = {
   },
   distributor: {
     headline: 'Distribution network',
-    sub: 'Routes, credit, and multi-location stock matter for distributors.',
-    outcomes: ['Multi-location stock', 'Credit management', 'Bulk order sales'],
+    sub: 'Routes, credit, and stock control matter for distributors.',
+    outcomes: ['Stock control', 'Credit management', 'Bulk order sales'],
     fields: [
       { id: 'coverage', label: 'Coverage area', type: 'single', required: true, options: [
         { id: 'city', label: 'One city' }, { id: 'state', label: 'State / region' }, { id: 'national', label: 'National' },
