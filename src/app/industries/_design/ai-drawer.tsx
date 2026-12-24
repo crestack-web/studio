@@ -1,5 +1,6 @@
 'use client';
 
+import { usePublicLang } from '@/lib/i18n/PublicLang';
 import { getSupabase } from '@/lib/supabase';
 
 import React, { useEffect, useMemo, useRef, useState } from 'react';
@@ -26,36 +27,41 @@ export type AIReply = {
   actions?: string[];
 };
 
-export function moReply(suiteId: SolutionsSuiteId, prompt: string, context?: AIContext): AIReply {
+export function moReply(
+  suiteId: SolutionsSuiteId,
+  prompt: string,
+  context?: AIContext,
+  tx: (s: string) => string = (s) => s,
+): AIReply {
   const q = prompt.toLowerCase();
 
   if (suiteId === 'education') {
     if (q.includes('timetable')) {
       return {
-        text: `I reviewed the current timetable. I can draft a full first-term timetable for your school in one pass — grouping JSS classes into 45-minute periods, reserving labs for sciences and the library for literature.`,
+        text: tx('I reviewed the current timetable. I can draft a full first-term timetable for your school in one pass — grouping JSS classes into 45-minute periods, reserving labs for sciences and the library for literature.'),
         actions: ['Create timetable', 'Assign topics', 'Swap a lesson'],
       };
     }
     if (q.includes('topic') || q.includes('subject') || q.includes('teach')) {
       return {
-        text: `I can assign teaching topics to the faculty. Tell me the subject and class and I will assign the topic and supporting resources.`,
+        text: tx('I can assign teaching topics to the faculty. Tell me the subject and class and I will assign the topic and supporting resources.'),
         actions: ['Assign topic', 'Create lesson plan'],
       };
     }
     if (q.includes('attendance') || q.includes('absent') || q.includes('late')) {
       return {
-        text: `Attendance across your school is averaging 92% this term. JSS 3B is the weakest cohort at 89% — a guardian follow-up was booked.`,
+        text: tx('Attendance across your school is averaging 92% this term. JSS 3B is the weakest cohort at 89% — a guardian follow-up was booked.'),
         actions: ['Draft attendance notes', 'Escalate guardian follow-up'],
       };
     }
     if (q.includes('fee') || q.includes('payment') || q.includes('finance') || q.includes('balance')) {
       return {
-        text: `The fee pipeline shows outstanding balances across the roll, with invoices overdue. I can draft reminders and open the fee register.`,
+        text: tx('The fee pipeline shows outstanding balances across the roll, with invoices overdue. I can draft reminders and open the fee register.'),
         actions: ['Draft fee reminder', 'Open fee register'],
       };
     }
     return {
-      text: `Here is your live education brief — attendance, fees, enrollment and teacher workload are tracked. Ask me about timetables, topics, attendance, fees or admissions.`,
+      text: tx('Here is your live education brief — attendance, fees, enrollment and teacher workload are tracked. Ask me about timetables, topics, attendance, fees or admissions.'),
       actions: ['Create timetable', 'Assign topics', 'Draft fee reminder'],
     };
   }
@@ -71,18 +77,18 @@ export function moReply(suiteId: SolutionsSuiteId, prompt: string, context?: AIC
     }
     if (q.includes('referral')) {
       return {
-        text: `I drafted a referral for the clinic queue. The attending physician should review before the next slot.`,
+        text: tx('I drafted a referral for the clinic queue. The attending physician should review before the next slot.'),
         actions: ['Send referral', 'Book follow-up'],
       };
     }
     if (q.includes('triage') || q.includes('queue') || q.includes('wait')) {
       return {
-        text: `The clinical queue is holding. I recommend adjusting the schedule and notifying affected clinics.`,
+        text: tx('The clinical queue is holding. I recommend adjusting the schedule and notifying affected clinics.'),
         actions: ['Reschedule consult', 'Notify clinics'],
       };
     }
     return {
-      text: `Here is the live clinical picture — queue, vitals, chronic conditions and referrals are tracked. Ask me about a patient, referrals, triage or medications.`,
+      text: tx('Here is the live clinical picture — queue, vitals, chronic conditions and referrals are tracked. Ask me about a patient, referrals, triage or medications.'),
       actions: ['Summarise patient', 'Draft referral'],
     };
   }
@@ -90,18 +96,18 @@ export function moReply(suiteId: SolutionsSuiteId, prompt: string, context?: AIC
   if (suiteId === 'professional') {
     if (q.includes('project') || q.includes('deliver')) {
       return {
-        text: `Several projects are at risk this week. I can re-plan delivery: shift milestones, reallocate hours and draft revised invoices from unbilled time.`,
+        text: tx('Several projects are at risk this week. I can re-plan delivery: shift milestones, reallocate hours and draft revised invoices from unbilled time.'),
         actions: ['Replan project', 'Draft revised invoice'],
       };
     }
     if (q.includes('invoice') || q.includes('billing') || q.includes('cash')) {
       return {
-        text: `There is unbilled work ready to invoice. I can draft the retainer invoice and queue overdue payment chases.`,
+        text: tx('There is unbilled work ready to invoice. I can draft the retainer invoice and queue overdue payment chases.'),
         actions: ['Draft invoice', 'Chase overdue'],
       };
     }
     return {
-      text: `Here is the live delivery picture — active projects, open tasks and amounts awaiting collection. Ask me about projects, delivery or billing.`,
+      text: tx('Here is the live delivery picture — active projects, open tasks and amounts awaiting collection. Ask me about projects, delivery or billing.'),
       actions: ['Replan project', 'Draft invoice'],
     };
   }
@@ -109,24 +115,24 @@ export function moReply(suiteId: SolutionsSuiteId, prompt: string, context?: AIC
   if (suiteId === 'hospitality') {
     if (q.includes('occupanc') || q.includes('arrival') || q.includes('room') || q.includes('attention')) {
       return {
-        text: `Occupancy is at 65% with 6 arrivals today. Rooms 305 and 412 need cleaning before inspection. I can re-sequence housekeeping and prep the arrivals kit.`,
+        text: tx('Occupancy is at 65% with 6 arrivals today. Rooms 305 and 412 need cleaning before inspection. I can re-sequence housekeeping and prep the arrivals kit.'),
         actions: ['Reprioritise housekeeping', 'Prep arrivals'],
       };
     }
     if (q.includes('housekeep')) {
       return {
-        text: `Housekeeping has 7 open rooms. I prioritised 305 and 412 for arrivals, then VIP suites. Staff can clear the queue by 14:30 if we hold non-urgent turndowns.`,
+        text: tx('Housekeeping has 7 open rooms. I prioritised 305 and 412 for arrivals, then VIP suites. Staff can clear the queue by 14:30 if we hold non-urgent turndowns.'),
         actions: ['Reprioritise housekeeping', 'Notify team'],
       };
     }
     if (q.includes('revenue') || q.includes('cash')) {
       return {
-        text: `Today's revenue pulse: rooms on track, F&B slightly behind. Two group invoices are pending — I can draft follow-ups.`,
+        text: tx('Today\'s revenue pulse: rooms on track, F&B slightly behind. Two group invoices are pending — I can draft follow-ups.'),
         actions: ['Draft invoice follow-up', 'Open revenue'],
       };
     }
     return {
-      text: `Here is the live hospitality brief — occupancy, arrivals and housekeeping are tracked in real time.`,
+      text: tx('Here is the live hospitality brief — occupancy, arrivals and housekeeping are tracked in real time.'),
       actions: ['Reprioritise housekeeping', 'Prep arrivals'],
     };
   }
@@ -134,41 +140,41 @@ export function moReply(suiteId: SolutionsSuiteId, prompt: string, context?: AIC
   if (suiteId === 'agriculture') {
     if (q.includes('harvest') || q.includes('yield') || q.includes('ready') || q.includes('plot')) {
       return {
-        text: `Two Greenfield plots are ready for harvest: Plot B4 (maize, 6.2 t) and Plot C1 (cassava, 12.1 t). I can sequence the harvest crews, reserve dryer capacity and draft the yield report against last season's benchmark.`,
+        text: tx('Two Greenfield plots are ready for harvest: Plot B4 (maize, 6.2 t) and Plot C1 (cassava, 12.1 t). I can sequence the harvest crews, reserve dryer capacity and draft the yield report against last season\'s benchmark.'),
         actions: ['Plan harvest crew', 'Draft yield report', 'Reserve dryer'],
       };
     }
     if (q.includes('stock') || q.includes('inventory') || q.includes('input') || q.includes('fertiliser') || q.includes('fertilizer')) {
       return {
-        text: `Maize seed and NPK fertiliser are below reorder level. I can raise purchase orders to the preferred suppliers and update the input register so planting is not delayed.`,
+        text: tx('Maize seed and NPK fertiliser are below reorder level. I can raise purchase orders to the preferred suppliers and update the input register so planting is not delayed.'),
         actions: ['Draft purchase orders', 'Review low stock', 'Update input register'],
       };
     }
     if (q.includes('export') || q.includes('shipment') || q.includes('document') || q.includes('compliance')) {
       return {
-        text: `One export file to Côte d'Ivoire is awaiting phytosanitary documents. I can assemble the document checklist, flag the missing certificate and prepare the consignment note for the buyer.`,
+        text: tx('One export file to Côte d\'Ivoire is awaiting phytosanitary documents. I can assemble the document checklist, flag the missing certificate and prepare the consignment note for the buyer.'),
         actions: ['Build document checklist', 'Draft consignment note', 'Flag missing certificate'],
       };
     }
     if (q.includes('field') || q.includes('activit') || q.includes('plant') || q.includes('spray') || q.includes('irrigat')) {
       return {
-        text: `There are 8 open field activities this week. I can reprioritise by plot and crop stage, assign the spraying and irrigation jobs to available team members, and push due-date reminders.`,
+        text: tx('There are 8 open field activities this week. I can reprioritise by plot and crop stage, assign the spraying and irrigation jobs to available team members, and push due-date reminders.'),
         actions: ['Reprioritise field jobs', 'Assign team', 'Send reminders'],
       };
     }
     if (q.includes('sale') || q.includes('revenue') || q.includes('finance') || q.includes('buyer')) {
       return {
-        text: `Sales orders show ₦8.4m billed this month, with ₦2.1m awaiting collection from two contract buyers. I can draft follow-up notes and age the receivables by due date.`,
+        text: tx('Sales orders show ₦8.4m billed this month, with ₦2.1m awaiting collection from two contract buyers. I can draft follow-up notes and age the receivables by due date.'),
         actions: ['Draft buyer follow-up', 'Age receivables', 'Open sales register'],
       };
     }
     return {
-      text: `Here is the live farm picture — planted area, active crop cycles, harvest readiness, stock alerts, processing batches and export files are all tracked. Ask me about harvests, field work, inventory, exports or sales.`,
+      text: tx('Here is the live farm picture — planted area, active crop cycles, harvest readiness, stock alerts, processing batches and export files are all tracked. Ask me about harvests, field work, inventory, exports or sales.'),
       actions: ['Summarise harvest readiness', 'Flag low inventory', 'Plan field activities'],
     };
   }
 
-  return { text: 'MO is online. Ask me for insights, schedules, clinical context, delivery plans, farm operations or finance follow-ups.' };
+  return { text: tx('MO is online. Ask me for insights, schedules, clinical context, delivery plans, farm operations or finance follow-ups.') };
 }
 
 const META: Record<SolutionsSuiteId, { label: string; tagline: string; caps: string[]; greet: string }> = {
@@ -260,6 +266,7 @@ export function AIDrawer({
   suiteId: SolutionsSuiteId;
   context?: AIContext;
 }) {
+  const { t: tx } = usePublicLang();
   void onClose;
   const { toast } = useToast();
   const meta = META[suiteId];
@@ -311,13 +318,13 @@ export function AIDrawer({
       const replyText =
         (typeof json.reply === 'string' && json.reply.trim()) ||
         (typeof json.error === 'string' && json.error) ||
-        moReply(suiteId, text, context).text;
+        moReply(suiteId, text, context, tx).text;
       setMessages((prev) => [
         ...prev,
         { id: `m-${Date.now()}`, role: 'mo', text: replyText },
       ]);
     } catch {
-      const fallback = moReply(suiteId, text, context);
+      const fallback = moReply(suiteId, text, context, tx);
       setMessages((prev) => [
         ...prev,
         { id: `m-${Date.now()}`, role: 'mo', text: fallback.text, actions: fallback.actions },
@@ -340,11 +347,10 @@ export function AIDrawer({
           <div className="mo-hero-title">
             <span>MO</span>
             <span className="mo-pill">
-              <Zap size={11} aria-hidden /> Live
-            </span>
+              <Zap size={11} aria-hidden /> {' '}{tx('Live')}{' '}</span>
           </div>
-          <p className="mo-hero-sub">AI chief of staff · {meta.label}</p>
-          <p className="mo-hero-tag">{meta.tagline}</p>
+          <p className="mo-hero-sub">{tx('AI chief of staff ·')}{' '}{tx(meta.label)}</p>
+          <p className="mo-hero-tag">{tx(meta.tagline)}</p>
         </div>
       </div>
 
@@ -353,7 +359,7 @@ export function AIDrawer({
           {meta.caps.map((c) => (
             <span key={c} className="mo-cap">
               <Glyph id={suiteId} />
-              {c}
+              {tx(c)}
             </span>
           ))}
         </div>
@@ -366,7 +372,7 @@ export function AIDrawer({
               {m.role === 'mo' ? <MoIcon size={11} /> : <Icon name="user" size={14} />}
             </span>
             <div className="mo-col">
-              <div className="mo-bubble">{m.text}</div>
+              <div className="mo-bubble">{m.id === 'mo-greet' ? tx(m.text) : m.text}</div>
               {m.actions?.length ? (
                 <div className="mo-actions">
                   {m.actions.map((a) => (
@@ -374,10 +380,10 @@ export function AIDrawer({
                       key={a}
                       type="button"
                       className="mo-action"
-                      onClick={() => toast(`${a} — wiring to the action queue next.`)}
+                      onClick={() => toast(tx('{p1} — wiring to the action queue next.', { p1: tx(a) }))}
                     >
                       <Sparkles size={12} aria-hidden />
-                      {a}
+                      {tx(a)}
                     </button>
                   ))}
                 </div>
@@ -409,7 +415,7 @@ export function AIDrawer({
             disabled={busy}
           >
             <Sparkles size={12} aria-hidden />
-            {q.label}
+            {tx(q.label)}
           </button>
         ))}
       </div>
@@ -426,11 +432,11 @@ export function AIDrawer({
           className="mo-input"
           value={input}
           onChange={(e) => setInput(e.target.value)}
-          placeholder="Ask MO anything…"
-          aria-label="Ask MO"
+          placeholder={tx('Ask MO anything…')}
+          aria-label={tx('Ask MO')}
           disabled={busy}
         />
-        <button type="submit" className="mo-send" aria-label="Send" disabled={busy || !input.trim()}>
+        <button type="submit" className="mo-send" aria-label={tx('Send')} disabled={busy || !input.trim()}>
           <ArrowUp size={16} strokeWidth={2.6} aria-hidden />
         </button>
       </form>

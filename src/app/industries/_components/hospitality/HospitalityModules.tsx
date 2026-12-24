@@ -1,5 +1,6 @@
 'use client';
 
+import { usePublicLang } from '@/lib/i18n/PublicLang';
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import { getSupabase } from '@/lib/supabase';
@@ -28,11 +29,12 @@ function Shell({
   actions?: React.ReactNode;
   children: React.ReactNode;
 }) {
+  const { t: tx } = usePublicLang();
   return (
     <div>
       <div className={styles.greetingRow}>
         <div>
-          <p className={styles.eyebrow}>Hospitality</p>
+          <p className={styles.eyebrow}>{tx('Hospitality')}</p>
           <h1 className={styles.greeting}>{title}</h1>
           {subtitle ? <p className={styles.greetingSub}>{subtitle}</p> : null}
         </div>
@@ -139,6 +141,7 @@ const emptyRoomForm = () => ({
 });
 
 export function HospitalityRoomsPage({ config }: { config: IndustryConfig }) {
+  const { t: tx } = usePublicLang();
   const [rooms, setRooms] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -276,7 +279,7 @@ export function HospitalityRoomsPage({ config }: { config: IndustryConfig }) {
   }
 
   async function removeRoom(id: string) {
-    if (!confirm('Remove this room from the property?')) return;
+    if (!confirm(tx('Remove this room from the property?'))) return;
     const h = await authHeaders();
     const res = await fetch(`/api/industries/hospitality/rooms?id=${encodeURIComponent(id)}`, {
       method: 'DELETE',
@@ -303,8 +306,8 @@ export function HospitalityRoomsPage({ config }: { config: IndustryConfig }) {
 
   return (
     <Shell
-      title="Rooms"
-      subtitle={`Photos, rates, beds and amenities for ${config.shortName.toLowerCase()}.`}
+      title={tx('Rooms')}
+      subtitle={tx('Photos, rates, beds and amenities for {p1}.', { p1: config.shortName.toLowerCase() })}
       actions={
         <button
           type="button"
@@ -315,29 +318,28 @@ export function HospitalityRoomsPage({ config }: { config: IndustryConfig }) {
             setShowAddRoom(true);
           }}
         >
-          + Add room
-        </button>
+          {tx('+ Add room')}{' '}</button>
       }
     >
       <div className={styles.metricsGrid} style={{ marginBottom: 16 }}>
-        <Kpi label="Total rooms" value={rooms.length} />
-        <Kpi label="Available" value={available} />
-        <Kpi label="Occupied" value={occupied} />
-        <Kpi label="Cleaning" value={cleaning} />
+        <Kpi label={tx('Total rooms')} value={rooms.length} />
+        <Kpi label={tx('Available')} value={available} />
+        <Kpi label={tx('Occupied')} value={occupied} />
+        <Kpi label={tx('Cleaning')} value={cleaning} />
       </div>
 
       <div className={styles.split}>
-        <Panel title="Room list" meta={loading ? 'Loading…' : `${filtered.length} shown`}>
+        <Panel title={tx('Room list')} meta={loading ? 'Loading…' : `${filtered.length} shown`}>
           <input
             style={inputStyle}
-            placeholder="Search room, floor, category…"
+            placeholder={tx('Search room, floor, category…')}
             value={q}
             onChange={(e) => setQ(e.target.value)}
           />
           {error ? <p style={{ color: '#dc2626', fontSize: 13 }}>{error}</p> : null}
           {msg ? <p style={{ color: '#059669', fontSize: 13 }}>{msg}</p> : null}
           {!loading && filtered.length === 0 ? (
-            <p className={styles.greetingSub}>No rooms yet. Add your first room.</p>
+            <p className={styles.greetingSub}>{tx('No rooms yet. Add your first room.')}</p>
           ) : (
             <div style={{ display: 'grid', gap: 10, marginTop: 12 }}>
               {filtered.map((r) => {
@@ -354,19 +356,19 @@ export function HospitalityRoomsPage({ config }: { config: IndustryConfig }) {
                       )}
                       <div style={{ flex: 1, minWidth: 0 }}>
                         <div style={{ display: 'flex', justifyContent: 'space-between', gap: 8 }}>
-                          <strong>Room {r.room_number}</strong>
+                          <strong>{tx('Room')}{' '}{r.room_number}</strong>
                           <StatusPill status={r.status} />
                         </div>
                         <div style={{ fontSize: 12, color: '#6b7280', marginTop: 4 }}>
-                          {r.category || 'Standard'}
+                          {r.category || tx('Standard')}
                           {r.bed_type ? ` · ${r.bed_type}` : ''}
-                          {floor ? ` · Floor ${floor}` : ''}
-                          {r.capacity ? ` · ${r.capacity} guests` : ''}
+                          {floor ? tx('· Floor {p1}', { p1: floor }) : ''}
+                          {r.capacity ? tx('· {p1} guests', { p1: r.capacity }) : ''}
                         </div>
-                        <div style={{ fontWeight: 700, marginTop: 6 }}>{money(r.rate_amount)} / night</div>
+                        <div style={{ fontWeight: 700, marginTop: 6 }}>{money(r.rate_amount)} {' '}{tx('/ night')}</div>
                       </div>
                     </div>
-                    {r.description ? <p style={{ fontSize: 13, color: '#374151', margin: '10px 0 0' }}>{r.description}</p> : null}
+                    {r.description ? <p style={{ fontSize: 13, color: '#374151', margin: '10px 0 0' }}>{tx(r.description)}</p> : null}
                     {amenities.length > 0 ? (
                       <p style={{ fontSize: 12, color: '#6b7280', margin: '8px 0 0' }}>{amenities.join(' · ')}</p>
                     ) : null}
@@ -376,10 +378,9 @@ export function HospitalityRoomsPage({ config }: { config: IndustryConfig }) {
                           <option key={s} value={s}>{s}</option>
                         ))}
                       </select>
-                      <button type="button" className={styles.btnGhost} onClick={() => startEdit(r)}>Edit details</button>
+                      <button type="button" className={styles.btnGhost} onClick={() => startEdit(r)}>{tx('Edit details')}</button>
                       <button type="button" onClick={() => removeRoom(r.id)} style={{ background: 'none', border: 'none', color: '#b91c1c', fontWeight: 600, cursor: 'pointer' }}>
-                        Remove
-                      </button>
+                        {tx('Remove')}{' '}</button>
                     </div>
                   </article>
                 );
@@ -392,51 +393,43 @@ export function HospitalityRoomsPage({ config }: { config: IndustryConfig }) {
           <Panel title={editingId ? 'Edit room' : 'Add room'}>
             <form onSubmit={saveRoom} style={{ display: 'grid', gap: 10 }}>
               <label style={labelStyle}>
-                Room photo
-                <input style={inputStyle} type="file" accept="image/*" onChange={(e) => { const file = e.target.files?.[0]; if (file) void uploadPhoto(file); }} />
+                {tx('Room photo')}{' '}<input style={inputStyle} type="file" accept="image/*" onChange={(e) => { const file = e.target.files?.[0]; if (file) void uploadPhoto(file); }} />
               </label>
               {form.imageUrl ? (
                 // eslint-disable-next-line @next/next/no-img-element
                 <img src={form.imageUrl} alt="" style={{ width: '100%', height: 140, objectFit: 'cover', borderRadius: 12 }} />
               ) : null}
               <label style={labelStyle}>
-                Room number
-                <input style={inputStyle} value={form.roomNumber} onChange={(e) => setForm({ ...form, roomNumber: e.target.value })} placeholder="205" required />
+                {tx('Room number')}{' '}<input style={inputStyle} value={form.roomNumber} onChange={(e) => setForm({ ...form, roomNumber: e.target.value })} placeholder="205" required />
               </label>
               <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8 }}>
                 <label style={labelStyle}>
-                  Floor
-                  <input style={inputStyle} value={form.floor} onChange={(e) => setForm({ ...form, floor: e.target.value })} placeholder="2" />
+                  {tx('Floor')}{' '}<input style={inputStyle} value={form.floor} onChange={(e) => setForm({ ...form, floor: e.target.value })} placeholder="2" />
                 </label>
                 <label style={labelStyle}>
-                  Guests
-                  <input style={inputStyle} type="number" min={1} value={form.capacity} onChange={(e) => setForm({ ...form, capacity: e.target.value })} />
+                  {tx('Guests')}{' '}<input style={inputStyle} type="number" min={1} value={form.capacity} onChange={(e) => setForm({ ...form, capacity: e.target.value })} />
                 </label>
               </div>
               <label style={labelStyle}>
-                Category
-                <select style={inputStyle} value={form.category} onChange={(e) => setForm({ ...form, category: e.target.value })}>
+                {tx('Category')}{' '}<select style={inputStyle} value={form.category} onChange={(e) => setForm({ ...form, category: e.target.value })}>
                   {ROOM_CATEGORIES.map((c) => <option key={c}>{c}</option>)}
                 </select>
               </label>
               <label style={labelStyle}>
-                Bed
-                <select style={inputStyle} value={form.bedType} onChange={(e) => setForm({ ...form, bedType: e.target.value })}>
+                {tx('Bed')}{' '}<select style={inputStyle} value={form.bedType} onChange={(e) => setForm({ ...form, bedType: e.target.value })}>
                   {BED_TYPES.map((c) => <option key={c}>{c}</option>)}
                 </select>
               </label>
               <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8 }}>
                 <label style={labelStyle}>
-                  Nightly rate (₦)
-                  <input style={inputStyle} inputMode="decimal" value={form.rate} onChange={(e) => setForm({ ...form, rate: e.target.value })} />
+                  {tx('Nightly rate (₦)')}{' '}<input style={inputStyle} inputMode="decimal" value={form.rate} onChange={(e) => setForm({ ...form, rate: e.target.value })} />
                 </label>
                 <label style={labelStyle}>
-                  Size (m²)
-                  <input style={inputStyle} inputMode="decimal" value={form.sizeSqm} onChange={(e) => setForm({ ...form, sizeSqm: e.target.value })} placeholder="Optional" />
+                  {tx('Size (m²)')}{' '}<input style={inputStyle} inputMode="decimal" value={form.sizeSqm} onChange={(e) => setForm({ ...form, sizeSqm: e.target.value })} placeholder={tx('Optional')} />
                 </label>
               </div>
               <div>
-                <div style={labelStyle}>Amenities</div>
+                <div style={labelStyle}>{tx('Amenities')}</div>
                 <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6, marginTop: 6 }}>
                   {ROOM_AMENITIES.map((item) => {
                     const on = form.amenities.includes(item);
@@ -465,15 +458,13 @@ export function HospitalityRoomsPage({ config }: { config: IndustryConfig }) {
                 </div>
               </div>
               <label style={labelStyle}>
-                Description
-                <textarea style={{ ...inputStyle, minHeight: 72 }} value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })} placeholder="What the guest should know about this room" />
+                {tx('Description')}{' '}<textarea style={{ ...inputStyle, minHeight: 72 }} value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })} placeholder={tx('What the guest should know about this room')} />
               </label>
               <label style={labelStyle}>
-                Staff note
-                <input style={inputStyle} value={form.notes} onChange={(e) => setForm({ ...form, notes: e.target.value })} placeholder="Optional, not shown to guests" />
+                {tx('Staff note')}{' '}<input style={inputStyle} value={form.notes} onChange={(e) => setForm({ ...form, notes: e.target.value })} placeholder={tx('Optional, not shown to guests')} />
               </label>
               <button type="submit" className={styles.btnPrimary} disabled={busy} style={{ width: '100%', border: 'none' }}>
-                {busy ? 'Saving…' : editingId ? 'Save room' : 'Add room'}
+                {busy ? tx('Saving…') : editingId ? tx('Save room') : tx('Add room')}
               </button>
             </form>
           </Panel>
@@ -484,6 +475,7 @@ export function HospitalityRoomsPage({ config }: { config: IndustryConfig }) {
 }
 /* ─────────────── Reservations (PMS-style) ─────────────── */
 export function HospitalityReservationsPage({ config }: { config: IndustryConfig }) {
+  const { t: tx } = usePublicLang();
   const [bookings, setBookings] = useState<any[]>([]);
   const [rooms, setRooms] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
@@ -686,23 +678,22 @@ export function HospitalityReservationsPage({ config }: { config: IndustryConfig
 
   return (
     <Shell
-      title="Reservations"
-      subtitle="Create stays with dates, rates, room assignment, deposits, and guest details — the same core flow as a modern PMS."
+      title={tx('Reservations')}
+      subtitle={tx('Create stays with dates, rates, room assignment, deposits, and guest details — the same core flow as a modern PMS.')}
       actions={
         <button type="button" className={styles.btnPrimary} onClick={() => setShowAdd(true)}>
-          + New reservation
-        </button>
+          {tx('+ New reservation')}{' '}</button>
       }
     >
       <div className={styles.metricsGrid} style={{ marginBottom: 16 }}>
-        <Kpi label="Total bookings" value={bookings.length} />
-        <Kpi label="Confirmed" value={confirmed} />
-        <Kpi label="In-house" value={inHouse} />
-        <Kpi label="Booked revenue" value={money(revenue)} />
+        <Kpi label={tx('Total bookings')} value={bookings.length} />
+        <Kpi label={tx('Confirmed')} value={confirmed} />
+        <Kpi label={tx('In-house')} value={inHouse} />
+        <Kpi label={tx('Booked revenue')} value={money(revenue)} />
       </div>
 
       <div className={styles.split}>
-        <Panel title="Bookings" meta={loading ? 'Loading…' : `${shown.length} shown`}>
+        <Panel title={tx('Bookings')} meta={loading ? 'Loading…' : `${shown.length} shown`}>
           <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginBottom: 12 }}>
             {['all', 'confirmed', 'checked_in', 'checked_out', 'cancelled'].map((s) => (
               <button
@@ -719,17 +710,17 @@ export function HospitalityReservationsPage({ config }: { config: IndustryConfig
           {error ? <p style={{ color: '#dc2626', fontSize: 13 }}>{error}</p> : null}
           {msg ? <p style={{ color: '#059669', fontSize: 13 }}>{msg}</p> : null}
           {!loading && shown.length === 0 ? (
-            <p className={styles.greetingSub}>No reservations yet. Use the form to create one.</p>
+            <p className={styles.greetingSub}>{tx('No reservations yet. Use the form to create one.')}</p>
           ) : (
             <div style={{ overflowX: 'auto' }}>
               <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 14 }}>
                 <thead>
-                  <tr style={{ textAlign: 'left', color: '#6b7280', fontSize: 12 }}>
-                    <th style={{ padding: '8px 6px' }}>Guest</th>
-                    <th style={{ padding: '8px 6px' }}>Room</th>
-                    <th style={{ padding: '8px 6px' }}>Stay</th>
-                    <th style={{ padding: '8px 6px' }}>Balance</th>
-                    <th style={{ padding: '8px 6px' }}>Status</th>
+                  <tr style={{ textAlign: 'start', color: '#6b7280', fontSize: 12 }}>
+                    <th style={{ padding: '8px 6px' }}>{tx('Guest')}</th>
+                    <th style={{ padding: '8px 6px' }}>{tx('Room')}</th>
+                    <th style={{ padding: '8px 6px' }}>{tx('Stay')}</th>
+                    <th style={{ padding: '8px 6px' }}>{tx('Balance')}</th>
+                    <th style={{ padding: '8px 6px' }}>{tx('Status')}</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -754,7 +745,7 @@ export function HospitalityReservationsPage({ config }: { config: IndustryConfig
                         {b.check_in_date}
                         {b.check_out_date ? ` → ${b.check_out_date}` : ''}
                         {b.nights ? (
-                          <div style={{ color: '#9ca3af', fontSize: 12 }}>{b.nights} night(s)</div>
+                          <div style={{ color: '#9ca3af', fontSize: 12 }}>{b.nights} {' '}{tx('night(s)')}</div>
                         ) : null}
                       </td>
                       <td style={{ padding: '10px 6px' }}>
@@ -781,12 +772,11 @@ export function HospitalityReservationsPage({ config }: { config: IndustryConfig
               }}
             >
               <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 10 }}>
-                <strong>Reservation · {selected.guest_name}</strong>
+                <strong>{tx('Reservation ·')}{' '}{selected.guest_name}</strong>
                 <button type="button" className={styles.topGhost} onClick={() => setSelected(null)}>
-                  Close
-                </button>
+                  {tx('Close')}{' '}</button>
               </div>
-              <label style={labelStyle}>Assign / change room</label>
+              <label style={labelStyle}>{tx('Assign / change room')}</label>
               <select
                 style={inputStyle}
                 value={selected.room_id || ''}
@@ -795,14 +785,14 @@ export function HospitalityReservationsPage({ config }: { config: IndustryConfig
                   await patchBooking(selected.id, { roomId });
                 }}
               >
-                <option value="">Unassigned</option>
+                <option value="">{tx('Unassigned')}</option>
                 {rooms.map((r) => (
                   <option key={r.id} value={r.id}>
-                    {r.room_number} · {r.category} · {r.status} · {money(r.rate_amount)}
+                    {r.room_number} · {tx(r.category)} · {tx(r.status)} · {money(r.rate_amount)}
                   </option>
                 ))}
               </select>
-              <label style={labelStyle}>Status</label>
+              <label style={labelStyle}>{tx('Status')}</label>
               <select
                 style={inputStyle}
                 value={selected.status}
@@ -822,26 +812,25 @@ export function HospitalityReservationsPage({ config }: { config: IndustryConfig
                 ))}
               </select>
               <p style={{ fontSize: 12, color: '#6b7280', margin: '8px 0 0' }}>
-                Check-in requires a room. Check-out moves the room to cleaning (housekeeping).
-              </p>
+                {tx('Check-in requires a room. Check-out moves the room to cleaning (housekeeping).')}{' '}</p>
             </div>
           ) : null}
         </Panel>
 
         {showAdd ? (
-        <Panel title="New reservation">
+        <Panel title={tx('New reservation')}>
           <form onSubmit={createBooking}>
-            <label style={labelStyle}>Guest full name *</label>
+            <label style={labelStyle}>{tx('Guest full name *')}</label>
             <input
               style={inputStyle}
               value={form.guestName}
               onChange={(e) => setForm({ ...form, guestName: e.target.value })}
               required
-              placeholder="As on ID"
+              placeholder={tx('As on ID')}
             />
             <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8 }}>
               <div>
-                <label style={labelStyle}>Phone</label>
+                <label style={labelStyle}>{tx('Phone')}</label>
                 <input
                   style={inputStyle}
                   value={form.guestPhone}
@@ -850,7 +839,7 @@ export function HospitalityReservationsPage({ config }: { config: IndustryConfig
                 />
               </div>
               <div>
-                <label style={labelStyle}>Email</label>
+                <label style={labelStyle}>{tx('Email')}</label>
                 <input
                   style={inputStyle}
                   type="email"
@@ -859,33 +848,31 @@ export function HospitalityReservationsPage({ config }: { config: IndustryConfig
                 />
               </div>
             </div>
-            <label style={labelStyle}>Room assignment</label>
+            <label style={labelStyle}>{tx('Room assignment')}</label>
             <select
               style={inputStyle}
               value={form.roomId}
               onChange={(e) => setForm({ ...form, roomId: e.target.value })}
             >
-              <option value="">Assign later (or at check-in)</option>
+              <option value="">{tx('Assign later (or at check-in)')}</option>
               {rooms.map((r) => {
                 const blocked =
                   availableRoomIds != null && !availableRoomIds.includes(r.id);
                 const maint = r.status === 'maintenance' || r.status === 'blocked';
                 return (
                   <option key={r.id} value={r.id} disabled={blocked || maint}>
-                    {r.room_number} · {r.category} · {money(r.rate_amount)}/night
-                    {maint ? ' · unavailable' : blocked ? ' · booked for these dates' : ' · free'}
+                    {r.room_number} · {tx(r.category)} · {money(r.rate_amount)}{tx('/night')}{' '}{maint ? tx(' · unavailable') : blocked ? tx(' · booked for these dates') : tx(' · free')}
                   </option>
                 );
               })}
             </select>
             {form.checkInDate && form.checkOutDate && availableRoomIds != null ? (
               <p style={{ fontSize: 12, color: '#6b7280', margin: '-4px 0 10px' }}>
-                {availableRoomIds.length} room(s) free for these dates (double-booking blocked).
-              </p>
+                {availableRoomIds.length} {' '}{tx('room(s) free for these dates (double-booking blocked).')}{' '}</p>
             ) : null}
             <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8 }}>
               <div>
-                <label style={labelStyle}>Check-in *</label>
+                <label style={labelStyle}>{tx('Check-in *')}</label>
                 <input
                   style={inputStyle}
                   type="date"
@@ -895,7 +882,7 @@ export function HospitalityReservationsPage({ config }: { config: IndustryConfig
                 />
               </div>
               <div>
-                <label style={labelStyle}>Check-out *</label>
+                <label style={labelStyle}>{tx('Check-out *')}</label>
                 <input
                   style={inputStyle}
                   type="date"
@@ -907,7 +894,7 @@ export function HospitalityReservationsPage({ config }: { config: IndustryConfig
             </div>
             <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8 }}>
               <div>
-                <label style={labelStyle}>Adults</label>
+                <label style={labelStyle}>{tx('Adults')}</label>
                 <input
                   style={inputStyle}
                   type="number"
@@ -917,7 +904,7 @@ export function HospitalityReservationsPage({ config }: { config: IndustryConfig
                 />
               </div>
               <div>
-                <label style={labelStyle}>Children</label>
+                <label style={labelStyle}>{tx('Children')}</label>
                 <input
                   style={inputStyle}
                   type="number"
@@ -929,17 +916,17 @@ export function HospitalityReservationsPage({ config }: { config: IndustryConfig
             </div>
             <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8 }}>
               <div>
-                <label style={labelStyle}>Rate / night (₦)</label>
+                <label style={labelStyle}>{tx('Rate / night (₦)')}</label>
                 <input
                   style={inputStyle}
                   type="number"
                   value={form.ratePerNight}
                   onChange={(e) => setForm({ ...form, ratePerNight: e.target.value })}
-                  placeholder="From room or custom"
+                  placeholder={tx('From room or custom')}
                 />
               </div>
               <div>
-                <label style={labelStyle}>Stay total (₦)</label>
+                <label style={labelStyle}>{tx('Stay total (₦)')}</label>
                 <input
                   style={inputStyle}
                   type="number"
@@ -948,30 +935,30 @@ export function HospitalityReservationsPage({ config }: { config: IndustryConfig
                 />
               </div>
             </div>
-            <label style={labelStyle}>Deposit paid (₦)</label>
+            <label style={labelStyle}>{tx('Deposit paid (₦)')}</label>
             <input
               style={inputStyle}
               type="number"
               value={form.depositAmount}
               onChange={(e) => setForm({ ...form, depositAmount: e.target.value })}
             />
-            <label style={labelStyle}>Special requests</label>
+            <label style={labelStyle}>{tx('Special requests')}</label>
             <input
               style={inputStyle}
               value={form.specialRequests}
               onChange={(e) => setForm({ ...form, specialRequests: e.target.value })}
-              placeholder="Late arrival, extra bed…"
+              placeholder={tx('Late arrival, extra bed…')}
             />
-            <label style={labelStyle}>Internal notes</label>
+            <label style={labelStyle}>{tx('Internal notes')}</label>
             <textarea
               style={{ ...inputStyle, minHeight: 56 }}
               value={form.notes}
               onChange={(e) => setForm({ ...form, notes: e.target.value })}
             />
             <button type="submit" className={styles.btnPrimary} disabled={busy} style={{ width: '100%' }}>
-              {busy ? 'Saving…' : 'Create reservation'}
+              {busy ? tx('Saving…') : tx('Create reservation')}
             </button>
-            <button type="button" className={styles.topGhost} style={{ width: '100%', marginTop: 8 }} onClick={() => setShowAdd(false)}>Cancel</button>
+            <button type="button" className={styles.topGhost} style={{ width: '100%', marginTop: 8 }} onClick={() => setShowAdd(false)}>{tx('Cancel')}</button>
           </form>
         </Panel>
         ) : null}
@@ -982,6 +969,7 @@ export function HospitalityReservationsPage({ config }: { config: IndustryConfig
 
 /* ─────────────── Guests (CRM) ─────────────── */
 export function HospitalityGuestsPage({ config }: { config: IndustryConfig }) {
+  const { t: tx } = usePublicLang();
   const [guests, setGuests] = useState<any[]>([]);
   const [bookings, setBookings] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
@@ -1098,46 +1086,45 @@ export function HospitalityGuestsPage({ config }: { config: IndustryConfig }) {
 
   return (
     <Shell
-      title="Guests"
-      subtitle="Guest profiles and stay history for the property."
+      title={tx('Guests')}
+      subtitle={tx('Guest profiles and stay history for the property.')}
       actions={
         <button type="button" className={styles.btnPrimary} onClick={() => setShowAdd(true)}>
-          + Add guest
-        </button>
+          {tx('+ Add guest')}{' '}</button>
       }
     >
       <div className={styles.metricsGrid} style={{ marginBottom: 16 }}>
-        <Kpi label="Profiles" value={guests.length} />
-        <Kpi label="Directory" value={derived.length} />
-        <Kpi label="Stays logged" value={bookings.length} />
+        <Kpi label={tx('Profiles')} value={guests.length} />
+        <Kpi label={tx('Directory')} value={derived.length} />
+        <Kpi label={tx('Stays logged')} value={bookings.length} />
       </div>
       <div className={styles.split}>
-        <Panel title="Guest directory" meta={loading ? 'Loading…' : `${filtered.length} shown`}>
+        <Panel title={tx('Guest directory')} meta={loading ? 'Loading…' : `${filtered.length} shown`}>
           <input
             style={inputStyle}
-            placeholder="Search name, phone, email…"
+            placeholder={tx('Search name, phone, email…')}
             value={q}
             onChange={(e) => setQ(e.target.value)}
           />
           {msg ? <p style={{ color: '#059669', fontSize: 13 }}>{msg}</p> : null}
           {filtered.length === 0 && !loading ? (
-            <p className={styles.greetingSub}>No guests yet. Add a profile or create a reservation.</p>
+            <p className={styles.greetingSub}>{tx('No guests yet. Add a profile or create a reservation.')}</p>
           ) : (
             <div style={{ overflowX: 'auto' }}>
               <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 14 }}>
                 <thead>
-                  <tr style={{ textAlign: 'left', color: '#6b7280', fontSize: 12 }}>
-                    <th style={{ padding: '8px 6px' }}>Guest</th>
-                    <th style={{ padding: '8px 6px' }}>Contact</th>
-                    <th style={{ padding: '8px 6px' }}>Stays</th>
-                    <th style={{ padding: '8px 6px' }}>Spent</th>
+                  <tr style={{ textAlign: 'start', color: '#6b7280', fontSize: 12 }}>
+                    <th style={{ padding: '8px 6px' }}>{tx('Guest')}</th>
+                    <th style={{ padding: '8px 6px' }}>{tx('Contact')}</th>
+                    <th style={{ padding: '8px 6px' }}>{tx('Stays')}</th>
+                    <th style={{ padding: '8px 6px' }}>{tx('Spent')}</th>
                   </tr>
                 </thead>
                 <tbody>
                   {filtered.map((g) => (
                     <tr key={g.id} style={{ borderTop: '1px solid #f3f4f6' }}>
                       <td style={{ padding: '10px 6px' }}>
-                        <strong>{g.name}</strong>
+                        <strong>{tx(g.name)}</strong>
                         {g.idNumber ? (
                           <div style={{ fontSize: 12, color: '#9ca3af' }}>ID {g.idNumber}</div>
                         ) : null}
@@ -1156,46 +1143,45 @@ export function HospitalityGuestsPage({ config }: { config: IndustryConfig }) {
           )}
         </Panel>
         {showAdd ? (
-        <Panel title="Add guest profile">
+        <Panel title={tx('Add guest profile')}>
           <form onSubmit={addGuest}>
-            <label style={labelStyle}>Full name *</label>
+            <label style={labelStyle}>{tx('Full name *')}</label>
             <input
               style={inputStyle}
               value={form.fullName}
               onChange={(e) => setForm({ ...form, fullName: e.target.value })}
               required
             />
-            <label style={labelStyle}>Phone</label>
+            <label style={labelStyle}>{tx('Phone')}</label>
             <input
               style={inputStyle}
               value={form.phone}
               onChange={(e) => setForm({ ...form, phone: e.target.value })}
             />
-            <label style={labelStyle}>Email</label>
+            <label style={labelStyle}>{tx('Email')}</label>
             <input
               style={inputStyle}
               type="email"
               value={form.email}
               onChange={(e) => setForm({ ...form, email: e.target.value })}
             />
-            <label style={labelStyle}>ID / passport</label>
+            <label style={labelStyle}>{tx('ID / passport')}</label>
             <input
               style={inputStyle}
               value={form.idNumber}
               onChange={(e) => setForm({ ...form, idNumber: e.target.value })}
             />
-            <label style={labelStyle}>Notes</label>
+            <label style={labelStyle}>{tx('Notes')}</label>
             <textarea
               style={{ ...inputStyle, minHeight: 56 }}
               value={form.notes}
               onChange={(e) => setForm({ ...form, notes: e.target.value })}
             />
             <button type="submit" className={styles.btnPrimary} disabled={busy} style={{ width: '100%' }}>
-              {busy ? 'Saving…' : 'Save guest'}
+              {busy ? tx('Saving…') : tx('Save guest')}
             </button>
             <button type="button" className={styles.topGhost} style={{ width: '100%', marginTop: 8 }} onClick={() => setShowAdd(false)}>
-              Cancel
-            </button>
+              {tx('Cancel')}{' '}</button>
           </form>
         </Panel>
         ) : null}
@@ -1206,6 +1192,7 @@ export function HospitalityGuestsPage({ config }: { config: IndustryConfig }) {
 
 /* ─────────────── Housekeeping ─────────────── */
 export function HospitalityHousekeepingPage({ config }: { config: IndustryConfig }) {
+  const { t: tx } = usePublicLang();
   const [rooms, setRooms] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
 
@@ -1235,15 +1222,15 @@ export function HospitalityHousekeepingPage({ config }: { config: IndustryConfig
   const available = rooms.filter((r) => r.status === 'available');
 
   return (
-    <Shell title="Housekeeping" subtitle="Mark rooms clean, dirty, or under maintenance.">
+    <Shell title={tx('Housekeeping')} subtitle={tx('Mark rooms clean, dirty, or under maintenance.')}>
       <div className={styles.metricsGrid} style={{ marginBottom: 16 }}>
-        <Kpi label="Need attention" value={dirty.length} />
-        <Kpi label="Ready (available)" value={available.length} />
+        <Kpi label={tx('Need attention')} value={dirty.length} />
+        <Kpi label={tx('Ready (available)')} value={available.length} />
       </div>
-      <Panel title="Room status board" meta={loading ? 'Loading…' : `${rooms.length} rooms`}>
+      <Panel title={tx('Room status board')} meta={loading ? 'Loading…' : `${rooms.length} rooms`}>
         {rooms.length === 0 && !loading ? (
           <p className={styles.greetingSub}>
-            Add rooms first. <Link href={`${config.dashboardPath}/rooms`}>Rooms</Link>
+            {tx('Add rooms first.')}{' '}<Link href={`${config.dashboardPath}/rooms`}>{tx('Rooms')}</Link>
           </p>
         ) : (
           <div
@@ -1265,7 +1252,7 @@ export function HospitalityHousekeepingPage({ config }: { config: IndustryConfig
               >
                 <div style={{ fontWeight: 700, fontSize: 18 }}>{r.room_number}</div>
                 <div style={{ fontSize: 12, color: '#9ca3af', marginBottom: 8 }}>
-                  {r.category} · {r.floor || '—'}
+                  {tx(r.category)} · {r.floor || '—'}
                 </div>
                 <StatusPill status={r.status} />
                 <div style={{ marginTop: 10, display: 'flex', flexDirection: 'column', gap: 6 }}>
@@ -1275,24 +1262,21 @@ export function HospitalityHousekeepingPage({ config }: { config: IndustryConfig
                     style={{ fontSize: 12 }}
                     onClick={() => setStatus(r.id, 'available')}
                   >
-                    Mark clean / available
-                  </button>
+                    {tx('Mark clean / available')}{' '}</button>
                   <button
                     type="button"
                     className={styles.topGhost}
                     style={{ fontSize: 12 }}
                     onClick={() => setStatus(r.id, 'cleaning')}
                   >
-                    Needs cleaning
-                  </button>
+                    {tx('Needs cleaning')}{' '}</button>
                   <button
                     type="button"
                     className={styles.topGhost}
                     style={{ fontSize: 12 }}
                     onClick={() => setStatus(r.id, 'maintenance')}
                   >
-                    Maintenance
-                  </button>
+                    {tx('Maintenance')}{' '}</button>
                 </div>
               </div>
             ))}
@@ -1305,6 +1289,7 @@ export function HospitalityHousekeepingPage({ config }: { config: IndustryConfig
 
 /* ─────────────── Check-in console ─────────────── */
 export function HospitalityCheckinPage({ config }: { config: IndustryConfig }) {
+  const { t: tx } = usePublicLang();
   const [bookings, setBookings] = useState<any[]>([]);
   const [rooms, setRooms] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
@@ -1422,23 +1407,22 @@ export function HospitalityCheckinPage({ config }: { config: IndustryConfig }) {
 
   return (
     <Shell
-      title="Check-in / Check-out"
-      subtitle="Process arrivals and departures. Room status updates automatically."
+      title={tx('Check-in / Check-out')}
+      subtitle={tx('Process arrivals and departures. Room status updates automatically.')}
       actions={
         <Link href="/industries/hospitality/front-desk" className={styles.btnPrimary}>
-          Live board
-        </Link>
+          {tx('Live board')}{' '}</Link>
       }
     >
       {msg ? <p style={{ color: '#059669', fontSize: 13, marginBottom: 12 }}>{msg}</p> : null}
 
-      <Panel title="Walk-in (check in now)" meta="Same-day arrival without prior booking">
+      <Panel title={tx('Walk-in (check in now)')} meta="Same-day arrival without prior booking">
         <form
           onSubmit={submitWalkIn}
           style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(140px, 1fr))', gap: 10 }}
         >
           <div>
-            <label style={labelStyle}>Guest name *</label>
+            <label style={labelStyle}>{tx('Guest name *')}</label>
             <input
               style={inputStyle}
               value={walkIn.guestName}
@@ -1447,7 +1431,7 @@ export function HospitalityCheckinPage({ config }: { config: IndustryConfig }) {
             />
           </div>
           <div>
-            <label style={labelStyle}>Phone</label>
+            <label style={labelStyle}>{tx('Phone')}</label>
             <input
               style={inputStyle}
               value={walkIn.guestPhone}
@@ -1455,14 +1439,14 @@ export function HospitalityCheckinPage({ config }: { config: IndustryConfig }) {
             />
           </div>
           <div>
-            <label style={labelStyle}>Room *</label>
+            <label style={labelStyle}>{tx('Room *')}</label>
             <select
               style={inputStyle}
               value={walkIn.roomId}
               onChange={(e) => setWalkIn({ ...walkIn, roomId: e.target.value })}
               required
             >
-              <option value="">Select free room</option>
+              <option value="">{tx('Select free room')}</option>
               {freeRooms.map((r) => (
                 <option key={r.id} value={r.id}>
                   {r.room_number} · {money(r.rate_amount)}
@@ -1471,7 +1455,7 @@ export function HospitalityCheckinPage({ config }: { config: IndustryConfig }) {
             </select>
           </div>
           <div>
-            <label style={labelStyle}>Nights</label>
+            <label style={labelStyle}>{tx('Nights')}</label>
             <input
               style={inputStyle}
               type="number"
@@ -1481,27 +1465,27 @@ export function HospitalityCheckinPage({ config }: { config: IndustryConfig }) {
             />
           </div>
           <div>
-            <label style={labelStyle}>Amount (₦)</label>
+            <label style={labelStyle}>{tx('Amount (₦)')}</label>
             <input
               style={inputStyle}
               type="number"
               value={walkIn.amount}
               onChange={(e) => setWalkIn({ ...walkIn, amount: e.target.value })}
-              placeholder="Auto from rate if empty"
+              placeholder={tx('Auto from rate if empty')}
             />
           </div>
           <div style={{ display: 'flex', alignItems: 'flex-end' }}>
             <button type="submit" className={styles.btnPrimary} disabled={walkBusy} style={{ width: '100%' }}>
-              {walkBusy ? 'Checking in…' : 'Check in walk-in'}
+              {walkBusy ? tx('Checking in…') : tx('Check in walk-in')}
             </button>
           </div>
         </form>
       </Panel>
 
       <div className={styles.split}>
-        <Panel title="Arrivals" meta={loading ? '…' : `${arriving.length} waiting`}>
+        <Panel title={tx('Arrivals')} meta={loading ? '…' : `${arriving.length} waiting`}>
           {arriving.length === 0 ? (
-            <p className={styles.greetingSub}>No pending arrivals.</p>
+            <p className={styles.greetingSub}>{tx('No pending arrivals.')}</p>
           ) : (
             arriving.map((b) => (
               <div
@@ -1545,17 +1529,16 @@ export function HospitalityCheckinPage({ config }: { config: IndustryConfig }) {
                       checkIn(b.id, b.room_id || sel?.value);
                     }}
                   >
-                    Check in
-                  </button>
+                    {tx('Check in')}{' '}</button>
                 </div>
               </div>
             ))
           )}
         </Panel>
 
-        <Panel title="In-house" meta={`${inHouse.length} guests`}>
+        <Panel title={tx('In-house')} meta={`${inHouse.length} guests`}>
           {inHouse.length === 0 ? (
-            <p className={styles.greetingSub}>No guests currently in-house.</p>
+            <p className={styles.greetingSub}>{tx('No guests currently in-house.')}</p>
           ) : (
             inHouse.map((b) => (
               <div
@@ -1578,8 +1561,7 @@ export function HospitalityCheckinPage({ config }: { config: IndustryConfig }) {
                   className={styles.topGhost}
                   onClick={() => checkOut(b.id)}
                 >
-                  Check out
-                </button>
+                  {tx('Check out')}{' '}</button>
               </div>
             ))
           )}
@@ -1591,6 +1573,7 @@ export function HospitalityCheckinPage({ config }: { config: IndustryConfig }) {
 
 /* ─────────────── Revenue ─────────────── */
 export function HospitalityRevenuePage({ config }: { config: IndustryConfig }) {
+  const { t: tx } = usePublicLang();
   const [bookings, setBookings] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
 
@@ -1612,28 +1595,28 @@ export function HospitalityRevenuePage({ config }: { config: IndustryConfig }) {
   const outstanding = inHouse.reduce((s, b) => s + Number(b.amount || 0), 0);
 
   return (
-    <Shell title="Revenue" subtitle="Stay revenue from reservations (cash/transfer recording stays on front desk).">
+    <Shell title={tx('Revenue')} subtitle={tx('Stay revenue from reservations (cash/transfer recording stays on front desk).')}>
       <div className={styles.metricsGrid} style={{ marginBottom: 16 }}>
-        <Kpi label="Gross booked" value={money(total)} />
-        <Kpi label="Checked-out collected" value={money(collected)} />
-        <Kpi label="In-house outstanding" value={money(outstanding)} />
-        <Kpi label="Bookings" value={active.length} />
+        <Kpi label={tx('Gross booked')} value={money(total)} />
+        <Kpi label={tx('Checked-out collected')} value={money(collected)} />
+        <Kpi label={tx('In-house outstanding')} value={money(outstanding)} />
+        <Kpi label={tx('Bookings')} value={active.length} />
       </div>
-      <Panel title="Recent booking amounts" meta={loading ? 'Loading…' : undefined}>
+      <Panel title={tx('Recent booking amounts')} meta={loading ? 'Loading…' : undefined}>
         {active.length === 0 ? (
           <p className={styles.greetingSub}>
-            Revenue appears when reservations have amounts.{' '}
-            <Link href={`${config.dashboardPath}/reservations`}>Create reservation</Link>
+            {tx('Revenue appears when reservations have amounts.')}{' '}
+            <Link href={`${config.dashboardPath}/reservations`}>{tx('Create reservation')}</Link>
           </p>
         ) : (
           <div style={{ overflowX: 'auto' }}>
             <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 14 }}>
               <thead>
-                <tr style={{ textAlign: 'left', color: '#6b7280', fontSize: 12 }}>
-                  <th style={{ padding: '8px 6px' }}>Guest</th>
-                  <th style={{ padding: '8px 6px' }}>Check-in</th>
-                  <th style={{ padding: '8px 6px' }}>Status</th>
-                  <th style={{ padding: '8px 6px' }}>Amount</th>
+                <tr style={{ textAlign: 'start', color: '#6b7280', fontSize: 12 }}>
+                  <th style={{ padding: '8px 6px' }}>{tx('Guest')}</th>
+                  <th style={{ padding: '8px 6px' }}>{tx('Check-in')}</th>
+                  <th style={{ padding: '8px 6px' }}>{tx('Status')}</th>
+                  <th style={{ padding: '8px 6px' }}>{tx('Amount')}</th>
                 </tr>
               </thead>
               <tbody>
@@ -1659,6 +1642,7 @@ export function HospitalityRevenuePage({ config }: { config: IndustryConfig }) {
 
 /* ─────────────── Room service / folio charges ─────────────── */
 export function HospitalityRoomServicePage({ config }: { config: IndustryConfig }) {
+  const { t: tx } = usePublicLang();
   const [bookings, setBookings] = useState<any[]>([]);
   const [bookingId, setBookingId] = useState('');
   const [lines, setLines] = useState<any[]>([]);
@@ -1725,26 +1709,26 @@ export function HospitalityRoomServicePage({ config }: { config: IndustryConfig 
 
   return (
     <Shell
-      title="Room service & folio"
-      subtitle="Post extras (meals, laundry, minibar) and payments to an in-house guest folio."
+      title={tx('Room service & folio')}
+      subtitle={tx('Post extras (meals, laundry, minibar) and payments to an in-house guest folio.')}
     >
       <div className={styles.metricsGrid} style={{ marginBottom: 16 }}>
-        <Kpi label="Charges" value={money(totals.charges)} />
-        <Kpi label="Payments" value={money(totals.payments)} />
-        <Kpi label="Balance" value={money(totals.balance)} />
+        <Kpi label={tx('Charges')} value={money(totals.charges)} />
+        <Kpi label={tx('Payments')} value={money(totals.payments)} />
+        <Kpi label={tx('Balance')} value={money(totals.balance)} />
       </div>
       <div className={styles.split}>
-        <Panel title="Select stay">
-          <label style={labelStyle}>In-house / confirmed reservation</label>
+        <Panel title={tx('Select stay')}>
+          <label style={labelStyle}>{tx('In-house / confirmed reservation')}</label>
           <select
             style={inputStyle}
             value={bookingId}
             onChange={(e) => loadFolio(e.target.value)}
           >
-            <option value="">Choose guest…</option>
+            <option value="">{tx('Choose guest…')}</option>
             {bookings.map((b) => (
               <option key={b.id} value={b.id}>
-                {b.guest_name} · {b.status} · {b.check_in_date}
+                {b.guest_name} · {tx(b.status)} · {b.check_in_date}
               </option>
             ))}
           </select>
@@ -1752,43 +1736,43 @@ export function HospitalityRoomServicePage({ config }: { config: IndustryConfig 
           {lines.length > 0 ? (
             <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 14 }}>
               <thead>
-                <tr style={{ textAlign: 'left', color: '#6b7280', fontSize: 12 }}>
-                  <th style={{ padding: 6 }}>Type</th>
-                  <th style={{ padding: 6 }}>Description</th>
-                  <th style={{ padding: 6 }}>Amount</th>
+                <tr style={{ textAlign: 'start', color: '#6b7280', fontSize: 12 }}>
+                  <th style={{ padding: 6 }}>{tx('Type')}</th>
+                  <th style={{ padding: 6 }}>{tx('Description')}</th>
+                  <th style={{ padding: 6 }}>{tx('Amount')}</th>
                 </tr>
               </thead>
               <tbody>
                 {lines.map((l) => (
                   <tr key={l.id} style={{ borderTop: '1px solid #f3f4f6' }}>
                     <td style={{ padding: 6 }}>{l.line_type}</td>
-                    <td style={{ padding: 6 }}>{l.description}</td>
+                    <td style={{ padding: 6 }}>{tx(l.description)}</td>
                     <td style={{ padding: 6 }}>{money(l.amount)}</td>
                   </tr>
                 ))}
               </tbody>
             </table>
           ) : bookingId ? (
-            <p className={styles.greetingSub}>No folio lines yet.</p>
+            <p className={styles.greetingSub}>{tx('No folio lines yet.')}</p>
           ) : null}
         </Panel>
-        <Panel title="Post line">
+        <Panel title={tx('Post line')}>
           <form onSubmit={addLine}>
-            <label style={labelStyle}>Type</label>
+            <label style={labelStyle}>{tx('Type')}</label>
             <select style={inputStyle} value={lineType} onChange={(e) => setLineType(e.target.value)}>
-              <option value="charge">Charge (room service, laundry…)</option>
-              <option value="payment">Payment (cash / transfer)</option>
-              <option value="adjustment">Adjustment</option>
+              <option value="charge">{tx('Charge (room service, laundry…)')}</option>
+              <option value="payment">{tx('Payment (cash / transfer)')}</option>
+              <option value="adjustment">{tx('Adjustment')}</option>
             </select>
-            <label style={labelStyle}>Description</label>
+            <label style={labelStyle}>{tx('Description')}</label>
             <input
               style={inputStyle}
               value={desc}
               onChange={(e) => setDesc(e.target.value)}
-              placeholder="e.g. Dinner — Room 101"
+              placeholder={tx('e.g. Dinner — Room 101')}
               required
             />
-            <label style={labelStyle}>Amount (₦)</label>
+            <label style={labelStyle}>{tx('Amount (₦)')}</label>
             <input
               style={inputStyle}
               type="number"
@@ -1802,7 +1786,7 @@ export function HospitalityRoomServicePage({ config }: { config: IndustryConfig 
               disabled={busy || !bookingId}
               style={{ width: '100%' }}
             >
-              {busy ? 'Posting…' : 'Post to folio'}
+              {busy ? tx('Posting…') : tx('Post to folio')}
             </button>
           </form>
         </Panel>
@@ -1813,6 +1797,7 @@ export function HospitalityRoomServicePage({ config }: { config: IndustryConfig 
 
 /* ─────────────── Expenses ─────────────── */
 export function HospitalityExpensesPage({ config }: { config: IndustryConfig }) {
+  const { t: tx } = usePublicLang();
   const [rows, setRows] = useState<any[]>([]);
   const [title, setTitle] = useState('');
   const [amount, setAmount] = useState('');
@@ -1872,36 +1857,35 @@ export function HospitalityExpensesPage({ config }: { config: IndustryConfig }) 
 
   return (
     <Shell
-      title="Expenses"
-      subtitle="Property operating costs (supplies, utilities, maintenance)."
+      title={tx('Expenses')}
+      subtitle={tx('Property operating costs (supplies, utilities, maintenance).')}
       actions={
         <button type="button" className={styles.btnPrimary} onClick={() => setShowAdd(true)}>
-          + Add expense
-        </button>
+          {tx('+ Add expense')}{' '}</button>
       }
     >
       <div className={styles.metricsGrid} style={{ marginBottom: 16 }}>
-        <Kpi label="Recorded total" value={money(total)} />
-        <Kpi label="Entries" value={rows.length} />
+        <Kpi label={tx('Recorded total')} value={money(total)} />
+        <Kpi label={tx('Entries')} value={rows.length} />
       </div>
       <div className={styles.split}>
-        <Panel title="Expense log">
+        <Panel title={tx('Expense log')}>
           {msg ? <p style={{ color: '#059669', fontSize: 13 }}>{msg}</p> : null}
           {rows.length === 0 ? (
-            <p className={styles.greetingSub}>No expenses yet.</p>
+            <p className={styles.greetingSub}>{tx('No expenses yet.')}</p>
           ) : (
             <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 14 }}>
               <thead>
-                <tr style={{ textAlign: 'left', color: '#6b7280', fontSize: 12 }}>
-                  <th style={{ padding: 6 }}>Title</th>
-                  <th style={{ padding: 6 }}>Amount</th>
-                  <th style={{ padding: 6 }}>When</th>
+                <tr style={{ textAlign: 'start', color: '#6b7280', fontSize: 12 }}>
+                  <th style={{ padding: 6 }}>{tx('Title')}</th>
+                  <th style={{ padding: 6 }}>{tx('Amount')}</th>
+                  <th style={{ padding: 6 }}>{tx('When')}</th>
                 </tr>
               </thead>
               <tbody>
                 {rows.map((r) => (
                   <tr key={r.id} style={{ borderTop: '1px solid #f3f4f6' }}>
-                    <td style={{ padding: 8 }}>{r.title}</td>
+                    <td style={{ padding: 8 }}>{tx(r.title)}</td>
                     <td style={{ padding: 8 }}>{money(r.amount)}</td>
                     <td style={{ padding: 8, fontSize: 12 }}>
                       {r.occurred_at ? String(r.occurred_at).slice(0, 10) : '—'}
@@ -1913,17 +1897,17 @@ export function HospitalityExpensesPage({ config }: { config: IndustryConfig }) 
           )}
         </Panel>
         {showAdd ? (
-        <Panel title="Add expense">
+        <Panel title={tx('Add expense')}>
           <form onSubmit={add}>
-            <label style={labelStyle}>Description *</label>
+            <label style={labelStyle}>{tx('Description *')}</label>
             <input
               style={inputStyle}
               value={title}
               onChange={(e) => setTitle(e.target.value)}
               required
-              placeholder="e.g. Generator fuel"
+              placeholder={tx('e.g. Generator fuel')}
             />
-            <label style={labelStyle}>Amount (₦)</label>
+            <label style={labelStyle}>{tx('Amount (₦)')}</label>
             <input
               style={inputStyle}
               type="number"
@@ -1931,18 +1915,17 @@ export function HospitalityExpensesPage({ config }: { config: IndustryConfig }) 
               onChange={(e) => setAmount(e.target.value)}
               required
             />
-            <label style={labelStyle}>Notes</label>
+            <label style={labelStyle}>{tx('Notes')}</label>
             <textarea
               style={{ ...inputStyle, minHeight: 56 }}
               value={notes}
               onChange={(e) => setNotes(e.target.value)}
             />
             <button type="submit" className={styles.btnPrimary} disabled={busy} style={{ width: '100%' }}>
-              {busy ? 'Saving…' : 'Record expense'}
+              {busy ? tx('Saving…') : tx('Record expense')}
             </button>
             <button type="button" className={styles.topGhost} style={{ width: '100%', marginTop: 8 }} onClick={() => setShowAdd(false)}>
-              Cancel
-            </button>
+              {tx('Cancel')}{' '}</button>
           </form>
         </Panel>
         ) : null}
@@ -1953,6 +1936,7 @@ export function HospitalityExpensesPage({ config }: { config: IndustryConfig }) 
 
 /* ─────────────── Reports + Night audit + Calendar ─────────────── */
 export function HospitalityReportsPage({ config }: { config: IndustryConfig }) {
+  const { t: tx } = usePublicLang();
   const [date, setDate] = useState(() => new Date().toISOString().slice(0, 10));
   const [audit, setAudit] = useState<any>(null);
   const [cal, setCal] = useState<any>(null);
@@ -1991,8 +1975,8 @@ export function HospitalityReportsPage({ config }: { config: IndustryConfig }) {
 
   return (
     <Shell
-      title="Reports"
-      subtitle="Night audit (close of day) and 14-day room calendar — core PMS views for owners."
+      title={tx('Reports')}
+      subtitle={tx('Night audit (close of day) and 14-day room calendar — core PMS views for owners.')}
     >
       <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginBottom: 16 }}>
         <button
@@ -2000,23 +1984,21 @@ export function HospitalityReportsPage({ config }: { config: IndustryConfig }) {
           className={tab === 'audit' ? styles.btnPrimary : styles.topGhost}
           onClick={() => setTab('audit')}
         >
-          Night audit
-        </button>
+          {tx('Night audit')}{' '}</button>
         <button
           type="button"
           className={tab === 'calendar' ? styles.btnPrimary : styles.topGhost}
           onClick={() => setTab('calendar')}
         >
-          Room calendar
-        </button>
+          {tx('Room calendar')}{' '}</button>
       </div>
 
-      {loading ? <p className={styles.greetingSub}>Loading…</p> : null}
+      {loading ? <p className={styles.greetingSub}>{tx('Loading…')}</p> : null}
 
       {tab === 'audit' ? (
         <>
           <div style={{ marginBottom: 16, maxWidth: 220 }}>
-            <label style={labelStyle}>Business date</label>
+            <label style={labelStyle}>{tx('Business date')}</label>
             <input
               style={inputStyle}
               type="date"
@@ -2025,63 +2007,63 @@ export function HospitalityReportsPage({ config }: { config: IndustryConfig }) {
             />
           </div>
           <div className={styles.metricsGrid} style={{ marginBottom: 16 }}>
-            <Kpi label="Occupancy" value={`${rev.occupancyPct ?? 0}%`} hint="Sold nights ÷ sellable rooms" />
-            <Kpi label="Room revenue" value={money(rev.roomRevenueToday || 0)} hint="Attributed to this date" />
-            <Kpi label="ADR" value={money(rev.adr || 0)} hint="Average daily rate" />
-            <Kpi label="RevPAR" value={money(rev.revpar || 0)} hint="Revenue ÷ sellable rooms" />
+            <Kpi label={tx('Occupancy')} value={`${rev.occupancyPct ?? 0}%`} hint={tx('Sold nights ÷ sellable rooms')} />
+            <Kpi label={tx('Room revenue')} value={money(rev.roomRevenueToday || 0)} hint={tx('Attributed to this date')} />
+            <Kpi label={tx('ADR')} value={money(rev.adr || 0)} hint={tx('Average daily rate')} />
+            <Kpi label={tx('RevPAR')} value={money(rev.revpar || 0)} hint={tx('Revenue ÷ sellable rooms')} />
           </div>
           <div className={styles.metricsGrid} style={{ marginBottom: 16 }}>
-            <Kpi label="Arrivals" value={act.arrivals ?? 0} />
-            <Kpi label="Departures" value={act.departures ?? 0} />
-            <Kpi label="In-house" value={act.inHouse ?? 0} />
-            <Kpi label="Sold nights" value={act.soldNights ?? 0} />
+            <Kpi label={tx('Arrivals')} value={act.arrivals ?? 0} />
+            <Kpi label={tx('Departures')} value={act.departures ?? 0} />
+            <Kpi label={tx('In-house')} value={act.inHouse ?? 0} />
+            <Kpi label={tx('Sold nights')} value={act.soldNights ?? 0} />
           </div>
           <div className={styles.metricsGrid} style={{ marginBottom: 16 }}>
-            <Kpi label="Total rooms" value={prop.totalRooms ?? 0} />
-            <Kpi label="Available" value={prop.availableRooms ?? 0} />
-            <Kpi label="Cleaning" value={prop.cleaningRooms ?? 0} />
-            <Kpi label="Out of order" value={prop.outOfOrder ?? 0} />
+            <Kpi label={tx('Total rooms')} value={prop.totalRooms ?? 0} />
+            <Kpi label={tx('Available')} value={prop.availableRooms ?? 0} />
+            <Kpi label={tx('Cleaning')} value={prop.cleaningRooms ?? 0} />
+            <Kpi label={tx('Out of order')} value={prop.outOfOrder ?? 0} />
           </div>
           <div className={styles.split}>
-            <Panel title={`Arrivals · ${date}`} meta={`${(audit?.arrivals || []).length}`}>
+            <Panel title={tx('Arrivals · {p1}', { p1: date })} meta={`${(audit?.arrivals || []).length}`}>
               {(audit?.arrivals || []).length === 0 ? (
-                <p className={styles.greetingSub}>No arrivals this date.</p>
+                <p className={styles.greetingSub}>{tx('No arrivals this date.')}</p>
               ) : (
                 <ul style={{ margin: 0, paddingLeft: 18, fontSize: 14 }}>
                   {(audit?.arrivals || []).map((b: any) => (
                     <li key={b.id} style={{ marginBottom: 6 }}>
-                      <strong>{b.guest_name}</strong> — {b.status}
+                      <strong>{b.guest_name}</strong> — {tx(b.status)}
                       {b.amount != null ? ` · ${money(b.amount)}` : ''}
                     </li>
                   ))}
                 </ul>
               )}
             </Panel>
-            <Panel title={`Departures · ${date}`} meta={`${(audit?.departures || []).length}`}>
+            <Panel title={tx('Departures · {p1}', { p1: date })} meta={`${(audit?.departures || []).length}`}>
               {(audit?.departures || []).length === 0 ? (
-                <p className={styles.greetingSub}>No departures this date.</p>
+                <p className={styles.greetingSub}>{tx('No departures this date.')}</p>
               ) : (
                 <ul style={{ margin: 0, paddingLeft: 18, fontSize: 14 }}>
                   {(audit?.departures || []).map((b: any) => (
                     <li key={b.id} style={{ marginBottom: 6 }}>
-                      <strong>{b.guest_name}</strong> — {b.status}
+                      <strong>{b.guest_name}</strong> — {tx(b.status)}
                     </li>
                   ))}
                 </ul>
               )}
             </Panel>
           </div>
-          <Panel title="In-house tonight">
+          <Panel title={tx('In-house tonight')}>
             {(audit?.inHouse || []).length === 0 ? (
-              <p className={styles.greetingSub}>No in-house guests for this date.</p>
+              <p className={styles.greetingSub}>{tx('No in-house guests for this date.')}</p>
             ) : (
               <div style={{ overflowX: 'auto' }}>
                 <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 14 }}>
                   <thead>
-                    <tr style={{ textAlign: 'left', color: '#6b7280', fontSize: 12 }}>
-                      <th style={{ padding: 6 }}>Guest</th>
-                      <th style={{ padding: 6 }}>Stay</th>
-                      <th style={{ padding: 6 }}>Amount</th>
+                    <tr style={{ textAlign: 'start', color: '#6b7280', fontSize: 12 }}>
+                      <th style={{ padding: 6 }}>{tx('Guest')}</th>
+                      <th style={{ padding: 6 }}>{tx('Stay')}</th>
+                      <th style={{ padding: 6 }}>{tx('Amount')}</th>
                     </tr>
                   </thead>
                   <tbody>
@@ -2101,11 +2083,11 @@ export function HospitalityReportsPage({ config }: { config: IndustryConfig }) {
           </Panel>
         </>
       ) : (
-        <Panel title="14-day room chart" meta="Reserved / in-house / free / OOO">
+        <Panel title={tx('14-day room chart')} meta="Reserved / in-house / free / OOO">
           {!cal?.grid?.length ? (
             <p className={styles.greetingSub}>
-              Add rooms to see the calendar.{' '}
-              <Link href={`${config.dashboardPath}/rooms`}>Rooms</Link>
+              {tx('Add rooms to see the calendar.')}{' '}
+              <Link href={`${config.dashboardPath}/rooms`}>{tx('Rooms')}</Link>
             </p>
           ) : (
             <div style={{ overflowX: 'auto' }}>
@@ -2118,12 +2100,11 @@ export function HospitalityReportsPage({ config }: { config: IndustryConfig }) {
                         left: 0,
                         background: '#fff',
                         padding: 6,
-                        textAlign: 'left',
+                        textAlign: 'start',
                         zIndex: 1,
                       }}
                     >
-                      Room
-                    </th>
+                      {tx('Room')}{' '}</th>
                     {(cal.dates || []).map((d: string) => (
                       <th key={d} style={{ padding: 4, fontWeight: 600, color: '#6b7280' }}>
                         {d.slice(5)}
@@ -2170,7 +2151,7 @@ export function HospitalityReportsPage({ config }: { config: IndustryConfig }) {
                             {c.state === 'free'
                               ? '·'
                               : c.state === 'ooo'
-                                ? 'X'
+                                ? tx('X')
                                 : (c.guest || '?').slice(0, 1)}
                           </td>
                         );
@@ -2180,8 +2161,7 @@ export function HospitalityReportsPage({ config }: { config: IndustryConfig }) {
                 </tbody>
               </table>
               <p style={{ fontSize: 12, color: '#6b7280', marginTop: 10 }}>
-                Green free · Purple reserved · Blue in-house · Red out of order. Hover a cell for guest name.
-              </p>
+                {tx('Green free · Purple reserved · Blue in-house · Red out of order. Hover a cell for guest name.')}{' '}</p>
             </div>
           )}
         </Panel>
@@ -2192,6 +2172,7 @@ export function HospitalityReportsPage({ config }: { config: IndustryConfig }) {
 
 /* ─────────────── Staff directory (ops roster) ─────────────── */
 export function HospitalityStaffPage({ config }: { config: IndustryConfig }) {
+  const { t: tx } = usePublicLang();
   const [rows, setRows] = useState<any[]>([]);
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
@@ -2274,33 +2255,32 @@ export function HospitalityStaffPage({ config }: { config: IndustryConfig }) {
 
   return (
     <Shell
-      title="Staff"
-      subtitle="Invite staff by email and role. They sign in on the front desk portal with Google or email."
+      title={tx('Staff')}
+      subtitle={tx('Invite staff by email and role. They sign in on the front desk portal with Google or email.')}
       actions={
         <button type="button" className={styles.btnPrimary} onClick={() => setShowAdd(true)}>
-          + Invite staff
-        </button>
+          {tx('+ Invite staff')}{' '}</button>
       }
     >
       <div className={styles.split}>
-        <Panel title="Roster" meta={`${rows.length} people`}>
+        <Panel title={tx('Roster')} meta={`${rows.length} people`}>
           {msg ? <p style={{ color: '#059669', fontSize: 13 }}>{msg}</p> : null}
           {rows.length === 0 ? (
-            <p className={styles.greetingSub}>No staff listed yet.</p>
+            <p className={styles.greetingSub}>{tx('No staff listed yet.')}</p>
           ) : (
             <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 14 }}>
               <thead>
-                <tr style={{ textAlign: 'left', color: '#6b7280', fontSize: 12 }}>
-                  <th style={{ padding: 6 }}>Name</th>
-                  <th style={{ padding: 6 }}>Role</th>
-                  <th style={{ padding: 6 }}>Status</th>
+                <tr style={{ textAlign: 'start', color: '#6b7280', fontSize: 12 }}>
+                  <th style={{ padding: 6 }}>{tx('Name')}</th>
+                  <th style={{ padding: 6 }}>{tx('Role')}</th>
+                  <th style={{ padding: 6 }}>{tx('Status')}</th>
                 </tr>
               </thead>
               <tbody>
                 {rows.map((r) => (
                   <tr key={r.id} style={{ borderTop: '1px solid #f3f4f6' }}>
                     <td style={{ padding: 8 }}>
-                      {r.title}
+                      {tx(r.title)}
                       {r.meta?.email ? (
                         <div style={{ fontSize: 12, color: '#9ca3af' }}>{r.meta.email}</div>
                       ) : null}
@@ -2316,26 +2296,26 @@ export function HospitalityStaffPage({ config }: { config: IndustryConfig }) {
           )}
         </Panel>
         {showAdd ? (
-        <Panel title="Invite staff login">
+        <Panel title={tx('Invite staff login')}>
           <form onSubmit={add}>
-            <label style={labelStyle}>Name *</label>
+            <label style={labelStyle}>{tx('Name *')}</label>
             <input style={inputStyle} value={name} onChange={(e) => setName(e.target.value)} required />
-            <label style={labelStyle}>Work email *</label>
-            <input style={inputStyle} type="email" value={email} onChange={(e) => setEmail(e.target.value)} required placeholder="staff@hotel.com" />
-            <label style={labelStyle}>Role</label>
+            <label style={labelStyle}>{tx('Work email *')}</label>
+            <input style={inputStyle} type="email" value={email} onChange={(e) => setEmail(e.target.value)} required placeholder={tx('staff@hotel.com')} />
+            <label style={labelStyle}>{tx('Role')}</label>
             <select style={inputStyle} value={role} onChange={(e) => setRole(e.target.value)}>
-              <option value="front_desk">Front desk</option>
-              <option value="housekeeping">Housekeeping</option>
-              <option value="manager">Manager</option>
-              <option value="security">Security</option>
-              <option value="other">Other</option>
+              <option value="front_desk">{tx('Front desk')}</option>
+              <option value="housekeeping">{tx('Housekeeping')}</option>
+              <option value="manager">{tx('Manager')}</option>
+              <option value="security">{tx('Security')}</option>
+              <option value="other">{tx('Other')}</option>
             </select>
-            <label style={labelStyle}>Phone</label>
+            <label style={labelStyle}>{tx('Phone')}</label>
             <input style={inputStyle} value={phone} onChange={(e) => setPhone(e.target.value)} />
             <button type="submit" className={styles.btnPrimary} disabled={busy} style={{ width: '100%' }}>
-              {busy ? 'Saving…' : 'Create login invite'}
+              {busy ? tx('Saving…') : tx('Create login invite')}
             </button>
-            <button type="button" className={styles.topGhost} style={{ width: '100%', marginTop: 8 }} onClick={() => setShowAdd(false)}>Cancel</button>
+            <button type="button" className={styles.topGhost} style={{ width: '100%', marginTop: 8 }} onClick={() => setShowAdd(false)}>{tx('Cancel')}</button>
           </form>
         </Panel>
         ) : null}
@@ -2348,6 +2328,7 @@ export function HospitalityStaffPage({ config }: { config: IndustryConfig }) {
 
 /* ─────────────── Hotel website via Mo-sell ─────────────── */
 export function HospitalityWebsitePage({ config }: { config: IndustryConfig }) {
+  const { t: tx } = usePublicLang();
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState<string | null>(null);
@@ -2478,61 +2459,52 @@ export function HospitalityWebsitePage({ config }: { config: IndustryConfig }) {
 
   return (
     <Shell
-      title="Hotel website"
-      subtitle="Build and host your hotel site with Mo-sell. Photos, address, phone, and online interest — orders and leads stay linked to this Busmo property."
+      title={tx('Hotel website')}
+      subtitle={tx('Build and host your hotel site with Mo-sell. Photos, address, phone, and online interest — orders and leads stay linked to this Busmo property.')}
     >
-      {loading ? <p className={styles.greetingSub}>Loading…</p> : null}
+      {loading ? <p className={styles.greetingSub}>{tx('Loading…')}</p> : null}
       {error ? <p style={{ color: '#dc2626', fontSize: 13 }}>{error}</p> : null}
       {msg ? <p style={{ color: '#059669', fontSize: 13, marginBottom: 12 }}>{msg}</p> : null}
 
       <div className={styles.metricsGrid} style={{ marginBottom: 16 }}>
-        <Kpi label="Mo-sell" value={linked ? 'Connected' : 'Not linked'} />
-        <Kpi label="Orders (30d)" value={metrics?.orders30d ?? '—'} />
-        <Kpi label="GMV (30d)" value={metrics?.gmv30d != null ? money(metrics.gmv30d) : '—'} />
-        <Kpi label="Catalogue items" value={metrics?.productCount ?? '—'} />
+        <Kpi label={tx('Mo-sell')} value={linked ? 'Connected' : 'Not linked'} />
+        <Kpi label={tx('Orders (30d)')} value={metrics?.orders30d ?? '—'} />
+        <Kpi label={tx('GMV (30d)')} value={metrics?.gmv30d != null ? money(metrics.gmv30d) : '—'} />
+        <Kpi label={tx('Catalogue items')} value={metrics?.productCount ?? '—'} />
       </div>
 
       {!linked ? (
-        <Panel title="Create your hotel website with Mo-sell">
+        <Panel title={tx('Create your hotel website with Mo-sell')}>
           <p className={styles.greetingSub} style={{ marginBottom: 14 }}>
-            Mo-sell is Busmo’s storefront and link-in-bio product. Hotel owners use it to publish a public
-            page with images, contact details, and offers. Connect the same business here so activity is
-            tracked against this hospitality account.
-          </p>
+            {tx('Mo-sell is Busmo’s storefront and link-in-bio product. Hotel owners use it to publish a public page with images, contact details, and offers. Connect the same business here so activity is tracked against this hospitality account.')}{' '}</p>
           <ol style={{ margin: '0 0 16px', paddingLeft: 18, fontSize: 14, lineHeight: 1.6, color: '#374151' }}>
-            <li>Click <strong>Connect Mo-sell</strong> (same email as this account works best).</li>
-            <li>In Mo-sell, set your hotel name, photos, address, and phone.</li>
-            <li>Publish the store / bio page and share the link with guests.</li>
-            <li>Return here — status updates when the tab is visible again.</li>
+            <li>{tx('Click')}{' '}<strong>{tx('Connect Mo-sell')}</strong> {' '}{tx('(same email as this account works best).')}</li>
+            <li>{tx('In Mo-sell, set your hotel name, photos, address, and phone.')}</li>
+            <li>{tx('Publish the store / bio page and share the link with guests.')}</li>
+            <li>{tx('Return here — status updates when the tab is visible again.')}</li>
           </ol>
           <button type="button" className={styles.btnPrimary} onClick={openMoSell}>
-            Connect Mo-sell
-          </button>
+            {tx('Connect Mo-sell')}{' '}</button>
           <button
             type="button"
             className={styles.topGhost}
             style={{ marginLeft: 8 }}
             onClick={() => loadMoSell()}
           >
-            Refresh status
-          </button>
+            {tx('Refresh status')}{' '}</button>
         </Panel>
       ) : (
-        <Panel title="Your Mo-sell hotel site" meta={storeName || 'Connected'}>
+        <Panel title={tx('Your Mo-sell hotel site')} meta={storeName || 'Connected'}>
           <p className={styles.greetingSub} style={{ marginBottom: 12 }}>
-            Edit images, address, phone numbers, and page layout in Mo-sell. This dashboard stays the system of
-            record for rooms, stays, and revenue.
-          </p>
+            {tx('Edit images, address, phone numbers, and page layout in Mo-sell. This dashboard stays the system of record for rooms, stays, and revenue.')}{' '}</p>
           <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, marginBottom: 12 }}>
             {storeUrl ? (
               <a href={storeUrl} target="_blank" rel="noreferrer" className={styles.btnPrimary}>
-                Open public site
-              </a>
+                {tx('Open public site')}{' '}</a>
             ) : null}
             {bioUrl ? (
               <a href={bioUrl} target="_blank" rel="noreferrer" className={styles.topGhost}>
-                Open bio page
-              </a>
+                {tx('Open bio page')}{' '}</a>
             ) : null}
             <a
               href="https://mo-sell.store/dashboard"
@@ -2540,11 +2512,9 @@ export function HospitalityWebsitePage({ config }: { config: IndustryConfig }) {
               rel="noreferrer"
               className={styles.topGhost}
             >
-              Edit in Mo-sell
-            </a>
+              {tx('Edit in Mo-sell')}{' '}</a>
             <button type="button" className={styles.topGhost} onClick={() => loadMoSell()}>
-              Refresh
-            </button>
+              {tx('Refresh')}{' '}</button>
             <button
               type="button"
               className={styles.topGhost}
@@ -2570,24 +2540,19 @@ export function HospitalityWebsitePage({ config }: { config: IndustryConfig }) {
                 }
               }}
             >
-              Import orders → Reservations
-            </button>
+              {tx('Import orders → Reservations')}{' '}</button>
           </div>
           {storeUrl ? (
             <p style={{ fontSize: 13, wordBreak: 'break-all', margin: 0 }}>
-              <strong>Link:</strong> {storeUrl}
+              <strong>{tx('Link:')}</strong> {storeUrl}
             </p>
           ) : null}
         </Panel>
       )}
 
-      <Panel title="How revenue stays in one place">
+      <Panel title={tx('How revenue stays in one place')}>
         <p className={styles.greetingSub} style={{ margin: 0 }}>
-          Mo-sell is the public website layer. Room inventory, check-in, housekeeping, and night audit stay in
-          Busmo Hospitality. When a guest books or pays through your linked Mo-sell property, treat those leads
-          and orders as belonging to this business — confirm stays under <strong>Reservations</strong> so ADR
-          and occupancy stay accurate.
-        </p>
+          {tx('Mo-sell is the public website layer. Room inventory, check-in, housekeeping, and night audit stay in Busmo Hospitality. When a guest books or pays through your linked Mo-sell property, treat those leads and orders as belonging to this business — confirm stays under')}{' '}<strong>{tx('Reservations')}</strong> {' '}{tx('so ADR and occupancy stay accurate.')}{' '}</p>
       </Panel>
 
       <button
@@ -2596,31 +2561,29 @@ export function HospitalityWebsitePage({ config }: { config: IndustryConfig }) {
         style={{ marginBottom: 12 }}
         onClick={() => setShowAdvanced((v) => !v)}
       >
-        {showAdvanced ? 'Hide' : 'Show'} optional Busmo backup landing page
-      </button>
+        {showAdvanced ? tx('Hide') : tx('Show')} {' '}{tx('optional Busmo backup landing page')}{' '}</button>
 
       {showAdvanced ? (
         <form onSubmit={saveMini}>
-          <Panel title="Optional /h/slug landing (Busmo-hosted backup)">
+          <Panel title={tx('Optional /h/slug landing (Busmo-hosted backup)')}>
             <p className={styles.greetingSub}>
-              Only if you need a simple page on busmo.io in addition to Mo-sell. Primary website creation remains Mo-sell.
-            </p>
-            <label style={labelStyle}>Hotel name</label>
+              {tx('Only if you need a simple page on busmo.io in addition to Mo-sell. Primary website creation remains Mo-sell.')}{' '}</p>
+            <label style={labelStyle}>{tx('Hotel name')}</label>
             <input
               style={inputStyle}
               value={form.propertyName}
               onChange={(e) => setForm({ ...form, propertyName: e.target.value })}
             />
-            <label style={labelStyle}>Slug</label>
+            <label style={labelStyle}>{tx('Slug')}</label>
             <input
               style={inputStyle}
               value={form.slug}
               onChange={(e) => setForm({ ...form, slug: e.target.value })}
-              placeholder="my-hotel"
+              placeholder={tx('my-hotel')}
             />
-            <label style={labelStyle}>Phone</label>
+            <label style={labelStyle}>{tx('Phone')}</label>
             <input style={inputStyle} value={form.phone} onChange={(e) => setForm({ ...form, phone: e.target.value })} />
-            <label style={labelStyle}>About</label>
+            <label style={labelStyle}>{tx('About')}</label>
             <textarea
               style={{ ...inputStyle, minHeight: 80 }}
               value={form.about}
@@ -2632,8 +2595,7 @@ export function HospitalityWebsitePage({ config }: { config: IndustryConfig }) {
                 checked={form.published}
                 onChange={(e) => setForm({ ...form, published: e.target.checked })}
               />
-              Publish backup page
-            </label>
+              {tx('Publish backup page')}{' '}</label>
             {publicUrl ? (
               <p style={{ fontSize: 13 }}>
                 <a href={publicUrl} target="_blank" rel="noreferrer">
@@ -2642,7 +2604,7 @@ export function HospitalityWebsitePage({ config }: { config: IndustryConfig }) {
               </p>
             ) : null}
             <button type="submit" className={styles.btnPrimary} disabled={busy}>
-              {busy ? 'Saving…' : 'Save backup page'}
+              {busy ? tx('Saving…') : tx('Save backup page')}
             </button>
           </Panel>
         </form>

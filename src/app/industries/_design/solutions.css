@@ -210,7 +210,7 @@
   display: flex;
   flex-direction: column;
   background: var(--sol-surface);
-  border-right: 1px solid var(--sol-border);
+  border-inline-end: 1px solid var(--sol-border);
   z-index: 40;
   transition: width 0.2s ease, flex-basis 0.2s ease;
 }
@@ -1168,10 +1168,10 @@
   min-height: 32px;
   line-height: 1.35;
 }
-.sol-room[data-status='occupied'] { border-left: 3px solid var(--sol-blue); }
-.sol-room[data-status='available'] { border-left: 3px solid var(--sol-green); }
-.sol-room[data-status='cleaning'] { border-left: 3px solid var(--sol-amber); }
-.sol-room[data-status='ooo'] { border-left: 3px solid var(--sol-red); }
+.sol-room[data-status='occupied'] { border-inline-start: 3px solid var(--sol-blue); }
+.sol-room[data-status='available'] { border-inline-start: 3px solid var(--sol-green); }
+.sol-room[data-status='cleaning'] { border-inline-start: 3px solid var(--sol-amber); }
+.sol-room[data-status='ooo'] { border-inline-start: 3px solid var(--sol-red); }
 
 /* ═══ Board (housekeeping) ═══════════════════════════════════════ */
 .sol-board {
@@ -1408,11 +1408,11 @@
 .sol-sheet {
   position: absolute;
   top: 0;
-  right: 0;
+  inset-inline-end: 0;
   bottom: 0;
   width: min(460px, 100%);
   background: var(--sol-surface);
-  border-left: 1px solid var(--sol-border);
+  border-inline-start: 1px solid var(--sol-border);
   box-shadow: var(--sol-shadow-lg);
   z-index: 91;
   display: flex;
@@ -1891,7 +1891,7 @@
 .sol-menu-pop {
   position: absolute;
   top: calc(100% + 7px);
-  right: 0;
+  inset-inline-end: 0;
   width: 232px;
   padding: 6px;
   background: var(--sol-surface);
@@ -1901,7 +1901,7 @@
   z-index: 86;
   animation: sol-pop 0.14s ease both;
 }
-.sol-menu-pop.left { left: 0; right: auto; }
+.sol-menu-pop.left { inset-inline-start: 0; inset-inline-end: auto; }
 .sol-menu-head { padding: 7px 9px 9px; border-bottom: 1px solid var(--sol-border); margin-bottom: 5px; }
 .sol-menu-head strong { display: block; font-size: 12.5px; font-weight: 800; }
 .sol-menu-head small { display: block; font-size: 11px; color: var(--sol-text-3); overflow: hidden; text-overflow: ellipsis; }
@@ -2571,7 +2571,7 @@
   display: block;
   width: 100%;
   border: none;
-  border-left: 2px solid var(--sol-accent);
+  border-inline-start: 2px solid var(--sol-accent);
   border-radius: 6px;
   background: var(--sol-surface-3);
   color: var(--sol-text);
@@ -2579,7 +2579,7 @@
   font-size: 10.5px;
   font-weight: 700;
   line-height: 1.35;
-  text-align: left;
+  text-align: start;
   padding: 3px 6px;
   cursor: pointer;
   overflow: hidden;

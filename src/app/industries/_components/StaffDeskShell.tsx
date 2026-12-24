@@ -1,5 +1,6 @@
 'use client';
 
+import { usePublicLang } from '@/lib/i18n/PublicLang';
 import React, { useState } from 'react';
 import Link from 'next/link';
 import type { IndustryConfig } from '@/lib/industries/types';
@@ -35,6 +36,7 @@ export function StaffDeskShell({
   warning?: string | null;
   error?: string | null;
 }) {
+  const { t: tx } = usePublicLang();
   const [open, setOpen] = useState(false);
   // Property logo if set; otherwise product mark; else Busmo mark
   const logo = logoUrl || config.logoSrc || BUSMO_LOGO;
@@ -49,36 +51,34 @@ export function StaffDeskShell({
         <div className={styles.busmoMark}>
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src={BUSMO_LOGO} alt="Busmo" />
-          <span>BUSMO</span>
+          <span>{tx('BUSMO')}</span>
         </div>
         <div className={styles.brand}>
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src={logo} alt="" className={styles.logo} />
           <div>
             <div className={styles.brandName}>{brandName}</div>
-            <div className={styles.brandSub}> {config.shortName}</div>
+            <div className={styles.brandSub}> {tx(config.shortName)}</div>
           </div>
         </div>
         <nav className={styles.nav}>
           {nav.map((n) =>
             n.active ? (
               <span key={n.href} className={styles.navActive}>
-                {n.label}
+                {tx(n.label)}
               </span>
             ) : (
               <Link key={n.href} href={n.href} onClick={() => setOpen(false)}>
-                {n.label}
+                {tx(n.label)}
               </Link>
             )
           )}
         </nav>
         <div className={styles.sidebarFoot}>
           <Link href={ownerHref} className={styles.linkQuiet} onClick={() => setOpen(false)}>
-            Owner console →
-          </Link>
+            {tx('Owner console →')}{' '}</Link>
           <p style={{ margin: '8px 0 0', fontSize: 11, color: '#9ca3af', lineHeight: 1.35 }}>
-            Staff portal is separate from the owner dashboard — same as Busmo Business staff vs owner.
-          </p>
+            {tx('Staff portal is separate from the owner dashboard — same as Busmo Business staff vs owner.')}{' '}</p>
         </div>
       </aside>
 
@@ -88,7 +88,7 @@ export function StaffDeskShell({
             <button
               type="button"
               className={styles.menuBtn}
-              aria-label="Open menu"
+              aria-label={tx('Open menu')}
               onClick={() => setOpen(true)}
             >
               ☰
@@ -97,7 +97,7 @@ export function StaffDeskShell({
               <div className={styles.busmoMark} style={{ marginBottom: 6 }}>
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img src={BUSMO_LOGO} alt="Busmo" />
-                <span>BUSMO</span>
+                <span>{tx('BUSMO')}</span>
               </div>
               <h1>{title}</h1>
               <p className={styles.topHint}>{subtitle}</p>
@@ -112,9 +112,9 @@ export function StaffDeskShell({
         <div className={styles.metrics}>
           {metrics.map((m) => (
             <div key={m.label} className={styles.metric}>
-              <div className={styles.metricLabel}>{m.label}</div>
+              <div className={styles.metricLabel}>{tx(m.label)}</div>
               <div className={styles.metricValue}>{m.value}</div>
-              {m.hint ? <div className={styles.metricHint}>{m.hint}</div> : null}
+              {m.hint ? <div className={styles.metricHint}>{tx(m.hint)}</div> : null}
             </div>
           ))}
         </div>

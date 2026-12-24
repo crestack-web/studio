@@ -1,5 +1,6 @@
 'use client';
 
+import { usePublicLang } from '@/lib/i18n/PublicLang';
 import { useState } from 'react';
 import Link from 'next/link';
 import type { IndustryConfig } from '@/lib/industries/types';
@@ -12,6 +13,7 @@ import styles from './SuiteChrome.module.css';
 type Cadence = 'monthly' | 'yearly' | 'term';
 
 export function IndustryPricing({ config }: { config: IndustryConfig }) {
+  const { t: tx } = usePublicLang();
   const pack = getSolutionPricing(config.id);
   const hasTerm = pack.plans.some((p) => p.termPrice != null);
   const [cadence, setCadence] = useState<Cadence>('monthly');
@@ -19,32 +21,29 @@ export function IndustryPricing({ config }: { config: IndustryConfig }) {
   return (
     <section className={styles.pricingSection} id="pricing" aria-labelledby="solution-pricing-heading">
       <div className={styles.pricingHead}>
-        <p className={styles.pricingKicker}>Pricing · {pack.modelLabel}</p>
-        <h2 id="solution-pricing-heading">{pack.headline}</h2>
-        <p className={styles.pricingSub}>{pack.subhead}</p>
-        <div className={styles.billingToggle} role="group" aria-label="Billing period">
+        <p className={styles.pricingKicker}>{tx('Pricing ·')}{' '}{tx(pack.modelLabel)}</p>
+        <h2 id="solution-pricing-heading">{tx(pack.headline)}</h2>
+        <p className={styles.pricingSub}>{tx(pack.subhead)}</p>
+        <div className={styles.billingToggle} role="group" aria-label={tx('Billing period')}>
           <button
             type="button"
             className={cadence === 'monthly' ? styles.billingActive : styles.billingBtn}
             onClick={() => setCadence('monthly')}
           >
-            Monthly
-          </button>
+            {tx('Monthly')}{' '}</button>
           <button
             type="button"
             className={cadence === 'yearly' ? styles.billingActive : styles.billingBtn}
             onClick={() => setCadence('yearly')}
           >
-            Annual
-          </button>
+            {tx('Annual')}{' '}</button>
           {hasTerm ? (
             <button
               type="button"
               className={cadence === 'term' ? styles.billingActive : styles.billingBtn}
               onClick={() => setCadence('term')}
             >
-              Per term
-            </button>
+              {tx('Per term')}{' '}</button>
           ) : null}
         </div>
       </div>
@@ -82,25 +81,24 @@ export function IndustryPricing({ config }: { config: IndustryConfig }) {
                   : styles.pricingCard
               }
             >
-              {plan.popular ? <div className={styles.pricingBadge}>Recommended</div> : null}
-              <div className={styles.pricingName}>{plan.name}</div>
-              {plan.capacity ? <div className={styles.pricingCapacity}>{plan.capacity}</div> : null}
-              <div className={styles.pricingTagline}>{plan.tagline}</div>
+              {plan.popular ? <div className={styles.pricingBadge}>{tx('Recommended')}</div> : null}
+              <div className={styles.pricingName}>{tx(plan.name)}</div>
+              {plan.capacity ? <div className={styles.pricingCapacity}>{tx(plan.capacity)}</div> : null}
+              <div className={styles.pricingTagline}>{tx(plan.tagline)}</div>
               <div className={styles.pricingAmount}>
-                <span>{amountLabel}</span>
-                {period ? <small>{period}</small> : null}
+                <span>{tx(amountLabel)}</span>
+                {period ? <small>{tx(period)}</small> : null}
               </div>
               {cadence === 'monthly' && plan.yearlyPrice != null && plan.monthlyPrice != null && plan.monthlyPrice > 0 ? (
                 <div className={styles.pricingYearly}>
-                  or {formatSolutionNaira(plan.yearlyPrice)}/year (~2 months free)
-                </div>
+                  {tx('or')}{' '}{formatSolutionNaira(plan.yearlyPrice)}{tx('/year (~2 months free)')}{' '}</div>
               ) : (
                 <div className={styles.pricingYearly}>&nbsp;</div>
               )}
               <ul className={styles.pricingFeatures}>
                 {plan.features.map((f) => (
                   <li key={f}>
-                    <span aria-hidden>✓</span> {f}
+                    <span aria-hidden>✓</span> {tx(f)}
                   </li>
                 ))}
               </ul>
@@ -108,7 +106,7 @@ export function IndustryPricing({ config }: { config: IndustryConfig }) {
                 href={href}
                 className={plan.popular ? styles.btnPrimary : styles.btnSecondary}
               >
-                {plan.cta}
+                {tx(plan.cta)}
               </Link>
             </div>
           );
@@ -116,18 +114,18 @@ export function IndustryPricing({ config }: { config: IndustryConfig }) {
       </div>
       {pack.addOns && pack.addOns.length > 0 ? (
         <div className={styles.addOns}>
-          <h3>Add-ons</h3>
+          <h3>{tx('Add-ons')}</h3>
           <ul>
             {pack.addOns.map((a) => (
               <li key={a.name}>
-                <strong>{a.name}</strong>
-                <span>{a.model}</span>
+                <strong>{tx(a.name)}</strong>
+                <span>{tx(a.model)}</span>
               </li>
             ))}
           </ul>
         </div>
       ) : null}
-      <p className={styles.pricingFoot}>{pack.billingNote}</p>
+      <p className={styles.pricingFoot}>{tx(pack.billingNote)}</p>
     </section>
   );
 }

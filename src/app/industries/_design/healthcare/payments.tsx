@@ -1,5 +1,6 @@
 'use client';
 
+import { usePublicLang } from '@/lib/i18n/PublicLang';
 import React, { useMemo, useState } from 'react';
 import { Plus } from 'lucide-react';
 import {
@@ -30,6 +31,7 @@ type TabId = 'all' | 'settled' | 'pending' | 'refunded';
 const METHODS: HealthPayment['method'][] = ['card', 'transfer', 'cash', 'pos', 'insurance'];
 
 export function HealthcarePayments() {
+  const { t: tx } = usePublicLang();
   const { toast } = useToast();
   const { mutate } = useSolutionsLive();
   const [tab, setTab] = useState<TabId>('all');
@@ -65,69 +67,66 @@ export function HealthcarePayments() {
   return (
     <>
       <PageHeader
-        eyebrow="Finance"
-        title="Payments"
-        subtitle="Collections, settlement status and refunds across every payment channel."
+        eyebrow={tx('Finance')}
+        title={tx('Payments')}
+        subtitle={tx('Collections, settlement status and refunds across every payment channel.')}
         meta={
           <>
             <Badge tone="green" dot>
-              {paymentSummary.settled} settled
-            </Badge>
+              {paymentSummary.settled} {' '}{tx('settled')}{' '}</Badge>
             <span className="sol-small sol-muted">
-              {money(paymentSummary.collectedToday)} collected today
-            </span>
+              {money(paymentSummary.collectedToday)} {' '}{tx('collected today')}{' '}</span>
           </>
         }
         actions={
           <button type="button" className="sol-btn sol-btn-primary" onClick={() => setRecordOpen(true)}>
-            <Plus size={15} aria-hidden /> Record payment
-          </button>
+            <Plus size={15} aria-hidden /> {' '}{tx('Record payment')}{' '}</button>
         }
       />
 
       <div className="sol-kpis">
         <Kpi
-          label="Collected today"
+          label={tx('Collected today')}
           value={money(paymentSummary.collectedToday)}
           icon="wallet"
           delta="+12.8%"
           deltaDir="up"
-          foot="vs yesterday"
+          foot={tx('vs yesterday')}
           accent
         />
         <Kpi
-          label="Settled payments"
+          label={tx('Settled payments')}
           value={paymentSummary.settled}
           icon="checkCircle"
-          foot="Cleared into the clinic account"
+          foot={tx('Cleared into the clinic account')}
         />
         <Kpi
-          label="Pending"
+          label={tx('Pending')}
           value={money(paymentSummary.pending)}
           icon="clock"
-          foot="Awaiting confirmation"
+          foot={tx('Awaiting confirmation')}
         />
         <Kpi
-          label="Refunds"
+          label={tx('Refunds')}
           value={money(paymentSummary.refunds)}
           icon="refresh"
-          foot="Processed this month"
+          foot={tx('Processed this month')}
         />
       </div>
 
       <div className="sol-grid sol-grid-main sol-mt-3">
         <Card
-          title="Payments"
-          subtitle={`${list.length} transactions in view`}
+          title={tx('Payments')}
+          subtitle={tx('{p1} transactions in view', { p1: list.length })}
           flush
           action={
             <Tabs
               ariaLabel="Payment filters"
               items={[
-                { id: 'all', label: 'All', count: payments.length },
-                { id: 'settled', label: 'Settled', count: payments.filter((p) => p.status === 'settled').length },
-                { id: 'pending', label: 'Pending', count: payments.filter((p) => p.status === 'pending').length },
-                { id: 'refunded', label: 'Refunded', count: payments.filter((p) => p.status === 'refunded').length },
+                { id: 'all', label: tx('All'), count: payments.length },
+                { id: 'settled', label: tx('Settled'), count: payments.filter((p) => p.status === 'settled').length },
+                { id: 'pending', label: tx('Pending'), count: payments.filter((p) => p.status === 'pending').length },
+                { id: 'refunded', label: tx('Refunded'), count: payments.filter((p) => p.status === 'refunded').length },
               ]}
               value={tab}
               onChange={setTab}
@@ -139,7 +138,7 @@ export function HealthcarePayments() {
               <SearchInput
                 value={query}
                 onChange={setQuery}
-                placeholder="Search patient, reference or invoice…"
+                placeholder={tx('Search patient, reference or invoice…')}
                 ariaLabel="Search payments"
               />
             </div>
@@ -148,12 +147,12 @@ export function HealthcarePayments() {
             <table className="sol-table">
               <thead>
                 <tr>
-                  <Th>Reference</Th>
-                  <Th>Patient</Th>
-                  <Th>Method</Th>
-                  <Th>Date</Th>
-                  <Th align="right">Amount</Th>
-                  <Th>Status</Th>
+                  <Th>{tx('Reference')}</Th>
+                  <Th>{tx('Patient')}</Th>
+                  <Th>{tx('Method')}</Th>
+                  <Th>{tx('Date')}</Th>
+                  <Th align="right">{tx('Amount')}</Th>
+                  <Th>{tx('Status')}</Th>
                 </tr>
               </thead>
               <tbody>
@@ -183,8 +182,8 @@ export function HealthcarePayments() {
                         <span className="sol-empty-icon">
                           <Icon name="card" size={20} />
                         </span>
-                        <h4>No payments in this view</h4>
-                        <p>Change the filter to see other transactions.</p>
+                        <h4>{tx('No payments in this view')}</h4>
+                        <p>{tx('Change the filter to see other transactions.')}</p>
                       </div>
                     </Td>
                   </tr>
@@ -195,39 +194,38 @@ export function HealthcarePayments() {
         </Card>
 
         <div className="sol-aside-stack">
-          <Card title="Payment mix" subtitle="Transactions by channel">
+          <Card title={tx('Payment mix')} subtitle={tx('Transactions by channel')}>
             <Donut data={methodMix} height={190} centerValue={`${payments.length}`} centerLabel="Payments" />
             <div className="sol-mt-3">
               <Legend items={methodMix.map((m) => ({ name: m.name, value: String(m.value) }))} />
             </div>
           </Card>
 
-          <Card title="Reconciliation" subtitle="Today’s settlement">
+          <Card title={tx('Reconciliation')} subtitle={tx('Today’s settlement')}>
             <div className="sol-kv">
               <div className="sol-kv-row">
-                <span>Collected</span>
+                <span>{tx('Collected')}</span>
                 <strong>{money(paymentSummary.collectedToday)}</strong>
               </div>
               <div className="sol-kv-row">
-                <span>Pending</span>
+                <span>{tx('Pending')}</span>
                 <strong>{money(paymentSummary.pending)}</strong>
               </div>
               <div className="sol-kv-row">
-                <span>Refunds</span>
+                <span>{tx('Refunds')}</span>
                 <strong>{money(paymentSummary.refunds)}</strong>
               </div>
               <div className="sol-kv-row total">
-                <span>Net position</span>
+                <span>{tx('Net position')}</span>
                 <strong>{money(paymentSummary.collectedToday - paymentSummary.refunds)}</strong>
               </div>
             </div>
             <button
               type="button"
               className="sol-btn sol-btn-subtle sol-btn-sm sol-full sol-mt-3"
-              onClick={() => { const { downloadCsv } = require('../action-helpers'); downloadCsv('settlement-report.csv', list); toast('Settlement report exported.'); }}
+              onClick={() => { const { downloadCsv } = require('../action-helpers'); downloadCsv('settlement-report.csv', list); toast(tx('Settlement report exported.')); }}
             >
-              <Icon name="chart" size={14} /> Export settlement
-            </button>
+              <Icon name="chart" size={14} /> {' '}{tx('Export settlement')}{' '}</button>
           </Card>
         </div>
       </div>
@@ -241,8 +239,7 @@ export function HealthcarePayments() {
         footer={
           <>
             <button type="button" className="sol-btn sol-btn-subtle" onClick={() => setSelected(null)}>
-              Close
-            </button>
+              {tx('Close')}{' '}</button>
             <button
               type="button"
               className="sol-btn sol-btn-primary"
@@ -251,8 +248,7 @@ export function HealthcarePayments() {
                 setSelected(null);
               }}
             >
-              View receipt
-            </button>
+              {tx('View receipt')}{' '}</button>
           </>
         }
       >
@@ -268,19 +264,19 @@ export function HealthcarePayments() {
 
             <div className="sol-kv">
               <div className="sol-kv-row">
-                <span>Reference</span>
+                <span>{tx('Reference')}</span>
                 <strong>{selected.reference}</strong>
               </div>
               <div className="sol-kv-row">
-                <span>Patient</span>
+                <span>{tx('Patient')}</span>
                 <strong>{selected.patient_name}</strong>
               </div>
               <div className="sol-kv-row">
-                <span>Invoice</span>
+                <span>{tx('Invoice')}</span>
                 <strong>{selected.invoice_number}</strong>
               </div>
               <div className="sol-kv-row">
-                <span>Method</span>
+                <span>{tx('Method')}</span>
                 <strong>{titleCase(selected.method)}</strong>
               </div>
             </div>
@@ -290,25 +286,23 @@ export function HealthcarePayments() {
                 type="button"
                 className="sol-btn sol-btn-subtle sol-btn-sm"
                 onClick={async () => {
-                  if (!window.confirm(`Mark ${selected.reference} as refunded?`)) return;
+                  if (!window.confirm(tx('Mark {p1} as refunded?', { p1: selected.reference }))) return;
                   const res = await mutate({ action: 'record_update', id: selected.id, status: 'refunded' });
                   if (!res.ok) {
                     toast(res.error || 'Could not record the refund.');
                     return;
                   }
-                  toast(`${selected.reference} marked as refunded.`);
+                  toast(tx('{p1} marked as refunded.', { p1: selected.reference }));
                   setSelected(null);
                 }}
               >
-                <Icon name="refresh" size={14} /> Refund
-              </button>
+                <Icon name="refresh" size={14} /> {' '}{tx('Refund')}{' '}</button>
               <button
                 type="button"
                 className="sol-btn sol-btn-ghost sol-btn-sm"
-                onClick={() => toast(`Payment link resent to ${selected.patient_name}.`)}
+                onClick={() => toast(tx('Payment link resent to {p1}.', { p1: selected.patient_name }))}
               >
-                Resend receipt
-              </button>
+                {tx('Resend receipt')}{' '}</button>
             </div>
           </div>
         ) : null}
@@ -317,20 +311,19 @@ export function HealthcarePayments() {
       <Sheet
         open={recordOpen}
         onClose={() => setRecordOpen(false)}
-        title="Record a payment"
-        subtitle="Apply a payment to an open invoice."
+        title={tx('Record a payment')}
+        subtitle={tx('Apply a payment to an open invoice.')}
         width={440}
         footer={
           <>
             <button type="button" className="sol-btn sol-btn-subtle" onClick={() => setRecordOpen(false)}>
-              Cancel
-            </button>
+              {tx('Cancel')}{' '}</button>
             <button
               type="button"
               className="sol-btn sol-btn-primary"
               onClick={async () => {
                 if (!Number(form.amount)) {
-                  toast('Enter the amount received to record the payment.');
+                  toast(tx('Enter the amount received to record the payment.'));
                   return;
                 }
                 const invoice = invoices.find((i) => i.number === form.invoice);
@@ -358,17 +351,16 @@ export function HealthcarePayments() {
                     paidAmount: Number(invoice.paid || 0) + Number(form.amount),
                   });
                 }
-                toast(`${money(Number(form.amount))} recorded against ${form.invoice}.`);
+                toast(tx('{p1} recorded against {p2}.', { p1: money(Number(form.amount)), p2: form.invoice }));
                 setRecordOpen(false);
               }}
             >
-              <Icon name="check" size={15} /> Record payment
-            </button>
+              <Icon name="check" size={15} /> {' '}{tx('Record payment')}{' '}</button>
           </>
         }
       >
         <div className="sol-form-grid">
-          <Field label="Invoice" className="full">
+          <Field label={tx('Invoice')} className="full">
             <select
               className="sol-select"
               value={form.invoice}
@@ -376,12 +368,11 @@ export function HealthcarePayments() {
             >
               {invoices.map((i) => (
                 <option key={i.id} value={i.number}>
-                  {i.number} · {i.patient_name} · {money(Math.max(0, i.amount - i.paid))} due
-                </option>
+                  {i.number} · {i.patient_name} · {money(Math.max(0, i.amount - i.paid))} {' '}{tx('due')}{' '}</option>
               ))}
             </select>
           </Field>
-          <Field label="Amount received">
+          <Field label={tx('Amount received')}>
             <input
               type="number"
               min={0}
@@ -390,7 +381,7 @@ export function HealthcarePayments() {
               onChange={(e) => setForm({ ...form, amount: e.target.value })}
             />
           </Field>
-          <Field label="Method">
+          <Field label={tx('Method')}>
             <select
               className="sol-select"
               value={form.method}
@@ -405,8 +396,8 @@ export function HealthcarePayments() {
           </Field>
           {invoiceForPayment ? (
             <div className="sol-full sol-small sol-muted">
-              {invoiceForPayment.patient_name} · balance{' '}
-              {money(Math.max(0, invoiceForPayment.amount - invoiceForPayment.paid))} · payer{' '}
+              {invoiceForPayment.patient_name} {' '}{tx('· balance')}{' '}
+              {money(Math.max(0, invoiceForPayment.amount - invoiceForPayment.paid))} {' '}{tx('· payer')}{' '}
               {invoiceForPayment.payer}
             </div>
           ) : null}

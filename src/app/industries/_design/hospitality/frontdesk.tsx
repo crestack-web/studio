@@ -1,5 +1,6 @@
 'use client';
 
+import { usePublicLang } from '@/lib/i18n/PublicLang';
 import React, { useMemo, useState } from 'react';
 import {
   Avatar,
@@ -23,6 +24,7 @@ import type { Booking } from '../types';
 type TabId = 'arrivals' | 'departures' | 'in_house';
 
 export function HospitalityCheckin({ hrefFor }: { hrefFor: (s: string) => string }) {
+  const { t: tx } = usePublicLang();
   const { toast } = useToast();
   const { mutate } = useSolutionsLive();
   const [tab, setTab] = useState<TabId>('arrivals');
@@ -56,26 +58,25 @@ export function HospitalityCheckin({ hrefFor }: { hrefFor: (s: string) => string
       <PageHeader
         eyebrow={
           <>
-            <Icon name="login" size={13} /> Front desk
-          </>
+            <Icon name="login" size={13} /> {' '}{tx('Front desk')}{' '}</>
         }
-        title="Check-in & check-out"
-        subtitle="Move guests through arrival and departure in a few taps. Folios, balances and room status update together."
+        title={tx('Check-in & check-out')}
+        subtitle={tx('Move guests through arrival and departure in a few taps. Folios, balances and room status update together.')}
         meta={
           <>
-            <span className="sol-stat-line"><span className="sol-dot green" /> {todaysArrivals.length} arrivals</span>
-            <span className="sol-stat-line"><span className="sol-dot amber" /> {todaysDepartures.length} departures</span>
-            <span className="sol-stat-line"><span className="sol-dot blue" /> {inHouse.length} in-house</span>
-            <span className="sol-stat-line">Check-in {hotel.checkIn} · check-out {hotel.checkOut}</span>
+            <span className="sol-stat-line"><span className="sol-dot green" /> {todaysArrivals.length} {' '}{tx('arrivals')}</span>
+            <span className="sol-stat-line"><span className="sol-dot amber" /> {todaysDepartures.length} {' '}{tx('departures')}</span>
+            <span className="sol-stat-line"><span className="sol-dot blue" /> {inHouse.length} {' '}{tx('in-house')}</span>
+            <span className="sol-stat-line">{tx('Check-in')}{' '}{hotel.checkIn} {' '}{tx('· check-out')}{' '}{hotel.checkOut}</span>
           </>
         }
       />
 
       <div className="sol-kpis">
-        <Kpi label="Arrivals today" value={todaysArrivals.length} icon="login" delta="First at 13:00" deltaDir="flat" foot="expected" accent />
-        <Kpi label="Departures today" value={todaysDepartures.length} icon="logout" foot="before 11:00" />
-        <Kpi label="Arrival balances" value={money(arriveValue)} icon="wallet" foot="to collect at desk" />
-        <Kpi label="Departure balances" value={money(departValue)} icon="receipt" foot="to settle before release" />
+        <Kpi label={tx('Arrivals today')} value={todaysArrivals.length} icon="login" delta={tx('First at 13:00')} deltaDir="flat" foot={tx('expected')} accent />
+        <Kpi label={tx('Departures today')} value={todaysDepartures.length} icon="logout" foot={tx('before 11:00')} />
+        <Kpi label={tx('Arrival balances')} value={money(arriveValue)} icon="wallet" foot={tx('to collect at desk')} />
+        <Kpi label={tx('Departure balances')} value={money(departValue)} icon="receipt" foot={tx('to settle before release')} />
       </div>
 
       <Card>
@@ -85,13 +86,13 @@ export function HospitalityCheckin({ hrefFor }: { hrefFor: (s: string) => string
             onChange={setTab}
             ariaLabel="Front desk lists"
             items={[
-              { id: 'arrivals', label: 'Arrivals', count: todaysArrivals.length },
-              { id: 'departures', label: 'Departures', count: todaysDepartures.length },
-              { id: 'in_house', label: 'In-house', count: inHouse.length },
+              { id: 'arrivals', label: tx('Arrivals'), count: todaysArrivals.length },
+              { id: 'departures', label: tx('Departures'), count: todaysDepartures.length },
+              { id: 'in_house', label: tx('In-house'), count: inHouse.length },
             ]}
           />
           <div className="sol-toolbar-spacer" />
-          <SearchInput value={query} onChange={setQuery} placeholder="Search guest or room…" />
+          <SearchInput value={query} onChange={setQuery} placeholder={tx('Search guest or room…')} />
         </div>
 
         <div className="sol-mt-3">
@@ -105,7 +106,7 @@ export function HospitalityCheckin({ hrefFor }: { hrefFor: (s: string) => string
                       <div className="sol-person-text">
                         <div className="sol-person-name">{b.guest_name}</div>
                         <div className="sol-person-sub">
-                          Room {b.room_number} · {b.category}
+                          {tx('Room')}{' '}{b.room_number} · {tx(b.category)}
                         </div>
                       </div>
                     </div>
@@ -114,7 +115,7 @@ export function HospitalityCheckin({ hrefFor }: { hrefFor: (s: string) => string
 
                   <div className="sol-desk-meta">
                     <span><Icon name="calendar" size={13} /> {fmtDate(b.check_in_date)} → {fmtDate(b.check_out_date)}</span>
-                    <span><Icon name="users" size={13} /> {b.adults + b.children} guest{b.adults + b.children > 1 ? 's' : ''}</span>
+                    <span><Icon name="users" size={13} /> {b.adults + b.children} {' '}{tx('guest')}{b.adults + b.children > 1 ? tx('s') : ''}</span>
                     <span><Icon name="phone" size={13} /> {b.guest_phone}</span>
                   </div>
 
@@ -124,23 +125,20 @@ export function HospitalityCheckin({ hrefFor }: { hrefFor: (s: string) => string
 
                   <div className="sol-desk-foot">
                     <div>
-                      <div className="sol-small sol-muted">Balance</div>
+                      <div className="sol-small sol-muted">{tx('Balance')}</div>
                       <strong className={b.balance_amount > 0 ? '' : 'sol-muted'}>
-                        {b.balance_amount > 0 ? money(b.balance_amount) : 'Settled'}
+                        {b.balance_amount > 0 ? money(b.balance_amount) : tx('Settled')}
                       </strong>
                     </div>
                     {tab === 'arrivals' ? (
                       <button type="button" className="sol-btn sol-btn-primary sol-btn-sm" onClick={() => openCheckIn(b)}>
-                        <Icon name="login" size={14} /> Check in
-                      </button>
+                        <Icon name="login" size={14} /> {' '}{tx('Check in')}{' '}</button>
                     ) : tab === 'departures' ? (
                       <button type="button" className="sol-btn sol-btn-primary sol-btn-sm" onClick={() => openCheckOut(b)}>
-                        <Icon name="logout" size={14} /> Check out
-                      </button>
+                        <Icon name="logout" size={14} /> {' '}{tx('Check out')}{' '}</button>
                     ) : (
                       <button type="button" className="sol-btn sol-btn-subtle sol-btn-sm" onClick={() => openCheckOut(b)}>
-                        <Icon name="logout" size={14} /> Check out
-                      </button>
+                        <Icon name="logout" size={14} /> {' '}{tx('Check out')}{' '}</button>
                     )}
                   </div>
                 </div>
@@ -172,7 +170,7 @@ export function HospitalityCheckin({ hrefFor }: { hrefFor: (s: string) => string
         subtitle={selected ? `Room ${selected.room_number} · ${selected.category}` : ''}
         footer={
           <>
-            <button type="button" className="sol-btn sol-btn-ghost" onClick={() => setSelected(null)}>Cancel</button>
+            <button type="button" className="sol-btn sol-btn-ghost" onClick={() => setSelected(null)}>{tx('Cancel')}</button>
             <button
               type="button"
               className="sol-btn sol-btn-primary"
@@ -186,7 +184,7 @@ export function HospitalityCheckin({ hrefFor }: { hrefFor: (s: string) => string
               }}
             >
               <Icon name={action === 'check_in' ? 'login' : 'logout'} size={15} />
-              {action === 'check_in' ? 'Complete check-in' : 'Complete check-out'}
+              {action === 'check_in' ? tx('Complete check-in') : tx('Complete check-out')}
             </button>
           </>
         }
@@ -205,40 +203,38 @@ export function HospitalityCheckin({ hrefFor }: { hrefFor: (s: string) => string
             </div>
 
             <div className="sol-kv">
-              <div className="sol-kv-row"><span>Stay</span><strong>{fmtDate(selected.check_in_date)} → {fmtDate(selected.check_out_date)}</strong></div>
-              <div className="sol-kv-row"><span>Nights</span><strong>{selected.nights}</strong></div>
-              <div className="sol-kv-row"><span>Guests</span><strong>{selected.adults} adult{selected.adults > 1 ? 's' : ''}{selected.children ? `, ${selected.children} child` : ''}</strong></div>
-              <div className="sol-kv-row"><span>Rate</span><strong>{money(selected.rate_per_night)} / night</strong></div>
-              <div className="sol-kv-row"><span>Room total</span><strong>{money(selected.amount)}</strong></div>
-              <div className="sol-kv-row"><span>Deposit paid</span><strong>−{money(selected.deposit_amount)}</strong></div>
-              <div className="sol-kv-row total"><span>Balance due</span><strong>{money(selected.balance_amount)}</strong></div>
+              <div className="sol-kv-row"><span>{tx('Stay')}</span><strong>{fmtDate(selected.check_in_date)} → {fmtDate(selected.check_out_date)}</strong></div>
+              <div className="sol-kv-row"><span>{tx('Nights')}</span><strong>{selected.nights}</strong></div>
+              <div className="sol-kv-row"><span>{tx('Guests')}</span><strong>{selected.adults} {' '}{tx('adult')}{selected.adults > 1 ? tx('s') : ''}{selected.children ? tx(', {p1} child', { p1: selected.children }) : ''}</strong></div>
+              <div className="sol-kv-row"><span>{tx('Rate')}</span><strong>{money(selected.rate_per_night)} {' '}{tx('/ night')}</strong></div>
+              <div className="sol-kv-row"><span>{tx('Room total')}</span><strong>{money(selected.amount)}</strong></div>
+              <div className="sol-kv-row"><span>{tx('Deposit paid')}</span><strong>−{money(selected.deposit_amount)}</strong></div>
+              <div className="sol-kv-row total"><span>{tx('Balance due')}</span><strong>{money(selected.balance_amount)}</strong></div>
             </div>
 
             {action === 'check_in' ? (
               <div className="sol-banner green">
                 <span className="sol-banner-icon"><Icon name="checkCircle" size={16} /></span>
                 <div className="sol-banner-body">
-                  <strong>Room is clean and ready</strong>
-                  <div>Issue keys, confirm ID and collect the deposit if outstanding.</div>
+                  <strong>{tx('Room is clean and ready')}</strong>
+                  <div>{tx('Issue keys, confirm ID and collect the deposit if outstanding.')}</div>
                 </div>
               </div>
             ) : (
               <div className="sol-banner amber">
                 <span className="sol-banner-icon"><Icon name="receipt" size={16} /></span>
                 <div className="sol-banner-body">
-                  <strong>Folio will be closed</strong>
-                  <div>Collect {money(selected.balance_amount)} balance and email the final folio.</div>
+                  <strong>{tx('Folio will be closed')}</strong>
+                  <div>{tx('Collect')}{' '}{money(selected.balance_amount)} {' '}{tx('balance and email the final folio.')}</div>
                 </div>
               </div>
             )}
 
             <div className="sol-row sol-gap-2 sol-wrap">
-              <button type="button" className="sol-btn sol-btn-subtle sol-btn-sm" onClick={async () => { const amt = window.prompt('Amount received', String(selected.balance_amount || '')); if(!amt) return; const res = await mutate({ action: 'folio_add', bookingId: selected.id, lineType: 'payment', description: 'Front desk payment', amount: Number(amt) }); toast(res.ok ? 'Payment recorded.' : (res.error || 'Could not record payment.')); }}>
-                Take payment
-              </button>
+              <button type="button" className="sol-btn sol-btn-subtle sol-btn-sm" onClick={async () => { const amt = window.prompt(tx('Amount received'), String(selected.balance_amount || '')); if(!amt) return; const res = await mutate({ action: 'folio_add', bookingId: selected.id, lineType: 'payment', description: tx('Front desk payment'), amount: Number(amt) }); toast(res.ok ? 'Payment recorded.' : (res.error || 'Could not record payment.')); }}>
+                {tx('Take payment')}{' '}</button>
               <button type="button" className="sol-btn sol-btn-subtle sol-btn-sm" onClick={() => { const { mailto } = require('../action-helpers'); const ok = mailto(selected.guest_email, `Your folio ${selected.id}`); toast(ok ? 'Email draft opened.' : 'No guest email available.'); }}>
-                Email folio
-              </button>
+                {tx('Email folio')}{' '}</button>
             </div>
           </>
         ) : null}

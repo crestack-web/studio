@@ -1,5 +1,6 @@
 'use client';
 
+import { usePublicLang } from '@/lib/i18n/PublicLang';
 import React, {
   createContext,
   useCallback,
@@ -14,6 +15,12 @@ import { CheckCircle2, Search, X } from 'lucide-react';
 import { initials } from './format';
 import { Icon } from './icons';
 
+/** Translate a string prop/child via the source-string dictionaries;
+ *  non-string nodes and unknown strings (user data) pass through as-is. */
+function trNode(tx: (s: string) => string, node: React.ReactNode): React.ReactNode {
+  return typeof node === 'string' ? tx(node) : node;
+}
+
 /* ── Toasts ───────────────────────────────────────────────────────── */
 
 type Toast = { id: number; message: string };
@@ -26,6 +33,7 @@ export function useToast() {
 }
 
 export function ToastProvider({ children }: { children: React.ReactNode }) {
+  const { t: tx } = usePublicLang();
   const [items, setItems] = useState<Toast[]>([]);
   const timers = useRef<number[]>([]);
 
@@ -73,7 +81,7 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
             }}
           >
             <CheckCircle2 size={15} strokeWidth={2.2} aria-hidden color="#4ade80" style={{ flexShrink: 0, marginTop: 2 }} />
-            <span style={{ color: '#f8fafc', flex: 1, minWidth: 0, whiteSpace: 'normal', wordBreak: 'break-word' }}>{t.message}</span>
+            <span style={{ color: '#f8fafc', flex: 1, minWidth: 0, whiteSpace: 'normal', wordBreak: 'break-word' }}>{tx(t.message)}</span>
           </div>
         ))}
       </div>
@@ -96,12 +104,13 @@ export function PageHeader({
   actions?: React.ReactNode;
   meta?: React.ReactNode;
 }) {
+  const { t: tx } = usePublicLang();
   return (
     <div className="sol-page-head">
       <div>
-        {eyebrow ? <div className="sol-eyebrow">{eyebrow}</div> : null}
-        <h1 className="sol-h1">{title}</h1>
-        {subtitle ? <p className="sol-sub">{subtitle}</p> : null}
+        {eyebrow ? <div className="sol-eyebrow">{trNode(tx, eyebrow)}</div> : null}
+        <h1 className="sol-h1">{trNode(tx, title)}</h1>
+        {subtitle ? <p className="sol-sub">{trNode(tx, subtitle)}</p> : null}
         {meta ? <div className="sol-page-meta">{meta}</div> : null}
       </div>
       {actions ? <div className="sol-page-actions">{actions}</div> : null}
@@ -128,13 +137,14 @@ export function Card({
   className?: string;
   id?: string;
 }) {
+  const { t: tx } = usePublicLang();
   return (
     <section id={id} className={['sol-card', className || ''].join(' ').trim()}>
       {title ? (
         <div className="sol-card-head">
           <div>
-            <h2 className="sol-card-title">{title}</h2>
-            {subtitle ? <p className="sol-card-sub">{subtitle}</p> : null}
+            <h2 className="sol-card-title">{trNode(tx, title)}</h2>
+            {subtitle ? <p className="sol-card-sub">{trNode(tx, subtitle)}</p> : null}
           </div>
           {action ? <div className="sol-card-action">{action}</div> : null}
         </div>
@@ -167,10 +177,11 @@ export function Kpi({
   spark?: React.ReactNode;
   accent?: boolean;
 }) {
+  const { t: tx } = usePublicLang();
   return (
     <article className="sol-kpi" data-accent={accent ? 'true' : undefined}>
       <div className="sol-kpi-head">
-        <span className="sol-kpi-label">{label}</span>
+        <span className="sol-kpi-label">{tx(label)}</span>
         {icon ? (
           <span className="sol-kpi-icon">
             <Icon name={icon} size={16} />
@@ -179,8 +190,8 @@ export function Kpi({
       </div>
       <div className="sol-kpi-value">{value}</div>
       <div className="sol-kpi-foot">
-        {delta ? <span className={`sol-delta ${deltaDir}`}>{delta}</span> : null}
-        {foot ? <span className="sol-kpi-note">{foot}</span> : null}
+        {delta ? <span className={`sol-delta ${deltaDir}`}>{tx(delta)}</span> : null}
+        {foot ? <span className="sol-kpi-note">{trNode(tx, foot)}</span> : null}
       </div>
       {spark ? <div className="sol-kpi-spark">{spark}</div> : null}
     </article>
@@ -194,9 +205,10 @@ export function SectionTitle({
   children: React.ReactNode;
   action?: React.ReactNode;
 }) {
+  const { t: tx } = usePublicLang();
   return (
     <div className="sol-between sol-section-title">
-      <h2>{children}</h2>
+      <h2>{trNode(tx, children)}</h2>
       {action}
     </div>
   );
@@ -286,11 +298,12 @@ const STATUS_TONES: Record<string, { tone: string; label: string }> = {
 };
 
 export function StatusBadge({ status, label }: { status: string; label?: string }) {
+  const { t: tx } = usePublicLang();
   const spec = STATUS_TONES[status] || { tone: 'gray', label: status.replace(/_/g, ' ') };
   return (
     <span className={`sol-badge sol-badge-${spec.tone}`}>
       <span className="dot" />
-      {label || spec.label}
+      {tx(label || spec.label)}
     </span>
   );
 }
@@ -304,16 +317,18 @@ export function Badge({
   children: React.ReactNode;
   dot?: boolean;
 }) {
+  const { t: tx } = usePublicLang();
   return (
     <span className={`sol-badge sol-badge-${tone}`}>
       {dot ? <span className="dot" /> : null}
-      {children}
+      {trNode(tx, children)}
     </span>
   );
 }
 
 export function Tag({ children }: { children: React.ReactNode }) {
-  return <span className="sol-tag">{children}</span>;
+  const { t: tx } = usePublicLang();
+  return <span className="sol-tag">{trNode(tx, children)}</span>;
 }
 
 /* ── People ───────────────────────────────────────────────────────── */
@@ -346,12 +361,13 @@ export function Person({
   avatar?: string;
   size?: 'sm' | 'lg';
 }) {
+  const { t: tx } = usePublicLang();
   return (
     <div className="sol-person">
       {avatar ? <Avatar name={avatar} size={size} /> : null}
       <div className="sol-person-text">
         <div className="sol-person-name">{name}</div>
-        {sub ? <div className="sol-person-sub">{sub}</div> : null}
+        {sub ? <div className="sol-person-sub">{trNode(tx, sub)}</div> : null}
       </div>
     </div>
   );
@@ -381,6 +397,7 @@ export function Progress({
   tone?: 'green' | 'amber' | 'red';
   label?: string;
 }) {
+  const { t: tx } = usePublicLang();
   const pct = Math.max(0, Math.min(100, Math.round(value)));
   return (
     <div
@@ -389,7 +406,7 @@ export function Progress({
       aria-valuenow={pct}
       aria-valuemin={0}
       aria-valuemax={100}
-      aria-label={label}
+      aria-label={label ? tx(label) : undefined}
     >
       <span style={{ width: `${pct}%` }} />
     </div>
@@ -409,6 +426,7 @@ export function Ring({
   label?: React.ReactNode;
   sub?: React.ReactNode;
 }) {
+  const { t: tx } = usePublicLang();
   const pct = Math.max(0, Math.min(100, value));
   return (
     <div
@@ -422,11 +440,11 @@ export function Ring({
         } as React.CSSProperties
       }
       role="img"
-      aria-label={`${Math.round(pct)} percent`}
+      aria-label={tx('{p1} percent', { p1: Math.round(pct) })}
     >
       <div className="sol-ring-inner">
-        <strong>{label ?? `${Math.round(pct)}%`}</strong>
-        {sub ? <small>{sub}</small> : null}
+        <strong>{label != null ? trNode(tx, label) : `${Math.round(pct)}%`}</strong>
+        {sub ? <small>{trNode(tx, sub)}</small> : null}
       </div>
     </div>
   );
@@ -443,13 +461,14 @@ export function EmptyState({
   message?: string;
   action?: React.ReactNode;
 }) {
+  const { t: tx } = usePublicLang();
   return (
     <div className="sol-empty">
       <span className="sol-empty-icon">
         <Icon name={icon} size={20} />
       </span>
-      <h4>{title}</h4>
-      {message ? <p>{message}</p> : null}
+      <h4>{tx(title)}</h4>
+      {message ? <p>{tx(message)}</p> : null}
       {action}
     </div>
   );
@@ -468,6 +487,7 @@ export function Banner({
   children?: React.ReactNode;
   action?: React.ReactNode;
 }) {
+  const { t: tx } = usePublicLang();
   return (
     <div className={`sol-banner ${tone}`}>
       {icon ? (
@@ -476,8 +496,8 @@ export function Banner({
         </span>
       ) : null}
       <div className="sol-banner-body">
-        {title ? <strong>{title}</strong> : null}
-        {children ? <div>{children}</div> : null}
+        {title ? <strong>{trNode(tx, title)}</strong> : null}
+        {children ? <div>{trNode(tx, children)}</div> : null}
       </div>
       {action ? <div className="sol-banner-action">{action}</div> : null}
     </div>
@@ -497,17 +517,18 @@ export function SearchInput({
   placeholder?: string;
   ariaLabel?: string;
 }) {
+  const { t: tx } = usePublicLang();
   return (
     <label className="sol-search-field">
       <Search size={15} aria-hidden />
       <input
         value={value}
         onChange={(e) => onChange(e.target.value)}
-        placeholder={placeholder}
-        aria-label={ariaLabel || placeholder}
+        placeholder={tx(placeholder)}
+        aria-label={tx(ariaLabel || placeholder)}
       />
       {value ? (
-        <button type="button" onClick={() => onChange('')} aria-label="Clear search">
+        <button type="button" onClick={() => onChange('')} aria-label={tx('Clear search')}>
           <X size={13} aria-hidden />
         </button>
       ) : null}
@@ -526,8 +547,9 @@ export function Tabs<T extends string>({
   onChange: (id: T) => void;
   ariaLabel?: string;
 }) {
+  const { t: tx } = usePublicLang();
   return (
-    <div className="sol-tabs" role="tablist" aria-label={ariaLabel}>
+    <div className="sol-tabs" role="tablist" aria-label={ariaLabel ? tx(ariaLabel) : undefined}>
       {items.map((item) => (
         <button
           key={item.id}
@@ -537,7 +559,7 @@ export function Tabs<T extends string>({
           aria-selected={item.id === value}
           onClick={() => onChange(item.id)}
         >
-          {item.label}
+          {tx(item.label)}
           {item.count != null ? <span className="sol-tab-count">{item.count}</span> : null}
         </button>
       ))}
@@ -554,6 +576,7 @@ export function Chips<T extends string>({
   value: T;
   onChange: (id: T) => void;
 }) {
+  const { t: tx } = usePublicLang();
   return (
     <div className="sol-chips">
       {items.map((item) => (
@@ -564,7 +587,7 @@ export function Chips<T extends string>({
           aria-pressed={item.id === value}
           onClick={() => onChange(item.id)}
         >
-          {item.label}
+          {tx(item.label)}
           {item.count != null ? <span className="sol-chip-count">{item.count}</span> : null}
         </button>
       ))}
@@ -583,12 +606,13 @@ export function Switch({
   label: string;
   disabled?: boolean;
 }) {
+  const { t: tx } = usePublicLang();
   return (
     <button
       type="button"
       role="switch"
       aria-checked={checked}
-      aria-label={label}
+      aria-label={tx(label)}
       disabled={disabled}
       className="sol-switch"
       onClick={() => onChange(!checked)}
@@ -611,11 +635,12 @@ export function Field({
   className?: string;
   children: React.ReactNode;
 }) {
+  const { t: tx } = usePublicLang();
   return (
     <label className={`sol-field ${className || ''}`} htmlFor={htmlFor}>
-      <span className="sol-label">{label}</span>
+      <span className="sol-label">{tx(label)}</span>
       {children}
-      {hint ? <span className="sol-help">{hint}</span> : null}
+      {hint ? <span className="sol-help">{trNode(tx, hint)}</span> : null}
     </label>
   );
 }
@@ -631,6 +656,7 @@ export function Menu({
   align?: 'left' | 'right';
   label?: string;
 }) {
+  const { t: tx } = usePublicLang();
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
 
@@ -657,7 +683,7 @@ export function Menu({
         className="sol-icon-btn"
         aria-haspopup="menu"
         aria-expanded={open}
-        aria-label={label || 'Open menu'}
+        aria-label={tx(label || 'Open menu')}
         onClick={() => setOpen((v) => !v)}
       >
         {trigger ?? <Icon name="more" size={18} />}
@@ -680,6 +706,7 @@ export function MenuItem({
   onClick?: () => void;
   destructive?: boolean;
 }) {
+  const { t: tx } = usePublicLang();
   return (
     <button
       type="button"
@@ -687,7 +714,7 @@ export function MenuItem({
       className={`sol-menu-item ${destructive ? 'destructive' : ''}`}
       onClick={onClick}
     >
-      {children}
+      {trNode(tx, children)}
     </button>
   );
 }
@@ -711,6 +738,7 @@ export function Sheet({
   footer?: React.ReactNode;
   width?: number;
 }) {
+  const { t: tx } = usePublicLang();
   const titleId = useId();
 
   useEffect(() => {
@@ -745,11 +773,11 @@ export function Sheet({
         <header className="sol-sheet-head">
           <div>
             <h2 className="sol-sheet-title" id={titleId}>
-              {title}
+              {trNode(tx, title)}
             </h2>
-            {subtitle ? <p className="sol-sheet-sub">{subtitle}</p> : null}
+            {subtitle ? <p className="sol-sheet-sub">{trNode(tx, subtitle)}</p> : null}
           </div>
-          <button type="button" className="sol-icon-btn" onClick={onClose} aria-label="Close">
+          <button type="button" className="sol-icon-btn" onClick={onClose} aria-label={tx('Close')}>
             <X size={18} aria-hidden />
           </button>
         </header>
@@ -775,9 +803,10 @@ export function Th({
   align?: 'right' | 'center';
   width?: number | string;
 }) {
+  const { t: tx } = usePublicLang();
   return (
     <th style={{ textAlign: align, width }} scope="col">
-      {children}
+      {trNode(tx, children)}
     </th>
   );
 }
@@ -793,13 +822,14 @@ export function Td({
   className?: string;
   colSpan?: number;
 }) {
+  const { t: tx } = usePublicLang();
   return (
     <td
       colSpan={colSpan}
       style={align ? { textAlign: align } : undefined}
       className={className}
     >
-      {children}
+      {trNode(tx, children)}
     </td>
   );
 }
@@ -821,12 +851,13 @@ export function IconButton({
   active?: boolean;
   className?: string;
 }) {
+  const { t: tx } = usePublicLang();
   return (
     <button
       type="button"
       className={`sol-icon-btn ${active ? 'active' : ''} ${className || ''}`}
-      aria-label={label}
-      title={label}
+      aria-label={tx(label)}
+      title={tx(label)}
       onClick={onClick}
     >
       {icon}

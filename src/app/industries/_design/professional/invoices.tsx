@@ -1,5 +1,6 @@
 'use client';
 
+import { usePublicLang } from '@/lib/i18n/PublicLang';
 import React, { useMemo, useState } from 'react';
 import { Download, Plus, Send } from 'lucide-react';
 import {
@@ -39,6 +40,7 @@ const TABS: { id: TabId; label: string }[] = [
 ];
 
 export function ProfessionalInvoices() {
+  const { t: tx } = usePublicLang();
   const { toast } = useToast();
   const { mutate } = useSolutionsLive();
   const [tab, setTab] = useState<TabId>('all');
@@ -48,7 +50,7 @@ export function ProfessionalInvoices() {
   const [form, setForm] = useState({
     client: clients[0]?.id || '',
     project: projects[0]?.id || '',
-    description: 'Monthly retainer',
+    description: tx('Monthly retainer'),
     amount: '500000',
     due: addDays(today, 14),
   });
@@ -64,25 +66,25 @@ export function ProfessionalInvoices() {
 
   const aging = [
     {
-      label: 'Current',
+      label: tx('Current'),
       value: open
         .filter((i) => i.due >= today)
         .reduce((s, i) => s + Math.max(0, i.amount - i.paid), 0),
     },
     {
-      label: '1 – 14 days late',
+      label: tx('1 – 14 days late'),
       value: open
         .filter((i) => i.due < today && i.due >= addDays(today, -14))
         .reduce((s, i) => s + Math.max(0, i.amount - i.paid), 0),
     },
     {
-      label: '15 – 30 days late',
+      label: tx('15 – 30 days late'),
       value: open
         .filter((i) => i.due < addDays(today, -14) && i.due >= addDays(today, -30))
         .reduce((s, i) => s + Math.max(0, i.amount - i.paid), 0),
     },
     {
-      label: '30+ days late',
+      label: tx('30+ days late'),
       value: open
         .filter((i) => i.due < addDays(today, -30))
         .reduce((s, i) => s + Math.max(0, i.amount - i.paid), 0),
@@ -106,7 +108,7 @@ export function ProfessionalInvoices() {
   const create = async () => {
     const amount = Number(form.amount);
     if (!Number.isFinite(amount) || amount <= 0) {
-      toast('Enter an invoice amount to continue.');
+      toast(tx('Enter an invoice amount to continue.'));
       return;
     }
     const client = clients.find((c) => c.id === form.client);
@@ -134,9 +136,9 @@ export function ProfessionalInvoices() {
       toast(res.error || 'Could not create the invoice.');
       return;
     }
-    toast(`Invoice draft created for ${client?.company || 'the client'}.`);
+    toast(tx('Invoice draft created for {p1}.', { p1: client?.company || 'the client' }));
     setCreateOpen(false);
-    setForm({ ...form, description: 'Monthly retainer' });
+    setForm({ ...form, description: tx('Monthly retainer') });
   };
 
   return (
@@ -144,20 +146,17 @@ export function ProfessionalInvoices() {
       <PageHeader
         eyebrow={
           <>
-            <Icon name="receipt" size={13} /> Finance
-          </>
+            <Icon name="receipt" size={13} /> {' '}{tx('Finance')}{' '}</>
         }
-        title="Invoices"
-        subtitle="Raise invoices, track what has been sent and chase everything that is overdue."
+        title={tx('Invoices')}
+        subtitle={tx('Raise invoices, track what has been sent and chase everything that is overdue.')}
         meta={
           <>
             <Badge tone={overdue ? 'red' : 'green'} dot>
-              {compactMoney(outstanding)} outstanding
-            </Badge>
+              {compactMoney(outstanding)} {' '}{tx('outstanding')}{' '}</Badge>
             <span className="sol-small sol-muted">
-              {invoices.filter((i) => i.status === 'draft').length} drafts ·{' '}
-              {invoices.filter((i) => i.status === 'overdue').length} overdue
-            </span>
+              {invoices.filter((i) => i.status === 'draft').length} {' '}{tx('drafts ·')}{' '}
+              {invoices.filter((i) => i.status === 'overdue').length} {' '}{tx('overdue')}{' '}</span>
           </>
         }
         actions={
@@ -165,50 +164,48 @@ export function ProfessionalInvoices() {
             <button
               type="button"
               className="sol-btn sol-btn-subtle"
-              onClick={() => { downloadCsv('invoices.csv', list); toast('Invoice register exported as CSV.'); }}
+              onClick={() => { downloadCsv('invoices.csv', list); toast(tx('Invoice register exported as CSV.')); }}
             >
-              <Download size={15} aria-hidden /> Export
-            </button>
+              <Download size={15} aria-hidden /> {' '}{tx('Export')}{' '}</button>
             <button
               type="button"
               className="sol-btn sol-btn-primary"
               onClick={() => setCreateOpen(true)}
             >
-              <Plus size={15} aria-hidden /> New invoice
-            </button>
+              <Plus size={15} aria-hidden /> {' '}{tx('New invoice')}{' '}</button>
           </>
         }
       />
 
       <div className="sol-kpis">
         <Kpi
-          label="Outstanding"
+          label={tx('Outstanding')}
           value={compactMoney(outstanding)}
           icon="wallet"
-          foot={`${open.length} open invoices`}
+          foot={tx('{p1} open invoices', { p1: open.length })}
           accent
         />
         <Kpi
-          label="Overdue"
+          label={tx('Overdue')}
           value={compactMoney(overdue)}
           icon="clock"
           delta={overdue ? 'Chase today' : 'Nothing late'}
           deltaDir={overdue ? 'down' : 'flat'}
-          foot={`${invoices.filter((i) => i.status === 'overdue').length} invoices past due`}
+          foot={tx('{p1} invoices past due', { p1: invoices.filter((i) => i.status === 'overdue').length })}
         />
         <Kpi
-          label="Collected"
+          label={tx('Collected')}
           value={compactMoney(collected)}
           icon="cash"
-          foot={`${collectionRate}% of ${compactMoney(billed)} billed`}
+          foot={tx('{p1}% of {p2} billed', { p1: collectionRate, p2: compactMoney(billed) })}
         />
         <Kpi
-          label="Drafts"
+          label={tx('Drafts')}
           value={invoices.filter((i) => i.status === 'draft').length}
           icon="receipt"
-          foot={`${compactMoney(
+          foot={tx('{p1} ready to send', { p1: compactMoney(
             invoices.filter((i) => i.status === 'draft').reduce((s, i) => s + i.amount, 0),
-          )} ready to send`}
+          ) })}
         />
       </div>
 
@@ -219,7 +216,7 @@ export function ProfessionalInvoices() {
               <SearchInput
                 value={query}
                 onChange={setQuery}
-                placeholder="Search by number, client or project…"
+                placeholder={tx('Search by number, client or project…')}
                 ariaLabel="Search invoices"
               />
               <div className="sol-toolbar-spacer" />
@@ -239,13 +236,13 @@ export function ProfessionalInvoices() {
             <table className="sol-table">
               <thead>
                 <tr>
-                  <Th>Invoice</Th>
-                  <Th>Client</Th>
-                  <Th>Issued</Th>
-                  <Th>Due</Th>
-                  <Th align="right">Amount</Th>
-                  <Th align="right">Paid</Th>
-                  <Th>Status</Th>
+                  <Th>{tx('Invoice')}</Th>
+                  <Th>{tx('Client')}</Th>
+                  <Th>{tx('Issued')}</Th>
+                  <Th>{tx('Due')}</Th>
+                  <Th align="right">{tx('Amount')}</Th>
+                  <Th align="right">{tx('Paid')}</Th>
+                  <Th>{tx('Status')}</Th>
                 </tr>
               </thead>
               <tbody>
@@ -253,7 +250,7 @@ export function ProfessionalInvoices() {
                   <tr key={i.id} data-clickable="true" onClick={() => setSelected(i)}>
                     <Td>
                       <div className="sol-list-title">{i.number}</div>
-                      <div className="sol-list-sub">{i.project_name || 'Retainer'}</div>
+                      <div className="sol-list-sub">{i.project_name || tx('Retainer')}</div>
                     </Td>
                     <Td>
                       <div className="sol-list-title" style={{ fontSize: 12 }}>
@@ -280,8 +277,8 @@ export function ProfessionalInvoices() {
                         <span className="sol-empty-icon">
                           <Icon name="receipt" size={20} />
                         </span>
-                        <h4>No invoices in this view</h4>
-                        <p>Try a different status or search.</p>
+                        <h4>{tx('No invoices in this view')}</h4>
+                        <p>{tx('Try a different status or search.')}</p>
                       </div>
                     </Td>
                   </tr>
@@ -292,48 +289,44 @@ export function ProfessionalInvoices() {
         </Card>
 
         <div className="sol-aside-stack">
-          <Card title="Collections" subtitle="Share of billed revenue collected">
+          <Card title={tx('Collections')} subtitle={tx('Share of billed revenue collected')}>
             <div className="sol-ring-card">
               <Ring value={collectionRate} label={`${collectionRate}%`} sub="Collected" />
               <div className="sol-ring-stats">
                 <div className="sol-ring-stat">
                   <span>
-                    <span className="sol-dot green" /> Collected
-                  </span>
+                    <span className="sol-dot green" /> {' '}{tx('Collected')}{' '}</span>
                   <strong>{compactMoney(collected)}</strong>
                 </div>
                 <div className="sol-ring-stat">
                   <span>
-                    <span className="sol-dot amber" /> Outstanding
-                  </span>
+                    <span className="sol-dot amber" /> {' '}{tx('Outstanding')}{' '}</span>
                   <strong>{compactMoney(outstanding)}</strong>
                 </div>
                 <div className="sol-ring-stat">
                   <span>
-                    <span className="sol-dot red" /> Overdue
-                  </span>
+                    <span className="sol-dot red" /> {' '}{tx('Overdue')}{' '}</span>
                   <strong>{compactMoney(overdue)}</strong>
                 </div>
                 <div className="sol-ring-stat">
                   <span>
-                    <span className="sol-dot blue" /> Target
-                  </span>
+                    <span className="sol-dot blue" /> {' '}{tx('Target')}{' '}</span>
                   <strong>{compactMoney(revenueSummary.target)}</strong>
                 </div>
               </div>
             </div>
           </Card>
 
-          <Card title="Aging" subtitle="Outstanding balance by age">
+          <Card title={tx('Aging')} subtitle={tx('Outstanding balance by age')}>
             <div className="sol-kv">
               {aging.map((row) => (
                 <div key={row.label} className="sol-kv-row">
-                  <span>{row.label}</span>
+                  <span>{tx(row.label)}</span>
                   <strong>{row.value ? money(row.value) : '—'}</strong>
                 </div>
               ))}
               <div className="sol-kv-row total">
-                <span>Total outstanding</span>
+                <span>{tx('Total outstanding')}</span>
                 <strong>{money(outstanding)}</strong>
               </div>
             </div>
@@ -350,8 +343,7 @@ export function ProfessionalInvoices() {
         footer={
           <>
             <button type="button" className="sol-btn sol-btn-subtle" onClick={() => setSelected(null)}>
-              Close
-            </button>
+              {tx('Close')}{' '}</button>
             {selected?.status === 'paid' ? (
               <button
                 type="button"
@@ -360,8 +352,7 @@ export function ProfessionalInvoices() {
                   window.print();
                 }}
               >
-                <Download size={15} aria-hidden /> Download receipt
-              </button>
+                <Download size={15} aria-hidden /> {' '}{tx('Download receipt')}{' '}</button>
             ) : (
               <button
                 type="button"
@@ -387,7 +378,7 @@ export function ProfessionalInvoices() {
                 }}
               >
                 {selected?.status === 'draft' ? <Send size={15} aria-hidden /> : <Icon name="cash" size={15} />}
-                {selected?.status === 'draft' ? 'Send invoice' : 'Record payment'}
+                {selected?.status === 'draft' ? tx('Send invoice') : tx('Record payment')}
               </button>
             )}
           </>
@@ -398,7 +389,7 @@ export function ProfessionalInvoices() {
             <div className="sol-row sol-between">
               <StatusBadge status={selected.status} />
               <span className="sol-small sol-muted">
-                Due {fmtDate(selected.due, { year: true })}
+                {tx('Due')}{' '}{fmtDate(selected.due, { year: true })}
               </span>
             </div>
 
@@ -412,33 +403,33 @@ export function ProfessionalInvoices() {
               {selected.items.map((item) => (
                 <div key={item.name} className="sol-kv-row">
                   <span>
-                    {item.name}
+                    {tx(item.name)}
                     {item.qty > 1 ? ` × ${item.qty}` : ''}
                   </span>
                   <strong>{money(item.qty * item.rate)}</strong>
                 </div>
               ))}
               <div className="sol-kv-row">
-                <span>Subtotal</span>
+                <span>{tx('Subtotal')}</span>
                 <strong>{money(selected.amount)}</strong>
               </div>
               <div className="sol-kv-row">
-                <span>VAT ({firm.taxRate}%)</span>
+                <span>{tx('VAT (')}{firm.taxRate}%)</span>
                 <strong>{money(Math.round(selected.amount * (firm.taxRate / 100)))}</strong>
               </div>
               <div className="sol-kv-row">
-                <span>Paid</span>
+                <span>{tx('Paid')}</span>
                 <strong>{selected.paid ? money(selected.paid) : '—'}</strong>
               </div>
               <div className="sol-kv-row total">
-                <span>Balance due</span>
+                <span>{tx('Balance due')}</span>
                 <strong>{money(Math.max(0, selected.amount - selected.paid))}</strong>
               </div>
             </div>
 
             <div>
               <div className="sol-between sol-small sol-muted">
-                <span>Payment progress</span>
+                <span>{tx('Payment progress')}</span>
                 <strong className="sol-num">
                   {Math.round((selected.paid / Math.max(1, selected.amount)) * 100)}%
                 </strong>
@@ -447,7 +438,7 @@ export function ProfessionalInvoices() {
                 <Progress
                   value={(selected.paid / Math.max(1, selected.amount)) * 100}
                   tone={selected.paid >= selected.amount ? 'green' : 'amber'}
-                  label={`${selected.number} payment progress`}
+                  label={tx('{p1} payment progress', { p1: selected.number })}
                 />
               </div>
             </div>
@@ -458,31 +449,28 @@ export function ProfessionalInvoices() {
                 className="sol-btn sol-btn-subtle sol-btn-sm"
                 onClick={() => window.print()}
               >
-                <Download size={14} aria-hidden /> Download PDF
-              </button>
+                <Download size={14} aria-hidden /> {' '}{tx('Download PDF')}{' '}</button>
               <button
                 type="button"
                 className="sol-btn sol-btn-subtle sol-btn-sm"
-                onClick={() => toast(`Payment reminder sent to ${selected.client_name}.`)}
+                onClick={() => toast(tx('Payment reminder sent to {p1}.', { p1: selected.client_name }))}
               >
-                <Icon name="mail" size={14} /> Send reminder
-              </button>
+                <Icon name="mail" size={14} /> {' '}{tx('Send reminder')}{' '}</button>
               <button
                 type="button"
                 className="sol-btn sol-btn-ghost sol-btn-sm"
                 onClick={async () => {
-                  if (!window.confirm(`Void ${selected.number}? This removes it from your ledger.`)) return;
+                  if (!window.confirm(tx('Void {p1}? This removes it from your ledger.', { p1: selected.number }))) return;
                   const res = await mutate({ action: 'record_delete', id: selected.id });
                   if (!res.ok) {
                     toast(res.error || 'Could not void the invoice.');
                     return;
                   }
-                  toast(`${selected.number} voided.`);
+                  toast(tx('{p1} voided.', { p1: selected.number }));
                   setSelected(null);
                 }}
               >
-                Void invoice
-              </button>
+                {tx('Void invoice')}{' '}</button>
             </div>
           </div>
         ) : null}
@@ -491,22 +479,20 @@ export function ProfessionalInvoices() {
       <Sheet
         open={createOpen}
         onClose={() => setCreateOpen(false)}
-        title="New invoice"
-        subtitle="Bill a client for a project milestone or retainer."
+        title={tx('New invoice')}
+        subtitle={tx('Bill a client for a project milestone or retainer.')}
         width={500}
         footer={
           <>
             <button type="button" className="sol-btn sol-btn-subtle" onClick={() => setCreateOpen(false)}>
-              Cancel
-            </button>
+              {tx('Cancel')}{' '}</button>
             <button type="button" className="sol-btn sol-btn-primary" onClick={create}>
-              <Icon name="plus" size={15} /> Create invoice
-            </button>
+              <Icon name="plus" size={15} /> {' '}{tx('Create invoice')}{' '}</button>
           </>
         }
       >
         <div className="sol-form-grid">
-          <Field label="Client" className="full">
+          <Field label={tx('Client')} className="full">
             <select
               className="sol-select"
               value={form.client}
@@ -519,7 +505,7 @@ export function ProfessionalInvoices() {
               ))}
             </select>
           </Field>
-          <Field label="Project" className="full" hint="Leave as retainer for recurring billing.">
+          <Field label={tx('Project')} className="full" hint={tx('Leave as retainer for recurring billing.')}>
             <select
               className="sol-select"
               value={form.project}
@@ -527,20 +513,20 @@ export function ProfessionalInvoices() {
             >
               {projects.map((p) => (
                 <option key={p.id} value={p.id}>
-                  {p.name}
+                  {tx(p.name)}
                 </option>
               ))}
             </select>
           </Field>
-          <Field label="Line item" className="full">
+          <Field label={tx('Line item')} className="full">
             <input
               className="sol-input"
               value={form.description}
               onChange={(e) => setForm({ ...form, description: e.target.value })}
-              placeholder="e.g. Brand system — milestone 2"
+              placeholder={tx('e.g. Brand system — milestone 2')}
             />
           </Field>
-          <Field label="Amount (excl. VAT)">
+          <Field label={tx('Amount (excl. VAT)')}>
             <input
               type="number"
               min={0}
@@ -549,7 +535,7 @@ export function ProfessionalInvoices() {
               onChange={(e) => setForm({ ...form, amount: e.target.value })}
             />
           </Field>
-          <Field label="Due date">
+          <Field label={tx('Due date')}>
             <input
               type="date"
               className="sol-input"
@@ -558,8 +544,7 @@ export function ProfessionalInvoices() {
             />
           </Field>
           <div className="full sol-small sol-muted">
-            VAT of {firm.taxRate}% is added automatically. Payment terms are {firm.paymentTerms} days.
-          </div>
+            {tx('VAT of')}{' '}{firm.taxRate}{tx('% is added automatically. Payment terms are')}{' '}{firm.paymentTerms} {' '}{tx('days.')}{' '}</div>
         </div>
       </Sheet>
     </>

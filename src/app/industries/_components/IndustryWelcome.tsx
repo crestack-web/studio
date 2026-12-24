@@ -1,5 +1,7 @@
 'use client';
 
+import { PublicLangProvider, usePublicLang } from '@/lib/i18n/PublicLang';
+import type { ComponentProps } from 'react';
 import Link from 'next/link';
 import type { IndustryConfig } from '@/lib/industries/types';
 import { getSuiteFamily } from '@/lib/industries/suite-catalog';
@@ -775,6 +777,7 @@ const SUITE_CONTENT: Record<SuiteId, SuiteContent> = {
 /* ----------------------------- mockup ------------------------------ */
 
 function Mockup({ content, suiteLabel }: { content: SuiteContent; suiteLabel: string }) {
+  const { t: tx } = usePublicLang();
   const m = content.mock;
   const label = `${suiteLabel} dashboard preview — ${m.workspace}: ${m.kpis
     .map((k) => `${k.label} ${k.value}`)
@@ -806,8 +809,8 @@ function Mockup({ content, suiteLabel }: { content: SuiteContent; suiteLabel: st
           <div className={styles.mockMain}>
             <div className={styles.mockHead}>
               <div>
-                <p className={styles.mockTitle}>{m.workspace}</p>
-                <p className={styles.mockSub}>{m.subtitle}</p>
+                <p className={styles.mockTitle}>{tx(m.workspace)}</p>
+                <p className={styles.mockSub}>{tx(m.subtitle)}</p>
               </div>
               <span className={styles.mockAvatar} />
             </div>
@@ -815,10 +818,10 @@ function Mockup({ content, suiteLabel }: { content: SuiteContent; suiteLabel: st
             <div className={styles.kpis}>
               {m.kpis.map((kpi) => (
                 <div key={kpi.label} className={styles.kpi}>
-                  <div className={styles.kpiLabel}>{kpi.label}</div>
+                  <div className={styles.kpiLabel}>{tx(kpi.label)}</div>
                   <div className={styles.kpiValue}>
                     {kpi.value}
-                    {kpi.delta ? <span className={styles.kpiDelta}>{kpi.delta}</span> : null}
+                    {kpi.delta ? <span className={styles.kpiDelta}>{tx(kpi.delta)}</span> : null}
                   </div>
                 </div>
               ))}
@@ -826,14 +829,14 @@ function Mockup({ content, suiteLabel }: { content: SuiteContent; suiteLabel: st
 
             <div className={styles.mockList}>
               <div className={styles.mockListHead}>
-                <span>{m.listTitle}</span>
-                <span>{m.listMeta}</span>
+                <span>{tx(m.listTitle)}</span>
+                <span>{tx(m.listMeta)}</span>
               </div>
               {m.rows.map((row) => (
                 <div key={row.title} className={styles.mockRow}>
                   <div className={styles.mockRowMain}>
-                    <div className={styles.mockRowTitle}>{row.title}</div>
-                    <div className={styles.mockRowMeta}>{row.meta}</div>
+                    <div className={styles.mockRowTitle}>{tx(row.title)}</div>
+                    <div className={styles.mockRowMeta}>{tx(row.meta)}</div>
                   </div>
                   <span
                     className={[
@@ -842,7 +845,7 @@ function Mockup({ content, suiteLabel }: { content: SuiteContent; suiteLabel: st
                       row.tone === 'neutral' ? styles.mockChipNeutral : '',
                     ].join(' ')}
                   >
-                    {row.status}
+                    {tx(row.status)}
                   </span>
                 </div>
               ))}
@@ -850,8 +853,8 @@ function Mockup({ content, suiteLabel }: { content: SuiteContent; suiteLabel: st
 
             <div className={styles.mockAside}>
               <div className={styles.mockAsideTitle}>
-                <span>{m.asideTitle}</span>
-                <span>{m.asideMeta}</span>
+                <span>{tx(m.asideTitle)}</span>
+                <span>{tx(m.asideMeta)}</span>
               </div>
               {m.aside.map((item) => (
                 <div key={item.text} className={styles.mockAsideItem}>
@@ -862,7 +865,7 @@ function Mockup({ content, suiteLabel }: { content: SuiteContent; suiteLabel: st
                       item.state === 'active' ? styles.mockAsideMarkActive : '',
                     ].join(' ')}
                   />
-                  {item.text}
+                  {tx(item.text)}
                 </div>
               ))}
             </div>
@@ -872,9 +875,8 @@ function Mockup({ content, suiteLabel }: { content: SuiteContent; suiteLabel: st
 
       <div className={styles.mockFloat}>
         <div className={styles.mockFloatTop}>
-          <Icon name="sparkles" size={12} /> MO insight
-        </div>
-        <p className={styles.mockFloatText}>{m.mo}</p>
+          <Icon name="sparkles" size={12} /> {' '}{tx('MO insight')}{' '}</div>
+        <p className={styles.mockFloatText}>{tx(m.mo)}</p>
       </div>
     </div>
   );
@@ -882,7 +884,8 @@ function Mockup({ content, suiteLabel }: { content: SuiteContent; suiteLabel: st
 
 /* ------------------------------ page -------------------------------- */
 
-export function IndustryWelcome({ config }: { config: IndustryConfig }) {
+function IndustryWelcomeInner({ config }: { config: IndustryConfig }) {
+  const { t: tx } = usePublicLang();
   const family = getSuiteFamily(config.id);
   const content = SUITE_CONTENT[config.id];
   const year = new Date().getFullYear();
@@ -897,51 +900,47 @@ export function IndustryWelcome({ config }: { config: IndustryConfig }) {
               <div className={styles.heroCopy}>
                 <p className={styles.kicker}>
                   <span className={styles.kickerDot} aria-hidden />
-                  <span className={styles.kickerProduct}>{family.productName}</span>
+                  <span className={styles.kickerProduct}>{tx(family.productName)}</span>
                   <span className={styles.kickerSep} aria-hidden>
                     ·
                   </span>
-                  <span>{content.kicker}</span>
+                  <span>{tx(content.kicker)}</span>
                 </p>
 
                 <h1 id="suite-hero-heading" className={styles.heroTitle}>
-                  {content.headline.lead} <em>{content.headline.em}</em>
-                  {content.headline.tail ? <> {content.headline.tail}</> : null}
+                  {tx(content.headline.lead)} <em>{tx(content.headline.em)}</em>
+                  {content.headline.tail ? <> {tx(content.headline.tail)}</> : null}
                 </h1>
 
-                <p className={styles.heroDesc}>{content.description}</p>
+                <p className={styles.heroDesc}>{tx(content.description)}</p>
 
                 <div className={styles.heroCtas}>
                   <Link href={family.signupHref} className={styles.btnHeroPrimary}>
-                    {content.ctaLabel}
+                    {tx(content.ctaLabel)}
                     <ArrowRight />
                   </Link>
                   <a href="#how-it-works" className={styles.btnHeroGhost}>
-                    See how it works
-                  </a>
+                    {tx('See how it works')}{' '}</a>
                 </div>
 
-                <p className={styles.heroNote}>{content.note}</p>
+                <p className={styles.heroNote}>{tx(content.note)}</p>
 
-                <ul className={styles.trust} aria-label="Platform highlights">
+                <ul className={styles.trust} aria-label={tx('Platform highlights')}>
                   <li>
                     <span className={styles.trustIcon}>
                       <CheckMark />
                     </span>
-                    Built for African SMEs
-                  </li>
+                    {tx('Built for African SMEs')}{' '}</li>
                   <li>
                     <span className={styles.trustIcon}>
                       <CheckMark />
                     </span>
-                    Live staff desk
-                  </li>
+                    {tx('Live staff desk')}{' '}</li>
                   <li>
                     <span className={styles.trustIcon}>
                       <CheckMark />
                     </span>
-                    AI chief of staff MO
-                  </li>
+                    {tx('AI chief of staff MO')}{' '}</li>
                 </ul>
               </div>
 
@@ -953,11 +952,10 @@ export function IndustryWelcome({ config }: { config: IndustryConfig }) {
         {/* 2. What you get */}
         <section className={styles.section} id="what-you-get" aria-labelledby="what-you-get-heading">
           <div className={styles.sectionHead}>
-            <p className={styles.eyebrow}>What you get</p>
+            <p className={styles.eyebrow}>{tx('What you get')}</p>
             <h2 id="what-you-get-heading" className={styles.sectionTitle}>
-              {family.label} operations, under one roof
-            </h2>
-            <p className={styles.sectionLead}>{content.featureLead}</p>
+              {tx(family.label)} {' '}{tx('operations, under one roof')}{' '}</h2>
+            <p className={styles.sectionLead}>{tx(content.featureLead)}</p>
           </div>
 
           <ul className={styles.featureGrid}>
@@ -966,8 +964,8 @@ export function IndustryWelcome({ config }: { config: IndustryConfig }) {
                 <span className={styles.featureIcon}>
                   <Icon name={feature.icon} size={21} />
                 </span>
-                <h3 className={styles.featureTitle}>{feature.title}</h3>
-                <p className={styles.featureDesc}>{feature.desc}</p>
+                <h3 className={styles.featureTitle}>{tx(feature.title)}</h3>
+                <p className={styles.featureDesc}>{tx(feature.desc)}</p>
               </li>
             ))}
           </ul>
@@ -976,14 +974,11 @@ export function IndustryWelcome({ config }: { config: IndustryConfig }) {
         {/* 3. How it works */}
         <section className={styles.section} id="how-it-works" aria-labelledby="how-it-works-heading">
           <div className={styles.sectionHead}>
-            <p className={styles.eyebrow}>How it works</p>
+            <p className={styles.eyebrow}>{tx('How it works')}</p>
             <h2 id="how-it-works-heading" className={styles.sectionTitle}>
-              Live in days, not quarters
-            </h2>
+              {tx('Live in days, not quarters')}{' '}</h2>
             <p className={styles.sectionLead}>
-              Start with the part of the day that hurts most. Busmo grows with you from there — same account, same
-              data.
-            </p>
+              {tx('Start with the part of the day that hurts most. Busmo grows with you from there — same account, same data.')}{' '}</p>
           </div>
 
           <div className={styles.stepsPanel}>
@@ -993,8 +988,8 @@ export function IndustryWelcome({ config }: { config: IndustryConfig }) {
                   <span className={styles.stepNum} aria-hidden>
                     {index + 1}
                   </span>
-                  <h3 className={styles.stepTitle}>{step.title}</h3>
-                  <p className={styles.stepDesc}>{step.desc}</p>
+                  <h3 className={styles.stepTitle}>{tx(step.title)}</h3>
+                  <p className={styles.stepDesc}>{tx(step.desc)}</p>
                 </li>
               ))}
             </ol>
@@ -1004,14 +999,12 @@ export function IndustryWelcome({ config }: { config: IndustryConfig }) {
         {/* 4. Product apps */}
         <section className={styles.section} id="apps" aria-labelledby="apps-heading">
           <div className={styles.sectionHead}>
-            <p className={styles.eyebrow}>Product apps</p>
+            <p className={styles.eyebrow}>{tx('Product apps')}</p>
             <h2 id="apps-heading" className={styles.sectionTitle}>
-              Apps in {family.label}
+              {tx('Apps in')}{' '}{tx(family.label)}
             </h2>
             <p className={styles.sectionLead}>
-              Each app works on its own and shares the same records. Add the ones you need now — the rest are ready
-              when you are.
-            </p>
+              {tx('Each app works on its own and shares the same records. Add the ones you need now — the rest are ready when you are.')}{' '}</p>
           </div>
           <div className={styles.appsGrid}>
             <SuiteProductGrid family={family} />
@@ -1024,27 +1017,25 @@ export function IndustryWelcome({ config }: { config: IndustryConfig }) {
         {/* 6. FAQ */}
         <section className={styles.section} id="faq" aria-labelledby="faq-heading">
           <div className={styles.sectionHeadCenter}>
-            <p className={styles.eyebrow}>FAQ</p>
+            <p className={styles.eyebrow}>{tx('FAQ')}</p>
             <h2 id="faq-heading" className={styles.sectionTitle}>
-              Questions, answered
-            </h2>
+              {tx('Questions, answered')}{' '}</h2>
             <p className={styles.sectionLead}>
-              The things {family.label.toLowerCase()} teams usually ask before switching.
-            </p>
+              {tx('The things')}{' '}{family.label.toLowerCase()} {' '}{tx('teams usually ask before switching.')}{' '}</p>
           </div>
 
           <div className={styles.faqList}>
             {content.faq.map((item) => (
               <details key={item.q} className={styles.faqItem}>
                 <summary className={styles.faqQuestion}>
-                  <span>{item.q}</span>
+                  <span>{tx(item.q)}</span>
                   <span className={styles.faqIcon} aria-hidden>
                     <svg width="12" height="12" viewBox="0 0 12 12" fill="none">
                       <path d="M6 1.5v9M1.5 6h9" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" />
                     </svg>
                   </span>
                 </summary>
-                <p className={styles.faqAnswer}>{item.a}</p>
+                <p className={styles.faqAnswer}>{tx(item.a)}</p>
               </details>
             ))}
           </div>
@@ -1054,11 +1045,9 @@ export function IndustryWelcome({ config }: { config: IndustryConfig }) {
         <section className={styles.installSection} aria-labelledby="install-heading">
           <div className={styles.installCard}>
             <h2 id="install-heading" className={styles.installTitle}>
-              Work from the app, not a browser tab
-            </h2>
+              {tx('Work from the app, not a browser tab')}{' '}</h2>
             <p className={styles.installSub}>
-              Install {family.productName} once and it opens straight to your sign-in — without the full Busmo site.
-            </p>
+              {tx('Install')}{' '}{tx(family.productName)} {' '}{tx('once and it opens straight to your sign-in — without the full Busmo site.')}{' '}</p>
             <SuiteInstallAppButton productName={family.productName} />
           </div>
         </section>
@@ -1067,19 +1056,18 @@ export function IndustryWelcome({ config }: { config: IndustryConfig }) {
         <section className={styles.ctaSection} aria-labelledby="cta-heading">
           <div className={styles.ctaBand}>
             <h2 id="cta-heading" className={styles.ctaTitle}>
-              {content.ctaTitle}
+              {tx(content.ctaTitle)}
             </h2>
-            <p className={styles.ctaText}>{content.ctaText}</p>
+            <p className={styles.ctaText}>{tx(content.ctaText)}</p>
             <div className={styles.ctaActions}>
               <Link href={family.signupHref} className={styles.btnHeroPrimary}>
-                {content.ctaLabel}
+                {tx(content.ctaLabel)}
                 <ArrowRight />
               </Link>
               <a href="#pricing" className={styles.btnHeroGhost}>
-                See pricing
-              </a>
+                {tx('See pricing')}{' '}</a>
             </div>
-            <p className={styles.ctaNote}>{content.note} · Cancel anytime</p>
+            <p className={styles.ctaNote}>{tx(content.note)} {' '}{tx('· Cancel anytime')}</p>
           </div>
         </section>
 
@@ -1092,61 +1080,60 @@ export function IndustryWelcome({ config }: { config: IndustryConfig }) {
                 Busmo
               </div>
               <p className={styles.footerTag}>
-                One platform for the work that runs your business — sales, operations, people and money.
-              </p>
+                {tx('One platform for the work that runs your business — sales, operations, people and money.')}{' '}</p>
             </div>
 
             <div className={styles.footerCols}>
               <div>
-                <h2 className={styles.footerColTitle}>Product</h2>
+                <h2 className={styles.footerColTitle}>{tx('Product')}</h2>
                 <ul className={styles.footerLinks}>
                   <li>
-                    <a href="#what-you-get">What you get</a>
+                    <a href="#what-you-get">{tx('What you get')}</a>
                   </li>
                   <li>
-                    <a href="#apps">Apps</a>
+                    <a href="#apps">{tx('Apps')}</a>
                   </li>
                   <li>
-                    <a href="#pricing">Pricing</a>
+                    <a href="#pricing">{tx('Pricing')}</a>
                   </li>
                   <li>
-                    <a href="#faq">FAQ</a>
+                    <a href="#faq">{tx('FAQ')}</a>
                   </li>
                 </ul>
               </div>
 
               <div>
-                <h2 className={styles.footerColTitle}>Solutions</h2>
+                <h2 className={styles.footerColTitle}>{tx('Solutions')}</h2>
                 <ul className={styles.footerLinks}>
                   <li>
-                    <Link href="/industries">All solutions</Link>
+                    <Link href="/industries">{tx('All solutions')}</Link>
                   </li>
                   <li>
-                    <Link href="/welcome">Busmo Business</Link>
+                    <Link href="/welcome">{tx('Busmo Business')}</Link>
                   </li>
                   <li>
-                    <Link href="/sell-welcome">Mo-sell</Link>
+                    <Link href="/sell-welcome">{tx('Mo-sell')}</Link>
                   </li>
                   <li>
-                    <Link href="/pricing">Pricing</Link>
+                    <Link href="/pricing">{tx('Pricing')}</Link>
                   </li>
                 </ul>
               </div>
 
               <div>
-                <h2 className={styles.footerColTitle}>Account</h2>
+                <h2 className={styles.footerColTitle}>{tx('Account')}</h2>
                 <ul className={styles.footerLinks}>
                   <li>
-                    <Link href={family.loginHref}>Sign in</Link>
+                    <Link href={family.loginHref}>{tx('Sign in')}</Link>
                   </li>
                   <li>
-                    <Link href={family.signupHref}>Create account</Link>
+                    <Link href={family.signupHref}>{tx('Create account')}</Link>
                   </li>
                   <li>
-                    <Link href="/welcome/help">Help center</Link>
+                    <Link href="/welcome/help">{tx('Help center')}</Link>
                   </li>
                   <li>
-                    <a href="mailto:busmohq@gmail.com">Contact us</a>
+                    <a href="mailto:busmohq@gmail.com">{tx('Contact us')}</a>
                   </li>
                 </ul>
               </div>
@@ -1154,11 +1141,19 @@ export function IndustryWelcome({ config }: { config: IndustryConfig }) {
           </div>
 
           <div className={styles.footerBottom}>
-            <span>© {year} Busmo. Built for African businesses.</span>
-            <span>Same Busmo platform. Built for {family.label.toLowerCase()} operations.</span>
+            <span>© {year} {' '}{tx('Busmo. Built for African businesses.')}</span>
+            <span>{tx('Same Busmo platform. Built for')}{' '}{family.label.toLowerCase()} {' '}{tx('operations.')}</span>
           </div>
         </footer>
       </div>
     </SuiteChrome>
+  );
+}
+
+export function IndustryWelcome(props: ComponentProps<typeof IndustryWelcomeInner>) {
+  return (
+    <PublicLangProvider>
+      <IndustryWelcomeInner {...props} />
+    </PublicLangProvider>
   );
 }

@@ -1,5 +1,6 @@
 'use client';
 
+import { PublicLangProvider, usePublicLang } from '@/lib/i18n/PublicLang';
 import React, { useCallback, useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { getSupabase } from '@/lib/supabase';
@@ -11,7 +12,8 @@ function naira(n: number) {
   return `₦${(n || 0).toLocaleString()}`;
 }
 
-export function EducationDesk({ config }: { config: IndustryConfig }) {
+function EducationDeskInner({ config }: { config: IndustryConfig }) {
+  const { t: tx } = usePublicLang();
   const router = useRouter();
   const [data, setData] = useState<any>(null);
   const [error, setError] = useState<string | null>(null);
@@ -73,21 +75,21 @@ export function EducationDesk({ config }: { config: IndustryConfig }) {
   return (
     <StaffDeskShell
       config={config}
-      title="Front office"
-      subtitle="Fees, students and today’s collections"
+      title={tx('Front office')}
+      subtitle={tx('Fees, students and today’s collections')}
       brandName={brand.display_name || 'School office'}
       logoUrl={brand.logo_url}
       ownerHref={config.dashboardPath}
       nav={[
-        { label: 'Front office', href: '/industries/education/front-desk', active: true },
-        { label: 'Students', href: `${config.dashboardPath}/students` },
-        { label: 'Fees', href: `${config.dashboardPath}/fees` },
+        { label: tx('Front office'), href: '/industries/education/front-desk', active: true },
+        { label: tx('Students'), href: `${config.dashboardPath}/students` },
+        { label: tx('Fees'), href: `${config.dashboardPath}/fees` },
       ]}
       metrics={[
-        { label: 'Students', value: m.students ?? 0, hint: 'on record' },
-        { label: 'Fee receipts today', value: m.feesToday ?? 0, hint: 'transactions' },
-        { label: 'Collected today', value: naira(m.collectedToday ?? 0), hint: 'cash & transfers' },
-        { label: 'Pending', value: m.pending ?? 0, hint: 'awaiting confirmation' },
+        { label: tx('Students'), value: m.students ?? 0, hint: tx('on record') },
+        { label: tx('Fee receipts today'), value: m.feesToday ?? 0, hint: tx('transactions') },
+        { label: tx('Collected today'), value: naira(m.collectedToday ?? 0), hint: tx('cash & transfers') },
+        { label: tx('Pending'), value: m.pending ?? 0, hint: tx('awaiting confirmation') },
       ]}
       error={error}
       warning={null}
@@ -96,37 +98,36 @@ export function EducationDesk({ config }: { config: IndustryConfig }) {
           <input
             value={studentName}
             onChange={(e) => setStudentName(e.target.value)}
-            placeholder="Student name"
+            placeholder={tx('Student name')}
             style={{ padding: '10px 12px', borderRadius: 10, border: '1px solid #e8e8f0' }}
           />
           <input
             value={amount}
             onChange={(e) => setAmount(e.target.value)}
-            placeholder="Amount"
+            placeholder={tx('Amount')}
             type="number"
             style={{ padding: '10px 12px', borderRadius: 10, border: '1px solid #e8e8f0', width: 120 }}
           />
           <button type="submit" disabled={busy} className={styles.primaryBtn} style={{ border: 'none', cursor: 'pointer' }}>
-            Record fee
-          </button>
+            {tx('Record fee')}{' '}</button>
         </form>
       }
     >
       <div className={styles.grid2}>
         <section className={styles.panel}>
           <div className={styles.panelHead}>
-            <h2>Today&apos;s fee receipts</h2>
+            <h2>{tx('Today\'s fee receipts')}</h2>
           </div>
           <ul className={styles.bookingList}>
             {(data?.recentFees || []).length === 0 ? (
-              <li className={styles.empty}>No fees recorded today.</li>
+              <li className={styles.empty}>{tx('No fees recorded today.')}</li>
             ) : (
               (data?.recentFees || []).map((f: any) => (
                 <li key={f.id} className={styles.bookingRow}>
                   <div>
                     <div className={styles.guestName}>{f.student_name}</div>
                     <div className={styles.bookingMeta}>
-                      {f.method || 'cash'} · {new Date(f.created_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
+                      {f.method || tx('cash')} · {new Date(f.created_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
                     </div>
                   </div>
                   <span className={styles.statusPill}>{naira(Number(f.amount))}</span>
@@ -137,23 +138,31 @@ export function EducationDesk({ config }: { config: IndustryConfig }) {
         </section>
         <section className={styles.panel}>
           <div className={styles.panelHead}>
-            <h2>Students</h2>
+            <h2>{tx('Students')}</h2>
           </div>
           <ul className={styles.bookingList}>
             {(data?.students || []).slice(0, 15).map((s: any) => (
               <li key={s.id} className={styles.bookingRow}>
                 <div>
                   <div className={styles.guestName}>{s.full_name}</div>
-                  <div className={styles.bookingMeta}>{s.class_name || 'Class not set'}</div>
+                  <div className={styles.bookingMeta}>{s.class_name || tx('Class not set')}</div>
                 </div>
               </li>
             ))}
             {(data?.students || []).length === 0 ? (
-              <li className={styles.empty}>No students yet — add them from the owner dashboard.</li>
+              <li className={styles.empty}>{tx('No students yet — add them from the owner dashboard.')}</li>
             ) : null}
           </ul>
         </section>
       </div>
     </StaffDeskShell>
+  );
+}
+
+export function EducationDesk(props: React.ComponentProps<typeof EducationDeskInner>) {
+  return (
+    <PublicLangProvider>
+      <EducationDeskInner {...props} />
+    </PublicLangProvider>
   );
 }

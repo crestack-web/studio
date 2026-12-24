@@ -1,5 +1,6 @@
 'use client';
 
+import { usePublicLang } from '@/lib/i18n/PublicLang';
 import { useEffect, useState } from 'react';
 import {
   captureInstallPrompt,
@@ -14,6 +15,7 @@ import styles from './SuiteChrome.module.css';
  * Opens on that solution's login screen so they don't need the full Busmo site.
  */
 export function SuiteInstallAppButton({ productName }: { productName: string }) {
+  const { t: tx } = usePublicLang();
   const [canPrompt, setCanPrompt] = useState(false);
   const [installed, setInstalled] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -32,8 +34,7 @@ export function SuiteInstallAppButton({ productName }: { productName: string }) 
   if (installed) {
     return (
       <p className={styles.installHint}>
-        You&apos;re using the {productName} app. Sign in below anytime — your dashboard opens here.
-      </p>
+        {tx('You\'re using the')}{' '}{productName} {' '}{tx('app. Sign in below anytime — your dashboard opens here.')}{' '}</p>
     );
   }
 
@@ -71,11 +72,10 @@ export function SuiteInstallAppButton({ productName }: { productName: string }) 
         onClick={onInstall}
         disabled={busy}
       >
-        {busy ? 'Installing…' : canPrompt ? `Install ${productName} app` : `Download desktop app`}
+        {busy ? tx('Installing…') : canPrompt ? tx('Install {p1} app', { p1: productName }) : tx('Download desktop app')}
       </button>
       <p className={styles.installHint}>
-        Install once — open only {productName} login and your dashboard, without the full Busmo site.
-      </p>
+        {tx('Install once — open only')}{' '}{productName} {' '}{tx('login and your dashboard, without the full Busmo site.')}{' '}</p>
       {tip ? <p className={styles.installTip}>{tip}</p> : null}
     </div>
   );

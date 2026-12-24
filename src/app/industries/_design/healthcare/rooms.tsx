@@ -1,5 +1,6 @@
 'use client';
 
+import { usePublicLang } from '@/lib/i18n/PublicLang';
 import React, { useMemo, useState } from 'react';
 import { Plus } from 'lucide-react';
 import {
@@ -23,6 +24,7 @@ import { useSolutionsLive } from '../live';
 type Filter = 'all' | string;
 
 export function HealthcareRooms() {
+  const { t: tx } = usePublicLang();
   const { toast } = useToast();
   const { mutate } = useSolutionsLive();
   const [filter, setFilter] = useState<Filter>('all');
@@ -55,38 +57,35 @@ export function HealthcareRooms() {
   return (
     <>
       <PageHeader
-        eyebrow="Inpatient"
-        title="Wards & beds"
-        subtitle="Live bed status across every ward — admissions, cleaning turns and reservations."
+        eyebrow={tx('Inpatient')}
+        title={tx('Wards & beds')}
+        subtitle={tx('Live bed status across every ward — admissions, cleaning turns and reservations.')}
         meta={
           <>
             <Badge tone="accent" dot>
-              {occupancyRate}% occupancy
-            </Badge>
+              {occupancyRate}{tx('% occupancy')}{' '}</Badge>
             <span className="sol-small sol-muted">
-              {bedOccupancy.occupied} of {bedOccupancy.total} beds in use
-            </span>
+              {bedOccupancy.occupied} {' '}{tx('of')}{' '}{bedOccupancy.total} {' '}{tx('beds in use')}{' '}</span>
           </>
         }
         actions={
           <button type="button" className="sol-btn sol-btn-primary" onClick={() => setAdmitOpen(true)}>
-            <Plus size={15} aria-hidden /> Admit patient
-          </button>
+            <Plus size={15} aria-hidden /> {' '}{tx('Admit patient')}{' '}</button>
         }
       />
 
       <div className="sol-kpis">
-        <Kpi label="Occupancy" value={`${occupancyRate}%`} icon="bed" foot={`${bedOccupancy.total} beds total`} accent />
-        <Kpi label="Available" value={bedOccupancy.available} icon="checkCircle" foot="Ready for admission" />
-        <Kpi label="Reserved" value={bedOccupancy.reserved} icon="calendar" foot="Held for planned stays" />
-        <Kpi label="Cleaning" value={bedOccupancy.cleaning} icon="sparkles" foot="Turnaround in progress" />
+        <Kpi label={tx('Occupancy')} value={`${occupancyRate}%`} icon="bed" foot={tx('{p1} beds total', { p1: bedOccupancy.total })} accent />
+        <Kpi label={tx('Available')} value={bedOccupancy.available} icon="checkCircle" foot={tx('Ready for admission')} />
+        <Kpi label={tx('Reserved')} value={bedOccupancy.reserved} icon="calendar" foot={tx('Held for planned stays')} />
+        <Kpi label={tx('Cleaning')} value={bedOccupancy.cleaning} icon="sparkles" foot={tx('Turnaround in progress')} />
       </div>
 
       <Card className="sol-mt-4">
         <div className="sol-toolbar">
           <Chips
             items={[
-              { id: 'all', label: 'All wards', count: beds.length },
+              { id: 'all', label: tx('All wards'), count: beds.length },
               ...wards.map((w) => ({
                 id: w,
                 label: w,
@@ -99,26 +98,22 @@ export function HealthcareRooms() {
         </div>
         <div className="sol-mt-3">
           <div className="sol-between">
-            <span className="sol-small sol-muted">Ward occupancy</span>
+            <span className="sol-small sol-muted">{tx('Ward occupancy')}</span>
             <strong className="sol-num">{occupancyRate}%</strong>
           </div>
           <div className="sol-mt-2">
-            <Progress value={occupancyRate} label="Ward occupancy" />
+            <Progress value={occupancyRate} label={tx('Ward occupancy')} />
           </div>
         </div>
         <div className="sol-legend sol-mt-3">
           <span className="sol-legend-item">
-            <span className="sol-dot blue" /> Occupied
-          </span>
+            <span className="sol-dot blue" /> {' '}{tx('Occupied')}{' '}</span>
           <span className="sol-legend-item">
-            <span className="sol-dot green" /> Available
-          </span>
+            <span className="sol-dot green" /> {' '}{tx('Available')}{' '}</span>
           <span className="sol-legend-item">
-            <span className="sol-dot amber" /> Cleaning
-          </span>
+            <span className="sol-dot amber" /> {' '}{tx('Cleaning')}{' '}</span>
           <span className="sol-legend-item">
-            <span className="sol-dot violet" /> Reserved
-          </span>
+            <span className="sol-dot violet" /> {' '}{tx('Reserved')}{' '}</span>
         </div>
       </Card>
 
@@ -129,8 +124,8 @@ export function HealthcareRooms() {
             key={ward}
             className="sol-mt-3"
             title={ward}
-            subtitle={`${occupied} of ${wardBeds.length} beds occupied`}
-            action={<Badge tone="gray">{wardBeds.length} beds</Badge>}
+            subtitle={tx('{p1} of {p2} beds occupied', { p1: occupied, p2: wardBeds.length })}
+            action={<Badge tone="gray">{wardBeds.length} {' '}{tx('beds')}</Badge>}
           >
             <div className="sol-room-grid">
               {wardBeds.map((b) => (
@@ -139,21 +134,21 @@ export function HealthcareRooms() {
                   type="button"
                   className="sol-room"
                   data-status={b.status}
-                  style={{ textAlign: 'left', cursor: 'pointer' }}
+                  style={{ textAlign: 'start', cursor: 'pointer' }}
                   onClick={() => setSelected(b)}
                 >
                   <div className="sol-room-top">
-                    <span className="sol-room-num">{b.label}</span>
+                    <span className="sol-room-num">{tx(b.label)}</span>
                     <StatusBadge status={b.status} />
                   </div>
-                  <span className="sol-room-type">{b.patient_name || 'Unoccupied'}</span>
+                  <span className="sol-room-type">{b.patient_name || tx('Unoccupied')}</span>
                   <div className="sol-room-meta">
                     <span>
                       <Icon name="user" size={12} /> {b.nurse}
                     </span>
-                    {b.admitted_at ? <span>Since {fmtDate(b.admitted_at)}</span> : null}
+                    {b.admitted_at ? <span>{tx('Since')}{' '}{fmtDate(b.admitted_at)}</span> : null}
                   </div>
-                  {b.note ? <div className="sol-small sol-muted">{b.note}</div> : null}
+                  {b.note ? <div className="sol-small sol-muted">{tx(b.note)}</div> : null}
                 </button>
               ))}
             </div>
@@ -170,8 +165,7 @@ export function HealthcareRooms() {
         footer={
           <>
             <button type="button" className="sol-btn sol-btn-subtle" onClick={() => setSelected(null)}>
-              Close
-            </button>
+              {tx('Close')}{' '}</button>
             <button
               type="button"
               className="sol-btn sol-btn-primary"
@@ -184,7 +178,7 @@ export function HealthcareRooms() {
                 setSelected(null);
               }}
             >
-              {selected?.patient_name ? 'Start discharge' : 'Mark available'}
+              {selected?.patient_name ? tx('Start discharge') : tx('Mark available')}
             </button>
           </>
         }
@@ -193,7 +187,7 @@ export function HealthcareRooms() {
           <div className="sol-stack-3">
             <div className="sol-row sol-between">
               <div>
-                <div className="sol-person-name">{selected.label}</div>
+                <div className="sol-person-name">{tx(selected.label)}</div>
                 <div className="sol-person-sub">{selected.ward}</div>
               </div>
               <StatusBadge status={selected.status} />
@@ -201,28 +195,28 @@ export function HealthcareRooms() {
 
             <div className="sol-kv">
               <div className="sol-kv-row">
-                <span>Patient</span>
+                <span>{tx('Patient')}</span>
                 <strong>{selected.patient_name || '—'}</strong>
               </div>
               <div className="sol-kv-row">
-                <span>Admitted</span>
+                <span>{tx('Admitted')}</span>
                 <strong>{selected.admitted_at ? fmtDate(selected.admitted_at, { year: true }) : '—'}</strong>
               </div>
               <div className="sol-kv-row">
-                <span>Nurse</span>
+                <span>{tx('Nurse')}</span>
                 <strong>{selected.nurse}</strong>
               </div>
               <div className="sol-kv-row">
-                <span>Status</span>
-                <strong>{selected.status}</strong>
+                <span>{tx('Status')}</span>
+                <strong>{tx(selected.status)}</strong>
               </div>
             </div>
 
             {selected.note ? (
               <div>
-                <div className="sol-label">Bed note</div>
+                <div className="sol-label">{tx('Bed note')}</div>
                 <p className="sol-small sol-muted sol-mt-2" style={{ lineHeight: 1.6 }}>
-                  {selected.note}
+                  {tx(selected.note)}
                 </p>
               </div>
             ) : null}
@@ -231,17 +225,15 @@ export function HealthcareRooms() {
               <button
                 type="button"
                 className="sol-btn sol-btn-subtle sol-btn-sm"
-                onClick={() => toast(`Bed ${selected.label} assigned to the nursing board.`)}
+                onClick={() => toast(tx('Bed {p1} assigned to the nursing board.', { p1: selected.label }))}
               >
-                <Icon name="clipboard" size={14} /> Nursing board
-              </button>
+                <Icon name="clipboard" size={14} /> {' '}{tx('Nursing board')}{' '}</button>
               <button
                 type="button"
                 className="sol-btn sol-btn-subtle sol-btn-sm"
-                onClick={() => toast(`Handover note opened for bed ${selected.label}.`)}
+                onClick={() => toast(tx('Handover note opened for bed {p1}.', { p1: selected.label }))}
               >
-                <Icon name="activity" size={14} /> Handover note
-              </button>
+                <Icon name="activity" size={14} /> {' '}{tx('Handover note')}{' '}</button>
             </div>
           </div>
         ) : null}
@@ -250,25 +242,24 @@ export function HealthcareRooms() {
       <Sheet
         open={admitOpen}
         onClose={() => setAdmitOpen(false)}
-        title="Admit a patient"
-        subtitle="Assign an available bed and record the admission."
+        title={tx('Admit a patient')}
+        subtitle={tx('Assign an available bed and record the admission.')}
         width={460}
         footer={
           <>
             <button type="button" className="sol-btn sol-btn-subtle" onClick={() => setAdmitOpen(false)}>
-              Cancel
-            </button>
+              {tx('Cancel')}{' '}</button>
             <button
               type="button"
               className="sol-btn sol-btn-primary"
               onClick={async () => {
                 if (!form.bed) {
-                  toast('Select an available bed to complete the admission.');
+                  toast(tx('Select an available bed to complete the admission.'));
                   return;
                 }
                 const bed = beds.find((b) => b.label === form.bed);
                 if (!bed) {
-                  toast('That bed is no longer available. Refresh and try again.');
+                  toast(tx('That bed is no longer available. Refresh and try again.'));
                   return;
                 }
                 const res = await mutate({
@@ -287,18 +278,17 @@ export function HealthcareRooms() {
                   toast(res.error || 'Could not admit the patient.');
                   return;
                 }
-                toast(`${form.patient} admitted to ${form.bed}.`);
+                toast(tx('{p1} admitted to {p2}.', { p1: form.patient, p2: form.bed }));
                 setForm({ ...form, bed: '', note: '' });
                 setAdmitOpen(false);
               }}
             >
-              <Icon name="bed" size={15} /> Admit patient
-            </button>
+              <Icon name="bed" size={15} /> {' '}{tx('Admit patient')}{' '}</button>
           </>
         }
       >
         <div className="sol-form-grid">
-          <Field label="Patient" className="full">
+          <Field label={tx('Patient')} className="full">
             <select
               className="sol-select"
               value={form.patient}
@@ -309,7 +299,7 @@ export function HealthcareRooms() {
               ))}
             </select>
           </Field>
-          <Field label="Ward">
+          <Field label={tx('Ward')}>
             <select
               className="sol-select"
               value={form.ward}
@@ -320,23 +310,23 @@ export function HealthcareRooms() {
               ))}
             </select>
           </Field>
-          <Field label="Available bed">
+          <Field label={tx('Available bed')}>
             <select
               className="sol-select"
               value={form.bed}
               onChange={(e) => setForm({ ...form, bed: e.target.value })}
             >
-              <option value="">Select a bed</option>
+              <option value="">{tx('Select a bed')}</option>
               {beds
                 .filter((b) => b.ward === form.ward && b.status === 'available')
                 .map((b) => (
                   <option key={b.id} value={b.label}>
-                    {b.label}
+                    {tx(b.label)}
                   </option>
                 ))}
             </select>
           </Field>
-          <Field label="Attending nurse">
+          <Field label={tx('Attending nurse')}>
             <select className="sol-select" defaultValue={clinicians[6]?.full_name}>
               {clinicians
                 .filter((c) => c.department === 'Nursing')
@@ -345,13 +335,13 @@ export function HealthcareRooms() {
                 ))}
             </select>
           </Field>
-          <Field label="Admission note" className="full">
+          <Field label={tx('Admission note')} className="full">
             <textarea
               className="sol-textarea"
               rows={3}
               value={form.note}
               onChange={(e) => setForm({ ...form, note: e.target.value })}
-              placeholder="Reason for admission, care plan and monitoring instructions."
+              placeholder={tx('Reason for admission, care plan and monitoring instructions.')}
             />
           </Field>
         </div>

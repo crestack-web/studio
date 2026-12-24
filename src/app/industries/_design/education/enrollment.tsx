@@ -1,5 +1,6 @@
 'use client';
 
+import { usePublicLang } from '@/lib/i18n/PublicLang';
 import React, { useMemo, useState } from 'react';
 import { Avatar, Badge, Card, Chips, Field, Kpi, PageHeader, Progress, Sheet, StatusBadge, useToast } from '../primitives';
 import { Icon } from '../icons';
@@ -19,6 +20,7 @@ const STAGES: { id: EnrollmentStage; label: string }[] = [
 type EnrollmentFilter = EnrollmentStage | 'all';
 
 export function EducationEnrollment() {
+  const { t: tx } = usePublicLang();
   const { toast } = useToast();
   const { mutate } = useSolutionsLive();
   const [stage, setStage] = useState<EnrollmentFilter>('all');
@@ -45,7 +47,7 @@ export function EducationEnrollment() {
   const counts = Object.fromEntries(STAGES.map((s) => [s.id, enrollments.filter((e) => e.stage === s.id).length]));
 
   const chips = [
-    { id: 'all' as EnrollmentFilter, label: 'All', count: enrollments.length },
+    { id: 'all' as EnrollmentFilter, label: tx('All'), count: enrollments.length },
     ...STAGES.map((s) => ({ id: s.id, label: s.label, count: counts[s.id] })),
   ];
 
@@ -56,7 +58,7 @@ export function EducationEnrollment() {
 
   async function create() {
     if (!form.applicant.trim() || !form.guardian.trim()) {
-      toast('Enter the applicant and guardian names.');
+      toast(tx('Enter the applicant and guardian names.'));
       return;
     }
     setSaving(true);
@@ -81,7 +83,7 @@ export function EducationEnrollment() {
       return;
     }
     setCreateOpen(false);
-    toast(`Application for ${form.applicant.trim()} added to the pipeline.`);
+    toast(tx('Application for {p1} added to the pipeline.', { p1: form.applicant.trim() }));
     setForm({
         applicant: '',
         class_name: classes[0]?.name || '',
@@ -98,29 +100,27 @@ export function EducationEnrollment() {
       <PageHeader
         eyebrow={
           <>
-            <Icon name="sparkles" size={13} /> Admissions
-          </>
+            <Icon name="sparkles" size={13} /> {' '}{tx('Admissions')}{' '}</>
         }
-        title="Enrollment"
-        subtitle="Applications from inquiry to enrollment, with offers and assessments tracked end to end."
+        title={tx('Enrollment')}
+        subtitle={tx('Applications from inquiry to enrollment, with offers and assessments tracked end to end.')}
         actions={
           <button type="button" className="sol-btn sol-btn-primary" onClick={() => setCreateOpen(true)}>
-            <Icon name="plus" size={15} aria-hidden /> New application
-          </button>
+            <Icon name="plus" size={15} aria-hidden /> {' '}{tx('New application')}{' '}</button>
         }
       />
 
       <div className="sol-kpis">
-        <Kpi label="Open applications" value={enrollmentStats.open} icon="sparkles" foot="In pipeline" accent />
-        <Kpi label="Offers made" value={enrollmentStats.offered} icon="badge" foot={`${enrollmentStats.offered} awaiting response`} />
-        <Kpi label="Enrolled" value={enrollmentStats.enrolled} icon="graduation" foot="Joined this term" />
+        <Kpi label={tx('Open applications')} value={enrollmentStats.open} icon="sparkles" foot={tx('In pipeline')} accent />
+        <Kpi label={tx('Offers made')} value={enrollmentStats.offered} icon="badge" foot={tx('{p1} awaiting response', { p1: enrollmentStats.offered })} />
+        <Kpi label={tx('Enrolled')} value={enrollmentStats.enrolled} icon="graduation" foot={tx('Joined this term')} />
         <Kpi
-          label="Conversion"
+          label={tx('Conversion')}
           value={`${enrollmentStats.conversion}%`}
           icon="trend"
           delta={enrollmentStats.seatsAvailable > 0 ? `${enrollmentStats.seatsAvailable} seats open` : 'Roll full'}
           deltaDir={enrollmentStats.seatsAvailable > 0 ? 'up' : 'down'}
-          foot="Seats available"
+          foot={tx('Seats available')}
         />
       </div>
 
@@ -129,7 +129,7 @@ export function EducationEnrollment() {
           <Card key={s.id} tight>
             <div className="sol-card-body tight">
               <div className="sol-between sol-small">
-                <span className="sol-muted">{s.label}</span>
+                <span className="sol-muted">{tx(s.label)}</span>
                 <Badge tone={s.id === 'enrolled' ? 'green' : s.id === 'declined' ? 'red' : s.id === 'offered' ? 'amber' : 'blue'}>
                   {counts[s.id]}
                 </Badge>
@@ -138,7 +138,7 @@ export function EducationEnrollment() {
                 <Progress
                   value={(counts[s.id] / Math.max(1, enrollments.length)) * 100}
                   tone={s.id === 'enrolled' ? 'green' : s.id === 'declined' ? 'red' : 'amber'}
-                  label={`${s.label} applications`}
+                  label={tx('{p1} applications', { p1: s.label })}
                 />
               </div>
             </div>
@@ -151,7 +151,7 @@ export function EducationEnrollment() {
           <div className="sol-toolbar">
             <Chips<EnrollmentFilter> items={chips} value={stage} onChange={setStage} />
             <div className="sol-toolbar-spacer" />
-            <span className="sol-small sol-muted">{list.length} applications</span>
+            <span className="sol-small sol-muted">{list.length} {' '}{tx('applications')}</span>
           </div>
         </div>
 
@@ -162,7 +162,7 @@ export function EducationEnrollment() {
               <div className="sol-list-main">
                 <div className="sol-list-title">{e.applicant}</div>
                 <div className="sol-list-sub">
-                  {e.class_name} · guardian {e.guardian} · {e.source.replace(/_/g, ' ')}
+                  {e.class_name} {' '}{tx('· guardian')}{' '}{e.guardian} · {e.source.replace(/_/g, ' ')}
                 </div>
               </div>
               <div className="sol-list-side">
@@ -177,52 +177,51 @@ export function EducationEnrollment() {
       <Sheet
         open={createOpen}
         onClose={() => setCreateOpen(false)}
-        title="New application"
-        subtitle="Capture an inquiry or full application into the admissions pipeline."
+        title={tx('New application')}
+        subtitle={tx('Capture an inquiry or full application into the admissions pipeline.')}
         width={480}
         footer={
           <>
             <button type="button" className="sol-btn sol-btn-subtle" onClick={() => setCreateOpen(false)}>
-              Cancel
-            </button>
+              {tx('Cancel')}{' '}</button>
             <button type="button" className="sol-btn sol-btn-primary" onClick={create} disabled={saving}>
-              <Icon name="plus" size={15} /> {saving ? 'Saving…' : 'Add application'}
+              <Icon name="plus" size={15} /> {saving ? tx('Saving…') : tx('Add application')}
             </button>
           </>
         }
       >
         <div className="sol-form-grid">
-          <Field label="Applicant name" className="full">
-            <input className="sol-input" value={form.applicant} onChange={set('applicant')} placeholder="e.g. Oluwaseun Ajayi" />
+          <Field label={tx('Applicant name')} className="full">
+            <input className="sol-input" value={form.applicant} onChange={set('applicant')} placeholder={tx('e.g. Oluwaseun Ajayi')} />
           </Field>
-          <Field label="Class applied for" className="full">
+          <Field label={tx('Class applied for')} className="full">
             <select className="sol-input" value={form.class_name} onChange={set('class_name')}>
               {classes.map((c) => (
                 <option key={c.id} value={c.name}>
-                  {c.name}
+                  {tx(c.name)}
                 </option>
               ))}
             </select>
           </Field>
-          <Field label="Guardian name">
-            <input className="sol-input" value={form.guardian} onChange={set('guardian')} placeholder="Parent or guardian" />
+          <Field label={tx('Guardian name')}>
+            <input className="sol-input" value={form.guardian} onChange={set('guardian')} placeholder={tx('Parent or guardian')} />
           </Field>
-          <Field label="Phone">
+          <Field label={tx('Phone')}>
             <input className="sol-input" value={form.phone} onChange={set('phone')} placeholder="+234 …" />
           </Field>
-          <Field label="Email" className="full">
-            <input className="sol-input" type="email" value={form.email} onChange={set('email')} placeholder="guardian@email.com" />
+          <Field label={tx('Email')} className="full">
+            <input className="sol-input" type="email" value={form.email} onChange={set('email')} placeholder={tx('guardian@email.com')} />
           </Field>
-          <Field label="Source">
+          <Field label={tx('Source')}>
             <select className="sol-input" value={form.source} onChange={set('source')}>
-              <option value="website">Website</option>
-              <option value="walk_in">Walk-in</option>
-              <option value="referral">Referral</option>
-              <option value="open_day">Open day</option>
+              <option value="website">{tx('Website')}</option>
+              <option value="walk_in">{tx('Walk-in')}</option>
+              <option value="referral">{tx('Referral')}</option>
+              <option value="open_day">{tx('Open day')}</option>
             </select>
           </Field>
-          <Field label="Notes" className="full">
-            <textarea className="sol-textarea" value={form.notes} onChange={set('notes')} placeholder="Assessment notes, preferences…" />
+          <Field label={tx('Notes')} className="full">
+            <textarea className="sol-textarea" value={form.notes} onChange={set('notes')} placeholder={tx('Assessment notes, preferences…')} />
           </Field>
         </div>
       </Sheet>

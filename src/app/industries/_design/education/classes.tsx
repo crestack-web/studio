@@ -1,5 +1,6 @@
 'use client';
 
+import { usePublicLang } from '@/lib/i18n/PublicLang';
 import React, { useState } from 'react';
 import Link from 'next/link';
 import { ArrowRight } from 'lucide-react';
@@ -9,6 +10,7 @@ import { classStats, classes, teachers } from './mock';
 import { useSolutionsLive } from '../live';
 
 export function EducationClasses({ hrefFor }: { hrefFor: (s: string) => string }) {
+  const { t: tx } = usePublicLang();
   const { toast } = useToast();
   const { mutate } = useSolutionsLive();
   const [createOpen, setCreateOpen] = useState(false);
@@ -30,7 +32,7 @@ export function EducationClasses({ hrefFor }: { hrefFor: (s: string) => string }
 
   async function create() {
     if (!form.name.trim()) {
-      toast('Enter a class name.');
+      toast(tx('Enter a class name.'));
       return;
     }
     setSaving(true);
@@ -53,7 +55,7 @@ export function EducationClasses({ hrefFor }: { hrefFor: (s: string) => string }
       return;
     }
     setCreateOpen(false);
-    toast(`${form.name.trim()} created and ready for enrollment.`);
+    toast(tx('{p1} created and ready for enrollment.', { p1: form.name.trim() }));
     setForm({ name: '', level: 'Primary', teacher: teachers[0]?.full_name || '', room: '', capacity: '30' });
   }
 
@@ -62,41 +64,38 @@ export function EducationClasses({ hrefFor }: { hrefFor: (s: string) => string }
       <PageHeader
         eyebrow={
           <>
-            <Icon name="layers" size={13} /> Classes
-          </>
+            <Icon name="layers" size={13} /> {' '}{tx('Classes')}{' '}</>
         }
-        title="Classes"
-        subtitle="Every teaching group, its room, teacher and current learner performance."
+        title={tx('Classes')}
+        subtitle={tx('Every teaching group, its room, teacher and current learner performance.')}
         actions={
           <>
             <Link href={hrefFor('teachers')} className="sol-btn sol-btn-subtle">
-              <Icon name="badge" size={15} aria-hidden /> Manage teachers
-            </Link>
+              <Icon name="badge" size={15} aria-hidden /> {' '}{tx('Manage teachers')}{' '}</Link>
             <button type="button" className="sol-btn sol-btn-primary" onClick={() => setCreateOpen(true)}>
-              <Icon name="plus" size={15} aria-hidden /> Create class
-            </button>
+              <Icon name="plus" size={15} aria-hidden /> {' '}{tx('Create class')}{' '}</button>
           </>
         }
       />
 
       <div className="sol-kpis">
         <Kpi
-          label="Classes"
+          label={tx('Classes')}
           value={classStats.total}
           icon="layers"
-          foot={`${classStats.totalStudents} learners in total`}
+          foot={tx('{p1} learners in total', { p1: classStats.totalStudents })}
           accent
         />
-        <Kpi label="Seats used" value={`${utilisation}%`} icon="checklist" foot={`${classStats.totalStudents} of ${classStats.totalCapacity}`} />
+        <Kpi label={tx('Seats used')} value={`${utilisation}%`} icon="checklist" foot={tx('{p1} of {p2}', { p1: classStats.totalStudents, p2: classStats.totalCapacity })} />
         <Kpi
-          label="Average attendance"
+          label={tx('Average attendance')}
           value={`${classStats.averageAttendance}%`}
           icon="checklist"
-          delta="Roll"
+          delta={tx('Roll')}
           deltaDir="flat"
-          foot="Across classes"
+          foot={tx('Across classes')}
         />
-        <Kpi label="Average score" value={`${classStats.averageScore}%`} icon="chart" foot="Learner average" />
+        <Kpi label={tx('Average score')} value={`${classStats.averageScore}%`} icon="chart" foot={tx('Learner average')} />
       </div>
 
       <div className="sol-grid sol-grid-3 sol-mt-3">
@@ -105,30 +104,29 @@ export function EducationClasses({ hrefFor }: { hrefFor: (s: string) => string }
             <div className="sol-row sol-between">
               <span className="sol-muted small">{c.room}</span>
               <Badge tone={c.attendance_rate >= 90 ? 'green' : c.attendance_rate >= 75 ? 'amber' : 'red'}>
-                {c.attendance_rate}% attendance
-              </Badge>
+                {c.attendance_rate}{tx('% attendance')}{' '}</Badge>
             </div>
             <div className="sol-mt-3">
               <div className="sol-between sol-small sol-muted">
-                <span>Learners</span>
+                <span>{tx('Learners')}</span>
                 <span className="sol-num">
                   {c.students}/{c.capacity}
                 </span>
               </div>
               <div className="sol-mt-2">
-                <Progress value={(c.students / Math.max(1, c.capacity)) * 100} label={`${c.name} enrolment`} />
+                <Progress value={(c.students / Math.max(1, c.capacity)) * 100} label={tx('{p1} enrolment', { p1: c.name })} />
               </div>
             </div>
             <div className="sol-divider sol-mt-3" />
             <div className="sol-grid sol-grid-2">
               <div>
-                <div className="sol-kpi-label">Average score</div>
+                <div className="sol-kpi-label">{tx('Average score')}</div>
                 <div className="sol-kpi-value" style={{ fontSize: 20 }}>
                   {c.average_score}%
                 </div>
               </div>
               <div>
-                <div className="sol-kpi-label">Next lesson</div>
+                <div className="sol-kpi-label">{tx('Next lesson')}</div>
                 <div className="sol-kpi-value" style={{ fontSize: 20 }}>
                   {c.next_lesson}
                 </div>
@@ -136,10 +134,10 @@ export function EducationClasses({ hrefFor }: { hrefFor: (s: string) => string }
             </div>
             <div className="sol-row sol-gap-2 sol-wrap sol-mt-3">
               <Link href={hrefFor('attendance')} className="sol-btn sol-btn-ghost sol-btn-sm">
-                Take attendance <ArrowRight size={13} aria-hidden />
+                {tx('Take attendance')}{' '}<ArrowRight size={13} aria-hidden />
               </Link>
               <Link href={hrefFor('fees')} className="sol-btn sol-btn-ghost sol-btn-sm">
-                Fee register <ArrowRight size={13} aria-hidden />
+                {tx('Fee register')}{' '}<ArrowRight size={13} aria-hidden />
               </Link>
             </div>
           </Card>
@@ -149,46 +147,45 @@ export function EducationClasses({ hrefFor }: { hrefFor: (s: string) => string }
       <Sheet
         open={createOpen}
         onClose={() => setCreateOpen(false)}
-        title="Create a class"
-        subtitle="Set the group, room and lead teacher. Learners can be enrolled next."
+        title={tx('Create a class')}
+        subtitle={tx('Set the group, room and lead teacher. Learners can be enrolled next.')}
         width={460}
         footer={
           <>
             <button type="button" className="sol-btn sol-btn-subtle" onClick={() => setCreateOpen(false)}>
-              Cancel
-            </button>
+              {tx('Cancel')}{' '}</button>
             <button type="button" className="sol-btn sol-btn-primary" onClick={create} disabled={saving}>
-              <Icon name="plus" size={15} /> {saving ? 'Creating…' : 'Create class'}
+              <Icon name="plus" size={15} /> {saving ? tx('Creating…') : tx('Create class')}
             </button>
           </>
         }
       >
         <div className="sol-form-grid">
-          <Field label="Class name" className="full">
-            <input className="sol-input" value={form.name} onChange={set('name')} placeholder="e.g. Primary 4B" />
+          <Field label={tx('Class name')} className="full">
+            <input className="sol-input" value={form.name} onChange={set('name')} placeholder={tx('e.g. Primary 4B')} />
           </Field>
-          <Field label="Level">
+          <Field label={tx('Level')}>
             <select className="sol-input" value={form.level} onChange={set('level')}>
-              <option>Nursery</option>
-              <option>Primary</option>
-              <option>JSS</option>
-              <option>SSS</option>
+              <option>{tx('Nursery')}</option>
+              <option>{tx('Primary')}</option>
+              <option>{tx('JSS')}</option>
+              <option>{tx('SSS')}</option>
             </select>
           </Field>
-          <Field label="Capacity">
+          <Field label={tx('Capacity')}>
             <input className="sol-input" type="number" min={1} value={form.capacity} onChange={set('capacity')} />
           </Field>
-          <Field label="Lead teacher" className="full">
+          <Field label={tx('Lead teacher')} className="full">
             <select className="sol-input" value={form.teacher} onChange={set('teacher')}>
               {teachers.map((t) => (
                 <option key={t.id} value={t.full_name}>
-                  {t.full_name} · {t.subject}
+                  {t.full_name} · {tx(t.subject)}
                 </option>
               ))}
             </select>
           </Field>
-          <Field label="Room" className="full">
-            <input className="sol-input" value={form.room} onChange={set('room')} placeholder="e.g. Block B · R3" />
+          <Field label={tx('Room')} className="full">
+            <input className="sol-input" value={form.room} onChange={set('room')} placeholder={tx('e.g. Block B · R3')} />
           </Field>
         </div>
       </Sheet>

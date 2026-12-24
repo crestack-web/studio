@@ -1,5 +1,6 @@
 'use client';
 
+import { usePublicLang } from '@/lib/i18n/PublicLang';
 import React from 'react';
 import Link from 'next/link';
 import type { IndustryConfig } from '@/lib/industries/types';
@@ -28,6 +29,7 @@ export function HospitalityStaffSection({
   config: IndustryConfig;
   section: 'bookings' | 'rooms' | 'guests' | 'checkin';
 }) {
+  const { t: tx } = usePublicLang();
   const [open, setOpen] = React.useState(false);
 
   let body: React.ReactNode = null;
@@ -48,8 +50,8 @@ export function HospitalityStaffSection({
             className={styles.logo}
           />
           <div>
-            <div className={styles.brandName}>{config.productName}</div>
-            <div className={styles.brandSub}>Front desk</div>
+            <div className={styles.brandName}>{tx(config.productName)}</div>
+            <div className={styles.brandSub}>{tx('Front desk')}</div>
           </div>
         </div>
         <nav className={styles.nav}>
@@ -64,24 +66,23 @@ export function HospitalityStaffSection({
               (section === 'checkin' && n.href.includes('/checkin'));
             return isActive ? (
               <span key={n.href} className={styles.navActive}>
-                {n.label}
+                {tx(n.label)}
               </span>
             ) : (
               <Link key={n.href} href={n.href} onClick={() => setOpen(false)}>
-                {n.label}
+                {tx(n.label)}
               </Link>
             );
           })}
         </nav>
         <div className={styles.sidebarFoot}>
           <Link href="/industries/hospitality/login" className={styles.signOut}>
-            Sign out
-          </Link>
+            {tx('Sign out')}{' '}</Link>
         </div>
       </aside>
       <div className={styles.main}>
         <div className={styles.topbarMobile}>
-          <button type="button" className={styles.menuBtn} onClick={() => setOpen(true)} aria-label="Menu">
+          <button type="button" className={styles.menuBtn} onClick={() => setOpen(true)} aria-label={tx('Menu')}>
             ☰
           </button>
           {/* eslint-disable-next-line @next/next/no-img-element */}

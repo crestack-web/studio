@@ -1,5 +1,6 @@
 'use client';
 
+import { usePublicLang } from '@/lib/i18n/PublicLang';
 import React, { useMemo, useState } from 'react';
 import Link from 'next/link';
 import { Download, Mail, Plus } from 'lucide-react';
@@ -65,6 +66,7 @@ function outstandingFor(clientId: string) {
 }
 
 export function ProfessionalClients({ hrefFor }: { hrefFor: (s: string) => string }) {
+  const { t: tx } = usePublicLang();
   const { toast } = useToast();
   const { mutate } = useSolutionsLive();
   const [filter, setFilter] = useState<Filter>('all');
@@ -98,7 +100,7 @@ export function ProfessionalClients({ hrefFor }: { hrefFor: (s: string) => strin
 
   const create = async () => {
     if (!form.company.trim() || !form.name.trim()) {
-      toast('Add the company and a contact name to continue.');
+      toast(tx('Add the company and a contact name to continue.'));
       return;
     }
     const res = await mutate({
@@ -115,7 +117,7 @@ export function ProfessionalClients({ hrefFor }: { hrefFor: (s: string) => strin
       toast(res.error || 'Could not add the client.');
       return;
     }
-    toast(`${form.company.trim()} added as a client.`);
+    toast(tx('{p1} added as a client.', { p1: form.company.trim() }));
     setForm(emptyForm);
     setCreateOpen(false);
   };
@@ -125,19 +127,16 @@ export function ProfessionalClients({ hrefFor }: { hrefFor: (s: string) => strin
       <PageHeader
         eyebrow={
           <>
-            <Icon name="users" size={13} /> Client relationships
-          </>
+            <Icon name="users" size={13} /> {' '}{tx('Client relationships')}{' '}</>
         }
-        title="Clients"
-        subtitle="Every client on the books — retainers, active engagements and what they owe."
+        title={tx('Clients')}
+        subtitle={tx('Every client on the books — retainers, active engagements and what they owe.')}
         meta={
           <>
             <Badge tone="accent" dot>
-              {active.length} active
-            </Badge>
+              {active.length} {' '}{tx('active')}{' '}</Badge>
             <span className="sol-small sol-muted">
-              {compactMoney(retainerTotal)} in monthly retainers
-            </span>
+              {compactMoney(retainerTotal)} {' '}{tx('in monthly retainers')}{' '}</span>
           </>
         }
         actions={
@@ -145,48 +144,46 @@ export function ProfessionalClients({ hrefFor }: { hrefFor: (s: string) => strin
             <button
               type="button"
               className="sol-btn sol-btn-subtle"
-              onClick={() => { downloadCsv('clients.csv', list); toast('Client list exported as CSV.'); }}
+              onClick={() => { downloadCsv('clients.csv', list); toast(tx('Client list exported as CSV.')); }}
             >
-              <Download size={15} aria-hidden /> Export
-            </button>
+              <Download size={15} aria-hidden /> {' '}{tx('Export')}{' '}</button>
             <button
               type="button"
               className="sol-btn sol-btn-primary"
               onClick={() => setCreateOpen(true)}
             >
-              <Plus size={15} aria-hidden /> Add client
-            </button>
+              <Plus size={15} aria-hidden /> {' '}{tx('Add client')}{' '}</button>
           </>
         }
       />
 
       <div className="sol-kpis">
         <Kpi
-          label="Active clients"
+          label={tx('Active clients')}
           value={active.length}
           icon="users"
-          foot={`${clients.length} total accounts`}
+          foot={tx('{p1} total accounts', { p1: clients.length })}
           accent
         />
         <Kpi
-          label="Monthly retainers"
+          label={tx('Monthly retainers')}
           value={compactMoney(retainerTotal)}
           icon="wallet"
-          foot="Recurring revenue"
+          foot={tx('Recurring revenue')}
         />
         <Kpi
-          label="Billed to date"
+          label={tx('Billed to date')}
           value={compactMoney(billed)}
           icon="trend"
-          foot="Across all engagements"
+          foot={tx('Across all engagements')}
         />
         <Kpi
-          label="Outstanding"
+          label={tx('Outstanding')}
           value={compactMoney(outstanding)}
           icon="receipt"
-          delta={`${clients.filter((c) => outstandingFor(c.id) > 0).length} owing`}
+          delta={tx('{p1} owing', { p1: clients.filter((c) => outstandingFor(c.id) > 0).length })}
           deltaDir="down"
-          foot="Awaiting collection"
+          foot={tx('Awaiting collection')}
         />
       </div>
 
@@ -196,7 +193,7 @@ export function ProfessionalClients({ hrefFor }: { hrefFor: (s: string) => strin
             <SearchInput
               value={query}
               onChange={setQuery}
-              placeholder="Search clients, contacts or industries…"
+              placeholder={tx('Search clients, contacts or industries…')}
               ariaLabel="Search clients"
             />
             <div className="sol-toolbar-spacer" />
@@ -218,12 +215,12 @@ export function ProfessionalClients({ hrefFor }: { hrefFor: (s: string) => strin
           <table className="sol-table">
             <thead>
               <tr>
-                <Th>Client</Th>
-                <Th>Industry</Th>
-                <Th align="right">Retainer</Th>
-                <Th align="right">Projects</Th>
-                <Th align="right">Billed</Th>
-                <Th>Status</Th>
+                <Th>{tx('Client')}</Th>
+                <Th>{tx('Industry')}</Th>
+                <Th align="right">{tx('Retainer')}</Th>
+                <Th align="right">{tx('Projects')}</Th>
+                <Th align="right">{tx('Billed')}</Th>
+                <Th>{tx('Status')}</Th>
               </tr>
             </thead>
             <tbody>
@@ -234,13 +231,13 @@ export function ProfessionalClients({ hrefFor }: { hrefFor: (s: string) => strin
                       <Avatar name={c.company} />
                       <div>
                         <div className="sol-list-title">{c.company}</div>
-                        <div className="sol-list-sub">{c.name}</div>
+                        <div className="sol-list-sub">{tx(c.name)}</div>
                       </div>
                     </div>
                   </Td>
                   <Td className="muted">{c.industry}</Td>
                   <Td align="right" className={c.retainer ? 'strong' : 'muted'}>
-                    {c.retainer ? `${money(c.retainer)}/mo` : '—'}
+                    {c.retainer ? tx('{p1}/mo', { p1: money(c.retainer) }) : '—'}
                   </Td>
                   <Td align="right" className="num">
                     {c.projects}
@@ -260,8 +257,8 @@ export function ProfessionalClients({ hrefFor }: { hrefFor: (s: string) => strin
                       <span className="sol-empty-icon">
                         <Icon name="users" size={20} />
                       </span>
-                      <h4>No clients match “{query}”</h4>
-                      <p>Try a different company, contact or industry.</p>
+                      <h4>{tx('No clients match “')}{query}”</h4>
+                      <p>{tx('Try a different company, contact or industry.')}</p>
                     </div>
                   </Td>
                 </tr>
@@ -280,18 +277,16 @@ export function ProfessionalClients({ hrefFor }: { hrefFor: (s: string) => strin
         footer={
           <>
             <button type="button" className="sol-btn sol-btn-subtle" onClick={() => setSelected(null)}>
-              Close
-            </button>
+              {tx('Close')}{' '}</button>
             <button
               type="button"
               className="sol-btn sol-btn-primary"
               onClick={() => {
-                toast(`New project draft started for ${selected?.company}.`);
+                toast(tx('New project draft started for {p1}.', { p1: selected?.company ?? '' }));
                 setSelected(null);
               }}
             >
-              <Icon name="plus" size={15} /> New project
-            </button>
+              <Icon name="plus" size={15} /> {' '}{tx('New project')}{' '}</button>
           </>
         }
       >
@@ -310,34 +305,34 @@ export function ProfessionalClients({ hrefFor }: { hrefFor: (s: string) => strin
 
             <div className="sol-kv">
               <div className="sol-kv-row">
-                <span>Primary contact</span>
-                <strong>{selected.name}</strong>
+                <span>{tx('Primary contact')}</span>
+                <strong>{tx(selected.name)}</strong>
               </div>
               <div className="sol-kv-row">
-                <span>Email</span>
+                <span>{tx('Email')}</span>
                 <strong>{selected.email}</strong>
               </div>
               <div className="sol-kv-row">
-                <span>Phone</span>
+                <span>{tx('Phone')}</span>
                 <strong>{selected.phone}</strong>
               </div>
               <div className="sol-kv-row">
-                <span>Monthly retainer</span>
-                <strong>{selected.retainer ? money(selected.retainer) : 'None'}</strong>
+                <span>{tx('Monthly retainer')}</span>
+                <strong>{selected.retainer ? money(selected.retainer) : tx('None')}</strong>
               </div>
               <div className="sol-kv-row">
-                <span>Billed to date</span>
+                <span>{tx('Billed to date')}</span>
                 <strong>{money(selected.billed)}</strong>
               </div>
               <div className="sol-kv-row">
-                <span>Outstanding</span>
-                <strong>{outstandingFor(selected.id) ? money(outstandingFor(selected.id)) : 'Settled'}</strong>
+                <span>{tx('Outstanding')}</span>
+                <strong>{outstandingFor(selected.id) ? money(outstandingFor(selected.id)) : tx('Settled')}</strong>
               </div>
             </div>
 
             {selected.notes ? (
               <div>
-                <div className="sol-label">Relationship notes</div>
+                <div className="sol-label">{tx('Relationship notes')}</div>
                 <p className="sol-small sol-muted sol-mt-2" style={{ lineHeight: 1.6 }}>
                   {selected.notes}
                 </p>
@@ -346,8 +341,8 @@ export function ProfessionalClients({ hrefFor }: { hrefFor: (s: string) => strin
 
             <div>
               <div className="sol-between">
-                <div className="sol-label">Engagements</div>
-                <span className="sol-small sol-muted">{clientProjects.length} projects</span>
+                <div className="sol-label">{tx('Engagements')}</div>
+                <span className="sol-small sol-muted">{clientProjects.length} {' '}{tx('projects')}</span>
               </div>
               <div className="sol-mt-2">
                 {clientProjects.length ? (
@@ -362,16 +357,16 @@ export function ProfessionalClients({ hrefFor }: { hrefFor: (s: string) => strin
                         {p.code}
                       </span>
                       <div className="sol-list-main">
-                        <div className="sol-list-title">{p.name}</div>
+                        <div className="sol-list-title">{tx(p.name)}</div>
                         <div className="sol-list-sub">
-                          {p.progress}% · due {fmtDate(p.due)}
+                          {p.progress}{tx('% · due')}{' '}{fmtDate(p.due)}
                         </div>
                       </div>
                       <StatusBadge status={p.status} />
                     </Link>
                   ))
                 ) : (
-                  <div className="sol-small sol-muted">No engagements yet.</div>
+                  <div className="sol-small sol-muted">{tx('No engagements yet.')}</div>
                 )}
               </div>
             </div>
@@ -380,24 +375,21 @@ export function ProfessionalClients({ hrefFor }: { hrefFor: (s: string) => strin
               <button
                 type="button"
                 className="sol-btn sol-btn-subtle sol-btn-sm"
-                onClick={() => toast(`Invoice draft created for ${selected.company}.`)}
+                onClick={() => toast(tx('Invoice draft created for {p1}.', { p1: selected.company }))}
               >
-                <Icon name="receipt" size={14} /> Raise invoice
-              </button>
+                <Icon name="receipt" size={14} /> {' '}{tx('Raise invoice')}{' '}</button>
               <button
                 type="button"
                 className="sol-btn sol-btn-subtle sol-btn-sm"
-                onClick={() => toast(`New email to ${selected.email} opened.`)}
+                onClick={() => toast(tx('New email to {p1} opened.', { p1: selected.email }))}
               >
-                <Mail size={14} aria-hidden /> Email contact
-              </button>
+                <Mail size={14} aria-hidden /> {' '}{tx('Email contact')}{' '}</button>
               <button
                 type="button"
                 className="sol-btn sol-btn-ghost sol-btn-sm"
-                onClick={() => toast(`${selected.company} timeline opened.`)}
+                onClick={() => toast(tx('{p1} timeline opened.', { p1: selected.company }))}
               >
-                View timeline
-              </button>
+                {tx('View timeline')}{' '}</button>
             </div>
           </div>
         ) : null}
@@ -406,46 +398,44 @@ export function ProfessionalClients({ hrefFor }: { hrefFor: (s: string) => strin
       <Sheet
         open={createOpen}
         onClose={() => setCreateOpen(false)}
-        title="Add a client"
-        subtitle="Create the account and set the retainer."
+        title={tx('Add a client')}
+        subtitle={tx('Create the account and set the retainer.')}
         width={500}
         footer={
           <>
             <button type="button" className="sol-btn sol-btn-subtle" onClick={() => setCreateOpen(false)}>
-              Cancel
-            </button>
+              {tx('Cancel')}{' '}</button>
             <button type="button" className="sol-btn sol-btn-primary" onClick={create}>
-              <Icon name="plus" size={15} /> Add client
-            </button>
+              <Icon name="plus" size={15} /> {' '}{tx('Add client')}{' '}</button>
           </>
         }
       >
         <div className="sol-form-grid">
-          <Field label="Company" className="full">
+          <Field label={tx('Company')} className="full">
             <input
               className="sol-input"
               value={form.company}
               onChange={(e) => setForm({ ...form, company: e.target.value })}
-              placeholder="e.g. Aura Financial"
+              placeholder={tx('e.g. Aura Financial')}
             />
           </Field>
-          <Field label="Primary contact" className="full">
+          <Field label={tx('Primary contact')} className="full">
             <input
               className="sol-input"
               value={form.name}
               onChange={(e) => setForm({ ...form, name: e.target.value })}
-              placeholder="e.g. Adekunle Ajayi"
+              placeholder={tx('e.g. Adekunle Ajayi')}
             />
           </Field>
-          <Field label="Email">
+          <Field label={tx('Email')}>
             <input
               className="sol-input"
               value={form.email}
               onChange={(e) => setForm({ ...form, email: e.target.value })}
-              placeholder="name@company.com"
+              placeholder={tx('name@company.com')}
             />
           </Field>
-          <Field label="Phone">
+          <Field label={tx('Phone')}>
             <input
               className="sol-input"
               value={form.phone}
@@ -453,7 +443,7 @@ export function ProfessionalClients({ hrefFor }: { hrefFor: (s: string) => strin
               placeholder="+234 800 000 0000"
             />
           </Field>
-          <Field label="Industry">
+          <Field label={tx('Industry')}>
             <select
               className="sol-select"
               value={form.industry}
@@ -464,17 +454,17 @@ export function ProfessionalClients({ hrefFor }: { hrefFor: (s: string) => strin
               ))}
             </select>
           </Field>
-          <Field label="Status">
+          <Field label={tx('Status')}>
             <select
               className="sol-select"
               value={form.status}
               onChange={(e) => setForm({ ...form, status: e.target.value as ClientStatus })}
             >
-              <option value="active">Active</option>
-              <option value="paused">Paused</option>
+              <option value="active">{tx('Active')}</option>
+              <option value="paused">{tx('Paused')}</option>
             </select>
           </Field>
-          <Field label="Monthly retainer" className="full" hint="Leave empty if this is project-based.">
+          <Field label={tx('Monthly retainer')} className="full" hint={tx('Leave empty if this is project-based.')}>
             <input
               type="number"
               min={0}
