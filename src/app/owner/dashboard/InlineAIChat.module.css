@@ -1460,3 +1460,13 @@
   }
 }
 @media (prefers-reduced-motion: reduce) { .historyPanel { animation: none; } }
+
+/* ===== Ask MO message-text visibility guard 2026-12-23 =====
+   Same safety net as mobile: bubble text can never render in a
+   colour that disappears against its card, at any breakpoint. */
+.message.user .bubble, .userBubble { color: var(--text-1); }
+.message.user .bubble *, .userBubble * { color: inherit !important; }
+.botBubble, .botBubble * { color: var(--text-1); }
+.textInput, .input { color: var(--text-1); caret-color: var(--purple); }
+.textInput::placeholder, .input::placeholder { color: var(--text-3); opacity: 1; }
+.quickActionChip, .suggestion, .followUpSuggestion { color: var(--text-1); }
