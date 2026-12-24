@@ -65,3 +65,8 @@
 .card:hover { box-shadow: var(--shadow); border-color: var(--border); }
 .title { font-family: var(--font-body); font-size: 0.98rem; font-weight: 700; letter-spacing: -0.015em; }
 .header { margin-bottom: 16px; }
+
+/* ── Quality pass 2026-12-23 ── */
+.card { min-width: 0; }
+.header { gap: 12px; flex-wrap: wrap; }
+@media (max-width: 640px) { .card { padding: 16px; border-radius: 16px; } }

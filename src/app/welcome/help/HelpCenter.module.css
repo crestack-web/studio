@@ -491,3 +491,13 @@
   white-space: pre-wrap;
   margin-bottom: 20px;
 }
+
+/* ── Quality pass 2026-12-23 ── */
+.page { background: #F7F7F5; }
+.hero { background: transparent; border-bottom-color: #E7E5E0; }
+.searchIcon { inset-inline-start: 16px; left: auto; }
+.searchInput { padding-inline: 48px 16px; border-color: #E7E5E0; border-radius: 999px; background: #fff; font-weight: 500; }
+.searchInput:focus { border-color: #6B3FE7; box-shadow: 0 0 0 3px rgba(107,63,231,.16); outline: none; }
+.btnPrimary { border-radius: 999px; min-height: 46px; }
+.btnGhost { border-radius: 999px; min-height: 46px; }
+@media (max-width: 640px) { .hero { padding-inline: 18px; } }

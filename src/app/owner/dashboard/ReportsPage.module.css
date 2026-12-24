@@ -459,3 +459,19 @@
   .btnGhost, .btnPrimary { flex: 1; }
   .modelBanner { flex-direction: column; gap: 8px; }
 }
+
+/* ── Quality pass 2026-12-23 ── */
+.page { padding: 0 0 8px; }
+.pageHeader { flex-wrap: wrap; gap: 12px; }
+.moduleTitle { font-size: 1rem; font-weight: 700; letter-spacing: -0.015em; }
+.btnPrimary, .btnGhost { min-height: 42px; border-radius: 12px; padding-inline: 18px; }
+.dateInputs { flex-wrap: wrap; gap: 10px; }
+
+.dateInput { min-height: 44px; border-radius: 12px; border: 1px solid var(--border);
+  background: var(--surface); color: var(--text-1); font-weight: 500; box-sizing: border-box; }
+.dateInput:focus { border-color: var(--purple); box-shadow: var(--focus-ring); outline: none; }
+
+.empty { padding: 40px 24px; text-align: center; background: var(--surface);
+  border: 1px dashed var(--border); border-radius: var(--radius-lg); color: var(--text-2); }
+
+@media (max-width: 640px) { .moduleGrid { grid-template-columns: 1fr; } .headerActions { flex-wrap: wrap; } }

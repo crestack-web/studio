@@ -64,3 +64,12 @@
   .bw .form-section{padding:22px 18px}
   .bw .success-message{padding:36px 20px}
 }
+
+/* ── Quality pass 2026-12-23 ── */
+.bw .btn-primary,.bw .btn-outline,.bw .btn-large,.bw .btn-full{border-radius:999px}
+.bw .btn-primary:hover,.bw .btn-outline:hover{transform:none;box-shadow:0 8px 20px -12px rgba(75,36,193,.55)}
+.bw .btn-outline{border-color:#E7E5E0;color:var(--ink)}
+.bw .form-section{border-color:#E7E5E0;box-shadow:0 1px 2px rgba(25,25,25,.04)}
+.bw .legal-content ul{padding-inline-start:24px;padding-left:0}
+.bw .legal-wrap{max-width:760px}
+@media (max-width:420px){.bw .legal-wrap{padding:48px 18px 64px}.bw .success-actions .btn-primary,.bw .success-actions .btn-outline{flex:1 1 100%}}

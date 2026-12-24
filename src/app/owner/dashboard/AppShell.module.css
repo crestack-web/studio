@@ -84,7 +84,14 @@
 .pageArea { scroll-behavior: smooth; }
 @media (max-width: 768px) { .page { padding: 18px 16px 88px; } }
 
-/* Full-height Ask MO page: undo the generic .page padding/cap that the
-   later redesign block re-imposed on .pageFullHeight. */
-.page.pageFullHeight { padding: 0; max-width: none; margin: 0; }
-.shell { height: 100dvh; }
+/* ── Quality pass 2026-12-23 ──
+   Shell owns page padding + max-width; page modules that also pad
+   are normalised in their own files (no double padding). */
+.page { box-sizing: border-box; }
+.placeholder {
+  max-width: 420px; margin: 48px auto; padding: 40px 28px;
+  background: var(--surface); border: 1px dashed var(--border);
+  border-radius: var(--radius-lg); height: auto; min-height: 220px;
+}
+.placeholder p { color: var(--text-2); line-height: 1.55; }
+@media (max-width: 480px) { .page { padding-inline: 14px; } }

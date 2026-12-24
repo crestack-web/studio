@@ -399,3 +399,21 @@ body:has(.bw) nav#main-nav{display:none}
   .bw .nl .btn.s{min-height:38px;padding:0 12px;font-size:13px}
   .bw .langpick-btn{min-height:38px;padding:0 9px;border-radius:10px}
 }
+
+/* ── Quality pass 2026-12-23 ──
+   Pill CTAs + hairline cards to match dashboard system; RTL-safe
+   checklist/float positioning via logical properties. */
+.bw .btn { border-radius: 999px; }
+.bw .btn:hover { transform: none; box-shadow: 0 8px 20px -12px rgba(75,36,193,.55); }
+.bw .card { border-color: #E7E5E0; background: #fff; }
+.bw .chk li { padding-inline-start: 34px; padding-left: 0; }
+.bw .chk li::before { inset-inline-start: 0; left: auto; }
+.bw .chk li::after { inset-inline-start: 6px; left: auto; }
+[dir='rtl'] .bw .chk li::after { transform: rotate(45deg) scaleX(-1); }
+.bw .float { inset-inline-end: 14px; right: auto; }
+.bw .tbl { overflow-x: auto; }
+.bw .tr { min-width: 0; }
+@media (max-width: 420px) {
+  .bw .row .btn { flex: 1 1 100%; }
+  .bw .card { padding: 24px 20px; }
+}

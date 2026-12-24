@@ -250,3 +250,12 @@
   background: color-mix(in srgb, var(--purple, #7c3aed) 10%, var(--surface, #fff));
   border: 1px solid color-mix(in srgb, var(--purple, #7c3aed) 28%, var(--border, #e5e7eb));
 }
+
+/* ── Quality pass 2026-12-23 ── */
+.page { padding: 0 0 8px; max-width: 880px; margin: 0; }
+.title { font-size: 1.35rem; font-weight: 750; letter-spacing: -0.02em; }
+.card { border-color: var(--border-subtle); border-radius: var(--radius-lg); box-shadow: var(--shadow-sm); padding: 20px; }
+.moBtn { background: var(--purple); border-radius: 999px; min-height: 42px; padding-inline: 18px; box-shadow: none; }
+.moBtn:hover { background: var(--purple-dk); }
+.verdictTitle { letter-spacing: -0.015em; }
+@media (max-width: 640px) { .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); } .card { padding: 16px; } }

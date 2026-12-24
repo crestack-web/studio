@@ -501,3 +501,9 @@
 .userName { letter-spacing: -0.01em; }
 .trialChip { border-radius: 999px; padding: 6px 11px; }
 @media (max-width: 768px) { .topbar { padding: 0 12px; } }
+
+/* ── Quality pass 2026-12-23 ── */
+.aiBtn { background: var(--purple); border-radius: 999px; min-height: 38px; box-shadow: none; }
+.aiBtn:hover { background: var(--purple-dk); box-shadow: 0 6px 16px -8px rgba(75,36,193,.55); transform: none; }
+.iconBtn, .themeBtn, .userBtn { min-width: 38px; min-height: 38px; }
+@media (max-width: 480px) { .aiBtn { padding-inline: 12px; } .subtitle { display: none; } }

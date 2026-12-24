@@ -670,3 +670,20 @@
     grid-template-columns: 1fr;
   }
 }
+
+/* ── Quality pass 2026-12-23: flat warm canvas, pill CTAs ── */
+.hero { background: #F7F7F5; padding: 104px 24px 72px; }
+.heroContent { max-width: 1160px; gap: 48px; }
+.heroTitle { letter-spacing: -0.02em; }
+.primaryCTA { background: #6B3FE7; border-radius: 999px; min-height: 52px; box-shadow: none; }
+.primaryCTA:hover { transform: none; background: #4B24C1; box-shadow: 0 8px 20px -12px rgba(75,36,193,.55); }
+.secondaryCTA { border: 1.5px solid #E7E5E0; border-radius: 999px; min-height: 52px; background: #fff; }
+.device { background: #fff; border-color: #E7E5E0; border-radius: 20px; box-shadow: 0 1px 2px rgba(25,25,25,.04), 0 16px 40px -20px rgba(25,25,25,.18); }
+.device:hover { transform: none; }
+.heroCTAs { flex-wrap: wrap; }
+@media (max-width: 640px) {
+  .hero { padding: 88px 18px 56px; }
+  .heroTitle { font-size: 38px; }
+  .heroCTAs > * { flex: 1 1 100%; }
+  .deviceMockups { grid-template-columns: 1fr; }
+}

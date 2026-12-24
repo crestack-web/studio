@@ -316,3 +316,17 @@
     display: none;
   }
 }
+
+/* ── Quality pass 2026-12-23 ── */
+.page { padding: 0 0 8px; max-width: none; margin: 0; }
+
+.pageTitle { font-size: 1.35rem; font-weight: 750; letter-spacing: -0.02em; line-height: 1.2; color: var(--text-1); }
+.pageDesc { font-size: 0.9rem; color: var(--text-2); line-height: 1.5; }
+@media (max-width: 640px) { .pageTitle { font-size: 1.2rem; } }
+
+.detailSection { border-color: var(--border-subtle); border-radius: var(--radius-lg); }
+.periodBtn { min-height: 40px; border-radius: 999px; padding-inline: 16px; }
+.statusBadge { border-radius: 999px; }
+
+.empty { padding: 40px 24px; text-align: center; background: var(--surface);
+  border: 1px dashed var(--border); border-radius: var(--radius-lg); color: var(--text-2); }

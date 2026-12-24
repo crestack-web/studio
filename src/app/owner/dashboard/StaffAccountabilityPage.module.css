@@ -267,3 +267,19 @@
   .metrics { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 }
 
+
+/* ── Quality pass 2026-12-23 ── */
+.page { padding: 0 0 8px; max-width: none; margin: 0; }
+
+.pageTitle { font-size: 1.35rem; font-weight: 750; letter-spacing: -0.02em; line-height: 1.2; color: var(--text-1); }
+.pageDesc { font-size: 0.9rem; color: var(--text-2); line-height: 1.5; }
+@media (max-width: 640px) { .pageTitle { font-size: 1.2rem; } }
+
+.staffCard, .accountabilityCard { border-color: var(--border-subtle); border-radius: var(--radius-lg); box-shadow: var(--shadow-sm); }
+.statValue, .summaryValue { font-variant-numeric: tabular-nums; }
+.periodBtn { min-height: 40px; border-radius: 999px; padding-inline: 16px; }
+
+.empty { padding: 40px 24px; text-align: center; background: var(--surface);
+  border: 1px dashed var(--border); border-radius: var(--radius-lg); color: var(--text-2); }
+
+@media (max-width: 640px) { .summaryStats, .accountabilityGrid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }

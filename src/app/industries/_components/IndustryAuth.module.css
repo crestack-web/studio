@@ -1045,3 +1045,9 @@
     padding-top: 14px;
   }
 }
+
+/* ── Quality pass 2026-12-23: bold clean inputs, roomier fields ── */
+.label { font-size: 13px; }
+.input { height: 48px; padding-inline: 14px; border-radius: 12px; font-size: 16px; font-weight: 500; }
+.fieldHelp { font-size: 12px; }
+.intake { padding: 18px; border-radius: 16px; }

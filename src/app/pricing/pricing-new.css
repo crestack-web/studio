@@ -60,3 +60,25 @@
   .bw .p-ent{margin:64px 0}
   .bw .p-sheet{padding:22px; border-radius:20px}
 }
+
+/* ── Quality pass 2026-12-23 ──
+   Pricing already matches welcome; tighten hierarchy + mobile/RTL. */
+.bw .p-plan { padding: 30px 28px; }
+.bw .p-plan.best { box-shadow: 0 2px 6px rgba(25,25,25,.05), 0 20px 48px -20px rgba(75,36,193,.35); }
+.bw .p-badge { inset-inline-start: 24px; left: auto; }
+.bw .p-save { margin-inline-start: 6px; margin-left: 0; }
+.bw .p-off { margin-inline-start: 8px; margin-left: 0; }
+.bw .p-banner strong { margin-inline-end: 8px; margin-right: 0; }
+.bw .p-price { font-variant-numeric: tabular-nums; letter-spacing: -.02em; }
+.bw .p-toggle { max-width: 100%; }
+.bw .p-toggle button { min-height: 44px; white-space: nowrap; }
+.bw .p-close { inset-inline-end: 22px; right: auto; }
+.bw .p-sheet { border: 1px solid var(--line); }
+.bw .p-input { min-height: 52px; border-radius: 14px; font-weight: 500; }
+.bw .p-actions .btn { min-height: 52px; }
+@media (max-width: 420px) {
+  .bw .p-plan { padding: 26px 22px; }
+  .bw .p-toggle { display: flex; width: 100%; }
+  .bw .p-toggle button { flex: 1; padding-inline: 8px; }
+  .bw .p-chip { flex-wrap: wrap; }
+}

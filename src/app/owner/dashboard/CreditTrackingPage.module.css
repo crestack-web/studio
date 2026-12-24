@@ -788,3 +788,33 @@
 @media (max-width: 640px) {
   .netPositionRow { grid-template-columns: 1fr; }
 }
+
+/* ── Quality pass 2026-12-23 ── */.page { padding: 0 0 8px; max-width: none; margin: 0; }
+.title { font-size: 1.35rem; font-weight: 750; letter-spacing: -0.02em; line-height: 1.2; color: var(--text-1); }
+.subtitle { font-size: 0.9rem; color: var(--text-2); line-height: 1.5; }
+@media (max-width: 640px) { .title { font-size: 1.2rem; } }
+
+/* Flat tints instead of rainbow icon/badge gradients */
+.summaryIcon { background: var(--blue-bg); box-shadow: none; border-radius: 12px; }
+.summaryIconWarning { background: var(--red-bg); box-shadow: none; }
+.summaryIconInfo { background: var(--amber-bg); box-shadow: none; }
+.summaryIconSuccess { background: var(--green-bg); box-shadow: none; }
+.statusPaid { background: var(--green-bg); }
+.statusPartial { background: var(--amber-bg); }
+.statusOverdue { background: var(--red-bg); }
+.statusPending { background: var(--purple-lt); }
+.supplierCreditBadge { background: var(--red-bg); border-radius: 999px; }
+.summaryCard, .netPositionCard, .customerCard, .supplierCreditCard, .transactionCard {
+  border-color: var(--border-subtle); border-radius: var(--radius-lg); box-shadow: var(--shadow-sm); }
+.summaryValue { font-variant-numeric: tabular-nums; letter-spacing: -0.02em; }
+.primaryButton, .submitButton, .actionButton, .cancelButton { min-height: 42px; border-radius: 12px; }
+.tabButton { min-height: 40px; border-radius: 999px; padding-inline: 16px; }
+
+.input { min-height: 44px; border-radius: 12px; border: 1px solid var(--border);
+  background: var(--surface); color: var(--text-1); font-weight: 500; box-sizing: border-box; }
+.input:focus { border-color: var(--purple); box-shadow: var(--focus-ring); outline: none; }
+
+.emptyState { padding: 40px 24px; text-align: center; background: var(--surface);
+  border: 1px dashed var(--border); border-radius: var(--radius-lg); color: var(--text-2); }
+
+@media (max-width: 640px) { .summaryGrid, .supplierCreditStats { grid-template-columns: repeat(2, minmax(0, 1fr)); } .header { flex-wrap: wrap; gap: 10px; } }

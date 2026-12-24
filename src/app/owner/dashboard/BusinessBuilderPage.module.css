@@ -607,3 +607,10 @@
     box-sizing: border-box;
   }
 }
+
+/* ── Quality pass 2026-12-23 ── */
+.root { padding: 0 0 24px; }
+.title { font-size: 1.35rem; font-weight: 750; letter-spacing: -0.02em; }
+.featureCard, .inputCard, .moCard { background: var(--surface); border-color: var(--border-subtle); border-radius: var(--radius-lg); box-shadow: var(--shadow-sm); padding: 18px; }
+.primaryBtn, .secondaryBtn { min-height: 44px; border-radius: 999px; padding-inline: 22px; }
+.successBanner { border-radius: var(--radius-lg); border-color: var(--border-subtle); }
