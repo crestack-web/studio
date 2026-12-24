@@ -6914,5 +6914,6 @@
  "You don't have permission to view {page}. Ask the owner to turn it on for you.": "Ba ku da izinin duba {page}. Nemi mai shi ya kunna muku.",
  "You're on shift · {time}": "Kuna aiki · {time}",
  "Your counter, powered by MO": "Kantarku, mai ƙarfi daga MO",
- "{count} items are low on stock": "Kayayyaki {count} sun yi ƙasa a kaya"
+ "{count} items are low on stock": "Kayayyaki {count} sun yi ƙasa a kaya",
+ "{stock} in stock": "{stock} a cikin kaya"
 }

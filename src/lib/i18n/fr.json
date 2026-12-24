@@ -7149,5 +7149,6 @@
  "You don't have permission to view {page}. Ask the owner to turn it on for you.": "Vous n'avez pas l'autorisation de voir {page}. Demandez au propriétaire de l'activer pour vous.",
  "You're on shift · {time}": "Vous êtes en service · {time}",
  "Your counter, powered by MO": "Votre comptoir, propulsé par MO",
- "{count} items are low on stock": "{count} articles sont en stock faible"
+ "{count} items are low on stock": "{count} articles sont en stock faible",
+ "{stock} in stock": "{stock} en stock"
 }
