@@ -8,8 +8,18 @@ import { initializeFirebase } from "@/firebase";
 import { doc, setDoc, getDocs, collection, query, where, updateDoc, Timestamp } from "firebase/firestore";
 import { useRouter } from "next/navigation";
 import { sendWelcomeEmailSeries } from "@/services/email/welcome-series";
+import { PublicLangProvider, PublicLanguagePicker, usePublicLang } from '@/lib/i18n/PublicLang';
 
 export default function StaffSignupPage() {
+  return (
+    <PublicLangProvider>
+      <StaffSignupInner />
+    </PublicLangProvider>
+  );
+}
+
+function StaffSignupInner() {
+  const { t } = usePublicLang();
   const router = useRouter();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -26,7 +36,7 @@ export default function StaffSignupPage() {
     setError("");
     try {
       if (!isSupabaseConfigured()) {
-        setError(getSupabaseConfigErrorMessage() || "Authentication is not configured. Please contact support.");
+        setError(getSupabaseConfigErrorMessage() || t("Authentication is not configured. Please contact support."));
         return;
       }
       const supabase = getSupabase();
@@ -117,11 +127,11 @@ export default function StaffSignupPage() {
     } catch (err: any) {
       console.error('Signup error:', err);
       if (err.code === 'auth/email-already-in-use' || (err.message || '').toLowerCase().includes('already registered') || (err.message || '').toLowerCase().includes('already been registered')) {
-        setError("This email is already registered. Please log in instead.");
+        setError(t("This email is already registered. Please log in instead."));
       } else if (err.code === 'auth/invalid-email' || (err.message || '').toLowerCase().includes('invalid email')) {
-        setError("Please enter a valid email address.");
+        setError(t("Please enter a valid email address."));
       } else {
-        setError(err.message || "Failed to create account. Please try again.");
+        setError(err.message || t("Failed to create account. Please try again."));
       }
     } finally {
       setLoading(false);
@@ -146,16 +156,16 @@ export default function StaffSignupPage() {
         }}>
           <div style={{ fontSize: 40, marginBottom: 12 }}>✉️</div>
           <h1 style={{ fontSize: 22, fontWeight: 800, marginBottom: 10, color: '#0A0A0F' }}>
-            Confirm your email
+            {t('Confirm your email')}
           </h1>
           <p style={{ fontSize: 15, color: '#555568', lineHeight: 1.55, marginBottom: 20 }}>
-            We sent a confirmation link to <strong>{email}</strong>. Click it to activate your staff account, then log in.
+            {t('We sent a confirmation link to')} <strong>{email}</strong>. {t('Click it to activate your staff account, then log in.')}
           </p>
           <a href="/login/staff" style={{
             display: 'inline-block', padding: '13px 24px', borderRadius: 12,
             background: '#16A34A', color: 'white', fontWeight: 700, textDecoration: 'none',
           }}>
-            Go to staff login
+            {t('Go to staff login')}
           </a>
         </div>
       </div>
@@ -181,10 +191,10 @@ export default function StaffSignupPage() {
           boxShadow: '0 4px 6px rgba(0,0,0,0.04), 0 20px 48px rgba(22,163,74,0.09)',
         }}>
           <h1 style={{ fontSize: 22, fontWeight: 800, color: '#0A0A0F', marginBottom: 8, fontFamily: "'Sora', sans-serif" }}>
-            Staff Signup
+            {t('Staff Signup')}
           </h1>
           <p style={{ fontSize: 14, color: '#16A34A', marginBottom: 20 }}>
-            Create your staff account with the Business ID from your employer.
+            {t('Create your staff account with the Business ID from your employer.')}
           </p>
 
           {error && (
@@ -203,18 +213,18 @@ export default function StaffSignupPage() {
 
           <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
             <div>
-              <label style={{ fontSize: 13, fontWeight: 600, color: '#555568', marginBottom: 6, display: 'block' }}>Full name</label>
+              <label style={{ fontSize: 13, fontWeight: 600, color: '#555568', marginBottom: 6, display: 'block' }}>{t('Full name')}</label>
               <input
                 type="text"
                 value={name}
                 onChange={e => setName(e.target.value)}
-                placeholder="Your name"
+                placeholder={t('Your name')}
                 style={{ width: '100%', padding: '12px 16px', borderRadius: 12, border: '1.5px solid #E8E8F0', fontSize: 15, outline: 'none', boxSizing: 'border-box' }}
               />
             </div>
 
             <div>
-              <label style={{ fontSize: 13, fontWeight: 600, color: '#555568', marginBottom: 6, display: 'block' }}>Email</label>
+              <label style={{ fontSize: 13, fontWeight: 600, color: '#555568', marginBottom: 6, display: 'block' }}>{t('Email')}</label>
               <input
                 type="email"
                 value={email}
@@ -225,24 +235,24 @@ export default function StaffSignupPage() {
             </div>
 
             <div>
-              <label style={{ fontSize: 13, fontWeight: 600, color: '#555568', marginBottom: 6, display: 'block' }}>Business ID</label>
+              <label style={{ fontSize: 13, fontWeight: 600, color: '#555568', marginBottom: 6, display: 'block' }}>{t('Business ID')}</label>
               <input
                 type="text"
                 value={businessId}
                 onChange={e => setBusinessId(e.target.value)}
-                placeholder="Get this from your employer"
+                placeholder={t('Get this from your employer')}
                 style={{ width: '100%', padding: '12px 16px', borderRadius: 12, border: '1.5px solid #E8E8F0', fontSize: 15, outline: 'none', boxSizing: 'border-box' }}
               />
-              <p style={{ fontSize: 12, color: '#8888A0', marginTop: 4 }}>Ask your business owner for the Business ID</p>
+              <p style={{ fontSize: 12, color: '#8888A0', marginTop: 4 }}>{t('Ask your business owner for the Business ID')}</p>
             </div>
 
             <div>
-              <label style={{ fontSize: 13, fontWeight: 600, color: '#555568', marginBottom: 6, display: 'block' }}>Password</label>
+              <label style={{ fontSize: 13, fontWeight: 600, color: '#555568', marginBottom: 6, display: 'block' }}>{t('Password')}</label>
               <input
                 type="password"
                 value={password}
                 onChange={e => setPassword(e.target.value)}
-                placeholder="Min 6 characters"
+                placeholder={t('Min 6 characters')}
                 style={{ width: '100%', padding: '12px 16px', borderRadius: 12, border: '1.5px solid #E8E8F0', fontSize: 15, outline: 'none', boxSizing: 'border-box' }}
               />
             </div>
@@ -263,11 +273,11 @@ export default function StaffSignupPage() {
                 marginTop: 8
               }}
             >
-              {loading ? 'Creating Account...' : 'Create Staff Account'}
+              {loading ? t('Creating Account...') : t('Create Staff Account')}
             </button>
 
             <p style={{ textAlign: 'center', fontSize: 14, color: '#555568' }}>
-              Already have an account? <a href="/login/staff" style={{ color: '#16A34A', textDecoration: 'none' }}>Log in</a>
+              {t('Already have an account?')} <a href="/login/staff" style={{ color: '#16A34A', textDecoration: 'none' }}>{t('Log in')}</a>
             </p>
           </div>
         </div>

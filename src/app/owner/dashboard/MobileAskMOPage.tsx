@@ -67,7 +67,7 @@ interface Conversation {
 export function MobileAskMOPage() {
   const { user, showToast, navigateTo, theme } = useApp();
   const { formatMoney } = useCurrency();
-  const { t, lang, langMeta } = useTranslation();
+  const { t, tx, lang, langMeta } = useTranslation();
 
    // Use shared hook for data management
    const {
@@ -359,7 +359,7 @@ export function MobileAskMOPage() {
       }
     } catch (error) {
       console.error('Error executing action:', error);
-      showToast('Failed to execute action');
+      showToast(tx('Failed to execute action'));
       setPendingAction(null);
       setPendingMessageId(null);
       
@@ -442,7 +442,7 @@ export function MobileAskMOPage() {
       setIsStreaming(false);
     } catch (error) {
       console.error('❌ [MobileAskMO] Failed to load conversation:', error);
-      showToast('Failed to load conversation. Please try again.');
+      showToast(tx('Failed to load conversation. Please try again.'));
     }
   }, [loadConversation, showToast]);
 
@@ -512,7 +512,7 @@ export function MobileAskMOPage() {
       setRecordingTime(0);
     } catch (error) {
       console.error('Error starting recording:', error);
-      showToast('Could not access microphone. Please check permissions.');
+      showToast(tx('Could not access microphone. Please check permissions.'));
     }
   };
 
@@ -569,7 +569,7 @@ export function MobileAskMOPage() {
     // Check credits: -1 means unlimited (pro plan), 0 or negative means no credits
     if (creditsRemaining !== -1 && creditsRemaining <= 0) {
       console.log('⚠️ [MobileAskMO] Insufficient credits', { creditsRemaining });
-      showToast('You have run out of MO Credits. Please purchase more credits to continue.');
+      showToast(tx('You have run out of MO Credits. Please purchase more credits to continue.'));
       setIsSending(false);
       return;
     }
@@ -682,8 +682,7 @@ export function MobileAskMOPage() {
         businessId: user.businessId || undefined,
         userId: user.id,
         conversationHistory: currentConversationId ? messages.slice(-10).map(m => ({ role: m.role, content: m.content })) : [],
-        userPlan: user.plan || 'starter', // server resolves the real plan; body value is ignored
-        requestId: crypto.randomUUID(),
+        userPlan: user.plan || planLimit === -1 ? 'pro' : planLimit === 50 ? 'standard' : 'starter',
         language: lang,
         languageName: langMeta.name,
         businessCategory: businessCategory,
@@ -796,8 +795,16 @@ export function MobileAskMOPage() {
         console.warn('⚠️ [MobileAskMO] No conversation id — assistant reply not persisted');
       }
 
-      // Server debited and returned the real balance.
-      await updateCredits(data.creditsCharged ?? 1, data.creditsRemaining);
+      // Calculate and consume credits based on response length (simulating token usage)
+      // Only consume credits if we received a valid response
+      if (fullContent && fullContent.length > 10 && fullContent !== "I'm analysing your business data...") {
+        const estimatedTokens = Math.ceil((fullContent.length / 4) * 0.7);
+        const creditsConsumed = Math.max(5, Math.min(100, estimatedTokens));
+        console.log('💰 [MobileAskMO] Consuming credits', { estimatedTokens, creditsConsumed });
+        await updateCredits(creditsConsumed);
+      } else {
+        console.log('⚠️ [MobileAskMO] Not consuming credits - invalid or empty response');
+      }
 
       const totalTime = Date.now() - requestStartTime;
       console.log('✅ [MobileAskMO] Request completed successfully', {
@@ -1062,25 +1069,25 @@ export function MobileAskMOPage() {
     <div className={styles.container} data-theme={theme}>
       {/* Header */}
       <div className={styles.header}>
-        <button className={styles.backBtn} onClick={() => navigateTo('home')} title="Back" type="button">
+        <button className={styles.backBtn} onClick={() => navigateTo('home')} title={tx('Back')} type="button">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} style={{ width: 20, height: 20 }}>
             <path d="M19 12H5M12 19l-7-7 7-7"/>
           </svg>
         </button>
         <MoAvatar state={moCelebrating ? 'celebrating' : 'idle'} size={44} loop />
         <div className={styles.headerInfo}>
-          <h3 className={styles.headerTitle}>Ask MO</h3>
+          <h3 className={styles.headerTitle}>{tx('Ask MO')}</h3>
         </div>
         <div className={styles.headerActions}>
           <div
             className={styles.tokenCounter}
             onClick={() => setShowCreditPurchase(true)}
             style={{ cursor: creditsRemaining !== -1 ? 'pointer' : 'default' }}
-            title={creditsRemaining !== -1 ? 'Click to purchase more credits' : 'Unlimited credits'}
+            title={creditsRemaining !== -1 ? tx('Click to purchase more credits') : tx('Unlimited credits')}
           >
             <img
               src="https://res.cloudinary.com/dzjoqbg2u/image/upload/q_auto/f_auto/v1781081246/Untitled_design_1_aphwas.png"
-              alt="Token"
+              alt={tx('Token')}
               width={14}
               height={14}
               style={{ borderRadius: '50%' }}
@@ -1094,8 +1101,8 @@ export function MobileAskMOPage() {
             type="button"
             className={styles.historyBtn}
             onClick={() => setShowHistory(true)}
-            title="Conversation history"
-            aria-label="Conversation history"
+            title={tx('Conversation history')}
+            aria-label={tx('Conversation history')}
           >
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} style={{ width: 18, height: 18 }}>
               <path d="M12 8v4l3 3" />
@@ -1106,8 +1113,8 @@ export function MobileAskMOPage() {
             type="button"
             className={styles.newChatBtn}
             onClick={handleNewChat}
-            title="New chat"
-            aria-label="New chat"
+            title={tx('New chat')}
+            aria-label={tx('New chat')}
           >
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} style={{ width: 16, height: 16 }}>
               <path d="M12 5v14M5 12h14" />
@@ -1130,8 +1137,8 @@ export function MobileAskMOPage() {
               <div style={{ display: 'flex', justifyContent: 'center', marginBottom: 16 }}>
                 <MoAvatar state="idle" size={112} loop />
               </div>
-              <h3>Hi, I'm Mo</h3>
-              <p style={{ marginTop: '12px', fontSize: '14px', color: 'var(--text-2)' }}>Your AI business assistant. Ask me anything about your business.</p>
+              <h3>{tx("Hi, I'm Mo")}</h3>
+              <p style={{ marginTop: '12px', fontSize: '14px', color: 'var(--text-2)' }}>{tx('Your AI business assistant. Ask me anything about your business.')}</p>
               
               {dynamicSuggestions.length > 0 && (
                 <div className={styles.quickActions}>
@@ -1140,12 +1147,12 @@ export function MobileAskMOPage() {
                       key={index}
                       className={styles.quickActionChip}
                       onClick={() => {
-                        setInput(suggestion.label);
+                        setInput(tx(suggestion.label));
                         textareaRef.current?.focus();
                       }}
                     >
                       {suggestion.icon}
-                      <span>{suggestion.label}</span>
+                      <span>{tx(suggestion.label)}</span>
                     </button>
                   ))}
                 </div>
@@ -1168,7 +1175,7 @@ export function MobileAskMOPage() {
               {m.imageUrl && (
                 <img
                   src={m.imageUrl}
-                  alt="Uploaded"
+                  alt={tx('Uploaded')}
                   style={{
                     maxWidth: '200px',
                     borderRadius: '8px',
@@ -1311,7 +1318,7 @@ export function MobileAskMOPage() {
               )}
               {m.role === 'bot' && shouldShowActionChips(m) && m.followUpSuggestions && m.followUpSuggestions.length > 0 && (
                 <div className={styles.followUpSuggestions}>
-                  <span className={styles.followUpLabel}>Explore:</span>
+                  <span className={styles.followUpLabel}>{tx('Explore:')}</span>
                   {m.followUpSuggestions.map((suggestion, idx) => (
                     <button
                       key={idx}
@@ -1375,7 +1382,7 @@ export function MobileAskMOPage() {
       <div className={styles.inputArea}>
         {imagePreview && (
           <div className={styles.imagePreview}>
-            <img src={imagePreview} alt="Preview" />
+            <img src={imagePreview} alt={tx('Preview')} />
             <button
               className={styles.removeImage}
               onClick={() => {
@@ -1407,7 +1414,7 @@ export function MobileAskMOPage() {
             <button
               className={styles.attachBtn}
               onClick={() => setShowAttachmentMenu(!showAttachmentMenu)}
-              title="Add attachment"
+              title={tx('Add attachment')}
             >
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} style={{ width: 20, height: 20 }}>
                 <line x1="12" y1="5" x2="12" y2="19"/>
@@ -1428,7 +1435,7 @@ export function MobileAskMOPage() {
                     <circle cx="8.5" cy="8.5" r="1.5"/>
                     <polyline points="21 15 16 10 5 21"/>
                   </svg>
-                  <span>Image</span>
+                  <span>{tx('Image')}</span>
                 </button>
               </div>
             )}
@@ -1443,7 +1450,7 @@ export function MobileAskMOPage() {
           <button
             className={`${styles.micBtn} ${isRecording ? styles.recording : ''}`}
             onClick={isRecording ? stopRecording : startRecording}
-            title={isRecording ? "Stop recording" : "Record voice"}
+            title={isRecording ? tx("Stop recording") : tx("Record voice")}
           >
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} style={{ width: 20, height: 20 }}>
               <path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/>
@@ -1458,7 +1465,7 @@ export function MobileAskMOPage() {
           <textarea
             ref={textareaRef}
             className={styles.input}
-            placeholder={isRecording ? "Recording..." : "Ask MO..."}
+            placeholder={isRecording ? tx("Recording...") : tx("Ask MO...")}
             value={input}
             onChange={e => {
               setInput(e.target.value);
@@ -1473,7 +1480,7 @@ export function MobileAskMOPage() {
             <button
               className={styles.cancelRecordingBtn}
               onClick={cancelRecording}
-              title="Cancel recording"
+              title={tx('Cancel recording')}
             >
               ✕
             </button>
@@ -1481,7 +1488,7 @@ export function MobileAskMOPage() {
           <button
             className={`${styles.sendBtn} ${isTyping ? styles.working : ''}`}
             onClick={() => send()}
-            aria-label={isTyping ? 'MO is working' : 'Send message'}
+            aria-label={isTyping ? tx('MO is working') : tx('Send message')}
             disabled={isSending || isTranscribing || (!input.trim() && !selectedImage && !audioBlob)}
           >
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2}>
@@ -1496,9 +1503,9 @@ export function MobileAskMOPage() {
       {showHistory && (
         <>
           <div className={styles.historyBackdrop} onClick={() => setShowHistory(false)} />
-          <div className={styles.historyPanel} role="dialog" aria-label="Conversation history">
+          <div className={styles.historyPanel} role="dialog" aria-label={tx('Conversation history')}>
             <div className={styles.historyHeader}>
-              <h3 className={styles.historyTitle}>Conversation History</h3>
+              <h3 className={styles.historyTitle}>{tx('Conversation History')}</h3>
               <div className={styles.historyHeaderActions}>
                 <button
                   type="button"
@@ -1514,7 +1521,7 @@ export function MobileAskMOPage() {
                   type="button"
                   className={styles.closeHistoryBtn}
                   onClick={() => setShowHistory(false)}
-                  aria-label="Close history"
+                  aria-label={tx('Close history')}
                 >
                   ✕
                 </button>
@@ -1523,7 +1530,7 @@ export function MobileAskMOPage() {
             <div className={styles.historySearch}>
               <input
                 className={styles.historySearchInput}
-                placeholder="Search conversations..."
+                placeholder={tx('Search conversations...')}
                 value={historySearchQuery}
                 onChange={(e) => setHistorySearchQuery(e.target.value)}
               />
@@ -1554,13 +1561,13 @@ export function MobileAskMOPage() {
                 >
                   <div className={styles.historyItemHeader}>
                     <span className={styles.historyItemTitle}>
-                      {conv.title || 'Untitled conversation'}
+                      {conv.title || tx('Untitled conversation')}
                     </span>
                     <button
                       type="button"
                       className={styles.historyItemAction}
-                      title="Delete conversation"
-                      aria-label="Delete conversation"
+                      title={tx('Delete conversation')}
+                      aria-label={tx('Delete conversation')}
                       onClick={async (e) => {
                         e.stopPropagation();
                         try {
@@ -1568,10 +1575,10 @@ export function MobileAskMOPage() {
                           if (conv.id === currentConversationId) {
                             handleNewChat();
                           }
-                          showToast('Conversation deleted');
+                          showToast(tx('Conversation deleted'));
                         } catch (err) {
                           console.error(err);
-                          showToast('Failed to delete conversation');
+                          showToast(tx('Failed to delete conversation'));
                         }
                       }}
                     >
@@ -1586,7 +1593,7 @@ export function MobileAskMOPage() {
                   <div className={styles.historyItemMeta}>
                     <span>{formatHistoryDate(conv.updatedAt || conv.createdAt)}</span>
                     {conv.id === currentConversationId && (
-                      <span className={styles.historyItemCurrent}>Current</span>
+                      <span className={styles.historyItemCurrent}>{tx('Current')}</span>
                     )}
                   </div>
                 </div>

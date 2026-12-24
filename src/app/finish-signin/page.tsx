@@ -9,16 +9,20 @@ import { Button } from '@/components/ui/button';
 import { getSupabase } from '@/lib/supabase';
 import { initializeFirebase } from '@/firebase';
 import { doc, getDoc, writeBatch, serverTimestamp } from 'firebase/firestore';
+import { PublicLangProvider, usePublicLang } from '@/lib/i18n/PublicLang';
 
 
 export default function FinishSignInPage() {
   return (
-    <FinishSignInPageContent />
+    <PublicLangProvider>
+      <FinishSignInPageContent />
+    </PublicLangProvider>
   );
 }
 
 function FinishSignInPageContent() {
     const router = useRouter();
+    const { t } = usePublicLang();
     const { toast } = useToast();
     const [message, setMessage] = useState('Verifying your login link...');
     const [error, setError] = useState<string | null>(null);
@@ -29,7 +33,7 @@ function FinishSignInPageContent() {
             try {
                 supabase = getSupabase();
             } catch (e) {
-                setError("Authentication is not configured. Please contact support.");
+                setError(t("Authentication is not configured. Please contact support."));
                 return;
             }
             
@@ -38,13 +42,13 @@ function FinishSignInPageContent() {
             const { data: { session }, error: sessionError } = await supabase.auth.getSession();
             
             if (sessionError || !session) {
-                setError("Could not verify your login link. Please try the link again from the same device and browser.");
+                setError(t("Could not verify your login link. Please try the link again from the same device and browser."));
                 return;
             }
 
             const user = session.user;
             if (!user || !user.email) {
-                setError("Could not find email for sign-in. Please try the link again from the same device and browser.");
+                setError(t("Could not find email for sign-in. Please try the link again from the same device and browser."));
                 return;
             }
 
@@ -76,17 +80,17 @@ function FinishSignInPageContent() {
 
                     await batch.commit();
 
-                    toast({ title: `Welcome to ${businessName}!`, description: 'You have successfully joined the business.' });
+                    toast({ title: t('Welcome to {business}!', { business: businessName }), description: t('You have successfully joined the business.') });
                 }
                 
                 window.localStorage.removeItem('emailForSignIn');
-                toast({ title: "Sign-in successful!" });
+                toast({ title: t("Sign-in successful!") });
                 router.replace('/staff/home');
 
             } catch (e: any) {
                 console.error(e);
-                setError("Failed to sign in. The link may be expired or invalid, or there was an issue joining the business.");
-                toast({ variant: 'destructive', title: 'Sign-in Failed', description: 'The link may be expired or invalid.' });
+                setError(t("Failed to sign in. The link may be expired or invalid, or there was an issue joining the business."));
+                toast({ variant: 'destructive', title: t('Sign-in Failed'), description: t('The link may be expired or invalid.') });
             }
         };
 
@@ -98,7 +102,7 @@ function FinishSignInPageContent() {
             <div className="flex h-screen w-full flex-col items-center justify-center space-y-4 text-center p-4">
                 <p className="text-destructive">{error}</p>
                 <Button asChild variant="outline">
-                    <Link href="/login/staff">Return to Login</Link>
+                    <Link href="/login/staff">{t('Return to Login')}</Link>
                 </Button>
             </div>
         );
@@ -107,7 +111,7 @@ function FinishSignInPageContent() {
     return (
         <div className="flex h-screen w-full flex-col items-center justify-center space-y-4 text-center p-4">
             <Loader2 className="h-8 w-8 animate-spin" />
-            <p className="text-muted-foreground">{message}</p>
+            <p className="text-muted-foreground">{t(message)}</p>
         </div>
     );
 }

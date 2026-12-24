@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import React from "react";
+import { usePublicLang } from "@/lib/i18n/PublicLang";
 
 type PrimaryBtnProps = React.ButtonHTMLAttributes<HTMLButtonElement> & {
   children: React.ReactNode;
@@ -52,6 +53,7 @@ export default function SuccessScreen({
   needsEmailConfirm?: boolean;
   onDashboard: () => void;
 }) {
+  const { t } = usePublicLang();
   const [resending, setResending] = useState(false);
   const [resendMsg, setResendMsg] = useState("");
 
@@ -68,10 +70,10 @@ export default function SuccessScreen({
       const data = await res.json().catch(() => ({}));
       setResendMsg(
         data.message ||
-          (res.ok ? "Confirmation email sent." : "Failed to resend.")
+          (res.ok ? t("Confirmation email sent.") : t("Failed to resend."))
       );
     } catch {
-      setResendMsg("Failed to resend. Please try again.");
+      setResendMsg(t("Failed to resend. Please try again."));
     } finally {
       setResending(false);
     }
@@ -104,7 +106,7 @@ export default function SuccessScreen({
             color: "#0A0A0F",
           }}
         >
-          Check your inbox
+          {t('Check your inbox')}
         </h2>
         <p
           style={{
@@ -114,7 +116,7 @@ export default function SuccessScreen({
             lineHeight: 1.55,
           }}
         >
-          We sent a confirmation link to <b>{email}</b>.
+          {t('We sent a confirmation link to')} <b>{email}</b>.
         </p>
         <p
           style={{
@@ -124,8 +126,8 @@ export default function SuccessScreen({
             lineHeight: 1.55,
           }}
         >
-          Open the email, tap the link, then log in to open{" "}
-          <b>{bizName || "your business"}</b> on Busmo.
+          {t('Open the email, tap the link, then log in to open')}{" "}
+          <b>{bizName || t("your business")}</b> {t('on Busmo.')}
         </p>
         <div
           style={{
@@ -140,7 +142,7 @@ export default function SuccessScreen({
               window.location.href = "/login";
             }}
           >
-            Go to Login →
+            {t('Go to Login')} →
           </PrimaryBtn>
           <button
             type="button"
@@ -157,7 +159,7 @@ export default function SuccessScreen({
               fontFamily: "'DM Sans', sans-serif",
             }}
           >
-            {resending ? "Sending..." : "Didn't get it? Resend email"}
+            {resending ? t("Sending...") : t("Didn't get it? Resend email")}
           </button>
           {resendMsg && (
             <p style={{ fontSize: 13, color: "#555568", margin: 0 }}>
@@ -169,7 +171,7 @@ export default function SuccessScreen({
     );
   }
 
-  const first = (name || "there").split(" ")[0];
+  const first = (name || t("there")).split(" ")[0];
 
   return (
     <div style={{ textAlign: "center", padding: "28px 4px" }}>
@@ -197,7 +199,7 @@ export default function SuccessScreen({
           color: "#0A0A0F",
         }}
       >
-        Welcome, {first}!
+        {t('Welcome, {name}!', { name: first })}
       </h2>
       <p
         style={{
@@ -207,7 +209,7 @@ export default function SuccessScreen({
           lineHeight: 1.5,
         }}
       >
-        <b>{bizName}</b> is set up on Busmo. Your 14-day trial is ready.
+        <b>{bizName}</b> {t('is set up on Busmo. Your 14-day trial is ready.')}
       </p>
       <div
         style={{
@@ -223,16 +225,16 @@ export default function SuccessScreen({
         }}
       >
         <div style={{ fontWeight: 700, color: "#0A0A0F", marginBottom: 8 }}>
-          Suggested first moves
+          {t('Suggested first moves')}
         </div>
         <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
-          <div>📦 Add a product or menu item</div>
-          <div>🧾 Record a test sale</div>
-          <div>👥 Invite a staff member if you have a team</div>
+          <div>📦 {t('Add a product or menu item')}</div>
+          <div>🧾 {t('Record a test sale')}</div>
+          <div>👥 {t('Invite a staff member if you have a team')}</div>
         </div>
       </div>
       <PrimaryBtn onClick={onDashboard} style={{ width: "100%" }}>
-        Open my dashboard →
+        {t('Open my dashboard')} →
       </PrimaryBtn>
     </div>
   );

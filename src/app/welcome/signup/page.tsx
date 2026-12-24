@@ -19,6 +19,7 @@ import {
   STANDARD_OR_PRO_FEATURES,
 } from "./onboarding-constants";
 import { validateSolutionDetails } from "./solution-intake";
+import { PublicLangProvider, PublicLanguagePicker, usePublicLang } from "@/lib/i18n/PublicLang";
 
 const STEP_COPY: Record<number, { title: string; sub: string }> = {
   1: {
@@ -36,6 +37,15 @@ const STEP_COPY: Record<number, { title: string; sub: string }> = {
 };
 
 export default function BusmoOnboarding() {
+  return (
+    <PublicLangProvider>
+      <BusmoOnboardingInner />
+    </PublicLangProvider>
+  );
+}
+
+function BusmoOnboardingInner() {
+  const { t } = usePublicLang();
   const [step, setStep] = useState<number>(1);
   const [done, setDone] = useState(false);
   const [needsEmailConfirm, setNeedsEmailConfirm] = useState(false);
@@ -155,13 +165,13 @@ export default function BusmoOnboarding() {
         const hasStandardOrProFeatures = selectedFeatures?.some((f: string) => STANDARD_OR_PRO_FEATURES.includes(f));
         const hasManyFeatures = (selectedFeatures?.length ?? 0) >= 8;
         let recommendedPlan = "starter";
-        let recommendedPlanReason = "Busmo Start covers all your selected features perfectly.";
+        let recommendedPlanReason = t("Busmo Start covers all your selected features perfectly.");
         if (hasProFeatures) {
           recommendedPlan = "pro";
-          recommendedPlanReason = "Your selected features require advanced capabilities available in Busmo Scale.";
+          recommendedPlanReason = t("Your selected features require advanced capabilities available in Busmo Scale.");
         } else if (hasStandardOrProFeatures || hasManyFeatures) {
           recommendedPlan = "standard";
-          recommendedPlanReason = "Your selected features require advanced capabilities available in Busmo Control.";
+          recommendedPlanReason = t("Your selected features require advanced capabilities available in Busmo Control.");
         }
         const manualAnalysis = {
           businessType: categoryLabel,
@@ -185,7 +195,7 @@ export default function BusmoOnboarding() {
           businessAnalysis: {
             businessType: "Retail Store",
             recommendedPlan: "starter",
-            recommendedPlanReason: "Busmo Start is recommended as a starting point.",
+            recommendedPlanReason: t("Busmo Start is recommended as a starting point."),
             recommendedFeatures: ["Sales Recording", "Inventory Tracking", "Staff Management"],
             recommendedCategories: ["General"],
           },
@@ -203,7 +213,7 @@ export default function BusmoOnboarding() {
     }
 
     setIsLoading(true);
-    setError("Hang tight — we're setting up your workspace...");
+    setError(t("Hang tight — we're setting up your workspace..."));
     let userId: string | null = null;
     let userCreated = false;
     let businessCreated = false;
@@ -231,14 +241,14 @@ export default function BusmoOnboarding() {
             const signupJson = await signupRes.json().catch(() => ({}));
             if (!signupRes.ok) {
               const err = new Error(
-                signupJson?.error || "Failed to create account. Please try again."
+                signupJson?.error || t("Failed to create account. Please try again.")
               ) as Error & { code?: string };
               err.code = signupJson?.code;
               throw err;
             }
             userId = signupJson.userId || null;
             if (!userId) {
-              throw new Error("Failed to create account. Please try again.");
+              throw new Error(t("Failed to create account. Please try again."));
             }
             userCreated = true;
           }
@@ -351,12 +361,12 @@ export default function BusmoOnboarding() {
       } catch (error: any) {
         console.error(`Onboarding attempt ${retryCount + 1} failed:`, error);
         if (error?.code === "email_exists" || String(error?.message || "").toLowerCase().includes("already exists")) {
-          setError(error.message || "An account with this email already exists. Please log in instead.");
+          setError(error.message || t("An account with this email already exists. Please log in instead."));
           setIsLoading(false);
           return;
         }
         if (retryCount >= maxRetries - 1) {
-          setError(error?.message || "Setup failed. Please try again.");
+          setError(error?.message || t("Setup failed. Please try again."));
           break;
         }
         await new Promise((r) => setTimeout(r, 1000 * (retryCount + 1)));
@@ -425,7 +435,7 @@ export default function BusmoOnboarding() {
       const redirectTo = getOAuthCallbackUrl("/welcome/signup?google=callback");
       if (typeof window !== "undefined" && /localhost|127\.0\.0\.1/i.test(redirectTo)) {
         throw new Error(
-          "Sign-up isn't available right now. Please try again shortly or contact support."
+          t("Sign-up isn't available right now. Please try again shortly or contact support.")
         );
       }
       const { error } = await supabase.auth.signInWithOAuth({
@@ -440,7 +450,7 @@ export default function BusmoOnboarding() {
       if (error) throw error;
     } catch (e: unknown) {
       const msg =
-        e instanceof Error ? e.message : "Google sign-up failed. Please try again.";
+        e instanceof Error ? e.message : t("Google sign-up failed. Please try again.");
       setError(msg);
       setIsLoading(false);
     }
@@ -477,10 +487,10 @@ export default function BusmoOnboarding() {
               border: "1px solid #D4C6FA", borderRadius: 999, padding: "4px 9px",
               whiteSpace: "nowrap",
             }}>
-              14-day trial
+              {t('14-day trial')}
             </span>
           )}
-          <span style={{ fontSize: 11, color: "#8888A0", fontWeight: 600 }}>{step} of 3</span>
+          <span style={{ fontSize: 11, color: "#8888A0", fontWeight: 600 }}>{t('{step} of 3', { step })}</span>
         </div>
       </div>
 
@@ -488,9 +498,9 @@ export default function BusmoOnboarding() {
 
       <div style={{ display: "flex", flexDirection: "column", gap: 4, marginTop: -2 }}>
         <h1 style={{ fontSize: 20, fontWeight: 800, color: "#0A0A0F", fontFamily: "'Sora', sans-serif", letterSpacing: "-0.025em", lineHeight: 1.25, margin: 0 }}>
-          {STEP_COPY[step].title}
+          {t(STEP_COPY[step].title)}
         </h1>
-        <p style={{ fontSize: 13, color: "#8888A0", lineHeight: 1.55, margin: 0 }}>{STEP_COPY[step].sub}</p>
+        <p style={{ fontSize: 13, color: "#8888A0", lineHeight: 1.55, margin: 0 }}>{t(STEP_COPY[step].sub)}</p>
       </div>
 
       <div style={{ height: 1, background: "#E8E8F0" }} />
@@ -512,7 +522,7 @@ export default function BusmoOnboarding() {
             onClick={handleBack}
             style={{ display: "flex", alignItems: "center", gap: 4, fontSize: 13, fontWeight: 600, color: "#8888A0", background: "none", border: "none", cursor: "pointer", fontFamily: "'DM Sans', sans-serif", padding: 0 }}
           >
-            Back
+            {t('Back')}
           </button>
         )}
         <PrimaryBtn
@@ -521,22 +531,22 @@ export default function BusmoOnboarding() {
           style={{ flex: step === 1 ? undefined : 1, width: step === 1 ? undefined : "100%", maxWidth: step === 1 ? undefined : 280 }}
         >
           {isAnalyzing
-            ? "Preparing…"
+            ? t("Preparing…")
             : isLoading
-              ? "Setting up…"
+              ? t("Setting up…")
               : step === 1
-                ? "Continue →"
+                ? t("Continue →")
                 : step === 2
-                  ? "Review setup →"
-                  : "Enter Busmo →"}
+                  ? t("Review setup →")
+                  : t("Enter Busmo →")}
         </PrimaryBtn>
       </div>
 
       {step === 1 && (
         <p style={{ textAlign: "center", fontSize: 12, color: "#8888A0", marginTop: -3 }}>
-          Already have an account?{" "}
+          {t('Already have an account?')}{" "}
           <a href="/login" style={{ color: "#6B3FE7", fontWeight: 600, textDecoration: "none" }}>
-            Log in
+            {t('Log in')}
           </a>
         </p>
       )}
@@ -545,6 +555,7 @@ export default function BusmoOnboarding() {
 }
 
 function OnboardingShell({ children }: { children: React.ReactNode }) {
+  const { t } = usePublicLang();
   return (
     <div
       style={{
@@ -593,8 +604,11 @@ function OnboardingShell({ children }: { children: React.ReactNode }) {
           {children}
         </div>
         <p style={{ textAlign: "center", fontSize: 11, color: "#8888A0" }}>
-          © {new Date().getFullYear()} Busmo · Sales, stock & cash in one place
+          © {new Date().getFullYear()} Busmo · {t('Sales, stock & cash in one place')}
         </p>
+        <div style={{ display: "flex", justifyContent: "center", marginTop: 8 }}>
+          <PublicLanguagePicker />
+        </div>
       </div>
     </div>
   );

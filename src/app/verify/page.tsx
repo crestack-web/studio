@@ -8,8 +8,18 @@ import { LangProvider } from '../owner/dashboard/LangContext';
 import { Navbar } from '../welcome/components/Navbar';
 import { Footer } from '../welcome/components/Footer';
 import styles from './verify.module.css';
+import { PublicLangProvider, PublicLanguagePicker, usePublicLang } from '@/lib/i18n/PublicLang';
 
 export default function VerifyPage() {
+  return (
+    <PublicLangProvider>
+      <VerifyInner />
+    </PublicLangProvider>
+  );
+}
+
+function VerifyInner() {
+  const { t } = usePublicLang();
   const [statementId, setStatementId] = useState('');
   const [verificationResult, setVerificationResult] = useState<{
     status: 'idle' | 'loading' | 'success' | 'error';
@@ -44,7 +54,7 @@ export default function VerifyPage() {
         setVerificationResult({
           status: 'success',
           data: {
-            businessName: data.businessName || 'Unknown Business',
+            businessName: data.businessName || t('Unknown Business'),
             statementDate: data.createdAt?.toDate?.() || new Date(),
             totalRevenue: `₦${(data.totalRevenue || 0).toLocaleString()}`,
             totalExpenses: `₦${(data.totalExpenses || 0).toLocaleString()}`,
@@ -56,14 +66,14 @@ export default function VerifyPage() {
       } else {
         setVerificationResult({
           status: 'error',
-          error: 'Statement ID not found. Please verify the ID and try again.',
+          error: t('Statement ID not found. Please verify the ID and try again.'),
         });
       }
     } catch (error) {
       console.error('Verification error:', error);
       setVerificationResult({
         status: 'error',
-        error: 'Unable to verify statement. Please check the ID and try again.',
+        error: t('Unable to verify statement. Please check the ID and try again.'),
       });
     }
   };
@@ -79,25 +89,25 @@ export default function VerifyPage() {
           <div className={styles.verifyContainer}>
             <div className={styles.verifyHeader}>
               <div className={styles.verifyIcon}>✓</div>
-              <h1 className={styles.verifyTitle}>Verify Business Statement</h1>
+              <h1 className={styles.verifyTitle}>{t('Verify Business Statement')}</h1>
               <p className={styles.verifySubtitle}>
-                Enter the statement ID to verify if a business statement is authentic and from Busmo.
+                {t('Enter the statement ID to verify if a business statement is authentic and from Busmo.')}
               </p>
             </div>
 
             <form className={styles.verifyForm} onSubmit={handleVerify}>
               <div className={styles.formGroup}>
-                <label htmlFor="statementId">Statement ID *</label>
+                <label htmlFor="statementId">{t('Statement ID')} *</label>
                 <input
                   type="text"
                   id="statementId"
                   value={statementId}
                   onChange={(e) => setStatementId(e.target.value)}
-                  placeholder="Enter the statement ID from the document"
+                  placeholder={t('Enter the statement ID from the document')}
                   required
                 />
                 <p className={styles.formHint}>
-                  The statement ID is typically found at the top or bottom of the Busmo statement document.
+                  {t('The statement ID is typically found at the top or bottom of the Busmo statement document.')}
                 </p>
               </div>
 
@@ -106,7 +116,7 @@ export default function VerifyPage() {
                 className={styles.btnPrimary}
                 disabled={verificationResult.status === 'loading' || !statementId.trim()}
               >
-                {verificationResult.status === 'loading' ? 'Verifying...' : 'Verify Statement'}
+                {verificationResult.status === 'loading' ? t('Verifying...') : t('Verify Statement')}
               </button>
             </form>
 
@@ -114,39 +124,39 @@ export default function VerifyPage() {
               <div className={`${styles.verificationResult} ${styles.success}`}>
                 <div className={styles.resultHeader}>
                   <span className={`${styles.resultIcon} ${styles.successIcon}`}>✓</span>
-                  <h2>Statement Verified</h2>
+                  <h2>{t('Statement Verified')}</h2>
                 </div>
                 <div className={styles.resultContent}>
                   <div className={styles.resultItem}>
-                    <span className={styles.resultLabel}>Business Name:</span>
+                    <span className={styles.resultLabel}>{t('Business Name:')}</span>
                     <span className={styles.resultValue}>{verificationResult.data.businessName}</span>
                   </div>
                   <div className={styles.resultItem}>
-                    <span className={styles.resultLabel}>Statement Date:</span>
+                    <span className={styles.resultLabel}>{t('Statement Date:')}</span>
                     <span className={styles.resultValue}>
                       {new Date(verificationResult.data.statementDate).toLocaleDateString()}
                     </span>
                   </div>
                   <div className={styles.resultItem}>
-                    <span className={styles.resultLabel}>Total Revenue:</span>
+                    <span className={styles.resultLabel}>{t('Total Revenue:')}</span>
                     <span className={styles.resultValue}>{verificationResult.data.totalRevenue}</span>
                   </div>
                   <div className={styles.resultItem}>
-                    <span className={styles.resultLabel}>Total Expenses:</span>
+                    <span className={styles.resultLabel}>{t('Total Expenses:')}</span>
                     <span className={styles.resultValue}>{verificationResult.data.totalExpenses}</span>
                   </div>
                   <div className={styles.resultItem}>
-                    <span className={styles.resultLabel}>Net Profit:</span>
+                    <span className={styles.resultLabel}>{t('Net Profit:')}</span>
                     <span className={styles.resultValue}>{verificationResult.data.netProfit}</span>
                   </div>
                   <div className={styles.resultItem}>
-                    <span className={styles.resultLabel}>Verified By:</span>
+                    <span className={styles.resultLabel}>{t('Verified By:')}</span>
                     <span className={styles.resultValue}>{verificationResult.data.verifiedBy}</span>
                   </div>
                 </div>
                 <div className={styles.resultFooter}>
                   <p className={styles.resultNote}>
-                    This statement has been verified as authentic and generated by Busmo.
+                    {t('This statement has been verified as authentic and generated by Busmo.')}
                   </p>
                 </div>
               </div>
@@ -156,7 +166,7 @@ export default function VerifyPage() {
               <div className={`${styles.verificationResult} ${styles.error}`}>
                 <div className={styles.resultHeader}>
                   <span className={`${styles.resultIcon} ${styles.errorIcon}`}>✕</span>
-                  <h2>Verification Failed</h2>
+                  <h2>{t('Verification Failed')}</h2>
                 </div>
                 <p className={styles.resultMessage}>{verificationResult.error}</p>
               </div>
@@ -165,6 +175,9 @@ export default function VerifyPage() {
         </div>
       </main>
 
+      <div style={{ display: 'flex', justifyContent: 'center', padding: '12px 0' }}>
+        <PublicLanguagePicker />
+      </div>
       <LangProvider>
         <Footer onNavigate={handleNavigate} />
       </LangProvider>

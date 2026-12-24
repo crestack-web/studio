@@ -35,7 +35,7 @@ const MO_SUGGESTION_KEYS = [
 
 export function HomePage() {
   const { navigateTo, showToast, user, aiPanelOpen, toggleAIPanel } = useApp();
-  const { t, lang } = useTranslation();  // Add lang to trigger re-renders
+  const { t, tx, lang } = useTranslation();  // Add lang to trigger re-renders
   const { formatMoney } = useCurrency();
 
   const [moResponse, setMoResponse] = useState<string | null>(null);
@@ -428,10 +428,10 @@ export function HomePage() {
       // Navigate to the appropriate page with the command
       if (actionType === 'record-sale') {
         navigateTo('sale');
-        showToast('Opening Record Sale page...');
+        showToast(tx('Opening Record Sale page...'));
       } else if (actionType === 'add-product') {
         navigateTo('add-product');
-        showToast('Opening Add Product page...');
+        showToast(tx('Opening Add Product page...'));
       }
       return;
     }
@@ -458,7 +458,7 @@ export function HomePage() {
     })
     .then(res => res.json())
     .then(data => {
-      setMoResponse(data.answer || 'MO is thinking...');
+      setMoResponse(data.answer || tx('MO is thinking...'));
     })
     .catch(err => {
       console.error('Ask MO error:', err);
@@ -533,7 +533,7 @@ export function HomePage() {
         {/* First run: route to first value instead of ₦0 cards */}
         {!loading && metrics.transactions === 0 && metrics.totalRevenue === 0 && (
           <Card>
-            <CardHeader>Start here — 3 steps to your first daily check</CardHeader>
+            <CardHeader>{tx('Start here — 3 steps to your first daily check')}</CardHeader>
             <div style={{ display: 'flex', flexDirection: 'column', gap: '8px', padding: '0 4px 8px' }}>
               <button type="button" className={styles.qaBtn} onClick={() => navigateTo('add-product' as any)}>
                 1. Add your first product (with cost + selling price)
@@ -607,14 +607,14 @@ export function HomePage() {
                   <rect x="1" y="5" width="15" height="14" rx="2" ry="2"/>
                 </svg>
               </div>
-              <span style={{ fontSize: '0.88rem', fontWeight: 700, color: 'var(--text-1)' }}>UGC Content Creation</span>
+              <span style={{ fontSize: '0.88rem', fontWeight: 700, color: 'var(--text-1)' }}>{tx('UGC Content Creation')}</span>
             </div>
             <p style={{ fontSize: '0.75rem', color: 'var(--text-2)', margin: 0, lineHeight: 1.5 }}>
               Get authentic UGC videos and photos from real creators to promote your products.
             </p>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: '10px' }}>
-              <span style={{ fontSize: '0.9rem', fontWeight: 700, color: 'var(--text-1)' }}>From ₦5,000</span>
-              <span style={{ fontSize: '0.65rem', color: 'var(--text-3)' }}>48-72 hrs</span>
+              <span style={{ fontSize: '0.9rem', fontWeight: 700, color: 'var(--text-1)' }}>{tx('From ₦5,000')}</span>
+              <span style={{ fontSize: '0.65rem', color: 'var(--text-3)' }}>{tx('48-72 hrs')}</span>
             </div>
           </a>
         </Card>
@@ -1057,39 +1057,39 @@ export function HomePage() {
               {selectedForecast === 'revenue' && (
                 <div className={styles.detailSection}>
                   <div className={styles.detailRow}>
-                    <span className={styles.detailLabel}>Projected Revenue (7 days)</span>
+                    <span className={styles.detailLabel}>{tx('Projected Revenue (7 days)')}</span>
                     <span className={styles.detailValue}>{forecastItems.find(f => f.labelKey === 'home.forecast.revenue')?.value || '₦0'}</span>
                   </div>
                   <div className={styles.detailRow}>
-                    <span className={styles.detailLabel}>Current Period Revenue</span>
+                    <span className={styles.detailLabel}>{tx('Current Period Revenue')}</span>
                     <span className={styles.detailValue}>{formatMoney(dailyCheck.sales)}</span>
                   </div>
                   <div className={styles.detailRow}>
-                    <span className={styles.detailLabel}>Growth Rate</span>
+                    <span className={styles.detailLabel}>{tx('Growth Rate')}</span>
                     <span className={styles.detailValue} style={{ color: 'var(--green)' }}>+12%</span>
                   </div>
                   <div className={styles.detailRow}>
-                    <span className={styles.detailLabel}>Based on</span>
-                    <span className={styles.detailValue}>Sales velocity</span>
+                    <span className={styles.detailLabel}>{tx('Based on')}</span>
+                    <span className={styles.detailValue}>{tx('Sales velocity')}</span>
                   </div>
                 </div>
               )}
               {selectedForecast === 'profit' && (
                 <div className={styles.detailSection}>
                   <div className={styles.detailRow}>
-                    <span className={styles.detailLabel}>Projected Profit (7 days)</span>
+                    <span className={styles.detailLabel}>{tx('Projected Profit (7 days)')}</span>
                     <span className={styles.detailValue}>{forecastItems.find(f => f.labelKey === 'home.forecast.profit')?.value || '₦0'}</span>
                   </div>
                   <div className={styles.detailRow}>
-                    <span className={styles.detailLabel}>Current Period Profit</span>
+                    <span className={styles.detailLabel}>{tx('Current Period Profit')}</span>
                     <span className={styles.detailValue}>{formatMoney(dailyCheck.profit)}</span>
                   </div>
                   <div className={styles.detailRow}>
-                    <span className={styles.detailLabel}>Profit Margin</span>
+                    <span className={styles.detailLabel}>{tx('Profit Margin')}</span>
                     <span className={styles.detailValue}>{profitMargin}%</span>
                   </div>
                   <div className={styles.detailRow}>
-                    <span className={styles.detailLabel}>Growth Rate</span>
+                    <span className={styles.detailLabel}>{tx('Growth Rate')}</span>
                     <span className={styles.detailValue} style={{ color: 'var(--green)' }}>+8%</span>
                   </div>
                 </div>
@@ -1097,40 +1097,40 @@ export function HomePage() {
               {selectedForecast === 'stock' && (
                 <div className={styles.detailSection}>
                   <div className={styles.detailRow}>
-                    <span className={styles.detailLabel}>Products Running Low</span>
+                    <span className={styles.detailLabel}>{tx('Products Running Low')}</span>
                     <span className={styles.detailValue}>{forecastItems.find(f => f.labelKey === 'home.forecast.stockout')?.value || '0 products'}</span>
                   </div>
                   <div className={styles.detailRow}>
-                    <span className={styles.detailLabel}>Timeframe</span>
-                    <span className={styles.detailValue}>Within 7 days</span>
+                    <span className={styles.detailLabel}>{tx('Timeframe')}</span>
+                    <span className={styles.detailValue}>{tx('Within 7 days')}</span>
                   </div>
                   <div className={styles.detailRow}>
-                    <span className={styles.detailLabel}>Priority</span>
-                    <span className={styles.detailValue} style={{ color: 'var(--red)' }}>Urgent</span>
+                    <span className={styles.detailLabel}>{tx('Priority')}</span>
+                    <span className={styles.detailValue} style={{ color: 'var(--red)' }}>{tx('Urgent')}</span>
                   </div>
                   <div className={styles.detailRow}>
-                    <span className={styles.detailLabel}>Action</span>
-                    <span className={styles.detailValue}>Restock recommended</span>
+                    <span className={styles.detailLabel}>{tx('Action')}</span>
+                    <span className={styles.detailValue}>{tx('Restock recommended')}</span>
                   </div>
                 </div>
               )}
               {selectedForecast === 'restock' && (
                 <div className={styles.detailSection}>
                   <div className={styles.detailRow}>
-                    <span className={styles.detailLabel}>Items Below Threshold</span>
+                    <span className={styles.detailLabel}>{tx('Items Below Threshold')}</span>
                     <span className={styles.detailValue}>{forecastItems.find(f => f.labelKey === 'home.forecast.restock')?.value || '0 items'}</span>
                   </div>
                   <div className={styles.detailRow}>
-                    <span className={styles.detailLabel}>Status</span>
-                    <span className={styles.detailValue} style={{ color: 'var(--amber)' }}>Low stock</span>
+                    <span className={styles.detailLabel}>{tx('Status')}</span>
+                    <span className={styles.detailValue} style={{ color: 'var(--amber)' }}>{tx('Low stock')}</span>
                   </div>
                   <div className={styles.detailRow}>
-                    <span className={styles.detailLabel}>Recommendation</span>
-                    <span className={styles.detailValue}>Review inventory</span>
+                    <span className={styles.detailLabel}>{tx('Recommendation')}</span>
+                    <span className={styles.detailValue}>{tx('Review inventory')}</span>
                   </div>
                   <div className={styles.detailRow}>
-                    <span className={styles.detailLabel}>Auto-order</span>
-                    <span className={styles.detailValue}>Suggested</span>
+                    <span className={styles.detailLabel}>{tx('Auto-order')}</span>
+                    <span className={styles.detailValue}>{tx('Suggested')}</span>
                   </div>
                 </div>
               )}

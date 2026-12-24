@@ -4,6 +4,7 @@ import React, { useState, useEffect, useRef } from 'react';
 import { initializeFirebase } from '@/firebase';
 import { getSupabase } from '@/lib/supabase';
 import { doc, getDoc, collection, addDoc, serverTimestamp, updateDoc, arrayUnion } from 'firebase/firestore';
+import { usePublicLang } from '@/lib/i18n/PublicLang';
 
 interface SupportMessage {
   id: string;
@@ -19,6 +20,7 @@ interface SupportSectionProps {
 }
 
 export const SupportSection: React.FC<SupportSectionProps> = ({ onNavigate, externalChatOpen, onExternalChatOpenChange }) => {
+  const { t } = usePublicLang();
   const [internalChatOpen, setInternalChatOpen] = useState(false);
   
   // Use external state if provided (for floating button), otherwise use internal state
@@ -130,7 +132,7 @@ export const SupportSection: React.FC<SupportSectionProps> = ({ onNavigate, exte
 
   const getBotResponse = async (text: string, conversationHistory: any[] = []): Promise<string> => {
     if (!isBotMode) {
-      return "I've requested a human agent. They'll be with you shortly. In the meantime, I can still help with general questions about Busmo.";
+      return t("I've requested a human agent. They'll be with you shortly. In the meantime, I can still help with general questions about Busmo.");
     }
 
     try {
@@ -151,10 +153,10 @@ export const SupportSection: React.FC<SupportSectionProps> = ({ onNavigate, exte
       if (!res.ok) throw new Error('Failed to get MO AI response');
 
       const data = await res.json();
-      return data.reply || "I'm here to help! Could you tell me more about what you need?";
+      return data.reply || t("I'm here to help! Could you tell me more about what you need?");
     } catch (error) {
       console.error('Error getting MO AI response:', error);
-      return "I'm here to help! Could you tell me more about what you need?";
+      return t("I'm here to help! Could you tell me more about what you need?");
     }
   };
 
@@ -182,7 +184,7 @@ export const SupportSection: React.FC<SupportSectionProps> = ({ onNavigate, exte
     const escalationMsg: SupportMessage = {
       id: `escalation-${Date.now()}`,
       sender: 'support',
-      text: "I've connected you with our support team. A human agent will be with you shortly. In the meantime, I can still help with general questions about Busmo if you need immediate assistance.",
+      text: t("I've connected you with our support team. A human agent will be with you shortly. In the meantime, I can still help with general questions about Busmo if you need immediate assistance."),
       createdAt: new Date().toISOString(),
     };
     setMessages((prev) => [...prev, escalationMsg]);
@@ -258,7 +260,7 @@ export const SupportSection: React.FC<SupportSectionProps> = ({ onNavigate, exte
           const supportMsg: SupportMessage = {
             id: data.id || `support-${Date.now()}`,
             sender: 'support',
-            text: data.reply || "Thanks for reaching out! Our support team has been notified and will get back to you shortly.",
+            text: data.reply || t("Thanks for reaching out! Our support team has been notified and will get back to you shortly."),
             createdAt: new Date().toISOString(),
           };
 
@@ -267,7 +269,7 @@ export const SupportSection: React.FC<SupportSectionProps> = ({ onNavigate, exte
         const fallback: SupportMessage = {
           id: `support-${Date.now()}`,
           sender: 'support',
-          text: "Thanks for reaching out! Our support team has been notified and will get back to you shortly.",
+          text: t("Thanks for reaching out! Our support team has been notified and will get back to you shortly."),
           createdAt: new Date().toString(),
         };
         setMessages((prev) => [...prev, fallback]);
@@ -290,25 +292,25 @@ export const SupportSection: React.FC<SupportSectionProps> = ({ onNavigate, exte
     <section className="support-section">
       <div className="max-w">
         <div className="section-head center">
-          <div className="section-label">Help Center</div>
-          <h2 className="section-title">How Can We Help?</h2>
-          <p className="section-sub">Our team is here to help you succeed with Busmo.</p>
+          <div className="section-label">{t('Help Center')}</div>
+          <h2 className="section-title">{t('How Can We Help?')}</h2>
+          <p className="section-sub">{t('Our team is here to help you succeed with Busmo.')}</p>
         </div>
         <div className="support-grid">
           <div className="support-card">
             <div className="support-icon">💬</div>
-            <h3 className="support-title">Live Chat</h3>
-            <p className="support-desc">Chat with our support team in real-time.</p>
+            <h3 className="support-title">{t('Live Chat')}</h3>
+            <p className="support-desc">{t('Chat with our support team in real-time.')}</p>
           </div>
           <div className="support-card">
             <div className="support-icon">📧</div>
-            <h3 className="support-title">Email Support</h3>
-            <p className="support-desc">Send us an email and we'll respond within 24 hours.</p>
+            <h3 className="support-title">{t('Email Support')}</h3>
+            <p className="support-desc">{t("Send us an email and we'll respond within 24 hours.")}</p>
           </div>
           <div className="support-card">
             <div className="support-icon">📚</div>
-            <h3 className="support-title">Help Center</h3>
-            <p className="support-desc">Browse our documentation and tutorials.</p>
+            <h3 className="support-title">{t('Help Center')}</h3>
+            <p className="support-desc">{t('Browse our documentation and tutorials.')}</p>
           </div>
         </div>
 
@@ -319,7 +321,7 @@ export const SupportSection: React.FC<SupportSectionProps> = ({ onNavigate, exte
             onClick={openChat}
             style={{ padding: '12px 32px', fontSize: '1rem' }}
           >
-            💬 Chat with Support
+            💬 {t('Chat with Support')}
           </button>
         </div>
 
@@ -330,8 +332,8 @@ export const SupportSection: React.FC<SupportSectionProps> = ({ onNavigate, exte
                 <div className="chat-header-info">
                   <div className="chat-avatar">{isBotMode ? '🤖' : '👤'}</div>
                   <div>
-                    <p className="chat-title">{isBotMode ? 'MO AI Assistant' : 'Human Support Agent'}</p>
-                    <p className="chat-status">{isBotMode ? 'Online • AI-Powered' : 'Online • Agent'}</p>
+                    <p className="chat-title">{isBotMode ? t('MO AI Assistant') : t('Human Support Agent')}</p>
+                    <p className="chat-status">{isBotMode ? t('Online • AI-Powered') : t('Online • Agent')}</p>
                   </div>
                 </div>
                 {isBotMode && (
@@ -348,12 +350,12 @@ export const SupportSection: React.FC<SupportSectionProps> = ({ onNavigate, exte
                       cursor: 'pointer',
                       transition: 'all 0.2s',
                     }}
-                    title="Request human agent"
+                    title={t('Request human agent')}
                   >
                     👤 Human
                   </button>
                 )}
-                <button className="chat-close" onClick={() => setIsChatOpen(false)} aria-label="Close chat" style={{ marginLeft: '8px' }}>
+                <button className="chat-close" onClick={() => setIsChatOpen(false)} aria-label={t('Close chat')} style={{ marginLeft: '8px' }}>
                   ✕
                 </button>
               </div>
@@ -362,7 +364,7 @@ export const SupportSection: React.FC<SupportSectionProps> = ({ onNavigate, exte
                 {messages.length === 0 && (
                   <div style={{ textAlign: 'center', padding: '20px', color: '#8888A0' }}>
                     <p style={{ fontSize: '0.875rem', marginBottom: '8px' }}>👋 Hi there!</p>
-                    <p style={{ fontSize: '0.8rem' }}>I'm here to help. Ask me anything about Busmo.</p>
+                    <p style={{ fontSize: '0.8rem' }}>{t("I'm here to help. Ask me anything about Busmo.")}</p>
                   </div>
                 )}
                 {messages.map((msg) => (
@@ -376,7 +378,7 @@ export const SupportSection: React.FC<SupportSectionProps> = ({ onNavigate, exte
                 {isSending && (
                   <div className="chat-message support">
                     <div className="chat-bubble" style={{ opacity: 0.7 }}>
-                      {isBotMode ? 'Typing...' : 'Agent is typing...'}
+                      {isBotMode ? t('Typing...') : t('Agent is typing...')}
                     </div>
                   </div>
                 )}
@@ -400,7 +402,7 @@ export const SupportSection: React.FC<SupportSectionProps> = ({ onNavigate, exte
                       transition: 'all 0.2s',
                     }}
                   >
-                    👤 Talk to a Human Agent
+                    👤 {t('Talk to a Human Agent')}
                   </button>
                 </div>
               )}
@@ -416,7 +418,7 @@ export const SupportSection: React.FC<SupportSectionProps> = ({ onNavigate, exte
                   className="chat-input"
                   value={input}
                   onChange={(e) => setInput(e.target.value)}
-                  placeholder={isBotMode ? "Type your message..." : "Message agent..."}
+                  placeholder={isBotMode ? t("Type your message...") : t("Message agent...")}
                   disabled={isSending}
                 />
                 <button type="submit" className="chat-send" disabled={isSending || !input.trim()}>

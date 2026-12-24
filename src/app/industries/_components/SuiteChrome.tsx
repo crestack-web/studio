@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { SUITE_FAMILIES, type SuiteFamily } from '@/lib/industries/suite-catalog';
 import styles from './SuiteChrome.module.css';
 import { SuiteProductIcon } from './SuiteIcons';
+import { PublicLangProvider, PublicLanguagePicker, usePublicLang } from '@/lib/i18n/PublicLang';
 
 const SUITE_KIND: Record<SuiteFamily['id'], string> = {
   business: 'Sales, stock, cash & MO',
@@ -33,16 +34,29 @@ function Chevron({ open }: { open: boolean }) {
   );
 }
 
-export function SuiteChrome({
+export function SuiteChrome(props: {
+  family: SuiteFamily;
+  children?: React.ReactNode;
+  /** Show in-page anchor links (landing pages only). */
+  sectionLinks?: boolean;
+}) {
+  return (
+    <PublicLangProvider>
+      <SuiteChromeInner {...props} />
+    </PublicLangProvider>
+  );
+}
+
+function SuiteChromeInner({
   family,
   children,
   sectionLinks = false,
 }: {
   family: SuiteFamily;
   children?: React.ReactNode;
-  /** Show in-page anchor links (landing pages only). */
   sectionLinks?: boolean;
 }) {
+  const { t } = usePublicLang();
   const [open, setOpen] = useState(false);
   const panelRef = useRef<HTMLDivElement>(null);
 
@@ -68,7 +82,7 @@ export function SuiteChrome({
     <div className={styles.root} data-suite={family.id}>
       <header className={styles.top}>
         <div className={styles.topInner}>
-          <Link href="/" className={styles.brand} aria-label="Busmo home">
+          <Link href="/" className={styles.brand} aria-label={t('Busmo home')}>
             <img src="/email-logo.png" alt="" width={30} height={30} className={styles.brandMark} />
             <span className={styles.brandName}>Busmo</span>
           </Link>
@@ -80,28 +94,28 @@ export function SuiteChrome({
               className={styles.switcherBtn}
               aria-expanded={open}
               aria-haspopup="dialog"
-              aria-label={`Switch Busmo solution (current: ${family.label})`}
+              aria-label={t('Switch Busmo solution (current: {label})', { label: t(family.label) })}
               onClick={() => setOpen((v) => !v)}
             >
               <span className={styles.switcherDot} aria-hidden />
-              <span className={styles.switcherLabel}>{family.label}</span>
+              <span className={styles.switcherLabel}>{t(family.label)}</span>
               <Chevron open={open} />
             </button>
 
             {open && (
-              <div className={styles.menu} id="suite-switcher-menu" role="dialog" aria-label="Busmo solutions">
+              <div className={styles.menu} id="suite-switcher-menu" role="dialog" aria-label={t('Busmo solutions')}>
                 <div className={styles.menuHead}>
-                  <span>Busmo solutions</span>
+                  <span>{t('Busmo solutions')}</span>
                   <button
                     type="button"
                     className={styles.menuClose}
                     onClick={() => setOpen(false)}
-                    aria-label="Close solutions menu"
+                    aria-label={t('Close solutions menu')}
                   >
                     ×
                   </button>
                 </div>
-                <div className={styles.menuSection}>Choose a product</div>
+                <div className={styles.menuSection}>{t('Choose a product')}</div>
                 {SUITE_FAMILIES.map((f) => {
                   const active = f.id === family.id;
                   return (
@@ -114,8 +128,8 @@ export function SuiteChrome({
                     >
                       <span className={styles.menuDot} data-suite={f.id} aria-hidden />
                       <span className={styles.menuItemText}>
-                        <span className={styles.menuItemName}>{f.label}</span>
-                        <span className={styles.menuItemSub}>{SUITE_KIND[f.id]}</span>
+                        <span className={styles.menuItemName}>{t(f.label)}</span>
+                        <span className={styles.menuItemSub}>{t(SUITE_KIND[f.id])}</span>
                       </span>
                       {active ? (
                         <span className={styles.menuChevron} aria-hidden>
@@ -127,10 +141,10 @@ export function SuiteChrome({
                 })}
                 <div className={styles.menuFoot}>
                   <Link href="/solutions" className={styles.menuFootLink} onClick={() => setOpen(false)}>
-                    Compare all solutions
+                    {t('Compare all solutions')}
                   </Link>
                   <Link href={family.loginHref} className={styles.menuFootLink} onClick={() => setOpen(false)}>
-                    Sign in
+                    {t('Sign in')}
                   </Link>
                 </div>
               </div>
@@ -138,21 +152,22 @@ export function SuiteChrome({
           </div>
 
           {sectionLinks ? (
-            <nav className={styles.navLinks} aria-label="On this page">
+            <nav className={styles.navLinks} aria-label={t('On this page')}>
               {SECTION_LINKS.map((link) => (
                 <a key={link.href} href={link.href} className={styles.navLink}>
-                  {link.label}
+                  {t(link.label)}
                 </a>
               ))}
             </nav>
           ) : null}
 
           <div className={styles.topActions}>
+            <PublicLanguagePicker />
             <Link href={family.loginHref} className={styles.linkQuiet}>
-              Sign in
+              {t('Sign in')}
             </Link>
             <Link href={family.signupHref} className={styles.navCta}>
-              Get started
+              {t('Get started')}
             </Link>
           </div>
         </div>
@@ -164,17 +179,18 @@ export function SuiteChrome({
 }
 
 export function SuiteProductGrid({ family }: { family: SuiteFamily }) {
+  const { t } = usePublicLang();
   return (
     <div className={styles.productGrid}>
       {family.products.map((p) => (
         <article key={p.id} className={styles.productCard}>
           <div className={styles.productHeader}>
             <SuiteProductIcon id={p.id} />
-            <h3 className={styles.productName}>{p.name}</h3>
+            <h3 className={styles.productName}>{t(p.name)}</h3>
           </div>
-          <p className={styles.productBlurb}>{p.blurb}</p>
+          <p className={styles.productBlurb}>{t(p.blurb)}</p>
           <Link href={p.href} className={styles.tryLink}>
-            Try now <span aria-hidden>→</span>
+            {t('Try now')} <span aria-hidden>→</span>
           </Link>
         </article>
       ))}

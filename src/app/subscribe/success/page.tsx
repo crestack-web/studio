@@ -5,8 +5,10 @@ import { trackPurchase, trackPaymentFailed } from '@/lib/tiktok/pixel';
 import React, { useEffect, useState, Suspense } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { BusmoLogoLoadingSpinner } from '@/components/BusmoLogoLoadingSpinner';
+import { PublicLangProvider, PublicLanguagePicker, usePublicLang } from '@/lib/i18n/PublicLang';
 
 function SubscriptionSuccessContent() {
+  const { t } = usePublicLang();
   const router = useRouter();
   const searchParams = useSearchParams();
   const [isVerifying, setIsVerifying] = useState(true);
@@ -17,7 +19,7 @@ function SubscriptionSuccessContent() {
       const reference = searchParams.get('reference');
 
       if (!reference) {
-        setError('No payment reference found');
+        setError(t('No payment reference found'));
         setIsVerifying(false);
         return;
       }
@@ -36,7 +38,7 @@ function SubscriptionSuccessContent() {
           try {
             trackPaymentFailed({ reference: String(reference || '') });
           } catch (_) {}
-          throw new Error(data?.error || 'Payment verification failed');
+          throw new Error(data?.error || t('Payment verification failed'));
         }
 
         try {
@@ -56,7 +58,7 @@ function SubscriptionSuccessContent() {
 
       } catch (err) {
         console.error('Payment verification error:', err);
-        setError(err instanceof Error ? err.message : 'Payment verification failed');
+        setError(err instanceof Error ? err.message : t('Payment verification failed'));
       } finally {
         setIsVerifying(false);
       }
@@ -70,8 +72,8 @@ function SubscriptionSuccessContent() {
       <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-[#F4F4F8] to-[#E8E8F0] px-4">
         <div className="text-center">
           <BusmoLogoLoadingSpinner size={120} />
-          <h2 className="text-xl font-semibold text-[#0A0A0F] mb-2 mt-4">Verifying Payment</h2>
-          <p className="text-[#555568]">Please wait while we confirm your subscription...</p>
+          <h2 className="text-xl font-semibold text-[#0A0A0F] mb-2 mt-4">{t('Verifying Payment')}</h2>
+          <p className="text-[#555568]">{t('Please wait while we confirm your subscription...')}</p>
         </div>
       </div>
     );
@@ -89,7 +91,7 @@ function SubscriptionSuccessContent() {
             </svg>
           </div>
           <h2 className="text-2xl font-bold font-headline text-[#0A0A0F] mb-3">
-            Payment Verification Failed
+            {t('Payment Verification Failed')}
           </h2>
           <p className="text-[#555568] mb-6">
             {error}
@@ -99,13 +101,13 @@ function SubscriptionSuccessContent() {
               onClick={() => router.push('/subscribe')}
               className="w-full bg-[#6B3FE7] text-white font-semibold rounded-xl h-12 flex items-center justify-center text-base transition hover:bg-[#4B27B0]"
             >
-              Try Again
+              {t('Try Again')}
             </button>
             <button
               onClick={() => router.push('/owner/dashboard')}
               className="w-full bg-gray-100 text-[#555568] font-semibold rounded-xl h-12 flex items-center justify-center text-base transition hover:bg-gray-200"
             >
-              Return to Dashboard
+              {t('Return to Dashboard')}
             </button>
           </div>
         </div>
@@ -124,16 +126,16 @@ function SubscriptionSuccessContent() {
           </svg>
         </div>
         <h2 className="text-2xl font-bold font-headline text-[#0A0A0F] mb-3">
-          Congratulations! 🎉
+          {t('Congratulations!')} 🎉
         </h2>
         <p className="text-[#555568] mb-6">
-          Your subscription has been activated successfully. You now have full access to all Busmo features.
+          {t('Your subscription has been activated successfully. You now have full access to all Busmo features.')}
         </p>
         <button
           onClick={() => router.push('/owner/dashboard')}
           className="w-full bg-[#6B3FE7] text-white font-semibold rounded-xl h-12 flex items-center justify-center text-base transition hover:bg-[#4B27B0]"
         >
-          Go to Dashboard
+          {t('Go to Dashboard')}
         </button>
       </div>
     </div>
@@ -142,6 +144,7 @@ function SubscriptionSuccessContent() {
 
 export default function SubscriptionSuccessPage() {
   return (
+    <PublicLangProvider>
     <Suspense fallback={
       <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-[#F4F4F8] to-[#E8E8F0] px-4">
         <div className="text-center">
@@ -152,5 +155,6 @@ export default function SubscriptionSuccessPage() {
     }>
       <SubscriptionSuccessContent />
     </Suspense>
+    </PublicLangProvider>
   );
 }

@@ -2,8 +2,18 @@
 
 import { useEffect, useState } from "react";
 import React from "react";
+import { PublicLangProvider, usePublicLang } from "@/lib/i18n/PublicLang";
 
 export default function AuthConfirmPage() {
+  return (
+    <PublicLangProvider>
+      <AuthConfirmInner />
+    </PublicLangProvider>
+  );
+}
+
+function AuthConfirmInner() {
+  const { t } = usePublicLang();
   const [status, setStatus] = useState<"loading" | "success" | "error">("loading");
   const [message, setMessage] = useState("");
 
@@ -60,7 +70,7 @@ export default function AuthConfirmPage() {
           <>
             <div style={{ fontSize: 48, marginBottom: 16 }}>⏳</div>
             <h2 style={{ fontSize: 22, fontWeight: 800, color: "#1A1A2E" }}>
-              Verifying your email...
+              {t('Verifying your email...')}
             </h2>
           </>
         )}
@@ -69,10 +79,10 @@ export default function AuthConfirmPage() {
           <>
             <div style={{ fontSize: 48, marginBottom: 16 }}>✅</div>
             <h2 style={{ fontSize: 22, fontWeight: 800, color: "#1A1A2E", marginBottom: 8 }}>
-              Email Verified!
+              {t('Email Verified!')}
             </h2>
             <p style={{ fontSize: 15, color: "#555568", marginBottom: 24, lineHeight: 1.5 }}>
-              {message}
+              {t(message)}
             </p>
             <a
               href="/login"
@@ -93,7 +103,7 @@ export default function AuthConfirmPage() {
                 boxShadow: "0 2px 8px rgba(107,63,231,0.10)",
               }}
             >
-              Log in to Busmo
+              {t('Log in to Busmo')}
             </a>
           </>
         )}
@@ -102,10 +112,10 @@ export default function AuthConfirmPage() {
           <>
             <div style={{ fontSize: 48, marginBottom: 16 }}>❌</div>
             <h2 style={{ fontSize: 22, fontWeight: 800, color: "#1A1A2E", marginBottom: 8 }}>
-              Verification Failed
+              {t('Verification Failed')}
             </h2>
             <p style={{ fontSize: 15, color: "#555568", marginBottom: 24, lineHeight: 1.5 }}>
-              {message}
+              {t(message)}
             </p>
             <a
               href="/login"
@@ -126,7 +136,7 @@ export default function AuthConfirmPage() {
                 boxShadow: "0 2px 8px rgba(107,63,231,0.10)",
               }}
             >
-              Go to Login
+              {t('Go to Login')}
             </a>
           </>
         )}

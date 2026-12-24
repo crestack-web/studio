@@ -4,6 +4,7 @@ import React, { useState, useEffect } from 'react';
 import { Navbar } from '../components/Navbar';
 import { Footer } from '../components/Footer';
 import { LangProvider } from '../../owner/dashboard/LangContext';
+import { PublicLangProvider, PublicLanguagePicker, usePublicLang } from '@/lib/i18n/PublicLang';
 import styles from './DownloadPage.module.css';
 
 interface Platform {
@@ -16,6 +17,15 @@ interface Platform {
 }
 
 export default function DownloadPage() {
+  return (
+    <PublicLangProvider>
+      <DownloadInner />
+    </PublicLangProvider>
+  );
+}
+
+function DownloadInner() {
+  const { t } = usePublicLang();
   const [detectedPlatform, setDetectedPlatform] = useState<string>('web');
 
   // Device detection
@@ -86,7 +96,7 @@ export default function DownloadPage() {
         window.open(platform.downloadUrl, '_blank');
       }
     } else {
-      alert(`Download for ${platform.name} is not available yet.`);
+      alert(t('Download for {platform} is not available yet.', { platform: platform.name }));
     }
   };
 
@@ -100,8 +110,8 @@ export default function DownloadPage() {
 
       <section className={styles.minimalHero}>
         <div className={styles.minimalContent}>
-          <h1 className={styles.minimalTitle}>Download Busmo</h1>
-          <p className={styles.minimalSubtitle}>Run your business from any device</p>
+          <h1 className={styles.minimalTitle}>{t('Download Busmo')}</h1>
+          <p className={styles.minimalSubtitle}>{t('Run your business from any device')}</p>
           <div className={styles.platformsGrid}>
             {platforms.map((platform) => (
               <button
@@ -110,7 +120,7 @@ export default function DownloadPage() {
                 onClick={() => handleDownload(platform)}
               >
                 <div className={styles.platformIcon}>{platform.icon}</div>
-                <h3 className={styles.platformName}>{platform.name}</h3>
+                <h3 className={styles.platformName}>{t(platform.name)}</h3>
                 <div className={styles.platformVersion}>v{platform.version}</div>
               </button>
             ))}
