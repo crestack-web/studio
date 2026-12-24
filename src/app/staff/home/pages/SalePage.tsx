@@ -7,7 +7,9 @@ import { formatCurrency } from '@/lib/currency';
 import { ReceiptGenerator } from '../../../owner/dashboard/ReceiptGenerator';
 import { offlineManager } from '@/lib/offline/offline-manager';
 import { getSupabase } from '@/lib/supabase';
+import { MoAvatar } from '@/components/MoAvatar';
 import { usePublicLang } from '@/lib/i18n/PublicLang';
+import { CounterLoading, CounterEmpty } from '../components/SmartCounter';
 
 interface SalePageProps {
   onComplete?: (saleData?: any) => void;
@@ -609,16 +611,7 @@ export function SalePage({
   if (loading) {
     return (
       <div className="pg act full" id="pg-sale">
-        <div
-          style={{
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-            height: '200px',
-          }}
-        >
-          <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-green-600" />
-        </div>
+        <CounterLoading />
       </div>
     );
   }
@@ -626,18 +619,21 @@ export function SalePage({
   if (!businessId) {
     return (
       <div className="pg act full" id="pg-sale">
-        <div style={{ padding: 24, color: 'var(--t3)', textAlign: 'center' }}>
-          {t('No business linked to this staff account. Ask the owner to re-invite you.')}
-        </div>
+        <CounterEmpty
+          title={t('No business linked to this staff account. Ask the owner to re-invite you.')}
+        />
       </div>
     );
   }
 
   return (
     <div className="pg act full sale-page-shell" id="pg-sale">
-      <div className="phd sale-phd">
-        <h2>{t('Record Sale')}</h2>
-        <p>{t('Select products and process the sale for this business.')}</p>
+      <div className="phd sale-phd" style={{ display: 'flex', alignItems: 'center', gap: 14 }}>
+        <MoAvatar state="idle" size={56} loop />
+        <div style={{ minWidth: 0 }}>
+          <h2>{t('Record Sale')}</h2>
+          <p>{t('Tap products or scan a barcode. The owner sees this sale instantly.')}</p>
+        </div>
       </div>
 
       <div className="rs-lay sale-rs-lay">
@@ -657,13 +653,14 @@ export function SalePage({
               <input
                 type="text"
                 placeholder={t('Search products by name, SKU, or barcode...')}
+                aria-label={t('Search products by name, SKU, or barcode...')}
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 style={{
                   flex: 1,
                   border: 'none',
                   outline: 'none',
-                  fontSize: '0.85rem',
+                  fontSize: '16px',
                   background: 'transparent',
                 }}
               />
@@ -831,11 +828,12 @@ export function SalePage({
 
             {cart.length === 0 ? (
               <div className="cart-empty">
-                <p style={{ color: 'var(--t3)', fontSize: '0.8rem' }}>
-                  {t('No items selected')}
+                <MoAvatar state="idle" size={64} loop />
+                <p style={{ color: 'var(--t1)', fontWeight: 700, marginTop: 8 }}>
+                  {t('No items yet')}
                 </p>
-                <p style={{ color: 'var(--t3)', fontSize: '0.7rem' }}>
-                  {t('Search and click products to add them')}
+                <p style={{ color: 'var(--t2)', fontSize: '0.85rem' }}>
+                  {t('Tap products or scan a barcode to start the sale.')}
                 </p>
               </div>
             ) : (
@@ -912,7 +910,7 @@ export function SalePage({
             </div>
 
             <div className="pay-meth">
-              <div className="pm-lbl">{t('Payment Methods (Split Payment)')}</div>
+              <div className="pm-lbl">{t('Payment methods')}</div>
               <div className="pm-split">
                 {/* Owner-style payment method chips */}
               <div style={{ marginBottom: 10 }}>
@@ -1138,8 +1136,8 @@ export function SalePage({
             >
               {submitting
                 ? t('Recording…')
-                : t('Complete Sale - {amount}', {
-                    amount: formatCurrency(getTotal(), businessCurrency),
+                : t('Complete sale · {total}', {
+                    total: formatCurrency(getTotal(), businessCurrency),
                   })}
             </button>
           </div>

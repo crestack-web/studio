@@ -13,6 +13,7 @@ import { fetchProducts, fetchRecentSales, getStaffBusinessId, fetchAttendance, c
 import { getSupabase } from '@/lib/supabase';
 import chatStyles from './TeamChat.module.css';
 import { usePublicLang } from '@/lib/i18n/PublicLang';
+import { CounterLoading } from './components/SmartCounter';
 
 /* ═══════════════════════════════════════
    INVENTORY PAGE
@@ -161,7 +162,7 @@ export const InventoryPage: React.FC<InventoryPageProps> = ({
     return (
       <div className="pg act full" id="pg-inventory">
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', height: '200px' }}>
-          <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-gray-900"></div>
+          <CounterLoading />
         </div>
       </div>
     );
@@ -344,7 +345,7 @@ export const HistoryPage: React.FC<HistoryPageProps> = ({ hasAccess, sessionSale
     return (
       <div className="pg act full" id="pg-history">
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', height: '200px' }}>
-          <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-gray-900"></div>
+          <CounterLoading />
         </div>
       </div>
     );
@@ -665,7 +666,7 @@ export const AttendancePage: React.FC<AttendancePageProps> = ({
     return (
       <div className="pg act full" id="pg-attendance">
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', height: '200px' }}>
-          <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-gray-900"></div>
+          <CounterLoading />
         </div>
       </div>
     );
@@ -955,7 +956,7 @@ export const MessagesPage: React.FC<MessagesPageProps> = ({ hasAccess, businessI
     return (
       <div className="pg act full" id="pg-messages">
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', height: '200px' }}>
-          <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-gray-900"></div>
+          <CounterLoading />
         </div>
       </div>
     );
@@ -1120,14 +1121,12 @@ export const SettingsPage: React.FC<SettingsPageProps> = ({
   staff, theme, onToggleTheme, onLogout, onToast, businessName,
 }) => {
   const { t } = usePublicLang();
-  const [sound, setSound] = useState(true);
-  const [confirm, setConfirm] = useState(true);
 
   return (
     <div className="pg act full" id="pg-settings">
       <div className="phd">
         <h2>{t('Settings')}</h2>
-        <p>{t('Personalise your staff portal experience.')}</p>
+        <p>{t('Personalise your Smart Counter.')}</p>
       </div>
 
       <div className="settings-grid">
@@ -1151,26 +1150,6 @@ export const SettingsPage: React.FC<SettingsPageProps> = ({
             </div>
             <label className="toggle">
               <input type="checkbox" checked={theme === 'dark'} onChange={onToggleTheme}/>
-              <span className="tsl"/>
-            </label>
-          </div>
-          <div className="tog-row">
-            <div>
-              <div className="tr-lbl">{t('Sound Alerts')}</div>
-              <div className="tr-desc">{t('Beep on successful sale')}</div>
-            </div>
-            <label className="toggle">
-              <input type="checkbox" checked={sound} onChange={(e) => setSound(e.target.checked)}/>
-              <span className="tsl"/>
-            </label>
-          </div>
-          <div className="tog-row">
-            <div>
-              <div className="tr-lbl">{t('Sale Confirmations')}</div>
-              <div className="tr-desc">{t('Ask before confirming')}</div>
-            </div>
-            <label className="toggle">
-              <input type="checkbox" checked={confirm} onChange={(e) => setConfirm(e.target.checked)}/>
               <span className="tsl"/>
             </label>
           </div>

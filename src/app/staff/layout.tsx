@@ -1,6 +1,7 @@
 'use client';
 
 import './home/busmo.css';
+import './home/smart-counter.css';
 import { useEffect, useState } from 'react';
 import { STAFF_BRAND_LOGO_URL, STAFF_BRAND_NAME } from '@/lib/staffBrand';
 import { PwaInstallNudge } from '@/components/app/PwaInstallNudge';

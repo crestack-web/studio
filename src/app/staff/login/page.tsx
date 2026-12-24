@@ -2,20 +2,30 @@
 
 import { useEffect } from 'react';
 import { useRouter } from 'next/navigation';
+import { PublicLangProvider, usePublicLang } from '@/lib/i18n/PublicLang';
+import { CounterLoading } from '../home/components/SmartCounter';
 
 // Redirect old /staff/login URL to new /login/staff
 export default function StaffLoginRedirect() {
+  return (
+    <PublicLangProvider>
+      <StaffLoginRedirectInner />
+    </PublicLangProvider>
+  );
+}
+
+function StaffLoginRedirectInner() {
   const router = useRouter();
+  const { t } = usePublicLang();
 
   useEffect(() => {
     router.replace('/login/staff');
   }, [router]);
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-gray-50">
-      <div className="text-center">
-        <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-green-600 mx-auto mb-4"></div>
-        <p className="text-gray-600">Redirecting to staff login...</p>
+    <div className="sc-auth-shell">
+      <div className="sc-auth-card">
+        <CounterLoading label={t('Redirecting to staff login…')} />
       </div>
     </div>
   );

@@ -90,6 +90,8 @@ const COVERED = [
   'src/app/staff/home/components/Topbar.tsx',
   'src/app/staff/home/components/shared.tsx',
   'src/app/staff/forgot/page.tsx',
+  'src/app/staff/home/components/SmartCounter.tsx',
+  'src/app/staff/login/page.tsx',
   'src/app/staff/set-password/page.tsx',
   'src/app/subscribe/page.tsx',
   'src/app/subscribe/success/page.tsx',
