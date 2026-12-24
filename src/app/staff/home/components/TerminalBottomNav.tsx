@@ -9,6 +9,7 @@ import {
   MoreHorizontal,
 } from 'lucide-react';
 import type { PageId, Permissions } from '../types';
+import { usePublicLang } from '@/lib/i18n/PublicLang';
 
 interface TerminalBottomNavProps {
   page: PageId;
@@ -61,8 +62,9 @@ export function TerminalBottomNav({
   cartCount = 0,
   onLocked,
 }: TerminalBottomNavProps) {
+  const { t, lang } = usePublicLang();
   return (
-    <nav className="b1-nav" aria-label="Terminal">
+    <nav className="b1-nav" aria-label={t('Terminal')}>
       {ITEMS.map((it) => {
         const locked =
           !!it.need &&
@@ -78,19 +80,21 @@ export function TerminalBottomNav({
             className={`${active ? 'active' : ''}${locked ? ' locked' : ''}`}
             onClick={() => {
               if (locked) {
-                onLocked?.('🔒 Access blocked by owner');
+                onLocked?.(t('🔒 Access blocked by owner'));
                 return;
               }
               onChange(it.id);
             }}
-            aria-label={it.label}
+            aria-label={t(it.label)}
             aria-disabled={locked}
             style={locked ? { opacity: 0.35 } : undefined}
           >
             {it.icon}
             <span>
-              {it.label}
-              {it.id === 'terminal' && cartCount > 0 ? ` (${cartCount})` : ''}
+              {t(it.label)}
+              {it.id === 'terminal' && cartCount > 0
+                ? ` (${new Intl.NumberFormat(lang).format(cartCount)})`
+                : ''}
             </span>
           </button>
         );

@@ -3,6 +3,7 @@ import { fetchTodaysSales, fetchRecentSales, fetchProducts } from './services/da
 import type { Permissions, PageId } from './types';
 import { DAILY_TARGET } from './data';
 import { formatCurrency } from '@/lib/currency';
+import { usePublicLang } from '@/lib/i18n/PublicLang';
 import {
   ShoppingCart,
   Package,
@@ -161,6 +162,7 @@ export const HomePage: React.FC<HomePageProps> = ({
   businessId,
   currency: currencyProp,
 }) => {
+  const { t } = usePublicLang();
   const [salesTotal, setSalesTotal] = useState(propSalesTotal);
   const [transactions, setTransactions] = useState(propTransactions);
   const [itemsSold, setItemsSold] = useState(propItemsSold);
@@ -182,7 +184,7 @@ export const HomePage: React.FC<HomePageProps> = ({
   useEffect(() => {
     if (!businessId) {
       setLoading(false);
-      onToast('⚠️ No business linked to this staff account');
+      onToast(t('⚠️ No business linked to this staff account'));
       return;
     }
 
@@ -253,7 +255,7 @@ export const HomePage: React.FC<HomePageProps> = ({
         if (units > 0) setItemsSold(units);
       } catch (error) {
         console.error('Error loading dashboard data:', error);
-        onToast('⚠️ Failed to load dashboard data');
+        onToast(t('⚠️ Failed to load dashboard data'));
       } finally {
         if (!cancelled) setLoading(false);
       }
@@ -270,18 +272,18 @@ export const HomePage: React.FC<HomePageProps> = ({
   const handleAction = useCallback(
     (action: QuickAction) => {
       if (action.permKey && !permissions[action.permKey]) {
-        onToast('🔒 Access blocked by owner');
+        onToast(t('🔒 Access blocked by owner'));
         return;
       }
       onNav(action.page);
     },
-    [permissions, onNav, onToast]
+    [permissions, onNav, onToast, t]
   );
 
   if (!isMounted) {
     return (
       <div className="pg act full" id="pg-home">
-        <div style={{ padding: 24, color: 'var(--text-3)' }}>Loading…</div>
+        <div style={{ padding: 24, color: 'var(--text-3)' }}>{t('Loading…')}</div>
       </div>
     );
   }
@@ -291,7 +293,7 @@ export const HomePage: React.FC<HomePageProps> = ({
       <div className="staff-hero">
         <div className="sh-l">
           <h2>{greeting}</h2>
-          <p>You're clocked in. Here's your shift summary so far.</p>
+          <p>{t("You're clocked in. Here's your shift summary so far.")}</p>
         </div>
         <div className="sh-r">
           {loading ? (
@@ -303,9 +305,11 @@ export const HomePage: React.FC<HomePageProps> = ({
               <div className="sh-val">
                 {formatCurrency(salesTotal, businessCurrency)}
               </div>
-              <div className="sh-lbl">Your Sales Today</div>
+              <div className="sh-lbl">{t('Your Sales Today')}</div>
               <div className="sh-sub">
-                {transactions} transaction{transactions !== 1 ? 's' : ''}
+                {transactions === 1
+                  ? t('{count} transaction', { count: transactions })
+                  : t('{count} transactions', { count: transactions })}
               </div>
             </>
           )}
@@ -322,32 +326,32 @@ export const HomePage: React.FC<HomePageProps> = ({
                     <polyline points="22 12 18 12 15 21 9 3 6 12 2 12" />
                   </svg>
                 </div>
-                My Performance Today
+                {t('My Performance Today')}
               </div>
               <span style={{ fontSize: '.68rem', color: 'var(--t3)' }}>
-                Shift: {shiftElapsed}
+                {t('Shift: {elapsed}', { elapsed: shiftElapsed })}
               </span>
             </div>
             <div className="mg">
               <div className="mc">
-                <div className="mlbl">Sales Made</div>
+                <div className="mlbl">{t('Sales Made')}</div>
                 <div className="mv pos">
                   {formatCurrency(salesTotal, businessCurrency)}
                 </div>
-                <span className="md du">Today</span>
+                <span className="md du">{t('Today')}</span>
               </div>
               <div className="mc">
-                <div className="mlbl">Transactions</div>
+                <div className="mlbl">{t('Transactions')}</div>
                 <div className="mv">{transactions}</div>
-                <span className="md dn">This shift</span>
+                <span className="md dn">{t('This shift')}</span>
               </div>
               <div className="mc">
-                <div className="mlbl">Items Sold</div>
+                <div className="mlbl">{t('Items Sold')}</div>
                 <div className="mv">{itemsSold}</div>
-                <span className="md dn">Units</span>
+                <span className="md dn">{t('Units')}</span>
               </div>
               <div className="mc">
-                <div className="mlbl">Low Stock Items</div>
+                <div className="mlbl">{t('Low Stock Items')}</div>
                 <div
                   className="mv"
                   style={{
@@ -357,15 +361,15 @@ export const HomePage: React.FC<HomePageProps> = ({
                   {lowStockCount}
                 </div>
                 <span className={`md ${lowStockCount > 0 ? 'da' : 'dn'}`}>
-                  {lowStockCount > 0 ? '⚠️ Need attention' : 'All good'}
+                  {lowStockCount > 0 ? t('⚠️ Need attention') : t('All good')}
                 </span>
               </div>
               <div className="mc">
-                <div className="mlbl">Avg. Sale</div>
+                <div className="mlbl">{t('Avg. Sale')}</div>
                 <div className="mv">
                   {avgSale(salesTotal, transactions, businessCurrency)}
                 </div>
-                <span className="md dn">Per txn</span>
+                <span className="md dn">{t('Per txn')}</span>
               </div>
             </div>
           </div>
@@ -379,7 +383,7 @@ export const HomePage: React.FC<HomePageProps> = ({
                     <polyline points="12 6 12 12 16 14" />
                   </svg>
                 </div>
-                Daily Target
+                {t('Daily Target')}
               </div>
               <span
                 className={`pill ${pct >= 100 ? 'g' : pct >= 50 ? 'a' : 'r'}`}
@@ -388,7 +392,7 @@ export const HomePage: React.FC<HomePageProps> = ({
               </span>
             </div>
             <div className="target-row">
-              <span className="tgt-lbl">Progress</span>
+              <span className="tgt-lbl">{t('Progress')}</span>
               <span className="tgt-val">
                 {formatCurrency(salesTotal, businessCurrency)} /{' '}
                 {formatCurrency(DAILY_TARGET, businessCurrency)}
@@ -408,11 +412,13 @@ export const HomePage: React.FC<HomePageProps> = ({
               }}
             >
               {pct >= 100
-                ? '🎉 Target achieved! Great work today.'
-                : `Keep going! You need ${formatCurrency(
-                    Math.max(0, DAILY_TARGET - salesTotal),
-                    businessCurrency
-                  )} more to hit target.`}
+                ? t('🎉 Target achieved! Great work today.')
+                : t('Keep going! You need {amount} more to hit target.', {
+                    amount: formatCurrency(
+                      Math.max(0, DAILY_TARGET - salesTotal),
+                      businessCurrency
+                    ),
+                  })}
             </div>
           </div>
 
@@ -424,31 +430,31 @@ export const HomePage: React.FC<HomePageProps> = ({
                     <path d="M12 2v20M17 5H9.5a3.5 3.5 0 000 7h5a3.5 3.5 0 010 7H6" />
                   </svg>
                 </div>
-                Payment Accountability
+                {t('Payment Accountability')}
               </div>
-              <span style={{ fontSize: '.68rem', color: 'var(--t3)' }}>Today</span>
+              <span style={{ fontSize: '.68rem', color: 'var(--t3)' }}>{t('Today')}</span>
             </div>
             <div className="mg">
               <div className="mc">
-                <div className="mlbl">💵 Cash in Counter</div>
+                <div className="mlbl">{t('💵 Cash in Counter')}</div>
                 <div className="mv pos">
                   {formatCurrency(cashInCounter, businessCurrency)}
                 </div>
-                <span className="md dn">You're accountable for this</span>
+                <span className="md dn">{t("You're accountable for this")}</span>
               </div>
               <div className="mc">
-                <div className="mlbl">📱 Bank/POS Payments</div>
+                <div className="mlbl">{t('📱 Bank/POS Payments')}</div>
                 <div className="mv">
                   {formatCurrency(bankPayments, businessCurrency)}
                 </div>
-                <span className="md dn">Transferred to bank</span>
+                <span className="md dn">{t('Transferred to bank')}</span>
               </div>
               <div className="mc">
-                <div className="mlbl">Total Collected</div>
+                <div className="mlbl">{t('Total Collected')}</div>
                 <div className="mv">
                   {formatCurrency(cashInCounter + bankPayments, businessCurrency)}
                 </div>
-                <span className="md dn">All payments today</span>
+                <span className="md dn">{t('All payments today')}</span>
               </div>
             </div>
           </div>
@@ -461,7 +467,7 @@ export const HomePage: React.FC<HomePageProps> = ({
                     <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2" />
                   </svg>
                 </div>
-                Quick Actions
+                {t('Quick Actions')}
               </div>
             </div>
             <div className="qa-g">
@@ -497,7 +503,7 @@ export const HomePage: React.FC<HomePageProps> = ({
                       </div>
                     </div>
                     <div className="qa-lbl">
-                      {action.label}
+                      {t(action.label)}
                       {isLocked ? ' 🔒' : ''}
                     </div>
                   </div>
@@ -516,7 +522,7 @@ export const HomePage: React.FC<HomePageProps> = ({
                     <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" />
                   </svg>
                 </div>
-                My Score
+                {t('My Score')}
               </div>
             </div>
             <div className="score-ring-w">
@@ -545,11 +551,14 @@ export const HomePage: React.FC<HomePageProps> = ({
                 <div className="score-ring-val">{loading ? '--' : `${pct}`}</div>
               </div>
               <div className="score-info">
-                <h4>{loading ? 'Loading...' : pct >= 70 ? 'On track' : 'Keep pushing'}</h4>
+                <h4>{loading ? t('Loading...') : pct >= 70 ? t('On track') : t('Keep pushing')}</h4>
                 <p>
                   {loading
-                    ? 'Fetching performance data...'
-                    : `${transactions} sales · ${formatCurrency(salesTotal, businessCurrency)}`}
+                    ? t('Fetching performance data...')
+                    : t('{count} sales · {amount}', {
+                        count: transactions,
+                        amount: formatCurrency(salesTotal, businessCurrency),
+                      })}
                 </p>
               </div>
             </div>
@@ -563,7 +572,7 @@ export const HomePage: React.FC<HomePageProps> = ({
                     <path d="M22 17H2a3 3 0 003-3V9a7 7 0 0114 0v5a3 3 0 003 3zm-8.27 4a2 2 0 01-3.46 0" />
                   </svg>
                 </div>
-                Owner Notices
+                {t('Owner Notices')}
               </div>
             </div>
             <div className="info-list">
@@ -575,7 +584,7 @@ export const HomePage: React.FC<HomePageProps> = ({
                   fontSize: '.8rem',
                 }}
               >
-                No new notices from owner
+                {t('No new notices from owner')}
               </div>
             </div>
           </div>
@@ -589,7 +598,7 @@ export const HomePage: React.FC<HomePageProps> = ({
                     <path d="M7 11V7a5 5 0 0110 0v4" />
                   </svg>
                 </div>
-                My Access
+                {t('My Access')}
               </div>
             </div>
             <div style={{ display: 'flex', flexDirection: 'column', gap: '4px' }}>
@@ -608,7 +617,7 @@ export const HomePage: React.FC<HomePageProps> = ({
                       fontWeight: permissions[key] ? 600 : 400,
                     }}
                   >
-                    {label}
+                    {t(label)}
                   </span>
                   {!permissions[key] && (
                     <span

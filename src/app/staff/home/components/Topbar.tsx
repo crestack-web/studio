@@ -1,5 +1,6 @@
 import React from 'react';
 import type { StaffUser } from '../types';
+import { usePublicLang } from '@/lib/i18n/PublicLang';
 
 interface TopbarProps {
   staff: StaffUser;
@@ -15,12 +16,13 @@ export function Topbar({
   onToggleSidebar,
   businessName,
 }: TopbarProps) {
+  const { t } = usePublicLang();
   return (
     <header className="topbar">
       <button
         type="button"
         className="ham"
-        aria-label="Toggle menu"
+        aria-label={t('Toggle menu')}
         onClick={onToggleSidebar}
       >
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
@@ -53,7 +55,7 @@ export function Topbar({
       <div className="tb-acts" style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
         {businessName ? (
           <span
-            title={`All data is scoped to ${businessName}`}
+            title={t('All data is scoped to {business}', { business: businessName })}
             style={{
               maxWidth: 160,
               overflow: 'hidden',
@@ -72,7 +74,7 @@ export function Topbar({
           </span>
         ) : null}
         {onLogout && (
-          <button type="button" className="ib" onClick={onLogout} aria-label="Logout">
+          <button type="button" className="ib" onClick={onLogout} aria-label={t('Logout')}>
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
               <path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4" />
               <polyline points="16 17 21 12 16 7" />

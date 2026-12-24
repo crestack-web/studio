@@ -7,6 +7,7 @@ import { formatCurrency } from '@/lib/currency';
 import { ReceiptGenerator } from '../../../owner/dashboard/ReceiptGenerator';
 import { offlineManager } from '@/lib/offline/offline-manager';
 import { getSupabase } from '@/lib/supabase';
+import { usePublicLang } from '@/lib/i18n/PublicLang';
 
 interface SalePageProps {
   onComplete?: (saleData?: any) => void;
@@ -59,6 +60,7 @@ export function SalePage({
   staffRole = 'Staff',
   currency: currencyProp = '₦',
 }: SalePageProps) {
+  const { t, lang } = usePublicLang();
   const [cart, setCart] = useState<CartItem[]>([]);
   const [products, setProducts] = useState<any[]>([]);
   const [paymentMethods, setPaymentMethods] = useState<PaymentMethod[]>([
@@ -203,7 +205,7 @@ export function SalePage({
   const addToCart = (productId: string) => {
     const product = products.find((p: any) => p.id === productId);
     if (!product || productIsOutOfStock(product)) {
-      setSaleError('This product is out of stock');
+      setSaleError(t('This product is out of stock'));
       return;
     }
     const stock = availableStock(product);
@@ -211,7 +213,12 @@ export function SalePage({
       const existing = prev.find((item) => item.productId === productId);
       if (existing) {
         if (existing.quantity >= stock) {
-          setSaleError(`Only ${stock} in stock for ${product.name || 'this item'}`);
+          setSaleError(
+            t('Only {stock} in stock for {name}', {
+              stock: new Intl.NumberFormat(lang).format(stock),
+              name: product.name || t('this item'),
+            })
+          );
           return prev;
         }
         return prev.map((item) =>
@@ -299,12 +306,19 @@ export function SalePage({
     for (const item of cart) {
       const product = getProduct(item.productId);
       if (!product || productIsOutOfStock(product)) {
-        setSaleError(`${product?.name || 'An item'} is out of stock`);
+        setSaleError(
+          t('{name} is out of stock', { name: product?.name || t('An item') })
+        );
         return;
       }
       const stock = availableStock(product);
       if (item.quantity > stock) {
-        setSaleError(`Only ${stock} in stock for ${product.name}`);
+        setSaleError(
+          t('Only {stock} in stock for {name}', {
+            stock: new Intl.NumberFormat(lang).format(stock),
+            name: product.name,
+          })
+        );
         return;
       }
     }
@@ -314,7 +328,10 @@ export function SalePage({
 
     if (totalPayment + 0.01 < total) {
       setSaleError(
-        `Payment (${totalPayment}) is less than total (${total}). Adjust amounts.`
+        t('Payment ({paid}) is less than total ({total}). Adjust amounts.', {
+          paid: formatCurrency(totalPayment, businessCurrency),
+          total: formatCurrency(total, businessCurrency),
+        })
       );
       return;
     }
@@ -377,14 +394,14 @@ export function SalePage({
         );
         setCart([]);
         setPaymentMethods([{ method: 'cash', amount: 0, received: true }]);
-        alert('Sale saved offline. It will sync when you are back online.');
+        alert(t('Sale saved offline. It will sync when you are back online.'));
         // Show receipt even for offline-queued sales
         const offlineReceipt: ReceiptData = {
           businessName: businessName || 'Business',
           businessAddress,
           businessPhone,
           saleNumber: `OFF-${Date.now().toString().slice(-6)}`,
-          date: new Date().toLocaleString('en-US', {
+          date: new Date().toLocaleString(lang, {
             dateStyle: 'medium',
             timeStyle: 'short',
           }),
@@ -428,7 +445,7 @@ export function SalePage({
       const { data: sessionData } = await supabase.auth.getSession();
       const token = sessionData.session?.access_token;
       if (!token) {
-        throw new Error('Session expired. Please sign in again.');
+        throw new Error(t('Session expired. Please sign in again.'));
       }
 
       const res = await fetch('/api/sales/record', {
@@ -460,7 +477,7 @@ export function SalePage({
           json.error ||
           json.message ||
           json.code ||
-          `Sale failed (${res.status})`;
+          t('Sale failed ({status})', { status: res.status });
         throw new Error(typeof detail === 'string' ? detail : JSON.stringify(detail));
       }
 
@@ -486,7 +503,7 @@ export function SalePage({
         businessAddress,
         businessPhone,
         saleNumber: receiptId,
-        date: new Date().toLocaleString('en-US', {
+        date: new Date().toLocaleString(lang, {
           dateStyle: 'medium',
           timeStyle: 'short',
         }),
@@ -527,7 +544,7 @@ export function SalePage({
           error?.details ||
           error?.hint ||
           error?.error_description ||
-          (typeof error === 'string' ? error : 'Failed to record sale. Please try again.')
+          (typeof error === 'string' ? error : t('Failed to record sale. Please try again.'))
       );
       setSaleError(msg);
       // Network failure while "online" — queue offline so staff is not blocked
@@ -574,7 +591,9 @@ export function SalePage({
             },
           });
           setCart([]);
-          alert('Network error — sale saved offline and will sync when connection is stable.');
+          alert(
+            t('Network error — sale saved offline and will sync when connection is stable.')
+          );
           setSubmitting(false);
           return;
         } catch {
@@ -608,8 +627,7 @@ export function SalePage({
     return (
       <div className="pg act full" id="pg-sale">
         <div style={{ padding: 24, color: 'var(--t3)', textAlign: 'center' }}>
-          No business linked to this staff account. Ask the owner to re-invite
-          you.
+          {t('No business linked to this staff account. Ask the owner to re-invite you.')}
         </div>
       </div>
     );
@@ -618,8 +636,8 @@ export function SalePage({
   return (
     <div className="pg act full sale-page-shell" id="pg-sale">
       <div className="phd sale-phd">
-        <h2>Record Sale</h2>
-        <p>Select products and process the sale for this business.</p>
+        <h2>{t('Record Sale')}</h2>
+        <p>{t('Select products and process the sale for this business.')}</p>
       </div>
 
       <div className="rs-lay sale-rs-lay">
@@ -638,7 +656,7 @@ export function SalePage({
               </svg>
               <input
                 type="text"
-                placeholder="Search products by name, SKU, or barcode..."
+                placeholder={t('Search products by name, SKU, or barcode...')}
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 style={{
@@ -652,6 +670,7 @@ export function SalePage({
               {searchQuery && (
                 <button
                   type="button"
+                  aria-label={t('Clear search')}
                   onClick={() => setSearchQuery('')}
                   style={{
                     background: 'none',
@@ -683,7 +702,7 @@ export function SalePage({
                   }`}
                   onClick={() => {
                     if (isOutOfStock) {
-                      setSaleError('This product is out of stock');
+                      setSaleError(t('This product is out of stock'));
                       return;
                     }
                     addToCart(product.id);
@@ -733,7 +752,11 @@ export function SalePage({
                       className="p-ls"
                       style={{ fontSize: '0.6rem', marginTop: '4px' }}
                     >
-                      ⚠️ Only {product.stock} left
+                      {t('⚠️ Only {stock} left', {
+                        stock: new Intl.NumberFormat(lang).format(
+                          Number(product.stock) || 0
+                        ),
+                      })}
                     </div>
                   )}
                   {isOutOfStock && (
@@ -746,7 +769,7 @@ export function SalePage({
                         marginTop: '4px',
                       }}
                     >
-                      Out of Stock
+                      {t('Out of Stock')}
                     </div>
                   )}
                   {isSelected && (
@@ -767,8 +790,10 @@ export function SalePage({
             >
               <p>
                 {products.length === 0
-                  ? 'No products in this business yet.'
-                  : `No products found matching "${searchQuery}"`}
+                  ? t('No products in this business yet.')
+                  : t('No products found matching "{query}"', {
+                      query: searchQuery,
+                    })}
               </p>
             </div>
           )}
@@ -791,7 +816,7 @@ export function SalePage({
                     <path d="M1 1h4l2.68 13.39a2 2 0 001.99 1.61h9.72a2 2 0 001.99-1.61L23 6H6" />
                   </svg>
                 </div>
-                Current Sale
+                {t('Current Sale')}
               </div>
               {cart.length > 0 && (
                 <button
@@ -799,7 +824,7 @@ export function SalePage({
                   className="btn bxs bamb"
                   onClick={() => setCart([])}
                 >
-                  Clear
+                  {t('Clear')}
                 </button>
               )}
             </div>
@@ -807,10 +832,10 @@ export function SalePage({
             {cart.length === 0 ? (
               <div className="cart-empty">
                 <p style={{ color: 'var(--t3)', fontSize: '0.8rem' }}>
-                  No items selected
+                  {t('No items selected')}
                 </p>
                 <p style={{ color: 'var(--t3)', fontSize: '0.7rem' }}>
-                  Search and click products to add them
+                  {t('Search and click products to add them')}
                 </p>
               </div>
             ) : (
@@ -823,13 +848,16 @@ export function SalePage({
                       <div className="ci-info">
                         <div className="ci-nm">{product.name}</div>
                         <div className="ci-pr">
-                          {formatCurrency(product.price, businessCurrency)} each
+                          {t('{price} each', {
+                            price: formatCurrency(product.price, businessCurrency),
+                          })}
                         </div>
                       </div>
                       <div className="ci-qt">
                         <button
                           type="button"
                           className="ci-btn"
+                          aria-label={t('Decrease quantity')}
                           onClick={() => updateQuantity(item.productId, -1)}
                         >
                           −
@@ -838,6 +866,7 @@ export function SalePage({
                         <button
                           type="button"
                           className="ci-btn"
+                          aria-label={t('Increase quantity')}
                           onClick={() => updateQuantity(item.productId, 1)}
                         >
                           +
@@ -852,6 +881,7 @@ export function SalePage({
                       <button
                         type="button"
                         className="ci-rm"
+                        aria-label={t('Remove')}
                         onClick={() => removeFromCart(item.productId)}
                       >
                         ✕
@@ -865,14 +895,16 @@ export function SalePage({
             <div className="cart-sum">
               <div className="cs-row">
                 <span className="cs-lbl">
-                  Subtotal ({getItemCount()} items)
+                  {t('Subtotal ({count} items)', {
+                    count: new Intl.NumberFormat(lang).format(getItemCount()),
+                  })}
                 </span>
                 <span className="cs-val">
                   {formatCurrency(getTotal(), businessCurrency)}
                 </span>
               </div>
               <div className="cs-row cs-tot">
-                <span className="cs-lbl">Total</span>
+                <span className="cs-lbl">{t('Total')}</span>
                 <span className="cs-val">
                   {formatCurrency(getTotal(), businessCurrency)}
                 </span>
@@ -880,15 +912,15 @@ export function SalePage({
             </div>
 
             <div className="pay-meth">
-              <div className="pm-lbl">Payment Methods (Split Payment)</div>
+              <div className="pm-lbl">{t('Payment Methods (Split Payment)')}</div>
               <div className="pm-split">
                 {/* Owner-style payment method chips */}
               <div style={{ marginBottom: 10 }}>
                 <div style={{ fontSize: '0.8rem', fontWeight: 700, marginBottom: 4, color: 'var(--t2)' }}>
-                  Payment method
+                  {t('Payment method')}
                 </div>
                 <p style={{ fontSize: '0.72rem', color: 'var(--t3)', margin: '0 0 8px' }}>
-                  Tap a method. Amount fills automatically when only one is selected.
+                  {t('Tap a method. Amount fills automatically when only one is selected.')}
                 </p>
                 <div
                   style={{
@@ -987,7 +1019,7 @@ export function SalePage({
                           >
                             <path d={pm.path} />
                           </svg>
-                          {pm.label}
+                          {t(pm.label)}
                         </button>
                         {active && (
                           <input
@@ -1005,7 +1037,7 @@ export function SalePage({
                                 )
                               );
                             }}
-                            placeholder="Amount"
+                            placeholder={t('Amount')}
                             style={{
                               width: '100%',
                               padding: '8px 10px',
@@ -1029,12 +1061,14 @@ export function SalePage({
                     fontWeight: 600,
                   }}
                 >
-                  <span>Paid</span>
+                  <span>{t('Paid')}</span>
                   <span>
                     {formatCurrency(getTotalPaymentAmount(), businessCurrency)}
                     {Math.abs(getTotalPaymentAmount() - getTotal()) > 0.01 ? (
                       <span style={{ color: 'var(--amber, #d97706)', marginLeft: 6 }}>
-                        (need {formatCurrency(getTotal(), businessCurrency)})
+                        {t('(need {amount})', {
+                          amount: formatCurrency(getTotal(), businessCurrency),
+                        })}
                       </span>
                     ) : null}
                   </span>
@@ -1044,30 +1078,30 @@ export function SalePage({
               </div>
               <div className="pm-summary">
                 <div className="pm-row">
-                  <span>Total Sale:</span>
+                  <span>{t('Total Sale:')}</span>
                   <span>{formatCurrency(getTotal(), businessCurrency)}</span>
                 </div>
                 <div className="pm-row">
-                  <span>Total Payment:</span>
+                  <span>{t('Total Payment:')}</span>
                   <span>
                     {formatCurrency(getTotalPaymentAmount(), businessCurrency)}
                   </span>
                 </div>
                 <div className="pm-row">
-                  <span>Cash (Counter):</span>
+                  <span>{t('Cash (Counter):')}</span>
                   <span>
                     {formatCurrency(getCashAmount(), businessCurrency)}
                   </span>
                 </div>
                 <div className="pm-row">
-                  <span>Bank / POS:</span>
+                  <span>{t('Bank / POS:')}</span>
                   <span>
                     {formatCurrency(getBankAmount(), businessCurrency)}
                   </span>
                 </div>
                 {getCreditAmount() > 0 && (
                   <div className="pm-row">
-                    <span>Credit:</span>
+                    <span>{t('Credit:')}</span>
                     <span>
                       {formatCurrency(getCreditAmount(), businessCurrency)}
                     </span>
@@ -1103,11 +1137,10 @@ export function SalePage({
               }}
             >
               {submitting
-                ? 'Recording…'
-                : `Complete Sale - ${formatCurrency(
-                    getTotal(),
-                    businessCurrency
-                  )}`}
+                ? t('Recording…')
+                : t('Complete Sale - {amount}', {
+                    amount: formatCurrency(getTotal(), businessCurrency),
+                  })}
             </button>
           </div>
         </div>
@@ -1120,7 +1153,7 @@ export function SalePage({
             businessAddress: lastSale.businessAddress || businessAddress,
             businessPhone: lastSale.businessPhone || businessPhone,
             saleNumber: String(lastSale.saleNumber || 'REC'),
-            date: String(lastSale.date || new Date().toLocaleString()),
+            date: String(lastSale.date || new Date().toLocaleString(lang)),
             items: (Array.isArray(lastSale.items) ? lastSale.items : []).map((it) => ({
               name: String(it?.name || 'Item'),
               quantity: Number(it?.quantity) || 0,

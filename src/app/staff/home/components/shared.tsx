@@ -9,6 +9,7 @@ import {
   Settings,
 } from 'lucide-react';
 import type { PageId, Permissions } from '../types';
+import { usePublicLang } from '@/lib/i18n/PublicLang';
 
 /* ═══════════════════════════════
    BOTTOM NAV
@@ -36,6 +37,7 @@ export const BottomNav: React.FC<BottomNavProps> = ({
   onToast,
   hasMessage = true,
 }) => {
+  const { t } = usePublicLang();
   const BN_ITEMS: BnItem[] = [
     {
       id: 'home',
@@ -83,14 +85,14 @@ export const BottomNav: React.FC<BottomNavProps> = ({
 
   const handleNav = (item: BnItem) => {
     if (item.permKey && !permissions[item.permKey]) {
-      onToast('🔒 Access blocked by owner');
+      onToast(t('🔒 Access blocked by owner'));
       return;
     }
     onNav(item.id);
   };
 
   return (
-    <nav className="bot-nav" aria-label="Mobile navigation">
+    <nav className="bot-nav" aria-label={t('Mobile navigation')}>
       {BN_ITEMS.map((item) => {
         const locked = !!(item.permKey && !permissions[item.permKey]);
         const active = page === item.id;
@@ -101,10 +103,10 @@ export const BottomNav: React.FC<BottomNavProps> = ({
             className={`bn-item${active ? ' act' : ''}${locked ? ' locked-nav' : ''}`}
             onClick={() => handleNav(item)}
             aria-current={active ? 'page' : undefined}
-            aria-label={item.label}
+            aria-label={t(item.label)}
           >
             <span className="bn-icon">{item.icon}</span>
-            <span className="bn-label">{item.label}</span>
+            <span className="bn-label">{t(item.label)}</span>
             {item.dot && !locked ? <span className="bn-dot" /> : null}
           </button>
         );
@@ -134,7 +136,9 @@ export const Toast: React.FC<ToastProps> = ({ message, visible, onClose }) => (
 /* ═══════════════════════════════
    LOCKED PAGE OVERLAY
 ═══════════════════════════════ */
-export const LockedPage: React.FC<{ pageName: string }> = ({ pageName }) => (
+export const LockedPage: React.FC<{ pageName: string }> = ({ pageName }) => {
+  const { t } = usePublicLang();
+  return (
   <div className="locked-pg">
     <div className="lock-circle">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
@@ -142,10 +146,12 @@ export const LockedPage: React.FC<{ pageName: string }> = ({ pageName }) => (
         <path d="M7 11V7a5 5 0 0110 0v4" />
       </svg>
     </div>
-    <h2>Access Restricted</h2>
+    <h2>{t('Access Restricted')}</h2>
     <p>
-      You don&apos;t have permission to view <strong>{pageName}</strong>. Contact
-      your business owner to request access.
+      {t("You don't have permission to view")}{' '}
+      <strong>{pageName}</strong>.{' '}
+      {t('Contact your business owner to request access.')}
     </p>
   </div>
-);
+  );
+};

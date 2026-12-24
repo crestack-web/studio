@@ -179,7 +179,7 @@ export default function SettingsPage() {
       if (user.businessId) {
         const { firestore } = initializeFirebase();
         await updateDoc(doc(firestore, 'businesses', user.businessId), { inventoryDeductionMode: mode });
-        showToast(mode === 'immediate' ? 'Stock deducts on sale' : 'Stock deducts on warehouse release');
+        showToast(mode === 'immediate' ? tx('Stock deducts on sale') : tx('Stock deducts on warehouse release'));
       }
     } catch (e) {
       console.error(e);
@@ -192,7 +192,7 @@ export default function SettingsPage() {
     try {
       if (user.businessId) {
         await sbUpdateDoc('businesses', user.businessId, { receiptType: type, receipt_type: type });
-        showToast(type === 'supermarket' ? 'Supermarket receipt selected' : 'Invoice receipt selected');
+        showToast(type === 'supermarket' ? tx('Supermarket receipt selected') : tx('Invoice receipt selected'));
       }
     } catch (e) {
       console.error(e);
@@ -254,7 +254,7 @@ export default function SettingsPage() {
       });
       const json = await res.json().catch(() => ({}));
       if (!res.ok) {
-        throw new Error(json.error || `Save failed (${res.status})`);
+        throw new Error(json.error || tx('Save failed ({status})', { status: res.status }));
       }
 
       const featureLabels: string[] = Array.isArray(json.features)
@@ -271,10 +271,10 @@ export default function SettingsPage() {
 
       showToast(
         category === 'recycling_material_collection'
-          ? 'Category updated — Material Collection is now available in the sidebar'
+          ? tx('Category updated — Material Collection is now available in the sidebar')
           : category === 'jobs'
-            ? 'Category updated — Jobs & Projects is now available in the sidebar'
-            : 'Business settings saved'
+            ? tx('Category updated — Jobs & Projects is now available in the sidebar')
+            : tx('Business settings saved')
       );
 
       if (typeof window !== 'undefined') {
@@ -282,7 +282,7 @@ export default function SettingsPage() {
       }
     } catch (e: any) {
       console.error('[settings] save business', e);
-      showToast(e?.message || 'Failed to save business settings');
+      showToast(e?.message || tx('Failed to save business settings'));
     } finally {
       setSavingBusiness(false);
     }
@@ -376,7 +376,7 @@ export default function SettingsPage() {
           <div className={styles.planCard}>
             <div className={styles.planHeader}>
               <div>
-                <div className={styles.planName}>{user.role || 'Owner'}</div>
+                <div className={styles.planName}>{user.role || tx('Owner')}</div>
                 <div className={styles.planEmail}>{user.email}</div>
               </div>
             </div>
