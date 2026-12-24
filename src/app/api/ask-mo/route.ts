@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { getMistralClient, STT_MODEL } from '@/ai/mistral';
+import { getMistralClient, DEFAULT_MODEL, FLAGSHIP_MODEL, STT_MODEL } from '@/ai/mistral';
 import {
   isOpenAICompatibleConfigured,
   completeWithOpenAICompatible,
@@ -1351,8 +1351,9 @@ If NO action was executed, you MUST follow these rules:
 
     const mistral = getMistralClient();
 
-    // Mistral uses a single vision-capable flagship model for both text and images
-    const modelName = 'mistral-large-latest';
+    // Mistral primary: default (small) model for text, flagship (large)
+    // only for image/vision requests.
+    const modelName = image ? FLAGSHIP_MODEL : DEFAULT_MODEL;
 
     // Transcribe audio once via Voxtral so the transcript can be included as text
     let transcribedAudio = '';
@@ -1412,22 +1413,6 @@ If NO action was executed, you MUST follow these rules:
     let lastError: any;
     let providerUsed: 'self-hosted' | 'mistral' = 'mistral';
 
-    // Self-hosted open models (gpt-oss-20b via vLLM) are text-only, so image
-    // requests stay on Mistral's vision-capable model.
-    if (localAiEnabled && !hasImage) {
-      try {
-        const localReply = await completeWithOpenAICompatible({
-          messages: chatMessages,
-          timeoutMs: 45000,
-        });
-        result = { choices: [{ message: { content: localReply.text } }] };
-        providerUsed = 'self-hosted';
-      } catch (error: any) {
-        lastError = error;
-        console.error('❌ [Ask MO API] Self-hosted AI failed, falling back to Mistral:', error?.message || error);
-      }
-    }
-
     if (!result && mistralEnabled) {
       const maxRetries = 3;
       const baseDelay = 1000;
@@ -1458,6 +1443,23 @@ If NO action was executed, you MUST follow these rules:
             await new Promise(resolve => setTimeout(resolve, delay));
           }
         }
+      }
+    }
+
+    // Self-hosted open model (gpt-oss-20b via vLLM) is a secondary fallback
+    // only — Mistral is primary. It is text-only, so image requests never
+    // fall back to it.
+    if (!result && localAiEnabled && !hasImage) {
+      try {
+        const localReply = await completeWithOpenAICompatible({
+          messages: chatMessages,
+          timeoutMs: 45000,
+        });
+        result = { choices: [{ message: { content: localReply.text } }] };
+        providerUsed = 'self-hosted';
+      } catch (error: any) {
+        lastError = error;
+        console.error('❌ [Ask MO API] Self-hosted fallback also failed:', error?.message || error);
       }
     }
 

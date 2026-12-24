@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { requireAdminUser } from '@/lib/admin/require-admin';
-import { getMistralClient } from '@/ai/mistral';
+import { getMistralClient, DEFAULT_MODEL } from '@/ai/mistral';
 import { wrapBusmoEmailHtml } from '@/lib/admin/wrap-admin-email';
 
 export const runtime = 'nodejs';
@@ -24,7 +24,7 @@ export async function POST(req: NextRequest) {
 
     const mistral = getMistralClient();
     const result = await mistral.chat.complete({
-      model: 'mistral-large-latest',
+      model: DEFAULT_MODEL,
       temperature: 0.4,
       responseFormat: { type: 'json_object' } as any,
       messages: [

@@ -17,7 +17,6 @@
     "test:watch": "node test-integration.js --watch"
   },
   "dependencies": {
-    "@anthropic-ai/sdk": "^0.74.0",
     "@firebase/firestore": "^4.14.1",
     "@google/generative-ai": "^0.24.1",
     "@hookform/resolvers": "^4.1.3",

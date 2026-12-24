@@ -7,7 +7,7 @@
  *
  * Model: Mistral (Devstral, then Codestral, then Mistral Large) with tool calling.
  */
-import { getMistralClient, DEFAULT_MODEL } from '@/ai/mistral';
+import { getMistralClient, FLAGSHIP_MODEL } from '@/ai/mistral';
 import {
   AGENT_TOOLS,
   MAX_STEPS,
@@ -21,7 +21,7 @@ import {
   type AgentEvent,
 } from './code-shared';
 
-const MODELS = ['devstral-medium-latest', 'codestral-latest', DEFAULT_MODEL];
+const MODELS = ['devstral-medium-latest', 'codestral-latest', FLAGSHIP_MODEL];
 
 type GH = (method: string, path: string, body?: unknown) => Promise<{ status: number; json: any }>;
 
