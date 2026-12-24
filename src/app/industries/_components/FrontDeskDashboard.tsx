@@ -1,5 +1,6 @@
 'use client';
 
+import { PublicLangProvider, usePublicLang } from '@/lib/i18n/PublicLang';
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
@@ -68,7 +69,7 @@ function timeAgo(iso: string) {
   return `${Math.round(hrs / 24)} day${hrs < 48 ? '' : 's'} ago`;
 }
 
-export function FrontDeskDashboard({
+function FrontDeskDashboardInner({
   config,
   mode = 'staff',
   embedded = false,
@@ -77,6 +78,7 @@ export function FrontDeskDashboard({
   mode?: 'staff' | 'owner-preview';
   embedded?: boolean;
 }) {
+  const { t: tx } = usePublicLang();
   const router = useRouter();
   const [data, setData] = useState<DeskData | null>(null);
   const [loading, setLoading] = useState(true);
@@ -175,7 +177,7 @@ export function FrontDeskDashboard({
   if (loading) {
     return (
       <div className={embedded ? styles.embedLoad : styles.page}>
-        <div className={styles.loading}>Loading front desk…</div>
+        <div className={styles.loading}>{tx('Loading front desk…')}</div>
       </div>
     );
   }
@@ -199,7 +201,7 @@ export function FrontDeskDashboard({
         <header className={styles.topbar}>
           <div className={styles.topbarTitleRow}>
             {!embedded ? (
-            <button type="button" className={styles.menuBtn} aria-label="Open menu" onClick={() => setSidebarOpen(true)}>
+            <button type="button" className={styles.menuBtn} aria-label={tx('Open menu')} onClick={() => setSidebarOpen(true)}>
               ☰
             </button> ) : null}
             <div>
@@ -208,55 +210,52 @@ export function FrontDeskDashboard({
                 <img src={config.logoSrc || "/email-logo.png"} alt={config.productName} />
                 
               </div>
-              <h1>Dashboard</h1>
-              <p className={styles.topHint}>Live room status and today's front-desk activity</p>
+              <h1>{tx('Dashboard')}</h1>
+              <p className={styles.topHint}>{tx('Live room status and today\'s front-desk activity')}</p>
             </div>
           </div>
           <div className={styles.topbarActions}>
             <Link href={`${config.dashboardPath}/reservations`} className={styles.primaryBtn}>
-              + New Booking
-            </Link>
+              {tx('+ New Booking')}{' '}</Link>
           </div>
         </header>
 
         {error ? <div className={styles.error}>{error}</div> : null}
         {data?.warnings?.length ? (
           <div className={styles.warn}>
-            Run migration <code>0026_hospitality_front_desk.sql</code> if tables are missing. Owner can add
-            rooms under Rooms and set the hotel logo in Hotel Settings.
-          </div>
+            {tx('Run migration')}{' '}<code>{tx('0026_hospitality_front_desk.sql')}</code> {' '}{tx('if tables are missing. Owner can add rooms under Rooms and set the hotel logo in Hotel Settings.')}{' '}</div>
         ) : null}
 
         <div className={styles.metrics}>
           <div className={styles.metric}>
-            <div className={styles.metricLabel}>Occupancy Rate</div>
+            <div className={styles.metricLabel}>{tx('Occupancy Rate')}</div>
             <div className={styles.metricValue}>{metrics.occupancyRate}%</div>
-            <div className={styles.metricHint}>of total room capacity</div>
+            <div className={styles.metricHint}>{tx('of total room capacity')}</div>
           </div>
           <div className={styles.metric}>
-            <div className={styles.metricLabel}>Today&apos;s Check-ins</div>
+            <div className={styles.metricLabel}>{tx('Today\'s Check-ins')}</div>
             <div className={styles.metricValue}>{metrics.checkInsToday}</div>
-            <div className={styles.metricHint}>guests arriving today</div>
+            <div className={styles.metricHint}>{tx('guests arriving today')}</div>
           </div>
           <div className={styles.metric}>
-            <div className={styles.metricLabel}>Available Rooms</div>
+            <div className={styles.metricLabel}>{tx('Available Rooms')}</div>
             <div className={styles.metricValue}>{metrics.availableRooms}</div>
-            <div className={styles.metricHint}>rooms ready for booking</div>
+            <div className={styles.metricHint}>{tx('rooms ready for booking')}</div>
           </div>
           <div className={styles.metric}>
-            <div className={styles.metricLabel}>Total Revenue</div>
+            <div className={styles.metricLabel}>{tx('Total Revenue')}</div>
             <div className={styles.metricValue}>{money(metrics.totalRevenue, currency)}</div>
-            <div className={styles.metricHint}>from all bookings</div>
+            <div className={styles.metricHint}>{tx('from all bookings')}</div>
           </div>
         </div>
 
         <div className={styles.grid2}>
           <section className={styles.panel}>
             <div className={styles.panelHead}>
-              <h2>Rooms</h2>
+              <h2>{tx('Rooms')}</h2>
               <div className={styles.badges}>
-                <span className={styles.badgeAvail}>Available: {metrics.availableRooms}</span>
-                <span className={styles.badgeOcc}>Occupied: {metrics.occupiedRooms}</span>
+                <span className={styles.badgeAvail}>{tx('Available:')}{' '}{metrics.availableRooms}</span>
+                <span className={styles.badgeOcc}>{tx('Occupied:')}{' '}{metrics.occupiedRooms}</span>
               </div>
             </div>
             <div className={styles.floorTabs}>
@@ -265,8 +264,7 @@ export function FrontDeskDashboard({
                 className={floor === 'all' ? styles.tabOn : styles.tab}
                 onClick={() => setFloor('all')}
               >
-                All Floors
-              </button>
+                {tx('All Floors')}{' '}</button>
               {(data?.floors || []).map((f) => (
                 <button
                   key={f}
@@ -274,15 +272,15 @@ export function FrontDeskDashboard({
                   className={floor === f ? styles.tabOn : styles.tab}
                   onClick={() => setFloor(f)}
                 >
-                  Floor {f}
+                  {tx('Floor')}{' '}{f}
                 </button>
               ))}
             </div>
             <div className={styles.roomGrid}>
               {rooms.length === 0 ? (
                 <p className={styles.empty}>
-                  No rooms yet.{' '}
-                  <Link href={`${config.dashboardPath}/rooms`}>Add rooms in the owner dashboard</Link>
+                  {tx('No rooms yet.')}{' '}
+                  <Link href={`${config.dashboardPath}/rooms`}>{tx('Add rooms in the owner dashboard')}</Link>
                 </p>
               ) : (
                 rooms.map((room) => {
@@ -296,18 +294,17 @@ export function FrontDeskDashboard({
                       onClick={() =>
                         setRoomStatus(room, occ ? 'available' : 'occupied')
                       }
-                      title="Tap to toggle available / occupied"
+                      title={tx('Tap to toggle available / occupied')}
                     >
                       <div className={styles.roomNum}>{room.room_number}</div>
                       <div className={styles.roomRate}>
                         {money(Number(room.rate_amount), currency)}
-                        <span>/night</span>
+                        <span>{tx('/night')}</span>
                       </div>
-                      <div className={styles.roomCat}>{room.category}</div>
+                      <div className={styles.roomCat}>{tx(room.category)}</div>
                       <div className={styles.roomStatus}>
-                        {occ ? 'Occupied' : room.status === 'available' ? 'Available' : room.status} ·{' '}
-                        {room.capacity} pax
-                      </div>
+                        {occ ? tx('Occupied') : room.status === 'available' ? tx('Available') : tx(room.status)} ·{' '}
+                        {room.capacity} {' '}{tx('pax')}{' '}</div>
                     </button>
                   );
                 })
@@ -317,11 +314,11 @@ export function FrontDeskDashboard({
 
           <section className={styles.panel}>
             <div className={styles.panelHead}>
-              <h2>Recent Bookings</h2>
+              <h2>{tx('Recent Bookings')}</h2>
             </div>
             <ul className={styles.bookingList}>
               {(data?.recentBookings || []).length === 0 ? (
-                <li className={styles.empty}>No bookings yet.</li>
+                <li className={styles.empty}>{tx('No bookings yet.')}</li>
               ) : (
                 (data?.recentBookings || []).map((b) => (
                   <li key={b.id} className={styles.bookingRow}>
@@ -329,8 +326,8 @@ export function FrontDeskDashboard({
                       <div className={styles.guestName}>{b.guest_name}</div>
                       <div className={styles.bookingMeta}>
                         {b.hospitality_rooms?.room_number
-                          ? `Room ${b.hospitality_rooms.room_number}`
-                          : 'Room TBD'}{' '}
+                          ? tx('Room {p1}', { p1: b.hospitality_rooms.room_number })
+                          : tx('Room TBD')}{' '}
                         · {money(Number(b.amount), currency)} · {timeAgo(b.created_at)}
                       </div>
                     </div>
@@ -338,13 +335,11 @@ export function FrontDeskDashboard({
                       <span className={styles.statusPill}>{b.status.replace('_', ' ')}</span>
                       {b.status === 'confirmed' ? (
                         <button type="button" disabled={busy} onClick={() => updateBooking(b.id, 'checked_in')}>
-                          Check in
-                        </button>
+                          {tx('Check in')}{' '}</button>
                       ) : null}
                       {b.status === 'checked_in' ? (
                         <button type="button" disabled={busy} onClick={() => updateBooking(b.id, 'checked_out')}>
-                          Check out
-                        </button>
+                          {tx('Check out')}{' '}</button>
                       ) : null}
                     </div>
                   </li>
@@ -373,25 +368,32 @@ export function FrontDeskDashboard({
           <img src={logoUrl || '/email-logo.png'} alt="" className={styles.logo} />
           <div>
             <div className={styles.brandName}>{propertyName}</div>
-            <div className={styles.brandSub}>Front desk</div>
+            <div className={styles.brandSub}>{tx('Front desk')}</div>
           </div>
         </div>
         <nav className={styles.nav} onClick={() => setSidebarOpen(false)}>
-          <span className={styles.navActive}>Dashboard</span>
-          <Link href="/industries/hospitality/front-desk/bookings">Bookings</Link>
-          <Link href="/industries/hospitality/front-desk/rooms">Rooms</Link>
-          <Link href="/industries/hospitality/front-desk/guests">Guests</Link>
-          <Link href="/industries/hospitality/front-desk/checkin">Check-in</Link>
+          <span className={styles.navActive}>{tx('Dashboard')}</span>
+          <Link href="/industries/hospitality/front-desk/bookings">{tx('Bookings')}</Link>
+          <Link href="/industries/hospitality/front-desk/rooms">{tx('Rooms')}</Link>
+          <Link href="/industries/hospitality/front-desk/guests">{tx('Guests')}</Link>
+          <Link href="/industries/hospitality/front-desk/checkin">{tx('Check-in')}</Link>
         </nav>
         <div className={styles.sidebarFoot}>
           <Link href="/industries/hospitality/login" className={styles.signOut}>
-            Sign out
-          </Link>
+            {tx('Sign out')}{' '}</Link>
         </div>
       </aside>
       {deskBody}
       <HospitalityStaffBottomNav />
       <IndustryMO config={config} businessName={propertyName} />
     </div>
+  );
+}
+
+export function FrontDeskDashboard(props: React.ComponentProps<typeof FrontDeskDashboardInner>) {
+  return (
+    <PublicLangProvider>
+      <FrontDeskDashboardInner {...props} />
+    </PublicLangProvider>
   );
 }

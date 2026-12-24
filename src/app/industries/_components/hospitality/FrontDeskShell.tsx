@@ -1,5 +1,6 @@
 'use client';
 
+import { PublicLangProvider, usePublicLang } from '@/lib/i18n/PublicLang';
 import React, { useCallback, useEffect, useState } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
@@ -17,13 +18,14 @@ const NAV = [
   { label: 'Check-in', href: '/industries/hospitality/front-desk/checkin' },
 ];
 
-export function FrontDeskShell({
+function FrontDeskShellInner({
   config,
   children,
 }: {
   config: IndustryConfig;
   children: React.ReactNode;
 }) {
+  const { t: tx } = usePublicLang();
   const pathname = usePathname() || '';
   const [open, setOpen] = useState(false);
   const [brandName, setBrandName] = useState(config.productName);
@@ -76,7 +78,7 @@ export function FrontDeskShell({
         <button
           type="button"
           className={styles.overlay}
-          aria-label="Close menu"
+          aria-label={tx('Close menu')}
           onClick={close}
         />
       ) : null}
@@ -87,26 +89,25 @@ export function FrontDeskShell({
           <img src={logoUrl || config.logoSrc || '/email-logo.png'} alt="" className={styles.logo} />
           <div>
             <div className={styles.brandName}>{brandName}</div>
-            <div className={styles.brandSub}>Front desk</div>
+            <div className={styles.brandSub}>{tx('Front desk')}</div>
           </div>
         </div>
         <nav className={styles.nav} onClick={close}>
           {NAV.map((n) =>
             isActive(n) ? (
               <span key={n.href} className={styles.navActive}>
-                {n.label}
+                {tx(n.label)}
               </span>
             ) : (
               <Link key={n.href} href={n.href} prefetch>
-                {n.label}
+                {tx(n.label)}
               </Link>
             )
           )}
         </nav>
         <div className={styles.sidebarFoot}>
           <Link href="/industries/hospitality/login" className={styles.signOut} onClick={close}>
-            Sign out
-          </Link>
+            {tx('Sign out')}{' '}</Link>
         </div>
       </aside>
 
@@ -115,7 +116,7 @@ export function FrontDeskShell({
           <button
             type="button"
             className={styles.menuBtn}
-            aria-label="Open menu"
+            aria-label={tx('Open menu')}
             onClick={() => setOpen(true)}
           >
             ☰
@@ -128,7 +129,7 @@ export function FrontDeskShell({
           />
           <div className={styles.staffTopbarTitles}>
             <div className={styles.staffTopbarName}>{brandName}</div>
-            <div className={styles.staffTopbarSub}>Front desk</div>
+            <div className={styles.staffTopbarSub}>{tx('Front desk')}</div>
           </div>
         </div>
         <div className={styles.staffSectionBody}>{children}</div>
@@ -137,5 +138,13 @@ export function FrontDeskShell({
       <HospitalityStaffBottomNav />
       <IndustryMO config={config} businessName={brandName} />
     </div>
+  );
+}
+
+export function FrontDeskShell(props: React.ComponentProps<typeof FrontDeskShellInner>) {
+  return (
+    <PublicLangProvider>
+      <FrontDeskShellInner {...props} />
+    </PublicLangProvider>
   );
 }
