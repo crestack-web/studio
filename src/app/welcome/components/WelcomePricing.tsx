@@ -35,7 +35,7 @@ const PLANS: Plan[] = [
   {
     id: 'pro', name: 'Business', tagline: 'plan.b.tag',
     monthly: 40000, yearly: 400000,
-    features: ['feat.everyGrowth', 'feat.branches', 'feat.warehouse', 'feat.payroll', 'feat.production', 'feat.priority'],
+    features: ['feat.everyGrowth', 'feat.branches', 'feat.payroll', 'feat.production', 'feat.priority'],
   },
 ];
 

@@ -201,7 +201,7 @@ Busmo is an all-in-one business management platform that helps businesses:
 - Manage staff and track their performance
 - Handle customer credit and pending collections
 - Manage suppliers and stock receipts
-- Track bank accounts and transactions
+- Track cash, transfer and POS collections
 - Generate business insights and analytics
 - Use AI-powered business intelligence (Ask MO)
 
@@ -217,8 +217,7 @@ KEY FEATURES:
    - Product catalog with SKU, cost price, selling price
    - Stock tracking with low stock alerts
    - Stock receipts from suppliers
-   - Stock transfers between branches
-   - Expiry date tracking for perishables
+      - Expiry date tracking for perishables
 
 3. EXPENSE TRACKING
    - Categorized expense recording
@@ -244,19 +243,11 @@ KEY FEATURES:
    - Supplier credit balance
    - Stock receipt management
 
-7. BANKING & CASH FLOW
-   - Multiple bank account support
-   - Transaction recording
+7. CASH FLOW
    - Cash flow tracking (money in/out)
-   - Bank reconciliation
+   - Money Control: expected vs confirmed collections
 
-8. BRANCH MANAGEMENT
-   - Multi-location support
-   - Branch-specific inventory
-   - Branch performance comparison
-   - Stock transfers between branches
-
-9. AI BUSINESS INTELLIGENCE (Ask MO)
+8. AI BUSINESS INTELLIGENCE (Ask MO)
    - Natural language queries about business data
    - Sales analysis and forecasting
    - Inventory insights
@@ -266,9 +257,9 @@ KEY FEATURES:
 
 PRICING PLANS (14-day free trial on every plan, no card required to start):
 - Starter: ₦5,000/month — sales & inventory tracking, MO assistant, limited staff access, mobile access
-- Growth: ₦15,000/month — everything in Starter plus Money Control, cash-flow tracking, bank reconciliation, credit sales & supplier credit, menu/ingredients/expiry for restaurants
-- Business: ₦40,000/month — everything in Growth plus multiple branches, warehouse & stock transfers, payroll, production tracking, priority support
-- Yearly billing = 10 months (two months free). Busmo One terminal founding offer: ₦299,000 including one year of Busmo Scale free.
+- Growth: ₦15,000/month — everything in Starter plus Money Control, cash-flow tracking, credit sales & supplier credit, staff accountability, menu/ingredients/expiry for restaurants, MO Sales on WhatsApp, 400 Ask MO credits/month
+- Business: ₦40,000/month — everything in Growth plus production tracking (manufacturing), 1,200 Ask MO credits/month, highest staff capacity, priority support & assisted onboarding. Do NOT claim bank reconciliation, multiple branches, warehouse/stock transfers, payroll or audit trail are included — they are not currently sold.
+- Yearly billing = 10 months (two months free). Busmo One terminal founding offer: ₦299,000 including one year of Busmo Business free.
 
 ACCOUNT & BILLING:
 - Subscription management

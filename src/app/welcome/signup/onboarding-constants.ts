@@ -19,30 +19,27 @@ export const CATEGORIES = [
 ];
 
 export const CATEGORY_FEATURES: Record<string, string[]> = {
-  retail: ["Sales Recording", "Inventory Tracking", "Staff Management", "Cash Flow Analysis", "Credit Tracking", "Expense Management", "Customer Management", "Supplier Management", "Profit/Loss Reports", "Business Analytics", "Ask MO AI Assistant", "Payroll Management"],
-  restaurant: ["Sales Recording", "Inventory Tracking", "Staff Management", "Cash Flow Analysis", "Menu Management", "Ingredient Tracking", "Expiry Alerts", "Expense Management", "Customer Management", "Supplier Management", "Profit/Loss Reports", "Business Analytics", "Ask MO AI Assistant", "Payroll Management"],
-  grocery: ["Sales Recording", "Inventory Tracking", "Staff Management", "Cash Flow Analysis", "Expiry Alerts", "Expense Management", "Customer Management", "Supplier Management", "Profit/Loss Reports", "Business Analytics", "Ask MO AI Assistant", "Payroll Management"],
-  fashion: ["Sales Recording", "Inventory Tracking", "Staff Management", "Cash Flow Analysis", "Expense Management", "Customer Management", "Supplier Management", "Profit/Loss Reports", "Business Analytics", "Ask MO AI Assistant", "E-commerce Storefront", "Payroll Management"],
-  electronics: ["Sales Recording", "Inventory Tracking", "Staff Management", "Cash Flow Analysis", "Expense Management", "Customer Management", "Supplier Management", "Profit/Loss Reports", "Business Analytics", "Ask MO AI Assistant", "E-commerce Storefront", "Payroll Management"],
-  manufacturing: ["Sales Recording", "Inventory Tracking", "Staff Management", "Cash Flow Analysis", "Production Tracking", "Expense Management", "Supplier Management", "Profit/Loss Reports", "Business Analytics", "Ask MO AI Assistant", "Multi-branch Support", "Payroll Management"],
-  services: ["Sales Recording", "Staff Management", "Cash Flow Analysis", "Expense Management", "Customer Management", "Profit/Loss Reports", "Business Analytics", "Ask MO AI Assistant", "Payroll Management"],
-  pharmacy: ["Sales Recording", "Inventory Tracking", "Staff Management", "Cash Flow Analysis", "Expiry Alerts", "Expense Management", "Customer Management", "Supplier Management", "Profit/Loss Reports", "Business Analytics", "Ask MO AI Assistant", "Payroll Management"],
-  supermarket: ["Sales Recording", "Inventory Tracking", "Staff Management", "Cash Flow Analysis", "Expiry Alerts", "Expense Management", "Customer Management", "Supplier Management", "Profit/Loss Reports", "Business Analytics", "Ask MO AI Assistant", "Multi-branch Support", "Payroll Management"],
-  cafe: ["Sales Recording", "Inventory Tracking", "Staff Management", "Cash Flow Analysis", "Menu Management", "Ingredient Tracking", "Expiry Alerts", "Expense Management", "Customer Management", "Supplier Management", "Profit/Loss Reports", "Business Analytics", "Ask MO AI Assistant", "Payroll Management"],
-  wholesale: ["Sales Recording", "Inventory Tracking", "Staff Management", "Cash Flow Analysis", "Credit Tracking", "Expense Management", "Customer Management", "Supplier Management", "Profit/Loss Reports", "Business Analytics", "Ask MO AI Assistant", "Multi-branch Support", "Payroll Management"],
-  distributor: ["Sales Recording", "Inventory Tracking", "Staff Management", "Cash Flow Analysis", "Credit Tracking", "Expense Management", "Customer Management", "Supplier Management", "Profit/Loss Reports", "Business Analytics", "Ask MO AI Assistant", "Multi-branch Support", "Payroll Management"],
-  healthcare: ["Sales Recording", "Inventory Tracking", "Staff Management", "Cash Flow Analysis", "Expiry Alerts", "Expense Management", "Customer Management", "Supplier Management", "Profit/Loss Reports", "Business Analytics", "Ask MO AI Assistant", "Payroll Management"],
-  education: ["Sales Recording", "Staff Management", "Cash Flow Analysis", "Expense Management", "Customer Management", "Profit/Loss Reports", "Business Analytics", "Ask MO AI Assistant", "Payroll Management"],
-  jobs: ["Sales Recording", "Staff Management", "Cash Flow Analysis", "Expense Management", "Customer Management", "Supplier Management", "Jobs Management", "Profit/Loss Reports", "Business Analytics", "Ask MO AI Assistant", "Payroll Management"],
-  recycling_material_collection: ["Expense Management", "Supplier Management", "Material Collection", "Cash Flow Analysis", "Staff Management", "Profit/Loss Reports", "Business Analytics", "Ask MO AI Assistant", "Payroll Management"],
-  other: ["Sales Recording", "Inventory Tracking", "Staff Management", "Cash Flow Analysis", "Expense Management", "Customer Management", "Supplier Management", "Profit/Loss Reports", "Business Analytics", "Ask MO AI Assistant", "Payroll Management"],
+  retail: ["Sales Recording", "Inventory Tracking", "Staff Management", "Cash Flow Analysis", "Credit Tracking", "Expense Management", "Customer Management", "Supplier Management", "Profit/Loss Reports", "Business Analytics", "Ask MO AI Assistant"],
+  restaurant: ["Sales Recording", "Inventory Tracking", "Staff Management", "Cash Flow Analysis", "Menu Management", "Ingredient Tracking", "Expiry Alerts", "Expense Management", "Customer Management", "Supplier Management", "Profit/Loss Reports", "Business Analytics", "Ask MO AI Assistant"],
+  grocery: ["Sales Recording", "Inventory Tracking", "Staff Management", "Cash Flow Analysis", "Expiry Alerts", "Expense Management", "Customer Management", "Supplier Management", "Profit/Loss Reports", "Business Analytics", "Ask MO AI Assistant"],
+  fashion: ["Sales Recording", "Inventory Tracking", "Staff Management", "Cash Flow Analysis", "Expense Management", "Customer Management", "Supplier Management", "Profit/Loss Reports", "Business Analytics", "Ask MO AI Assistant"],
+  electronics: ["Sales Recording", "Inventory Tracking", "Staff Management", "Cash Flow Analysis", "Expense Management", "Customer Management", "Supplier Management", "Profit/Loss Reports", "Business Analytics", "Ask MO AI Assistant"],
+  manufacturing: ["Sales Recording", "Inventory Tracking", "Staff Management", "Cash Flow Analysis", "Production Tracking", "Expense Management", "Supplier Management", "Profit/Loss Reports", "Business Analytics", "Ask MO AI Assistant"],
+  services: ["Sales Recording", "Staff Management", "Cash Flow Analysis", "Expense Management", "Customer Management", "Profit/Loss Reports", "Business Analytics", "Ask MO AI Assistant"],
+  pharmacy: ["Sales Recording", "Inventory Tracking", "Staff Management", "Cash Flow Analysis", "Expiry Alerts", "Expense Management", "Customer Management", "Supplier Management", "Profit/Loss Reports", "Business Analytics", "Ask MO AI Assistant"],
+  supermarket: ["Sales Recording", "Inventory Tracking", "Staff Management", "Cash Flow Analysis", "Expiry Alerts", "Expense Management", "Customer Management", "Supplier Management", "Profit/Loss Reports", "Business Analytics", "Ask MO AI Assistant"],
+  cafe: ["Sales Recording", "Inventory Tracking", "Staff Management", "Cash Flow Analysis", "Menu Management", "Ingredient Tracking", "Expiry Alerts", "Expense Management", "Customer Management", "Supplier Management", "Profit/Loss Reports", "Business Analytics", "Ask MO AI Assistant"],
+  wholesale: ["Sales Recording", "Inventory Tracking", "Staff Management", "Cash Flow Analysis", "Credit Tracking", "Expense Management", "Customer Management", "Supplier Management", "Profit/Loss Reports", "Business Analytics", "Ask MO AI Assistant"],
+  distributor: ["Sales Recording", "Inventory Tracking", "Staff Management", "Cash Flow Analysis", "Credit Tracking", "Expense Management", "Customer Management", "Supplier Management", "Profit/Loss Reports", "Business Analytics", "Ask MO AI Assistant"],
+  healthcare: ["Sales Recording", "Inventory Tracking", "Staff Management", "Cash Flow Analysis", "Expiry Alerts", "Expense Management", "Customer Management", "Supplier Management", "Profit/Loss Reports", "Business Analytics", "Ask MO AI Assistant"],
+  education: ["Sales Recording", "Staff Management", "Cash Flow Analysis", "Expense Management", "Customer Management", "Profit/Loss Reports", "Business Analytics", "Ask MO AI Assistant"],
+  jobs: ["Sales Recording", "Staff Management", "Cash Flow Analysis", "Expense Management", "Customer Management", "Supplier Management", "Jobs Management", "Profit/Loss Reports", "Business Analytics", "Ask MO AI Assistant"],
+  recycling_material_collection: ["Expense Management", "Supplier Management", "Material Collection", "Cash Flow Analysis", "Staff Management", "Profit/Loss Reports", "Business Analytics", "Ask MO AI Assistant"],
+  other: ["Sales Recording", "Inventory Tracking", "Staff Management", "Cash Flow Analysis", "Expense Management", "Customer Management", "Supplier Management", "Profit/Loss Reports", "Business Analytics", "Ask MO AI Assistant"],
 };
 
 export const PRO_ONLY_FEATURES = [
-  "Multi-branch Support",
   "Production Tracking",
-  "Payroll Management",
-  "E-commerce Storefront",
 ];
 
 export const STANDARD_OR_PRO_FEATURES = [

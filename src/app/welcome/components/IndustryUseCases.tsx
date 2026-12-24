@@ -38,10 +38,10 @@ const INDUSTRIES = [
     solution: "Sales, expenses and profit tracking built for busy operations"
   },
   {
-    name: "Multi-location businesses",
+    name: "Owners away from the shop",
     icon: <Building2 {...iconProps} />,
-    challenge: "Cannot stand in every branch to know what happened",
-    solution: "Central visibility across locations where supported"
+    challenge: "Cannot stand at the counter to know what happened",
+    solution: "Daily Check and Money Control show the gap the same day"
   },
   {
     name: "Teams with staff",

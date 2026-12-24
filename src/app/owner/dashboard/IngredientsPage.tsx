@@ -164,7 +164,7 @@ export default function IngredientsPage() {
           ),
         ]);
         if (!cancelled && !hasAccess.eligible) {
-          showToast('This feature requires Busmo Control or higher');
+          showToast('This feature requires Growth or higher');
         }
       } catch {
         // ignore — page still usable

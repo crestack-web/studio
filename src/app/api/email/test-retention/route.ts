@@ -96,7 +96,7 @@ export async function POST(req: NextRequest) {
           email,
           name,
           businessName,
-          planName: 'Busmo Control',
+          planName: 'Growth',
           amount: 20000,
           currency: 'NGN',
           dueDate: due,

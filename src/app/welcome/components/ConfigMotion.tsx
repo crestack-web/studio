@@ -42,7 +42,7 @@ const CATEGORIES: CategoryConfig[] = [
   },
   {
     id: 'wholesale', icon: '📦', label: 'cat.wholesale', promise: 'cfg.p.wholesale', marginTarget: 12,
-    tools: ['demo.navSale', 'demo.navInventory', 'feat.credit', 'feat.warehouse', 'demo.navCashflow', 'feat.customers', 'feat.suppliers', 'demo.navAskMo'],
+    tools: ['demo.navSale', 'demo.navInventory', 'feat.credit', 'feat.margins', 'demo.navCashflow', 'feat.customers', 'feat.suppliers', 'demo.navAskMo'],
   },
   {
     id: 'services', icon: '🛠️', label: 'cat.services', promise: 'cfg.p.services', marginTarget: 50,

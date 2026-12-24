@@ -287,7 +287,7 @@ export async function checkFeatureAccess(
       if (featureMeta?.isProOnly && trialPlan !== 'pro') {
         return {
           eligible: false,
-          reason: 'This feature requires Pro (Busmo Scale) — available after trial on Scale',
+          reason: 'This feature requires Business — available after trial on Business',
           requiresPro: true,
         };
       }

@@ -19,7 +19,7 @@ const FAQS = [
   },
   {
     q: 'Who is Busmo for?',
-    a: 'Growing businesses that have moved beyond notebooks, spreadsheets and memory — retail, wholesale, fashion, restaurants, supermarkets, multi-staff and multi-location operations.',
+    a: 'Growing businesses that have moved beyond notebooks, spreadsheets and memory — retail, wholesale, fashion, restaurants, supermarkets, multi-staff operations.',
   },
   {
     q: 'How does the free trial work?',

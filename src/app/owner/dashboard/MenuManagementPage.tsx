@@ -129,7 +129,7 @@ export default function MenuManagementPage() {
             new Promise<{ eligible: boolean }>((r) => setTimeout(() => r({ eligible: true }), 2500)),
           ]);
           if (!hasAccess.eligible) {
-            showToast('This feature requires Busmo Control or higher');
+            showToast('This feature requires Growth or higher');
           }
         } catch { /* ignore */ }
       }

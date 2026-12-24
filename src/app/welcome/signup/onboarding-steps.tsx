@@ -34,9 +34,9 @@ const STEP_META = [
 ];
 
 const PLAN_DISPLAY: Record<string, string> = {
-  starter: "Busmo Start",
-  standard: "Busmo Control",
-  pro: "Busmo Scale",
+  starter: "Starter",
+  standard: "Growth",
+  pro: "Business",
 };
 
 const FEATURE_BLURBS: Record<string, string> = {
@@ -51,13 +51,10 @@ const FEATURE_BLURBS: Record<string, string> = {
   "Profit/Loss Reports": "See if you are making money",
   "Business Analytics": "Trends at a glance",
   "Ask MO AI Assistant": "Ask questions about your business",
-  "Payroll Management": "Pay your team on time",
   "Menu Management": "Build your dish list",
   "Ingredient Tracking": "Kitchen stock control",
   "Expiry Alerts": "Catch spoilage early",
-  "E-commerce Storefront": "Sell online",
   "Production Tracking": "Track what you produce",
-  "Multi-branch Support": "Several locations, one view",
 };
 
 function StepProgress({ current }: { current: number }) {
@@ -212,9 +209,9 @@ function StepTwo({ data, onChange }: { data: FormState; onChange: (k: keyof Form
   const getRecommendedPlan = (features: string[]) => {
     const hasPro = features.some(f => PRO_ONLY_FEATURES.includes(f));
     const hasStd = features.some(f => STANDARD_OR_PRO_FEATURES.includes(f));
-    if (hasPro) return { plan: "pro", reason: "Some tools you picked are on Busmo Scale." };
-    if (hasStd || features.length >= 8) return { plan: "standard", reason: "Your selection fits Busmo Control." };
-    return { plan: "starter", reason: "Busmo Start covers what you selected." };
+    if (hasPro) return { plan: "pro", reason: "Some tools you picked are on Business." };
+    if (hasStd || features.length >= 8) return { plan: "standard", reason: "Your selection fits Growth." };
+    return { plan: "starter", reason: "Starter covers what you selected." };
   };
   const { plan: recommendedPlan, reason: planReason } = getRecommendedPlan(selectedFeatures);
 
