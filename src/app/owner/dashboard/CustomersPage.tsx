@@ -1,5 +1,7 @@
 'use client';
 
+import { useTranslation } from './LangContext';
+import { translateServerError } from '@/lib/i18n/serverErrors';
 import React, { useState, useEffect } from 'react';
 import { useApp } from './AppContext';
 import { useCurrency } from './CurrencyContext';
@@ -36,6 +38,7 @@ interface CustomerTransaction {
 }
 
 export default function CustomersPage() {
+  const { tx } = useTranslation();
   const { user, showToast } = useApp();
   const { formatMoney } = useCurrency();
 
@@ -132,11 +135,11 @@ export default function CustomersPage() {
     try {
       setIsSaving(true);
       if (!user?.businessId) {
-        showToast('Business not found — please refresh');
+        showToast(tx('Business not found — please refresh'));
         return;
       }
       if (!formData.name.trim()) {
-        showToast('Customer name is required');
+        showToast(tx('Customer name is required'));
         return;
       }
       const customerData: Record<string, unknown> = {
@@ -150,7 +153,7 @@ export default function CustomersPage() {
       };
       if (editingCustomer) {
         await updateDoc(`businesses/${user.businessId}/customers`, editingCustomer.id, customerData);
-        showToast('Customer updated successfully');
+        showToast(tx('Customer updated successfully'));
       } else {
         await addDoc(`businesses/${user.businessId}/customers`, {
           ...customerData,
@@ -160,7 +163,7 @@ export default function CustomersPage() {
           creditBalance: 0,
           loyaltyPoints: 0,
         });
-        showToast('Customer added successfully');
+        showToast(tx('Customer added successfully'));
       }
       setShowAddModal(false);
       setEditingCustomer(null);
@@ -169,22 +172,22 @@ export default function CustomersPage() {
     } catch (error) {
       console.error('Failed to save customer:', error);
       const msg = error instanceof Error ? error.message : 'Failed to save customer';
-      showToast(msg.includes('Failed') ? msg : `Failed to save customer: ${msg}`);
+      showToast(translateServerError(tx, msg, 'Failed to save customer'));
     } finally {
       setIsSaving(false);
     }
   };
 
   const handleDelete = async (customerId: string) => {
-    if (!confirm('Are you sure you want to delete this customer?')) return;
+    if (!confirm(tx('Are you sure you want to delete this customer?'))) return;
     try {
       if (!user?.businessId) return;
       await sbDeleteDoc(`businesses/${user.businessId}/customers`, customerId);
-      showToast('Customer deleted successfully');
+      showToast(tx('Customer deleted successfully'));
       loadCustomers();
     } catch (error) {
       console.error('Failed to delete customer:', error);
-      showToast('Failed to delete customer');
+      showToast(tx('Failed to delete customer'));
     }
   };
 
@@ -235,7 +238,7 @@ export default function CustomersPage() {
       <div className={styles.loadingState}>
         <div className="text-center">
           <div className={styles.loadingSpinner}></div>
-          <p className={styles.loadingText}>Loading customers...</p>
+          <p className={styles.loadingText}>{tx('Loading customers...')}</p>
         </div>
       </div>
     );
@@ -249,8 +252,8 @@ export default function CustomersPage() {
     <div className={styles.wrapper}>
       <div className={styles.pageHeader}>
         <div>
-          <h1 className={styles.pageTitle}>Customer Management</h1>
-          <p className={styles.pageDesc}>Manage your customer relationships and history</p>
+          <h1 className={styles.pageTitle}>{tx('Customer Management')}</h1>
+          <p className={styles.pageDesc}>{tx('Manage your customer relationships and history')}</p>
         </div>
         <button
           onClick={() => {
@@ -261,29 +264,28 @@ export default function CustomersPage() {
           className={styles.addButton}
         >
           <Plus size={20} />
-          Add Customer
-        </button>
+          {tx('Add Customer')}</button>
       </div>
 
       <div className={styles.summaryCards}>
         <div className={styles.summaryCard}>
           <Users className={styles.summaryIcon} />
           <div>
-            <p className={styles.summaryLabel}>Total Customers</p>
+            <p className={styles.summaryLabel}>{tx('Total Customers')}</p>
             <p className={styles.summaryValue}>{customers.length}</p>
           </div>
         </div>
         <div className={styles.summaryCard}>
           <DollarSign className={styles.summaryIcon} style={{ color: 'var(--green)' }} />
           <div>
-            <p className={styles.summaryLabel}>Total Revenue</p>
+            <p className={styles.summaryLabel}>{tx('Total Revenue')}</p>
             <p className={styles.summaryValue}>{formatMoney(totalRevenue)}</p>
           </div>
         </div>
         <div className={styles.summaryCard}>
           <TrendingUp className={styles.summaryIcon} style={{ color: 'var(--purple)' }} />
           <div>
-            <p className={styles.summaryLabel}>Avg. Spend</p>
+            <p className={styles.summaryLabel}>{tx('Avg. Spend')}</p>
             <p className={styles.summaryValue}>
               {customers.length > 0 ? formatMoney(totalRevenue / customers.length) : formatMoney(0)}
             </p>
@@ -295,7 +297,7 @@ export default function CustomersPage() {
             style={{ color: totalCredit > 0 ? 'var(--amber)' : 'var(--text-3)' }}
           />
           <div>
-            <p className={styles.summaryLabel}>Total Credit</p>
+            <p className={styles.summaryLabel}>{tx('Total Credit')}</p>
             <p className={styles.summaryValue}>{formatMoney(totalCredit)}</p>
           </div>
         </div>
@@ -303,7 +305,7 @@ export default function CustomersPage() {
 
       {topCustomers.length > 0 && (
         <div className={styles.topCustomers}>
-          <h3 className={styles.topCustomersTitle}>Top Customers by Spend</h3>
+          <h3 className={styles.topCustomersTitle}>{tx('Top Customers by Spend')}</h3>
           <div>
             {topCustomers.map((customer, idx) => (
               <div key={customer.id} className={styles.topCustomerItem}>
@@ -323,7 +325,7 @@ export default function CustomersPage() {
           <Search className={styles.searchIcon} />
           <input
             type="text"
-            placeholder="Search customers..."
+            placeholder={tx('Search customers...')}
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             className={styles.searchInput}
@@ -336,9 +338,9 @@ export default function CustomersPage() {
             onChange={(e) => setFilterStatus(e.target.value)}
             className={styles.filterSelect}
           >
-            <option value="all">All Status</option>
-            <option value="active">Active</option>
-            <option value="inactive">Inactive</option>
+            <option value="all">{tx('All Status')}</option>
+            <option value="active">{tx('Active')}</option>
+            <option value="inactive">{tx('Inactive')}</option>
           </select>
         </div>
         <select
@@ -351,10 +353,10 @@ export default function CustomersPage() {
           }}
           className={styles.filterSelect}
         >
-          <option value="recent">Most Recent</option>
-          <option value="name">Name A-Z</option>
-          <option value="spent">Highest Spent</option>
-          <option value="purchases">Most Purchases</option>
+          <option value="recent">{tx('Most Recent')}</option>
+          <option value="name">{tx('Name A-Z')}</option>
+          <option value="spent">{tx('Highest Spent')}</option>
+          <option value="purchases">{tx('Most Purchases')}</option>
         </select>
       </div>
 
@@ -362,14 +364,14 @@ export default function CustomersPage() {
         <table className={styles.table}>
           <thead className={styles.tableHead}>
             <tr>
-              <th className={styles.tableHeader}>Customer</th>
-              <th className={styles.tableHeader}>Contact</th>
-              <th className={styles.tableHeader}>Total Spent</th>
-              <th className={styles.tableHeader}>Purchases</th>
-              <th className={styles.tableHeader}>Credit Balance</th>
-              <th className={styles.tableHeader}>Last Purchase</th>
-              <th className={styles.tableHeader}>Status</th>
-              <th className={styles.tableHeader}>Actions</th>
+              <th className={styles.tableHeader}>{tx('Customer')}</th>
+              <th className={styles.tableHeader}>{tx('Contact')}</th>
+              <th className={styles.tableHeader}>{tx('Total Spent')}</th>
+              <th className={styles.tableHeader}>{tx('Purchases')}</th>
+              <th className={styles.tableHeader}>{tx('Credit Balance')}</th>
+              <th className={styles.tableHeader}>{tx('Last Purchase')}</th>
+              <th className={styles.tableHeader}>{tx('Status')}</th>
+              <th className={styles.tableHeader}>{tx('Actions')}</th>
             </tr>
           </thead>
           <tbody>
@@ -416,12 +418,12 @@ export default function CustomersPage() {
                       {customer.lastPurchaseDate.toLocaleDateString()}
                     </div>
                   ) : (
-                    <span style={{ color: 'var(--text-3)' }}>Never</span>
+                    <span style={{ color: 'var(--text-3)' }}>{tx('Never')}</span>
                   )}
                 </td>
                 <td className={styles.tableCell}>
                   <span className={`${styles.statusBadge} ${customer.active ? styles.active : styles.inactive}`}>
-                    {customer.active ? 'Active' : 'Inactive'}
+                    {customer.active ? tx('Active') : tx('Inactive')}
                   </span>
                 </td>
                 <td className={styles.tableCell}>
@@ -429,17 +431,17 @@ export default function CustomersPage() {
                     <button
                       onClick={() => handleViewTransactions(customer)}
                       className={styles.actionButton}
-                      title="View transactions"
+                      title={tx('View transactions')}
                     >
                       <Filter size={16} />
                     </button>
-                    <button onClick={() => handleEdit(customer)} className={styles.actionButton} title="Edit">
+                    <button onClick={() => handleEdit(customer)} className={styles.actionButton} title={tx('Edit')}>
                       <Edit2 size={16} />
                     </button>
                     <button
                       onClick={() => handleDelete(customer.id)}
                       className={`${styles.actionButton} ${styles.danger}`}
-                      title="Delete"
+                      title={tx('Delete')}
                     >
                       <Trash2 size={16} />
                     </button>
@@ -453,7 +455,7 @@ export default function CustomersPage() {
         {filteredCustomers.length === 0 && (
           <div className={styles.emptyState}>
             <Users className={styles.emptyStateIcon} />
-            <p>No customers found</p>
+            <p>{tx('No customers found')}</p>
             <button
               onClick={() => {
                 resetForm();
@@ -462,8 +464,7 @@ export default function CustomersPage() {
               }}
               className={styles.emptyStateButton}
             >
-              Add your first customer
-            </button>
+              {tx('Add your first customer')}</button>
           </div>
         )}
       </div>
@@ -471,10 +472,10 @@ export default function CustomersPage() {
       {showAddModal && (
         <div className={styles.modalOverlay}>
           <div className={styles.modalContent}>
-            <h2 className={styles.modalTitle}>{editingCustomer ? 'Edit Customer' : 'Add Customer'}</h2>
+            <h2 className={styles.modalTitle}>{editingCustomer ? tx('Edit Customer') : tx('Add Customer')}</h2>
             <div className={styles.form}>
               <div className={styles.formGroup}>
-                <label className={styles.formLabel}>Name</label>
+                <label className={styles.formLabel}>{tx('Name')}</label>
                 <input
                   type="text"
                   value={formData.name}
@@ -484,7 +485,7 @@ export default function CustomersPage() {
                 />
               </div>
               <div className={styles.formGroup}>
-                <label className={styles.formLabel}>Email</label>
+                <label className={styles.formLabel}>{tx('Email')}</label>
                 <input
                   type="email"
                   value={formData.email}
@@ -493,7 +494,7 @@ export default function CustomersPage() {
                 />
               </div>
               <div className={styles.formGroup}>
-                <label className={styles.formLabel}>Phone</label>
+                <label className={styles.formLabel}>{tx('Phone')}</label>
                 <input
                   type="tel"
                   value={formData.phone}
@@ -502,7 +503,7 @@ export default function CustomersPage() {
                 />
               </div>
               <div className={styles.formGroup}>
-                <label className={styles.formLabel}>Address</label>
+                <label className={styles.formLabel}>{tx('Address')}</label>
                 <input
                   type="text"
                   value={formData.address}
@@ -511,7 +512,7 @@ export default function CustomersPage() {
                 />
               </div>
               <div className={styles.formGroup}>
-                <label className={styles.formLabel}>City</label>
+                <label className={styles.formLabel}>{tx('City')}</label>
                 <input
                   type="text"
                   value={formData.city}
@@ -520,13 +521,13 @@ export default function CustomersPage() {
                 />
               </div>
               <div className={styles.formGroup}>
-                <label className={styles.formLabel}>Notes</label>
+                <label className={styles.formLabel}>{tx('Notes')}</label>
                 <textarea
                   value={formData.notes}
                   onChange={(e) => setFormData({ ...formData, notes: e.target.value })}
                   className={styles.formTextarea}
                   rows={3}
-                  placeholder="Any additional notes about this customer..."
+                  placeholder={tx('Any additional notes about this customer...')}
                 />
               </div>
             </div>
@@ -539,14 +540,13 @@ export default function CustomersPage() {
                 }}
                 className={`${styles.modalButton} ${styles.secondary}`}
               >
-                Cancel
-              </button>
+                {tx('Cancel')}</button>
               <button
                 onClick={handleSave}
                 className={`${styles.modalButton} ${styles.primary}`}
                 disabled={isSaving}
               >
-                {isSaving ? 'Saving...' : editingCustomer ? 'Update' : 'Add'}
+                {isSaving ? tx('Saving...') : editingCustomer ? tx('Update') : tx('Add')}
               </button>
             </div>
           </div>
@@ -557,7 +557,7 @@ export default function CustomersPage() {
         <div className={styles.modalOverlay}>
           <div className={styles.modalContent} style={{ maxWidth: '640px' }}>
             <div className="flex justify-between items-center mb-4">
-              <h2 className={styles.modalTitle}>Transaction History</h2>
+              <h2 className={styles.modalTitle}>{tx('Transaction History')}</h2>
               <button
                 onClick={() => {
                   setShowTransactionsModal(false);
@@ -579,10 +579,10 @@ export default function CustomersPage() {
                 {selectedCustomer.name}
               </p>
               <p className="text-sm" style={{ color: 'var(--text-3)' }}>
-                Total Spent: {formatMoney(selectedCustomer.totalSpent)}
+                {tx('Total Spent:')}{formatMoney(selectedCustomer.totalSpent)}
               </p>
               <p className="text-sm" style={{ color: 'var(--text-3)' }}>
-                Credit Balance: {formatMoney(selectedCustomer.creditBalance)}
+                {tx('Credit Balance:')}{formatMoney(selectedCustomer.creditBalance)}
               </p>
             </div>
             <div className="space-y-2">
@@ -619,7 +619,7 @@ export default function CustomersPage() {
                 ))
               ) : (
                 <div className="text-center py-8" style={{ color: 'var(--text-3)' }}>
-                  <p>No transactions found</p>
+                  <p>{tx('No transactions found')}</p>
                 </div>
               )}
             </div>
