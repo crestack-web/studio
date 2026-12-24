@@ -17,6 +17,7 @@ import { sendFirstSaleCelebrationEmail } from '@/services/email/business-activit
 import { ReceiptGenerator } from './ReceiptGenerator';
 import { subscribeToActionEvents } from '@/utils/dataRefresh';
 import styles from './RecordSalePage.module.css';
+import MoniepointSalePanel from './MoniepointSalePanel';
 
 // ═══════════════════════════════════════════
 //  RecordSalePage
@@ -39,6 +40,7 @@ export function RecordSalePage() {
   const [loading, setLoading] = useState(true);
   const [businessId, setBusinessId] = useState<string | null>(null);
   const [isProcessingSale, setIsProcessingSale] = useState(false);
+  const [showMoniepointPanel, setShowMoniepointPanel] = useState(false);
 
   // Prevent hydration mismatch
   useEffect(() => {
@@ -494,6 +496,16 @@ export function RecordSalePage() {
       }
     }
     
+    // Moniepoint POS: push to terminal; sale records server-side on approval.
+    const moniepointPayment = paymentBreakdown.find(pb => pb.method === 'moniepoint_pos');
+    if (moniepointPayment) {
+      if (paymentBreakdown.length !== 1 || moniepointPayment.amount !== finalTotal) {
+        return showToast(tx('Moniepoint POS must cover the full sale total (split payments coming later)'));
+      }
+      setShowMoniepointPanel(true);
+      return;
+    }
+
     setIsProcessingSale(true);
     
     try {
@@ -1769,6 +1781,31 @@ export function RecordSalePage() {
               <input className={styles.formInput} placeholder={t('sale.note')} value={note} onChange={e => setNote(e.target.value)} />
             </div>
 
+            {showMoniepointPanel && businessId && (
+              <MoniepointSalePanel
+                businessId={businessId}
+                total={finalTotal}
+                products={cart.map(item => ({
+                  productId: String(item.id),
+                  name: item.name,
+                  price: item.price,
+                  costPrice: item.costPrice || 0,
+                  quantity: item.qty,
+                }))}
+                note={note}
+                staffName={(user as any)?.name || undefined}
+                onApproved={() => {
+                  setShowMoniepointPanel(false);
+                  setCart([]);
+                  setPaymentBreakdown([]);
+                  setNote('');
+                  showToast(tx('Moniepoint payment received — sale recorded'));
+                  refreshProducts();
+                }}
+                onCancel={() => setShowMoniepointPanel(false)}
+              />
+            )}
+
             {/* Actions */}
             <div className={styles.saleActions}>
               <Button variant="subtle" style={{ flex: 1 }}>{t('sale.saveDraft')}</Button>
@@ -1870,6 +1907,7 @@ export function RecordSalePage() {
 const PAYMENT_METHODS = [
   { id: 'cash',     label: 'Cash',     icon: 'M2 6h20a2 2 0 012 2v12a2 2 0 01-2 2H2a2 2 0 01-2-2V8a2 2 0 012-2zM2 10h20' },
   { id: 'transfer', label: 'Transfer', icon: 'M5 2h14a2 2 0 012 2v20a2 2 0 01-2 2H5a2 2 0 01-2-2V4a2 2 0 012-2zM12 18h.01' },
+  { id: 'moniepoint_pos', label: 'Moniepoint POS', icon: 'M1 4h22v16a2 2 0 01-2 2H3a2 2 0 01-2-2V4zM1 10h22' },
   { id: 'pos',      label: 'POS',      icon: 'M1 4h22v16a2 2 0 01-2 2H3a2 2 0 01-2-2V4zM1 10h22' },
   { id: 'credit',   label: 'Credit',   icon: 'M12 2a10 10 0 100 20 10 10 0 000-20zM8 12h8M12 8v8' },
 ];

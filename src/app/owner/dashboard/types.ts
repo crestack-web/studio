@@ -120,7 +120,7 @@ export interface CartItem extends Product {
   qty: number;
 }
 
-export type PaymentMethod = 'cash' | 'transfer' | 'card' | 'pos' | 'credit' | 'split';
+export type PaymentMethod = 'cash' | 'transfer' | 'card' | 'pos' | 'credit' | 'split' | 'moniepoint_pos';
 export type Shift = 'morning' | 'afternoon' | 'evening';
 
 export function detectShift(date: Date): Shift {
