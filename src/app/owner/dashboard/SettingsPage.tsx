@@ -11,6 +11,8 @@ import { getSupabase } from '@/lib/supabase';
 import { doc, getDoc, updateDoc } from 'firebase/firestore';
 import { DocumentTemplateManager } from './documentTemplates';
 import { ReceiptThemeConfig } from './ReceiptThemeConfig';
+import MoniepointSettings from './MoniepointSettings';
+import { CreditCard } from 'lucide-react';
 import { updateDoc as sbUpdateDoc } from '@/lib/supabase-client-data';
 import {
   Globe, DollarSign, Palette, User, Building, FileText, Bell, Lock,
@@ -295,6 +297,7 @@ export default function SettingsPage() {
     { id: 'receipt', label: 'Receipt', icon: <FileText size={18} /> },
     { id: 'notifications', label: 'Notifications', icon: <Bell size={18} /> },
     { id: 'privacy', label: 'Privacy', icon: <Lock size={18} /> },
+    { id: 'moniepoint', label: 'Moniepoint POS', icon: <CreditCard size={18} /> },
   ];
 
   return (
@@ -513,6 +516,12 @@ export default function SettingsPage() {
             </div>
             <Toggle id="privacy-analytics" checked={analytics} onChange={setAnalytics} />
           </div>
+        </Section>
+      )}
+
+      {activeSection === 'moniepoint' && (
+        <Section title={tx('Moniepoint POS')}>
+          <MoniepointSettings />
         </Section>
       )}
 

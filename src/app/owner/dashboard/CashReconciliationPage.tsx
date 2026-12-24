@@ -10,6 +10,7 @@ import { CashReconciliation, detectShift, Shift } from './types';
 import { fetchDocs } from '@/lib/supabase-client-data';
 import { getSupabase } from '@/lib/supabase';
 import styles from './CashReconciliationPage.module.css';
+import MoniepointDailyCheck from './MoniepointDailyCheck';
 
 interface SaleData {
   id: string;
@@ -421,6 +422,7 @@ export default function CashReconciliationPage() {
       </div>
 
       <div className={styles.content}>
+        <MoniepointDailyCheck businessId={resolveBusinessId() || ''} date={selectedDate} />
         {/* New Reconciliation Form */}
         <Card>
           <CardHeader>
