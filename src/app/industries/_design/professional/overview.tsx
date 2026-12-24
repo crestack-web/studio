@@ -1,5 +1,6 @@
 'use client';
 
+import { usePublicLang } from '@/lib/i18n/PublicLang';
 import React from 'react';
 import Link from 'next/link';
 import { ArrowRight, ArrowUpRight, Clock } from 'lucide-react';
@@ -38,6 +39,7 @@ const kindIcon: Record<string, string> = {
 };
 
 export function ProfessionalOverview({ hrefFor }: { hrefFor: (s: string) => string }) {
+  const { t: tx } = usePublicLang();
   const targetPct = Math.round((revenueSummary.monthToDate / Math.max(1, revenueSummary.target)) * 100);
 
   const revenueChart = revenueSeries.map((p) => ({
@@ -67,26 +69,21 @@ export function ProfessionalOverview({ hrefFor }: { hrefFor: (s: string) => stri
       <section className="sol-hero">
         <div className="sol-hero-body">
           <div className="sol-hero-date">
-            <Clock size={13} aria-hidden /> {fmtDate(todayISO(), { weekday: true, year: true })} · Studio live
-          </div>
-          <h1>Good morning, Tobi.</h1>
+            <Clock size={13} aria-hidden /> {fmtDate(todayISO(), { weekday: true, year: true })} {' '}{tx('· Studio live')}{' '}</div>
+          <h1>{tx('Good morning, Tobi.')}</h1>
           <p className="sol-hero-sub">
-            {deliveryStats.activeProjects} active projects, {deliveryStats.openTasks} open tasks and{' '}
-            {money(revenueSummary.outstanding)} awaiting collection. Here is how Northwind Studio is
-            tracking this week.
-          </p>
+            {deliveryStats.activeProjects} {' '}{tx('active projects,')}{' '}{deliveryStats.openTasks} {' '}{tx('open tasks and')}{' '}
+            {money(revenueSummary.outstanding)} {' '}{tx('awaiting collection. Here is how Northwind Studio is tracking this week.')}{' '}</p>
         </div>
         <div className="sol-hero-side">
           <div className="sol-hero-actions">
             <Link href={hrefFor('projects')} className="sol-btn sol-btn-primary">
-              <Icon name="plus" size={15} /> New project
-            </Link>
+              <Icon name="plus" size={15} /> {' '}{tx('New project')}{' '}</Link>
             <Link href={hrefFor('time')} className="sol-btn sol-btn-subtle">
-              <Icon name="clock" size={15} /> Log time
-            </Link>
+              <Icon name="clock" size={15} /> {' '}{tx('Log time')}{' '}</Link>
           </div>
           <div className="sol-row sol-small sol-muted">
-            <span className="sol-dot green" /> {todayEvents.length} meetings today · next at{' '}
+            <span className="sol-dot green" /> {todayEvents.length} {' '}{tx('meetings today · next at')}{' '}
             {todayEvents[0]?.start || '09:00'}
           </div>
         </div>
@@ -94,45 +91,45 @@ export function ProfessionalOverview({ hrefFor }: { hrefFor: (s: string) => stri
 
       <div className="sol-kpis">
         <Kpi
-          label="Active projects"
+          label={tx('Active projects')}
           value={deliveryStats.activeProjects}
           icon="layers"
-          delta={`${deliveryStats.atRisk} at risk`}
+          delta={tx('{p1} at risk', { p1: deliveryStats.atRisk })}
           deltaDir={deliveryStats.atRisk ? 'down' : 'flat'}
-          foot={`${deliveryStats.onHold} on hold`}
+          foot={tx('{p1} on hold', { p1: deliveryStats.onHold })}
           accent
           spark={<Sparkline data={billedSpark} />}
         />
         <Kpi
-          label="Open tasks"
+          label={tx('Open tasks')}
           value={deliveryStats.openTasks}
           icon="checklist"
-          foot={`${deliveryStats.dueThisWeek} due this week`}
+          foot={tx('{p1} due this week', { p1: deliveryStats.dueThisWeek })}
         />
         <Kpi
-          label="Unbilled time"
+          label={tx('Unbilled time')}
           value={compactMoney(timeStats.unbilledValue)}
           icon="clock"
-          foot={`${timeStats.billableHours.toFixed(1)}h billable logged`}
+          foot={tx('{p1}h billable logged', { p1: timeStats.billableHours.toFixed(1) })}
           spark={<Sparkline data={hourSpark} color="var(--sol-chart-2)" />}
         />
         <Kpi
-          label="Outstanding"
+          label={tx('Outstanding')}
           value={compactMoney(revenueSummary.outstanding)}
           icon="wallet"
-          delta={`${money(revenueSummary.overdue)} overdue`}
+          delta={tx('{p1} overdue', { p1: money(revenueSummary.overdue) })}
           deltaDir="down"
-          foot="Across open invoices"
+          foot={tx('Across open invoices')}
         />
       </div>
 
       <div className="sol-grid sol-grid-main">
         <Card
-          title="Revenue & collections"
-          subtitle="Billed against collected · last 14 days"
+          title={tx('Revenue & collections')}
+          subtitle={tx('Billed against collected · last 14 days')}
           action={
             <Link href={hrefFor('reports')} className="sol-btn sol-btn-ghost sol-btn-sm">
-              Revenue report <ArrowUpRight size={13} aria-hidden />
+              {tx('Revenue report')}{' '}<ArrowUpRight size={13} aria-hidden />
             </Link>
           }
         >
@@ -149,45 +146,38 @@ export function ProfessionalOverview({ hrefFor }: { hrefFor: (s: string) => stri
           <div className="sol-between sol-mt-3">
             <div className="sol-legend">
               <span className="sol-legend-item">
-                <span className="sol-swatch" /> Billed
-              </span>
+                <span className="sol-swatch" /> {' '}{tx('Billed')}{' '}</span>
               <span className="sol-legend-item">
-                <span className="sol-swatch" style={{ background: 'var(--sol-chart-2)' }} /> Collected
-              </span>
+                <span className="sol-swatch" style={{ background: 'var(--sol-chart-2)' }} /> {' '}{tx('Collected')}{' '}</span>
             </div>
             <span className="sol-small sol-muted">
-              MTD <strong className="sol-num">{compactMoney(revenueSummary.monthToDate)}</strong> ·
-              Target <strong className="sol-num">{compactMoney(revenueSummary.target)}</strong>
+              {tx('MTD')}{' '}<strong className="sol-num">{compactMoney(revenueSummary.monthToDate)}</strong> {' '}{tx('· Target')}{' '}<strong className="sol-num">{compactMoney(revenueSummary.target)}</strong>
             </span>
           </div>
         </Card>
 
-        <Card title="Studio utilisation" subtitle="Billable load across the team this week">
+        <Card title={tx('Studio utilisation')} subtitle={tx('Billable load across the team this week')}>
           <div className="sol-ring-card">
             <Ring value={timeStats.avgUtilisation} label={`${timeStats.avgUtilisation}%`} sub="Utilised" />
             <div className="sol-ring-stats">
               <div className="sol-ring-stat">
                 <span>
-                  <span className="sol-dot green" /> Billable
-                </span>
-                <strong>{timeStats.billableHours.toFixed(1)}h</strong>
+                  <span className="sol-dot green" /> {' '}{tx('Billable')}{' '}</span>
+                <strong>{timeStats.billableHours.toFixed(1)}{tx('h')}</strong>
               </div>
               <div className="sol-ring-stat">
                 <span>
-                  <span className="sol-dot blue" /> Internal
-                </span>
-                <strong>{timeStats.nonBillableHours.toFixed(1)}h</strong>
+                  <span className="sol-dot blue" /> {' '}{tx('Internal')}{' '}</span>
+                <strong>{timeStats.nonBillableHours.toFixed(1)}{tx('h')}</strong>
               </div>
               <div className="sol-ring-stat">
                 <span>
-                  <span className="sol-dot amber" /> On leave
-                </span>
+                  <span className="sol-dot amber" /> {' '}{tx('On leave')}{' '}</span>
                 <strong>{team.filter((m) => m.status === 'on_leave').length}</strong>
               </div>
               <div className="sol-ring-stat">
                 <span>
-                  <span className="sol-dot violet" /> Team
-                </span>
+                  <span className="sol-dot violet" /> {' '}{tx('Team')}{' '}</span>
                 <strong>{team.length}</strong>
               </div>
             </div>
@@ -195,9 +185,9 @@ export function ProfessionalOverview({ hrefFor }: { hrefFor: (s: string) => stri
           <div className="sol-divider sol-mt-3" />
           <div className="sol-row sol-between sol-mt-3">
             <div>
-              <div className="sol-kpi-label">Monthly revenue target</div>
+              <div className="sol-kpi-label">{tx('Monthly revenue target')}</div>
               <div className="sol-small sol-muted sol-mt-2">
-                {compactMoney(revenueSummary.monthToDate)} of {compactMoney(revenueSummary.target)}
+                {compactMoney(revenueSummary.monthToDate)} {' '}{tx('of')}{' '}{compactMoney(revenueSummary.target)}
               </div>
             </div>
             <Badge tone="accent" dot>
@@ -205,19 +195,19 @@ export function ProfessionalOverview({ hrefFor }: { hrefFor: (s: string) => stri
             </Badge>
           </div>
           <div className="sol-mt-2">
-            <Progress value={targetPct} label="Monthly revenue target" />
+            <Progress value={targetPct} label={tx('Monthly revenue target')} />
           </div>
         </Card>
       </div>
 
       <div className="sol-grid sol-grid-2">
         <Card
-          title="Project health"
-          subtitle={`${openProjects.length} live engagements, nearest deadline first`}
+          title={tx('Project health')}
+          subtitle={tx('{p1} live engagements, nearest deadline first', { p1: openProjects.length })}
           flush
           action={
             <Link href={hrefFor('projects')} className="sol-btn sol-btn-ghost sol-btn-sm">
-              All projects <ArrowRight size={13} aria-hidden />
+              {tx('All projects')}{' '}<ArrowRight size={13} aria-hidden />
             </Link>
           }
         >
@@ -228,15 +218,15 @@ export function ProfessionalOverview({ hrefFor }: { hrefFor: (s: string) => stri
                   {p.code}
                 </span>
                 <div className="sol-list-main">
-                  <div className="sol-list-title">{p.name}</div>
+                  <div className="sol-list-title">{tx(p.name)}</div>
                   <div className="sol-list-sub">
-                    {p.client_name} · lead {p.lead}
+                    {p.client_name} {' '}{tx('· lead')}{' '}{tx(p.lead)}
                   </div>
                 </div>
                 <div className="sol-list-side">
                   <StatusBadge status={p.status} />
                   <small>
-                    {p.progress}% · due {fmtDate(p.due)}
+                    {p.progress}{tx('% · due')}{' '}{fmtDate(p.due)}
                   </small>
                 </div>
               </Link>
@@ -245,12 +235,12 @@ export function ProfessionalOverview({ hrefFor }: { hrefFor: (s: string) => stri
         </Card>
 
         <Card
-          title="Due soon"
-          subtitle={`${deliveryStats.dueThisWeek} tasks land in the next seven days`}
+          title={tx('Due soon')}
+          subtitle={tx('{p1} tasks land in the next seven days', { p1: deliveryStats.dueThisWeek })}
           flush
           action={
             <Link href={hrefFor('tasks')} className="sol-btn sol-btn-ghost sol-btn-sm">
-              Task board <ArrowRight size={13} aria-hidden />
+              {tx('Task board')}{' '}<ArrowRight size={13} aria-hidden />
             </Link>
           }
         >
@@ -259,7 +249,7 @@ export function ProfessionalOverview({ hrefFor }: { hrefFor: (s: string) => stri
               <Link key={t.id} href={hrefFor('tasks')} className="sol-list-row">
                 <Avatar name={t.assignee} size="sm" />
                 <div className="sol-list-main">
-                  <div className="sol-list-title">{t.title}</div>
+                  <div className="sol-list-title">{tx(t.title)}</div>
                   <div className="sol-list-sub">
                     {t.project_name} · {t.assignee}
                   </div>
@@ -272,8 +262,7 @@ export function ProfessionalOverview({ hrefFor }: { hrefFor: (s: string) => stri
             ))}
             {!dueSoon.length ? (
               <div className="sol-list-row sol-muted sol-small">
-                <Icon name="checkCircle" size={15} /> Nothing is due in the next seven days.
-              </div>
+                <Icon name="checkCircle" size={15} /> {' '}{tx('Nothing is due in the next seven days.')}{' '}</div>
             ) : null}
           </div>
         </Card>
@@ -281,13 +270,13 @@ export function ProfessionalOverview({ hrefFor }: { hrefFor: (s: string) => stri
 
       <div className="sol-split">
         <Card
-          title="Clients"
-          subtitle={`${deliveryStats.activeClients} active clients · ${money(
+          title={tx('Clients')}
+          subtitle={tx('{p1} active clients · {p2} in monthly retainers', { p1: deliveryStats.activeClients, p2: money(
             clients.filter((c) => c.status === 'active').reduce((s, c) => s + c.retainer, 0),
-          )} in monthly retainers`}
+          ) })}
           action={
             <Link href={hrefFor('clients')} className="sol-btn sol-btn-ghost sol-btn-sm">
-              All clients <ArrowRight size={13} aria-hidden />
+              {tx('All clients')}{' '}<ArrowRight size={13} aria-hidden />
             </Link>
           }
         >
@@ -303,20 +292,20 @@ export function ProfessionalOverview({ hrefFor }: { hrefFor: (s: string) => stri
                   data-status={c.status}
                 >
                   <strong>{c.company}</strong>
-                  <small>{compactMoney(c.retainer)}/mo</small>
+                  <small>{compactMoney(c.retainer)}{tx('/mo')}</small>
                 </Link>
               ))}
           </div>
           <div className="sol-divider sol-mt-3" />
           <div className="sol-grid sol-grid-3 sol-mt-3">
             <div>
-              <div className="sol-kpi-label">Active clients</div>
+              <div className="sol-kpi-label">{tx('Active clients')}</div>
               <div className="sol-kpi-value" style={{ fontSize: 21 }}>
                 {deliveryStats.activeClients}
               </div>
             </div>
             <div>
-              <div className="sol-kpi-label">Retainers</div>
+              <div className="sol-kpi-label">{tx('Retainers')}</div>
               <div className="sol-kpi-value" style={{ fontSize: 21 }}>
                 {compactMoney(
                   clients.filter((c) => c.status === 'active').reduce((s, c) => s + c.retainer, 0),
@@ -324,7 +313,7 @@ export function ProfessionalOverview({ hrefFor }: { hrefFor: (s: string) => stri
               </div>
             </div>
             <div>
-              <div className="sol-kpi-label">Billed to date</div>
+              <div className="sol-kpi-label">{tx('Billed to date')}</div>
               <div className="sol-kpi-value" style={{ fontSize: 21 }}>
                 {compactMoney(clients.reduce((s, c) => s + c.billed, 0))}
               </div>
@@ -334,35 +323,34 @@ export function ProfessionalOverview({ hrefFor }: { hrefFor: (s: string) => stri
 
         <div className="sol-aside-stack">
           <Card
-            title="Today"
-            subtitle={`${todayEvents.length} events · studio hours 09:00 – 18:00`}
+            title={tx('Today')}
+            subtitle={tx('{p1} events · studio hours 09:00 – 18:00', { p1: todayEvents.length })}
             action={
               <Link href={hrefFor('calendar')} className="sol-btn sol-btn-ghost sol-btn-sm">
-                Calendar
-              </Link>
+                {tx('Calendar')}{' '}</Link>
             }
           >
             <div className="sol-stack-2">
               {todayEvents.map((e) => (
                 <div key={e.id} className="sol-between">
                   <div>
-                    <div className="sol-list-title">{e.title}</div>
+                    <div className="sol-list-title">{tx(e.title)}</div>
                     <div className="sol-small sol-muted">
-                      {e.start} – {e.end} · {e.location}
+                      {e.start} – {e.end} · {tx(e.location)}
                     </div>
                   </div>
                   <Badge tone={e.type === 'deadline' ? 'amber' : e.type === 'review' ? 'violet' : 'blue'}>
-                    {e.type}
+                    {tx(e.type)}
                   </Badge>
                 </div>
               ))}
               {!todayEvents.length ? (
-                <div className="sol-small sol-muted">No meetings today — a clear focus day.</div>
+                <div className="sol-small sol-muted">{tx('No meetings today — a clear focus day.')}</div>
               ) : null}
             </div>
           </Card>
 
-          <Card title="Recent activity" subtitle="Across the studio" flush>
+          <Card title={tx('Recent activity')} subtitle={tx('Across the studio')} flush>
             <div className="sol-card-body" style={{ padding: '14px 18px' }}>
               <div className="sol-timeline">
                 {activity.slice(0, 5).map((a) => (
@@ -371,8 +359,8 @@ export function ProfessionalOverview({ hrefFor }: { hrefFor: (s: string) => stri
                       <Icon name={kindIcon[a.kind] || 'dot'} size={14} />
                     </span>
                     <div className="sol-timeline-body">
-                      <strong>{a.title}</strong>
-                      <small>{a.detail}</small>
+                      <strong>{tx(a.title)}</strong>
+                      <small>{tx(a.detail)}</small>
                     </div>
                     <span className="sol-timeline-time">{a.time}</span>
                   </div>
@@ -391,7 +379,7 @@ export function ProfessionalOverview({ hrefFor }: { hrefFor: (s: string) => stri
                 <Avatar name={m.full_name} />
                 <div>
                   <div className="sol-list-title">{m.full_name}</div>
-                  <div className="sol-list-sub">{m.role}</div>
+                  <div className="sol-list-sub">{tx(m.role)}</div>
                 </div>
               </div>
               <Badge tone={m.utilisation >= 85 ? 'amber' : 'green'}>{m.utilisation}%</Badge>
@@ -400,12 +388,11 @@ export function ProfessionalOverview({ hrefFor }: { hrefFor: (s: string) => stri
               <Progress
                 value={m.utilisation}
                 tone={m.utilisation >= 90 ? 'amber' : m.utilisation >= 70 ? 'green' : 'amber'}
-                label={`${m.full_name} utilisation`}
+                label={tx('{p1} utilisation', { p1: m.full_name })}
               />
             </div>
             <div className="sol-small sol-muted sol-mt-2">
-              {m.billable_hours}h billable of {m.capacity}h · {m.projects} projects
-            </div>
+              {m.billable_hours}{tx('h billable of')}{' '}{m.capacity}h · {m.projects} {' '}{tx('projects')}{' '}</div>
           </Card>
         ))}
       </div>

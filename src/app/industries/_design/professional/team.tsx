@@ -1,5 +1,6 @@
 'use client';
 
+import { usePublicLang } from '@/lib/i18n/PublicLang';
 import React, { useMemo, useState } from 'react';
 import { Download, Plus } from 'lucide-react';
 import {
@@ -40,6 +41,7 @@ const DISCIPLINES: { id: Discipline; label: string }[] = [
 ];
 
 export function ProfessionalTeam() {
+  const { t: tx } = usePublicLang();
   const { toast } = useToast();
   const { mutate } = useSolutionsLive();
   const [saving, setSaving] = useState(false);
@@ -85,7 +87,7 @@ export function ProfessionalTeam() {
     const name = form.name.trim();
     const email = form.email.trim().toLowerCase();
     if (!name || !email || !email.includes('@')) {
-      toast('Add a name and valid email to send the invite.');
+      toast(tx('Add a name and valid email to send the invite.'));
       return;
     }
     setSaving(true);
@@ -117,20 +119,17 @@ export function ProfessionalTeam() {
       <PageHeader
         eyebrow={
           <>
-            <Icon name="badge" size={13} /> Studio
-          </>
+            <Icon name="badge" size={13} /> {' '}{tx('Studio')}{' '}</>
         }
-        title="Team"
-        subtitle="Who is on the team, what they are working on and how their billable load looks."
+        title={tx('Team')}
+        subtitle={tx('Who is on the team, what they are working on and how their billable load looks.')}
         meta={
           <>
             <Badge tone="accent" dot>
-              {active.length} active
-            </Badge>
+              {active.length} {' '}{tx('active')}{' '}</Badge>
             <span className="sol-small sol-muted">
-              {team.filter((m) => m.status === 'on_leave').length} on leave ·{' '}
-              {timeStats.avgUtilisation}% average utilisation
-            </span>
+              {team.filter((m) => m.status === 'on_leave').length} {' '}{tx('on leave ·')}{' '}
+              {timeStats.avgUtilisation}{tx('% average utilisation')}{' '}</span>
           </>
         }
         actions={
@@ -138,51 +137,49 @@ export function ProfessionalTeam() {
             <button
               type="button"
               className="sol-btn sol-btn-subtle"
-              onClick={() => { downloadCsv('team.csv', list.map((m) => ({ name: m.full_name, email: m.email, role: m.role, discipline: m.discipline, status: m.status, rate: m.rate, billable_hours: m.billable_hours, utilisation: m.utilisation }))); toast('Team directory exported as CSV.'); }}
+              onClick={() => { downloadCsv('team.csv', list.map((m) => ({ name: m.full_name, email: m.email, role: m.role, discipline: m.discipline, status: m.status, rate: m.rate, billable_hours: m.billable_hours, utilisation: m.utilisation }))); toast(tx('Team directory exported as CSV.')); }}
             >
-              <Download size={15} aria-hidden /> Export
-            </button>
+              <Download size={15} aria-hidden /> {' '}{tx('Export')}{' '}</button>
             <button
               type="button"
               className="sol-btn sol-btn-primary"
               onClick={() => setInviteOpen(true)}
             >
-              <Plus size={15} aria-hidden /> Invite member
-            </button>
+              <Plus size={15} aria-hidden /> {' '}{tx('Invite member')}{' '}</button>
           </>
         }
       />
 
       <div className="sol-kpis">
         <Kpi
-          label="Headcount"
+          label={tx('Headcount')}
           value={team.length}
           icon="users"
-          foot={`${team.filter((m) => m.discipline === 'Design').length} in design`}
+          foot={tx('{p1} in design', { p1: team.filter((m) => m.discipline === 'Design').length })}
           accent
         />
         <Kpi
-          label="Average utilisation"
+          label={tx('Average utilisation')}
           value={`${timeStats.avgUtilisation}%`}
           icon="trend"
-          foot="Billable hours against capacity"
+          foot={tx('Billable hours against capacity')}
         />
         <Kpi
-          label="Billable hours"
+          label={tx('Billable hours')}
           value={`${billable.toFixed(0)}h`}
           icon="clock"
-          foot={`of ${totalCapacity}h monthly capacity`}
+          foot={tx('of {p1}h monthly capacity', { p1: totalCapacity })}
         />
         <Kpi
-          label="Monthly team cost"
+          label={tx('Monthly team cost')}
           value={compactMoney(monthlyCost)}
           icon="wallet"
-          foot="Based on recorded billable hours"
+          foot={tx('Based on recorded billable hours')}
         />
       </div>
 
       <div className="sol-grid sol-grid-main sol-mt-3">
-        <Card title="Utilisation by person" subtitle="Billable load this month, highest first">
+        <Card title={tx('Utilisation by person')} subtitle={tx('Billable load this month, highest first')}>
           <BarsChart
             data={[...utilisationChart].sort((a, b) => b.Utilisation - a.Utilisation)}
             series={[{ key: 'Utilisation', name: 'Utilisation' }]}
@@ -191,13 +188,12 @@ export function ProfessionalTeam() {
           />
           <div className="sol-legend sol-mt-3">
             <span className="sol-legend-item">
-              <span className="sol-swatch" /> Billable utilisation
-            </span>
-            <span className="sol-legend-item sol-muted">Target 75 – 85%</span>
+              <span className="sol-swatch" /> {' '}{tx('Billable utilisation')}{' '}</span>
+            <span className="sol-legend-item sol-muted">{tx('Target 75 – 85%')}</span>
           </div>
         </Card>
 
-        <Card title="Workload" subtitle="Where the team is stretched">
+        <Card title={tx('Workload')} subtitle={tx('Where the team is stretched')}>
           <div className="sol-stack-2">
             {[...active]
               .sort((a, b) => b.utilisation - a.utilisation)
@@ -211,16 +207,14 @@ export function ProfessionalTeam() {
                   <Progress
                     value={m.utilisation}
                     tone={m.utilisation >= 90 ? 'red' : m.utilisation >= 80 ? 'amber' : 'green'}
-                    label={`${m.full_name} utilisation`}
+                    label={tx('{p1} utilisation', { p1: m.full_name })}
                   />
                 </div>
               ))}
           </div>
           <div className="sol-divider sol-mt-3" />
           <div className="sol-small sol-muted sol-mt-2" style={{ lineHeight: 1.6 }}>
-            Anyone above 90% is at capacity. Move work from Zainab and Emeka before taking on new
-            briefs.
-          </div>
+            {tx('Anyone above 90% is at capacity. Move work from Zainab and Emeka before taking on new briefs.')}{' '}</div>
         </Card>
       </div>
 
@@ -230,7 +224,7 @@ export function ProfessionalTeam() {
             <SearchInput
               value={query}
               onChange={setQuery}
-              placeholder="Search by name, role or email…"
+              placeholder={tx('Search by name, role or email…')}
               ariaLabel="Search team"
             />
             <div className="sol-toolbar-spacer" />
@@ -254,7 +248,7 @@ export function ProfessionalTeam() {
                     <Avatar name={m.full_name} size="lg" />
                     <div>
                       <div className="sol-list-title">{m.full_name}</div>
-                      <div className="sol-list-sub">{m.role}</div>
+                      <div className="sol-list-sub">{tx(m.role)}</div>
                     </div>
                   </div>
                   <StatusBadge status={m.status} />
@@ -263,28 +257,26 @@ export function ProfessionalTeam() {
                 <div className="sol-row sol-gap-2 sol-wrap">
                   <Badge tone="gray">{m.discipline}</Badge>
                   <Badge tone={m.utilisation >= 90 ? 'red' : m.utilisation >= 80 ? 'amber' : 'green'}>
-                    {m.utilisation}% utilised
-                  </Badge>
-                  <Badge tone="gray">{m.projects} projects</Badge>
+                    {m.utilisation}{tx('% utilised')}{' '}</Badge>
+                  <Badge tone="gray">{m.projects} {' '}{tx('projects')}</Badge>
                 </div>
 
                 <div>
                   <div className="sol-meter-head">
-                    <strong>Billable hours</strong>
+                    <strong>{tx('Billable hours')}</strong>
                     <span>
-                      {m.billable_hours}h / {m.capacity}h
-                    </span>
+                      {m.billable_hours}h / {m.capacity}{tx('h')}{' '}</span>
                   </div>
                   <Progress
                     value={m.capacity ? (m.billable_hours / m.capacity) * 100 : 0}
                     tone={m.utilisation >= 90 ? 'amber' : 'green'}
-                    label={`${m.full_name} billable hours`}
+                    label={tx('{p1} billable hours', { p1: m.full_name })}
                   />
                 </div>
 
                 <div className="sol-between sol-small sol-muted">
-                  <span>{money(m.rate)}/hr</span>
-                  <span>Since {fmtDate(m.started, { year: true })}</span>
+                  <span>{money(m.rate)}{tx('/hr')}</span>
+                  <span>{tx('Since')}{' '}{fmtDate(m.started, { year: true })}</span>
                 </div>
 
                 <div className="sol-desk-foot">
@@ -293,15 +285,13 @@ export function ProfessionalTeam() {
                     className="sol-btn sol-btn-ghost sol-btn-sm"
                     onClick={() => setSelected(m)}
                   >
-                    View profile
-                  </button>
+                    {tx('View profile')}{' '}</button>
                   <button
                     type="button"
                     className="sol-btn sol-btn-subtle sol-btn-sm"
-                    onClick={() => toast(`Workload plan opened for ${m.full_name}.`)}
+                    onClick={() => toast(tx('Workload plan opened for {p1}.', { p1: m.full_name }))}
                   >
-                    Plan workload
-                  </button>
+                    {tx('Plan workload')}{' '}</button>
                 </div>
               </article>
             ))}
@@ -311,23 +301,23 @@ export function ProfessionalTeam() {
               <span className="sol-empty-icon">
                 <Icon name="users" size={20} />
               </span>
-              <h4>No team members match this view</h4>
-              <p>Try a different name or discipline.</p>
+              <h4>{tx('No team members match this view')}</h4>
+              <p>{tx('Try a different name or discipline.')}</p>
             </div>
           ) : null}
         </div>
       </Card>
 
-      <Card title="Access & roles" subtitle="Everyone with a seat in the workspace" flush className="sol-mt-3">
+      <Card title={tx('Access & roles')} subtitle={tx('Everyone with a seat in the workspace')} flush className="sol-mt-3">
         <TableWrap>
           <table className="sol-table">
             <thead>
               <tr>
-                <Th>Member</Th>
-                <Th>Discipline</Th>
-                <Th>Role</Th>
-                <Th align="right">Rate</Th>
-                <Th>Status</Th>
+                <Th>{tx('Member')}</Th>
+                <Th>{tx('Discipline')}</Th>
+                <Th>{tx('Role')}</Th>
+                <Th align="right">{tx('Rate')}</Th>
+                <Th>{tx('Status')}</Th>
               </tr>
             </thead>
             <tbody>
@@ -340,7 +330,7 @@ export function ProfessionalTeam() {
                     </div>
                   </Td>
                   <Td className="muted">{m.discipline}</Td>
-                  <Td className="muted">{m.role}</Td>
+                  <Td className="muted">{tx(m.role)}</Td>
                   <Td align="right" className="num">
                     {money(m.rate)}
                   </Td>
@@ -363,18 +353,16 @@ export function ProfessionalTeam() {
         footer={
           <>
             <button type="button" className="sol-btn sol-btn-subtle" onClick={() => setSelected(null)}>
-              Close
-            </button>
+              {tx('Close')}{' '}</button>
             <button
               type="button"
               className="sol-btn sol-btn-primary"
               onClick={() => {
-                toast(`Workload plan opened for ${selected?.full_name}.`);
+                toast(tx('Workload plan opened for {p1}.', { p1: selected?.full_name ?? '' }));
                 setSelected(null);
               }}
             >
-              <Icon name="layers" size={15} /> Plan workload
-            </button>
+              <Icon name="layers" size={15} /> {' '}{tx('Plan workload')}{' '}</button>
           </>
         }
       >
@@ -393,36 +381,35 @@ export function ProfessionalTeam() {
 
             <div className="sol-kv">
               <div className="sol-kv-row">
-                <span>Discipline</span>
+                <span>{tx('Discipline')}</span>
                 <strong>{selected.discipline}</strong>
               </div>
               <div className="sol-kv-row">
-                <span>Phone</span>
+                <span>{tx('Phone')}</span>
                 <strong>{selected.phone}</strong>
               </div>
               <div className="sol-kv-row">
-                <span>Hourly rate</span>
+                <span>{tx('Hourly rate')}</span>
                 <strong>{money(selected.rate)}</strong>
               </div>
               <div className="sol-kv-row">
-                <span>Utilisation</span>
+                <span>{tx('Utilisation')}</span>
                 <strong>{selected.utilisation}%</strong>
               </div>
               <div className="sol-kv-row">
-                <span>Billable hours</span>
+                <span>{tx('Billable hours')}</span>
                 <strong>
-                  {selected.billable_hours}h of {selected.capacity}h
-                </strong>
+                  {selected.billable_hours}{tx('h of')}{' '}{selected.capacity}{tx('h')}{' '}</strong>
               </div>
               <div className="sol-kv-row">
-                <span>Joined</span>
+                <span>{tx('Joined')}</span>
                 <strong>{fmtDate(selected.started, { year: true })}</strong>
               </div>
             </div>
 
             <div>
               <div className="sol-between">
-                <div className="sol-label">Current projects</div>
+                <div className="sol-label">{tx('Current projects')}</div>
                 <span className="sol-small sol-muted">{memberProjects.length}</span>
               </div>
               <div className="sol-mt-2">
@@ -433,18 +420,16 @@ export function ProfessionalTeam() {
                         {p.code}
                       </span>
                       <div className="sol-list-main">
-                        <div className="sol-list-title">{p.name}</div>
+                        <div className="sol-list-title">{tx(p.name)}</div>
                         <div className="sol-list-sub">
-                          {p.client_name} · {p.progress}% complete
-                        </div>
+                          {p.client_name} · {p.progress}{tx('% complete')}{' '}</div>
                       </div>
                       <StatusBadge status={p.status} />
                     </div>
                   ))
                 ) : (
                   <div className="sol-small sol-muted">
-                    Not assigned to a project right now.
-                  </div>
+                    {tx('Not assigned to a project right now.')}{' '}</div>
                 )}
               </div>
             </div>
@@ -453,10 +438,9 @@ export function ProfessionalTeam() {
               <button
                 type="button"
                 className="sol-btn sol-btn-subtle sol-btn-sm"
-                onClick={() => mailto(selected.email, `Message for ${selected.full_name}`) ? toast(`Email draft opened for ${selected.full_name}.`) : toast('No email address for this team member.')}
+                onClick={() => mailto(selected.email, `Message for ${selected.full_name}`) ? toast(tx('Email draft opened for {p1}.', { p1: selected.full_name })) : toast(tx('No email address for this team member.'))}
               >
-                <Icon name="mail" size={14} /> Message
-              </button>
+                <Icon name="mail" size={14} /> {' '}{tx('Message')}{' '}</button>
             </div>
           </div>
         ) : null}
@@ -465,46 +449,45 @@ export function ProfessionalTeam() {
       <Sheet
         open={inviteOpen}
         onClose={() => setInviteOpen(false)}
-        title="Invite a team member"
-        subtitle="They will get an email to join the studio workspace."
+        title={tx('Invite a team member')}
+        subtitle={tx('They will get an email to join the studio workspace.')}
         width={480}
         footer={
           <>
             <button type="button" className="sol-btn sol-btn-subtle" onClick={() => setInviteOpen(false)}>
-              Cancel
-            </button>
+              {tx('Cancel')}{' '}</button>
             <button type="button" className="sol-btn sol-btn-primary" onClick={invite} disabled={saving}>
-              <Icon name="mail" size={15} /> {saving ? 'Sending…' : 'Send invite'}
+              <Icon name="mail" size={15} /> {saving ? tx('Sending…') : tx('Send invite')}
             </button>
           </>
         }
       >
         <div className="sol-form-grid">
-          <Field label="Full name" className="full">
+          <Field label={tx('Full name')} className="full">
             <input
               className="sol-input"
               value={form.name}
               onChange={(e) => setForm({ ...form, name: e.target.value })}
-              placeholder="e.g. Tola Adeyinka"
+              placeholder={tx('e.g. Tola Adeyinka')}
             />
           </Field>
-          <Field label="Work email" className="full">
+          <Field label={tx('Work email')} className="full">
             <input
               className="sol-input"
               value={form.email}
               onChange={(e) => setForm({ ...form, email: e.target.value })}
-              placeholder="name@northwind.studio"
+              placeholder={tx('name@northwind.studio')}
             />
           </Field>
-          <Field label="Role">
+          <Field label={tx('Role')}>
             <input
               className="sol-input"
               value={form.role}
               onChange={(e) => setForm({ ...form, role: e.target.value })}
-              placeholder="e.g. Product designer"
+              placeholder={tx('e.g. Product designer')}
             />
           </Field>
-          <Field label="Discipline">
+          <Field label={tx('Discipline')}>
             <select
               className="sol-select"
               value={form.discipline}
@@ -512,14 +495,14 @@ export function ProfessionalTeam() {
                 setForm({ ...form, discipline: e.target.value as ProMember['discipline'] })
               }
             >
-              <option>Design</option>
-              <option>Engineering</option>
-              <option>Strategy</option>
-              <option>Content</option>
-              <option>Operations</option>
+              <option>{tx('Design')}</option>
+              <option>{tx('Engineering')}</option>
+              <option>{tx('Strategy')}</option>
+              <option>{tx('Content')}</option>
+              <option>{tx('Operations')}</option>
             </select>
           </Field>
-          <Field label="Hourly rate" className="full" hint="Used for billable time and project costing.">
+          <Field label={tx('Hourly rate')} className="full" hint={tx('Used for billable time and project costing.')}>
             <input
               type="number"
               min={0}

@@ -1,5 +1,6 @@
 'use client';
 
+import { usePublicLang } from '@/lib/i18n/PublicLang';
 import React, { useMemo, useState } from 'react';
 import { Download, Plus } from 'lucide-react';
 import {
@@ -58,6 +59,7 @@ const CATEGORY_COLORS = [
 ];
 
 export function ProfessionalExpenses() {
+  const { t: tx } = usePublicLang();
   const { toast } = useToast();
   const { mutate } = useSolutionsLive();
   const [filter, setFilter] = useState<Filter>('all');
@@ -104,7 +106,7 @@ export function ProfessionalExpenses() {
 
   const create = async () => {
     if (!form.vendor.trim() || !form.description.trim()) {
-      toast('Add a vendor and description to continue.');
+      toast(tx('Add a vendor and description to continue.'));
       return;
     }
     const res = await mutate({
@@ -128,7 +130,7 @@ export function ProfessionalExpenses() {
       toast(res.error || 'Could not record the expense.');
       return;
     }
-    toast(`${form.description.trim()} recorded for ${money(Number(form.amount) || 0)}.`);
+    toast(tx('{p1} recorded for {p2}.', { p1: form.description.trim(), p2: money(Number(form.amount) || 0) }));
     setCreateOpen(false);
     setForm({ ...form, vendor: '', description: '', amount: '50000' });
   };
@@ -138,19 +140,16 @@ export function ProfessionalExpenses() {
       <PageHeader
         eyebrow={
           <>
-            <Icon name="wallet" size={13} /> Finance
-          </>
+            <Icon name="wallet" size={13} /> {' '}{tx('Finance')}{' '}</>
         }
-        title="Expenses"
-        subtitle="Studio costs, production spend and client-billable purchases in one ledger."
+        title={tx('Expenses')}
+        subtitle={tx('Studio costs, production spend and client-billable purchases in one ledger.')}
         meta={
           <>
             <Badge tone="accent" dot>
-              {compactMoney(expensesSummary.total)} recorded
-            </Badge>
+              {compactMoney(expensesSummary.total)} {' '}{tx('recorded')}{' '}</Badge>
             <span className="sol-small sol-muted">
-              {compactMoney(expensesSummary.pending)} awaiting approval
-            </span>
+              {compactMoney(expensesSummary.pending)} {' '}{tx('awaiting approval')}{' '}</span>
           </>
         }
         actions={
@@ -158,46 +157,44 @@ export function ProfessionalExpenses() {
             <button
               type="button"
               className="sol-btn sol-btn-subtle"
-              onClick={() => { downloadCsv('expenses.csv', list); toast('Expense ledger exported as CSV.'); }}
+              onClick={() => { downloadCsv('expenses.csv', list); toast(tx('Expense ledger exported as CSV.')); }}
             >
-              <Download size={15} aria-hidden /> Export
-            </button>
+              <Download size={15} aria-hidden /> {' '}{tx('Export')}{' '}</button>
             <button
               type="button"
               className="sol-btn sol-btn-primary"
               onClick={() => setCreateOpen(true)}
             >
-              <Plus size={15} aria-hidden /> Add expense
-            </button>
+              <Plus size={15} aria-hidden /> {' '}{tx('Add expense')}{' '}</button>
           </>
         }
       />
 
       <div className="sol-kpis">
         <Kpi
-          label="Total spend"
+          label={tx('Total spend')}
           value={compactMoney(expensesSummary.total)}
           icon="wallet"
-          foot={`${expenses.length} expenses recorded`}
+          foot={tx('{p1} expenses recorded', { p1: expenses.length })}
           accent
         />
         <Kpi
-          label="Pending approval"
+          label={tx('Pending approval')}
           value={compactMoney(expensesSummary.pending)}
           icon="clock"
-          foot={`${expenses.filter((e) => e.status === 'pending').length} awaiting sign-off`}
+          foot={tx('{p1} awaiting sign-off', { p1: expenses.filter((e) => e.status === 'pending').length })}
         />
         <Kpi
-          label="Client billable"
+          label={tx('Client billable')}
           value={compactMoney(expensesSummary.billable)}
           icon="receipt"
-          foot={`${expenses.filter((e) => e.billable).length} recharged to clients`}
+          foot={tx('{p1} recharged to clients', { p1: expenses.filter((e) => e.billable).length })}
         />
         <Kpi
-          label="Categories"
+          label={tx('Categories')}
           value={byCategory.length}
           icon="layers"
-          foot={`Largest: ${byCategory[0]?.name || '—'}`}
+          foot={tx('Largest: {p1}', { p1: byCategory[0]?.name || '—' })}
         />
       </div>
 
@@ -208,7 +205,7 @@ export function ProfessionalExpenses() {
               <SearchInput
                 value={query}
                 onChange={setQuery}
-                placeholder="Search vendors, descriptions or categories…"
+                placeholder={tx('Search vendors, descriptions or categories…')}
                 ariaLabel="Search expenses"
               />
               <div className="sol-toolbar-spacer" />
@@ -230,12 +227,12 @@ export function ProfessionalExpenses() {
             <table className="sol-table">
               <thead>
                 <tr>
-                  <Th>Expense</Th>
-                  <Th>Category</Th>
-                  <Th>Project</Th>
-                  <Th>Date</Th>
-                  <Th align="right">Amount</Th>
-                  <Th>Status</Th>
+                  <Th>{tx('Expense')}</Th>
+                  <Th>{tx('Category')}</Th>
+                  <Th>{tx('Project')}</Th>
+                  <Th>{tx('Date')}</Th>
+                  <Th align="right">{tx('Amount')}</Th>
+                  <Th>{tx('Status')}</Th>
                 </tr>
               </thead>
               <tbody>
@@ -243,10 +240,10 @@ export function ProfessionalExpenses() {
                   <tr key={e.id} data-clickable="true" onClick={() => setSelected(e)}>
                     <Td>
                       <div className="sol-list-title">{e.vendor}</div>
-                      <div className="sol-list-sub">{e.description}</div>
+                      <div className="sol-list-sub">{tx(e.description)}</div>
                     </Td>
-                    <Td className="muted">{e.category}</Td>
-                    <Td className="muted">{e.project_name || 'Studio overhead'}</Td>
+                    <Td className="muted">{tx(e.category)}</Td>
+                    <Td className="muted">{e.project_name || tx('Studio overhead')}</Td>
                     <Td className="muted">{fmtDate(e.date)}</Td>
                     <Td align="right" className="num strong">
                       {money(e.amount)}
@@ -263,8 +260,8 @@ export function ProfessionalExpenses() {
                         <span className="sol-empty-icon">
                           <Icon name="wallet" size={20} />
                         </span>
-                        <h4>No expenses in this view</h4>
-                        <p>Try a different status or search.</p>
+                        <h4>{tx('No expenses in this view')}</h4>
+                        <p>{tx('Try a different status or search.')}</p>
                       </div>
                     </Td>
                   </tr>
@@ -275,7 +272,7 @@ export function ProfessionalExpenses() {
         </Card>
 
         <div className="sol-aside-stack">
-          <Card title="Spend by category" subtitle="Share of recorded expenses">
+          <Card title={tx('Spend by category')} subtitle={tx('Share of recorded expenses')}>
             <Donut
               data={byCategory}
               height={210}
@@ -293,7 +290,7 @@ export function ProfessionalExpenses() {
             </div>
           </Card>
 
-          <Card title="Approvals" subtitle="Pending expenses need a decision">
+          <Card title={tx('Approvals')} subtitle={tx('Pending expenses need a decision')}>
             <div className="sol-stack-2">
               {expenses
                 .filter((e) => e.status === 'pending')
@@ -302,7 +299,7 @@ export function ProfessionalExpenses() {
                     <div>
                       <div className="sol-list-title">{e.vendor}</div>
                       <div className="sol-small sol-muted">
-                        {e.category} · {money(e.amount)}
+                        {tx(e.category)} · {money(e.amount)}
                       </div>
                     </div>
                     <button
@@ -313,12 +310,11 @@ export function ProfessionalExpenses() {
                         toast(res.ok ? `${e.vendor} expense approved.` : res.error || 'Could not approve the expense.');
                       }}
                     >
-                      Approve
-                    </button>
+                      {tx('Approve')}{' '}</button>
                   </div>
                 ))}
               {!expenses.filter((e) => e.status === 'pending').length ? (
-                <div className="sol-small sol-muted">Everything is approved.</div>
+                <div className="sol-small sol-muted">{tx('Everything is approved.')}</div>
               ) : null}
             </div>
           </Card>
@@ -334,8 +330,7 @@ export function ProfessionalExpenses() {
         footer={
           <>
             <button type="button" className="sol-btn sol-btn-subtle" onClick={() => setSelected(null)}>
-              Close
-            </button>
+              {tx('Close')}{' '}</button>
             {selected?.status === 'pending' ? (
               <button
                 type="button"
@@ -346,23 +341,21 @@ export function ProfessionalExpenses() {
                     toast(res.error || 'Could not approve the expense.');
                     return;
                   }
-                  toast(`${selected.vendor} expense approved.`);
+                  toast(tx('{p1} expense approved.', { p1: selected.vendor }));
                   setSelected(null);
                 }}
               >
-                <Icon name="checkCircle" size={15} /> Approve expense
-              </button>
+                <Icon name="checkCircle" size={15} /> {' '}{tx('Approve expense')}{' '}</button>
             ) : (
               <button
                 type="button"
                 className="sol-btn sol-btn-primary"
                 onClick={() => {
-                  toast(`${selected?.vendor} receipt opened.`);
+                  toast(tx('{p1} receipt opened.', { p1: selected?.vendor ?? '' }));
                   setSelected(null);
                 }}
               >
-                <Icon name="receipt" size={15} /> View receipt
-              </button>
+                <Icon name="receipt" size={15} /> {' '}{tx('View receipt')}{' '}</button>
             )}
           </>
         }
@@ -377,28 +370,28 @@ export function ProfessionalExpenses() {
             </div>
 
             <p className="sol-small sol-muted" style={{ lineHeight: 1.6 }}>
-              {selected.description}
+              {tx(selected.description)}
             </p>
 
             <div className="sol-kv">
               <div className="sol-kv-row">
-                <span>Category</span>
-                <strong>{selected.category}</strong>
+                <span>{tx('Category')}</span>
+                <strong>{tx(selected.category)}</strong>
               </div>
               <div className="sol-kv-row">
-                <span>Recorded by</span>
+                <span>{tx('Recorded by')}</span>
                 <strong>{selected.member}</strong>
               </div>
               <div className="sol-kv-row">
-                <span>Project</span>
-                <strong>{selected.project_name || 'Studio overhead'}</strong>
+                <span>{tx('Project')}</span>
+                <strong>{selected.project_name || tx('Studio overhead')}</strong>
               </div>
               <div className="sol-kv-row">
-                <span>Client billable</span>
-                <strong>{selected.billable ? 'Yes' : 'No'}</strong>
+                <span>{tx('Client billable')}</span>
+                <strong>{selected.billable ? tx('Yes') : tx('No')}</strong>
               </div>
               <div className="sol-kv-row">
-                <span>Date</span>
+                <span>{tx('Date')}</span>
                 <strong>{fmtDate(selected.date, { weekday: true, year: true })}</strong>
               </div>
             </div>
@@ -412,24 +405,22 @@ export function ProfessionalExpenses() {
                   toast(res.ok ? `${selected.vendor} expense marked for recharging.` : res.error || 'Could not update the expense.');
                 }}
               >
-                <Icon name="receipt" size={14} /> Recharge to client
-              </button>
+                <Icon name="receipt" size={14} /> {' '}{tx('Recharge to client')}{' '}</button>
               <button
                 type="button"
                 className="sol-btn sol-btn-ghost sol-btn-sm"
                 onClick={async () => {
-                  if (!window.confirm(`Reject and remove the ${selected.vendor} expense?`)) return;
+                  if (!window.confirm(tx('Reject and remove the {p1} expense?', { p1: selected.vendor }))) return;
                   const res = await mutate({ action: 'record_delete', id: selected.id });
                   if (!res.ok) {
                     toast(res.error || 'Could not reject the expense.');
                     return;
                   }
-                  toast(`${selected.vendor} expense rejected.`);
+                  toast(tx('{p1} expense rejected.', { p1: selected.vendor }));
                   setSelected(null);
                 }}
               >
-                Reject
-              </button>
+                {tx('Reject')}{' '}</button>
             </div>
           </div>
         ) : null}
@@ -438,38 +429,36 @@ export function ProfessionalExpenses() {
       <Sheet
         open={createOpen}
         onClose={() => setCreateOpen(false)}
-        title="Add an expense"
-        subtitle="Record a studio or project cost."
+        title={tx('Add an expense')}
+        subtitle={tx('Record a studio or project cost.')}
         width={500}
         footer={
           <>
             <button type="button" className="sol-btn sol-btn-subtle" onClick={() => setCreateOpen(false)}>
-              Cancel
-            </button>
+              {tx('Cancel')}{' '}</button>
             <button type="button" className="sol-btn sol-btn-primary" onClick={create}>
-              <Icon name="plus" size={15} /> Save expense
-            </button>
+              <Icon name="plus" size={15} /> {' '}{tx('Save expense')}{' '}</button>
           </>
         }
       >
         <div className="sol-form-grid">
-          <Field label="Vendor" className="full">
+          <Field label={tx('Vendor')} className="full">
             <input
               className="sol-input"
               value={form.vendor}
               onChange={(e) => setForm({ ...form, vendor: e.target.value })}
-              placeholder="e.g. Verdant print lab"
+              placeholder={tx('e.g. Verdant print lab')}
             />
           </Field>
-          <Field label="Description" className="full">
+          <Field label={tx('Description')} className="full">
             <input
               className="sol-input"
               value={form.description}
               onChange={(e) => setForm({ ...form, description: e.target.value })}
-              placeholder="What was purchased?"
+              placeholder={tx('What was purchased?')}
             />
           </Field>
-          <Field label="Category">
+          <Field label={tx('Category')}>
             <select
               className="sol-select"
               value={form.category}
@@ -480,7 +469,7 @@ export function ProfessionalExpenses() {
               ))}
             </select>
           </Field>
-          <Field label="Amount">
+          <Field label={tx('Amount')}>
             <input
               type="number"
               min={0}
@@ -489,7 +478,7 @@ export function ProfessionalExpenses() {
               onChange={(e) => setForm({ ...form, amount: e.target.value })}
             />
           </Field>
-          <Field label="Date">
+          <Field label={tx('Date')}>
             <input
               type="date"
               className="sol-input"
@@ -497,7 +486,7 @@ export function ProfessionalExpenses() {
               onChange={(e) => setForm({ ...form, date: e.target.value })}
             />
           </Field>
-          <Field label="Recorded by">
+          <Field label={tx('Recorded by')}>
             <select
               className="sol-select"
               value={form.member}
@@ -508,34 +497,34 @@ export function ProfessionalExpenses() {
               ))}
             </select>
           </Field>
-          <Field label="Project" className="full" hint="Leave empty for studio overhead.">
+          <Field label={tx('Project')} className="full" hint={tx('Leave empty for studio overhead.')}>
             <select
               className="sol-select"
               value={form.project}
               onChange={(e) => setForm({ ...form, project: e.target.value })}
             >
-              <option value="">Studio overhead</option>
+              <option value="">{tx('Studio overhead')}</option>
               {projects.map((p) => (
                 <option key={p.id} value={p.id}>
-                  {p.name}
+                  {tx(p.name)}
                 </option>
               ))}
             </select>
           </Field>
           <div className="full sol-settings-row" style={{ paddingTop: 4, borderBottom: 0 }}>
             <div className="sol-settings-row-text">
-              <strong>Recharge to client</strong>
-              <small>Add this cost to the project&rsquo;s next invoice.</small>
+              <strong>{tx('Recharge to client')}</strong>
+              <small>{tx('Add this cost to the project&rsquo;s next invoice.')}</small>
             </div>
             <Switch
               checked={form.billable}
               onChange={(v) => setForm({ ...form, billable: v })}
-              label="Recharge to client"
+              label={tx('Recharge to client')}
             />
           </div>
           <div className="full sol-row sol-gap-2 sol-small sol-muted">
             <Avatar name={form.member} size="sm" />
-            Recorded by {form.member}
+            {tx('Recorded by')}{' '}{form.member}
           </div>
         </div>
       </Sheet>
