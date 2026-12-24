@@ -129,11 +129,11 @@ revoke all on public.pos_webhook_events from anon, authenticated;
 -- Members may read their own terminals / payment requests.
 drop policy if exists pos_terminals_member_read on public.pos_terminals;
 create policy pos_terminals_member_read on public.pos_terminals
-  for select using (public.is_business_member(business_id) or public.is_admin());
+  for select using (private.is_business_member(business_id) or private.is_admin());
 
 drop policy if exists pos_payment_requests_member_read on public.pos_payment_requests;
 create policy pos_payment_requests_member_read on public.pos_payment_requests
-  for select using (public.is_business_member(business_id) or public.is_admin());
+  for select using (private.is_business_member(business_id) or private.is_admin());
 
 revoke insert, update, delete on public.pos_terminals from anon, authenticated;
 revoke insert, update, delete on public.pos_payment_requests from anon, authenticated;
