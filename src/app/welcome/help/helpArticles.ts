@@ -37,7 +37,7 @@ export const HELP_ARTICLES: HelpArticle[] = [
     id: 'gs-2',
     title: 'Plans, trial, and which features you see',
     category: 'Getting Started',
-    excerpt: 'Sidebar items depend on plan (starter / standard / pro) and business category.',
+    excerpt: 'Sidebar items depend on plan (Starter / Growth / Business) and business category.',
     content:
       'Busmo gates some tools by plan and category (see product nav requirements):\n\n' +
       '• Growth examples: Money Control, Credit Tracking, Menu Management, Ingredients, Expiry Alerts, MO Sales.\n' +
@@ -136,7 +136,7 @@ export const HELP_ARTICLES: HelpArticle[] = [
     category: 'Inventory',
     excerpt: 'Restaurants: Menu Management with unit + portion stock; staff Menu shows live counts.',
     content:
-      'For restaurant/cafe businesses (Standard+):\n\n' +
+      'For restaurant/cafe businesses (Growth):\n\n' +
       '• Menu Management: add dishes with price, category, portion quantity, unit (e.g. portion, plate), and low-stock threshold.\n' +
       '• Ingredients: track kitchen inputs separately from sellable dishes.\n' +
       '• Staff Menu / floor: shows live available portions so wait staff know what to sell.\n\n' +
@@ -149,9 +149,9 @@ export const HELP_ARTICLES: HelpArticle[] = [
     category: 'Inventory',
     excerpt: 'Near-expiry lists for grocery/pharmacy/food; production runs for manufacturing.',
     content:
-      'Expiry Alerts (Standard+, relevant categories) highlight items nearing expiry so you can discount or pull stock.\n' +
+      'Expiry Alerts (Growth, relevant categories) highlight items nearing expiry so you can discount or pull stock.\n' +
       'Staff with Expiry permission can review product lists and flag issues via Messages.\n\n' +
-      'Production (Pro, manufacturing): log finished goods from production runs. Staff Production permission can log runs for owner review.',
+      'Production (Business, manufacturing): log finished goods from production runs. Staff Production permission can log runs for owner review.',
     popular: false,
   },
 
@@ -185,7 +185,7 @@ export const HELP_ARTICLES: HelpArticle[] = [
     category: 'Finance',
     excerpt: 'Compare expected collections to cash handled; review staff shift closes.',
     content:
-      'Money Control (Standard+) links sales activity to money movement so owners can spot mismatches — not a guarantee of zero loss, but clearer accountability.\n\n' +
+      'Money Control (Growth) links sales activity to money movement so owners can spot mismatches — not a guarantee of zero loss, but clearer accountability.\n\n' +
       'Cash reconciliation stores expected vs actual cash, variance, notes, and staff.\n' +
       'Staff → Shift close: counts the drawer against today’s cash sales, submits variance for owner review (saved as cash reconciliation).\n\n' +
       'Also use Staff Accountability on the owner side to review shift and cash behaviour over time.',
@@ -308,11 +308,11 @@ export const HELP_ARTICLES: HelpArticle[] = [
     id: 'doc-1',
     title: 'Receipts and document templates',
     category: 'Documents',
-    excerpt: 'Receipt Generator and Document Templates (Standard+).',
+    excerpt: 'Receipt Generator and Document Templates (Growth).',
     content:
       'After a sale you can generate receipts (thermal / paper-oriented layouts).\n' +
       'Receipt Theme Config customizes branding.\n' +
-      'Document Templates (Standard+) covers broader business document layouts.\n\n' +
+      'Document Templates (Growth) covers broader business document layouts.\n\n' +
       'Keep business name and logo updated in Settings so printed documents stay correct.',
     popular: false,
   },

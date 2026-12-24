@@ -1,5 +1,6 @@
 'use client';
 
+import { useTranslation } from './LangContext';
 import React, { useState, useEffect, useMemo } from 'react';
 import { useApp } from './AppContext';
 import { useCurrency } from './CurrencyContext';
@@ -9,6 +10,7 @@ import { Users, RefreshCw, Plus, AlertCircle } from 'lucide-react';
 import styles from './CreditTrackingPage.module.css';
 
 export function CreditTrackingPage() {
+  const { tx } = useTranslation();
   const { showToast, user } = useApp();
   const { formatMoney } = useCurrency();
   const { businessId } = useBranch();
@@ -89,7 +91,7 @@ export function CreditTrackingPage() {
       setTransactions(txs);
     } catch (e) {
       console.error(e);
-      showToast('Failed to load credit data');
+      showToast(tx('Failed to load credit data'));
     } finally {
       setLoading(false);
     }
@@ -129,7 +131,7 @@ export function CreditTrackingPage() {
 
   const handleAddCustomer = async () => {
     if (!businessId || !customerName.trim()) {
-      showToast('Enter customer name');
+      showToast(tx('Enter customer name'));
       return;
     }
     setIsAdding(true);
@@ -147,7 +149,7 @@ export function CreditTrackingPage() {
         createdAt: new Date().toISOString(),
         createdBy: user?.id || 'system',
       });
-      showToast('Customer added');
+      showToast(tx('Customer added'));
       setShowAddModal(false);
       setCustomerName('');
       setCustomerPhone('');
@@ -156,7 +158,7 @@ export function CreditTrackingPage() {
       loadData();
     } catch (e) {
       console.error(e);
-      showToast('Failed to add customer');
+      showToast(tx('Failed to add customer'));
     } finally {
       setIsAdding(false);
     }
@@ -167,8 +169,8 @@ export function CreditTrackingPage() {
       <div className={styles.page}>
         <div className={styles.emptyState}>
           <AlertCircle size={40} />
-          <h3>No business selected</h3>
-          <p>Finish onboarding or refresh.</p>
+          <h3>{tx('No business selected')}</h3>
+          <p>{tx('Finish onboarding or refresh.')}</p>
         </div>
       </div>
     );
@@ -178,39 +180,37 @@ export function CreditTrackingPage() {
     <div className={styles.page}>
       <div className={styles.header}>
         <div>
-          <h1 className={styles.title}>Credit tracking</h1>
-          <p className={styles.subtitle}>Customer credit and supplier credit in one place</p>
+          <h1 className={styles.title}>{tx('Credit tracking')}</h1>
+          <p className={styles.subtitle}>{tx('Customer credit and supplier credit in one place')}</p>
         </div>
         <div style={{ display: 'flex', gap: 8 }}>
           <button type="button" className={styles.cancelButton} onClick={() => loadData()} disabled={loading}>
-            <RefreshCw size={16} /> Refresh
-          </button>
+            <RefreshCw size={16} /> {tx('Refresh')}</button>
           <button type="button" className={styles.primaryButton} onClick={() => setShowAddModal(true)}>
-            <Plus size={16} /> Add customer
-          </button>
+            <Plus size={16} /> {tx('Add customer')}</button>
         </div>
       </div>
 
       <div className={styles.netPositionRow}>
         <div className={styles.netPositionCard}>
-          <span className={styles.netPositionLabel}>Customers owe you</span>
+          <span className={styles.netPositionLabel}>{tx('Customers owe you')}</span>
           <span className={styles.netPositionValue} style={{ color: '#16a34a' }}>{formatMoney(totalReceivable)}</span>
         </div>
         <div className={styles.netPositionCard}>
-          <span className={styles.netPositionLabel}>You owe suppliers</span>
+          <span className={styles.netPositionLabel}>{tx('You owe suppliers')}</span>
           <span className={styles.netPositionValue} style={{ color: '#dc2626' }}>{formatMoney(totalPayable)}</span>
         </div>
         <div className={styles.netPositionCard}>
-          <span className={styles.netPositionLabel}>Net position</span>
+          <span className={styles.netPositionLabel}>{tx('Net position')}</span>
           <span className={styles.netPositionValue}>
             {formatMoney(Math.abs(net))}
             <span style={{ fontSize: 12, fontWeight: 600, color: 'var(--text-3)', marginLeft: 6 }}>
-              {net >= 0 ? 'net receivable' : 'net payable'}
+              {net >= 0 ? tx('net receivable') : tx('net payable')}
             </span>
           </span>
         </div>
         <div className={styles.netPositionCard}>
-          <span className={styles.netPositionLabel}>Overdue</span>
+          <span className={styles.netPositionLabel}>{tx('Overdue')}</span>
           <span className={styles.netPositionValue} style={{ color: '#d97706' }}>{formatMoney(overdueAmount)}</span>
         </div>
       </div>
@@ -218,7 +218,7 @@ export function CreditTrackingPage() {
       <div style={{ marginBottom: 16 }}>
         <input
           className={styles.input}
-          placeholder="Search name, phone, amount…"
+          placeholder={tx('Search name, phone, amount…')}
           value={searchQuery}
           onChange={(e) => setSearchQuery(e.target.value)}
           style={{ maxWidth: 360 }}
@@ -241,7 +241,7 @@ export function CreditTrackingPage() {
       {loading ? (
         <div className={styles.loadingContainer}>
           <div className={styles.spinner} />
-          <p>Loading credit data…</p>
+          <p>{tx('Loading credit data…')}</p>
         </div>
       ) : (
         <div className={styles.contentArea}>
@@ -249,8 +249,8 @@ export function CreditTrackingPage() {
             <div className={styles.transactionsList}>
               {filteredTx.length === 0 ? (
                 <div className={styles.emptyState}>
-                  <h3>No credit sales yet</h3>
-                  <p>Customer credit invoices will show here</p>
+                  <h3>{tx('No credit sales yet')}</h3>
+                  <p>{tx('Customer credit invoices will show here')}</p>
                 </div>
               ) : (
                 filteredTx.map((tx) => (
@@ -271,15 +271,15 @@ export function CreditTrackingPage() {
                     </div>
                     <div className={styles.transactionAmounts}>
                       <div className={styles.amountRow}>
-                        <span className={styles.amountLabel}>Original</span>
+                        <span className={styles.amountLabel}>{tx('Original')}</span>
                         <span className={styles.amountValue}>{formatMoney(tx.amount)}</span>
                       </div>
                       <div className={styles.amountRow}>
-                        <span className={styles.amountLabel}>Paid</span>
+                        <span className={styles.amountLabel}>{tx('Paid')}</span>
                         <span className={`${styles.amountValue} ${styles.amountPaid}`}>{formatMoney(tx.paidAmount)}</span>
                       </div>
                       <div className={`${styles.amountRow} ${styles.amountRowHighlight}`}>
-                        <span className={styles.amountLabel}>Remaining</span>
+                        <span className={styles.amountLabel}>{tx('Remaining')}</span>
                         <span className={`${styles.amountValue} ${styles.amountRemaining}`}>{formatMoney(tx.remainingAmount)}</span>
                       </div>
                     </div>
@@ -293,8 +293,8 @@ export function CreditTrackingPage() {
             <div className={styles.transactionsList}>
               {filteredSuppliers.filter((s) => s.currentBalance > 0).length === 0 ? (
                 <div className={styles.emptyState}>
-                  <h3>No supplier balances</h3>
-                  <p>Balances appear when purchases are tied to suppliers</p>
+                  <h3>{tx('No supplier balances')}</h3>
+                  <p>{tx('Balances appear when purchases are tied to suppliers')}</p>
                 </div>
               ) : (
                 filteredSuppliers.filter((s) => s.currentBalance > 0).map((s) => (
@@ -302,17 +302,17 @@ export function CreditTrackingPage() {
                     <div className={styles.supplierCreditHeader}>
                       <div>
                         <div className={styles.supplierCreditName}>{s.name}</div>
-                        <p className={styles.supplierCreditMeta}>{s.paymentTerms} · {s.purchaseCount} purchases</p>
+                        <p className={styles.supplierCreditMeta}>{s.paymentTerms} · {s.purchaseCount} {tx('purchases')}</p>
                       </div>
                       <span className={styles.supplierCreditBadge}>{formatMoney(s.currentBalance)}</span>
                     </div>
                     <div className={styles.supplierCreditStats}>
                       <div className={styles.supplierCreditStat}>
-                        <span className={styles.supplierCreditLabel}>Purchases</span>
+                        <span className={styles.supplierCreditLabel}>{tx('Purchases')}</span>
                         <span className={styles.supplierCreditValue}>{formatMoney(s.totalPurchases)}</span>
                       </div>
                       <div className={styles.supplierCreditStat}>
-                        <span className={styles.supplierCreditLabel}>Payments</span>
+                        <span className={styles.supplierCreditLabel}>{tx('Payments')}</span>
                         <span className={styles.supplierCreditValue}>{formatMoney(s.totalPayments)}</span>
                       </div>
                     </div>
@@ -327,8 +327,8 @@ export function CreditTrackingPage() {
               {filteredCustomers.length === 0 ? (
                 <div className={styles.emptyState}>
                   <Users size={40} style={{ opacity: 0.4 }} />
-                  <h3>No credit customers</h3>
-                  <p>Add customers who buy on credit</p>
+                  <h3>{tx('No credit customers')}</h3>
+                  <p>{tx('Add customers who buy on credit')}</p>
                 </div>
               ) : (
                 filteredCustomers.map((c) => (
@@ -339,7 +339,7 @@ export function CreditTrackingPage() {
                       {c.email && <div className={styles.customerContact}>{c.email}</div>}
                     </div>
                     <div className={styles.customerBalance}>
-                      <div className={styles.balanceLabel}>Outstanding</div>
+                      <div className={styles.balanceLabel}>{tx('Outstanding')}</div>
                       <div className={styles.balanceValue}>{formatMoney(c.currentBalance)}</div>
                     </div>
                   </div>
@@ -352,8 +352,8 @@ export function CreditTrackingPage() {
             <div className={styles.suppliersList}>
               {filteredSuppliers.length === 0 ? (
                 <div className={styles.emptyState}>
-                  <h3>No suppliers</h3>
-                  <p>Add suppliers from the Suppliers page</p>
+                  <h3>{tx('No suppliers')}</h3>
+                  <p>{tx('Add suppliers from the Suppliers page')}</p>
                 </div>
               ) : (
                 filteredSuppliers.map((s) => (
@@ -361,9 +361,9 @@ export function CreditTrackingPage() {
                     <div className={styles.supplierCreditHeader}>
                       <div>
                         <div className={styles.supplierCreditName}>{s.name}</div>
-                        <p className={styles.supplierCreditMeta}>{s.phone || 'No phone'}</p>
+                        <p className={styles.supplierCreditMeta}>{s.phone || tx('No phone')}</p>
                       </div>
-                      <span className={styles.supplierCreditBadge}>{formatMoney(s.currentBalance)} owing</span>
+                      <span className={styles.supplierCreditBadge}>{formatMoney(s.currentBalance)} {tx('owing')}</span>
                     </div>
                   </div>
                 ))
@@ -376,29 +376,29 @@ export function CreditTrackingPage() {
       {showAddModal && (
         <div className={styles.modalOverlay} onClick={() => !isAdding && setShowAddModal(false)}>
           <div className={styles.modal} onClick={(e) => e.stopPropagation()}>
-            <h3 className={styles.modalTitle}>Add credit customer</h3>
+            <h3 className={styles.modalTitle}>{tx('Add credit customer')}</h3>
             <div className={styles.modalBody}>
               <div className={styles.formGroup}>
-                <label className={styles.label}>Name</label>
+                <label className={styles.label}>{tx('Name')}</label>
                 <input className={styles.input} value={customerName} onChange={(e) => setCustomerName(e.target.value)} />
               </div>
               <div className={styles.formGroup}>
-                <label className={styles.label}>Phone</label>
+                <label className={styles.label}>{tx('Phone')}</label>
                 <input className={styles.input} value={customerPhone} onChange={(e) => setCustomerPhone(e.target.value)} />
               </div>
               <div className={styles.formGroup}>
-                <label className={styles.label}>Email</label>
+                <label className={styles.label}>{tx('Email')}</label>
                 <input className={styles.input} value={customerEmail} onChange={(e) => setCustomerEmail(e.target.value)} />
               </div>
               <div className={styles.formGroup}>
-                <label className={styles.label}>Credit limit</label>
+                <label className={styles.label}>{tx('Credit limit')}</label>
                 <input className={styles.input} type="number" value={customerCreditLimit} onChange={(e) => setCustomerCreditLimit(e.target.value)} />
               </div>
             </div>
             <div className={styles.modalActions}>
-              <button type="button" className={styles.cancelButton} onClick={() => setShowAddModal(false)} disabled={isAdding}>Cancel</button>
+              <button type="button" className={styles.cancelButton} onClick={() => setShowAddModal(false)} disabled={isAdding}>{tx('Cancel')}</button>
               <button type="button" className={styles.submitButton} onClick={handleAddCustomer} disabled={isAdding}>
-                {isAdding ? 'Saving…' : 'Add customer'}
+                {isAdding ? tx('Saving…') : tx('Add customer')}
               </button>
             </div>
           </div>

@@ -4,6 +4,7 @@ import React, { useState, useEffect, useCallback, useMemo } from 'react';
 import { useApp } from './AppContext';
 import { useCurrency } from './CurrencyContext';
 import { useTranslation } from './LangContext';
+import { translateServerError } from '@/lib/i18n/serverErrors';
 import { fetchDocs, fetchDoc, addDoc } from '@/lib/supabase-client-data';
 import { getSupabase } from '@/lib/supabase';
 import { getAuthCurrentUser } from '@/lib/supabase-auth';
@@ -77,7 +78,7 @@ function paymentTermsLabel(terms?: string) {
 export default function SuppliersPage() {
   const { showToast, user } = useApp();
   const { formatMoney } = useCurrency();
-  const { t } = useTranslation();
+  const { t, tx } = useTranslation();
 
   const [suppliers, setSuppliers] = useState<Supplier[]>([]);
   const [selectedSupplier, setSelectedSupplier] = useState<Supplier | null>(null);
@@ -594,7 +595,7 @@ export default function SuppliersPage() {
     const paymentTerms = ((formData.get('paymentTerms') as string) || 'net_30').trim();
 
     if (!supplierName || !businessName || !phone) {
-      showToast('Name, business name, and phone are required');
+      showToast(tx('Name, business name, and phone are required'));
       return;
     }
 
@@ -609,7 +610,7 @@ export default function SuppliersPage() {
       // Ensure we have an auth session so RLS is_business_member() can pass
       const { data: sessionData } = await getSupabase().auth.getSession();
       if (!sessionData?.session) {
-        showToast('Session expired. Please sign in again.');
+        showToast(tx('Session expired. Please sign in again.'));
         return;
       }
 
@@ -652,11 +653,7 @@ export default function SuppliersPage() {
         (error as { message?: string; details?: string })?.message ||
         (error as { details?: string })?.details ||
         (error instanceof Error ? error.message : '');
-      showToast(
-        msg
-          ? `Failed to create supplier: ${msg}`
-          : t('toast.supplierCreateFailed') || 'Failed to create supplier'
-      );
+      showToast(translateServerError(tx, msg, 'Failed to create supplier'));
     } finally {
       setIsCreatingSupplier(false);
     }
@@ -691,7 +688,7 @@ export default function SuppliersPage() {
       <div className={styles.wrapper}>
         <div className={styles.loadingState}>
           <div className={styles.spinner} />
-          <p className={styles.loadingText}>Loading suppliers…</p>
+          <p className={styles.loadingText}>{tx('Loading suppliers…')}</p>
         </div>
       </div>
     );
@@ -702,8 +699,8 @@ export default function SuppliersPage() {
       <div className={styles.wrapper}>
         <div className={styles.emptyState}>
           <AlertCircle size={40} className={styles.emptyIconLucide} />
-          <h3>Suppliers locked</h3>
-          <p>{accessReason || 'Upgrade your plan to manage suppliers'}</p>
+          <h3>{tx('Suppliers locked')}</h3>
+          <p>{accessReason || tx('Upgrade your plan to manage suppliers')}</p>
         </div>
       </div>
     );
@@ -713,16 +710,15 @@ export default function SuppliersPage() {
     <div className={styles.wrapper}>
       <div className={styles.pageHeader}>
         <div>
-          <h1 className={styles.pageTitle}>Suppliers</h1>
+          <h1 className={styles.pageTitle}>{tx('Suppliers')}</h1>
           <p className={styles.pageDesc}>
-            Contacts, balances, and purchase history
-          </p>
+            {tx('Contacts, balances, and purchase history')}</p>
         </div>
         <div className={styles.headerActions}>
           <button
             type="button"
             className={styles.iconButton}
-            title="Refresh"
+            title={tx('Refresh')}
             onClick={() => loadSuppliers()}
           >
             <RefreshCw size={18} />
@@ -733,8 +729,7 @@ export default function SuppliersPage() {
             onClick={() => setShowAddSupplierModal(true)}
           >
             <Plus size={18} />
-            Add supplier
-          </button>
+            {tx('Add supplier')}</button>
         </div>
       </div>
 
@@ -742,14 +737,14 @@ export default function SuppliersPage() {
         <div className={styles.summaryCard}>
           <Users className={styles.summaryIcon} />
           <div>
-            <p className={styles.summaryLabel}>Suppliers</p>
+            <p className={styles.summaryLabel}>{tx('Suppliers')}</p>
             <p className={styles.summaryValue}>{suppliers.length}</p>
           </div>
         </div>
         <div className={styles.summaryCard}>
           <Wallet className={styles.summaryIcon} />
           <div>
-            <p className={styles.summaryLabel}>Total purchased</p>
+            <p className={styles.summaryLabel}>{tx('Total purchased')}</p>
             <p className={styles.summaryValue}>{formatMoney(totalPurchases)}</p>
           </div>
         </div>
@@ -759,14 +754,14 @@ export default function SuppliersPage() {
             style={{ color: owingCount > 0 ? 'var(--amber, #d97706)' : undefined }}
           />
           <div>
-            <p className={styles.summaryLabel}>With balance</p>
+            <p className={styles.summaryLabel}>{tx('With balance')}</p>
             <p className={styles.summaryValue}>{owingCount}</p>
           </div>
         </div>
         <div className={styles.summaryCard}>
           <Receipt className={styles.summaryIcon} />
           <div>
-            <p className={styles.summaryLabel}>You owe</p>
+            <p className={styles.summaryLabel}>{tx('You owe')}</p>
             <p
               className={styles.summaryValue}
               style={{ color: totalOwed > 0 ? 'var(--red, #dc2626)' : undefined }}
@@ -783,7 +778,7 @@ export default function SuppliersPage() {
           <input
             type="search"
             className={styles.searchInput}
-            placeholder="Search name, phone, email…"
+            placeholder={tx('Search name, phone, email…')}
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
           />
@@ -795,20 +790,20 @@ export default function SuppliersPage() {
             setBalanceFilter(e.target.value as 'all' | 'owing' | 'clear')
           }
         >
-          <option value="all">All balances</option>
-          <option value="owing">Outstanding</option>
-          <option value="clear">No balance</option>
+          <option value="all">{tx('All balances')}</option>
+          <option value="owing">{tx('Outstanding')}</option>
+          <option value="clear">{tx('No balance')}</option>
         </select>
       </div>
 
       {filteredSuppliers.length === 0 ? (
         <div className={styles.emptyState}>
           <Building2 size={40} className={styles.emptyIconLucide} />
-          <h3>{suppliers.length === 0 ? 'No suppliers yet' : 'No matches'}</h3>
+          <h3>{suppliers.length === 0 ? tx('No suppliers yet') : tx('No matches')}</h3>
           <p>
             {suppliers.length === 0
-              ? 'Add a supplier when receiving stock, or create one here'
-              : 'Try a different search or filter'}
+              ? tx('Add a supplier when receiving stock, or create one here')
+              : tx('Try a different search or filter')}
           </p>
           {suppliers.length === 0 && (
             <button
@@ -817,8 +812,7 @@ export default function SuppliersPage() {
               onClick={() => setShowAddSupplierModal(true)}
             >
               <Plus size={18} />
-              Add supplier
-            </button>
+              {tx('Add supplier')}</button>
           )}
         </div>
       ) : (
@@ -849,26 +843,25 @@ export default function SuppliersPage() {
                     <div className={styles.cardTitleBlock}>
                       <h3 className={styles.supplierName}>{name}</h3>
                       <p className={styles.supplierMeta}>
-                        {supplier.purchaseCount || 0} purchases
-                        {supplier.lastPurchaseDate
+                        {supplier.purchaseCount || 0} {tx('purchases')}{supplier.lastPurchaseDate
                           ? ` · last ${formatDate(supplier.lastPurchaseDate)}`
                           : ''}
                       </p>
                     </div>
                     {owing && (
-                      <span className={styles.owingPill}>Owes</span>
+                      <span className={styles.owingPill}>{tx('Owes')}</span>
                     )}
                   </div>
 
                   <div className={styles.cardStats}>
                     <div>
-                      <span className={styles.statLabel}>Purchases</span>
+                      <span className={styles.statLabel}>{tx('Purchases')}</span>
                       <span className={styles.statValue}>
                         {formatMoney(supplier.totalPurchases || 0)}
                       </span>
                     </div>
                     <div>
-                      <span className={styles.statLabel}>Balance</span>
+                      <span className={styles.statLabel}>{tx('Balance')}</span>
                       <span
                         className={`${styles.statValue} ${
                           owing ? styles.dangerText : ''
@@ -910,14 +903,14 @@ export default function SuppliersPage() {
                         selectedSupplier.supplierName}
                     </h2>
                     <p className={styles.detailSub}>
-                      {paymentTermsLabel(selectedSupplier.paymentTerms as string)}
+                      {tx(paymentTermsLabel(selectedSupplier.paymentTerms as string))}
                     </p>
                   </div>
                   <button
                     type="button"
                     className={styles.closeButton}
                     onClick={() => setSelectedSupplier(null)}
-                    aria-label="Close"
+                    aria-label={tx('Close')}
                   >
                     <X size={18} />
                   </button>
@@ -926,25 +919,25 @@ export default function SuppliersPage() {
                 {isLoadingDetails ? (
                   <div className={styles.detailLoading}>
                     <Loader2 size={24} className={styles.spin} />
-                    <span>Loading details…</span>
+                    <span>{tx('Loading details…')}</span>
                   </div>
                 ) : (
                   <>
                     <div className={styles.detailMetrics}>
                       <div className={styles.metric}>
-                        <span className={styles.metricLabel}>Total purchases</span>
+                        <span className={styles.metricLabel}>{tx('Total purchases')}</span>
                         <span className={styles.metricValue}>
                           {formatMoney(selectedSupplier.totalPurchases || 0)}
                         </span>
                       </div>
                       <div className={styles.metric}>
-                        <span className={styles.metricLabel}>Orders</span>
+                        <span className={styles.metricLabel}>{tx('Orders')}</span>
                         <span className={styles.metricValue}>
                           {selectedSupplier.purchaseCount || 0}
                         </span>
                       </div>
                       <div className={styles.metric}>
-                        <span className={styles.metricLabel}>Balance</span>
+                        <span className={styles.metricLabel}>{tx('Balance')}</span>
                         <span
                           className={`${styles.metricValue} ${
                             (selectedSupplier.currentBalance || 0) > 0
@@ -956,7 +949,7 @@ export default function SuppliersPage() {
                         </span>
                       </div>
                       <div className={styles.metric}>
-                        <span className={styles.metricLabel}>Last purchase</span>
+                        <span className={styles.metricLabel}>{tx('Last purchase')}</span>
                         <span className={styles.metricValue}>
                           {formatDate(selectedSupplier.lastPurchaseDate)}
                         </span>
@@ -964,7 +957,7 @@ export default function SuppliersPage() {
                     </div>
 
                     <div className={styles.detailSection}>
-                      <h4 className={styles.sectionTitle}>Contact</h4>
+                      <h4 className={styles.sectionTitle}>{tx('Contact')}</h4>
                       <ul className={styles.contactList}>
                         {selectedSupplier.phone && (
                           <li>
@@ -984,7 +977,7 @@ export default function SuppliersPage() {
                         {!selectedSupplier.phone &&
                           !selectedSupplier.email &&
                           !selectedSupplier.address && (
-                            <li className={styles.muted}>No contact details</li>
+                            <li className={styles.muted}>{tx('No contact details')}</li>
                           )}
                       </ul>
                     </div>
@@ -992,7 +985,7 @@ export default function SuppliersPage() {
                     {supplierProducts.length > 0 && (
                       <div className={styles.detailSection}>
                         <h4 className={styles.sectionTitle}>
-                          <Package size={14} /> Products ({supplierProducts.length})
+                          <Package size={14} /> {tx('Products (')}{supplierProducts.length})
                         </h4>
                         <div className={styles.productsGrid}>
                           {supplierProducts.map((product) => (
@@ -1019,10 +1012,10 @@ export default function SuppliersPage() {
 
                     <div className={styles.detailSection}>
                       <h4 className={styles.sectionTitle}>
-                        <Receipt size={14} /> History ({supplierReceipts.length})
+                        <Receipt size={14} /> {tx('History (')}{supplierReceipts.length})
                       </h4>
                       {supplierReceipts.length === 0 ? (
-                        <p className={styles.muted}>No receipts yet</p>
+                        <p className={styles.muted}>{tx('No receipts yet')}</p>
                       ) : (
                         <div className={styles.receiptsList}>
                           {supplierReceipts.map((receipt) => (
@@ -1046,8 +1039,7 @@ export default function SuppliersPage() {
                                 ))}
                                 {receipt.items.length > 3 && (
                                   <div className={styles.receiptItemLine}>
-                                    +{receipt.items.length - 3} more
-                                  </div>
+                                    +{receipt.items.length - 3} {tx('more')}</div>
                                 )}
                               </div>
                               {receipt.notes && (
@@ -1070,13 +1062,13 @@ export default function SuppliersPage() {
         <div className={styles.modalOverlay}>
           <div className={styles.modalContent}>
             <div className={styles.modalHeader}>
-              <h2 className={styles.modalTitle}>Add supplier</h2>
+              <h2 className={styles.modalTitle}>{tx('Add supplier')}</h2>
               <button
                 type="button"
                 onClick={() => setShowAddSupplierModal(false)}
                 className={styles.closeButton}
                 disabled={isCreatingSupplier}
-                aria-label="Close"
+                aria-label={tx('Close')}
               >
                 <X size={18} />
               </button>
@@ -1086,24 +1078,24 @@ export default function SuppliersPage() {
               <div className={styles.form}>
                 <div className={styles.formRow}>
                   <div className={styles.formGroup}>
-                    <label className={styles.formLabel}>Contact name *</label>
+                    <label className={styles.formLabel}>{tx('Contact name *')}</label>
                     <input
                       type="text"
                       name="supplierName"
                       className={styles.formInput}
                       required
-                      placeholder="Person you deal with"
+                      placeholder={tx('Person you deal with')}
                       disabled={isCreatingSupplier}
                     />
                   </div>
                   <div className={styles.formGroup}>
-                    <label className={styles.formLabel}>Business name *</label>
+                    <label className={styles.formLabel}>{tx('Business name *')}</label>
                     <input
                       type="text"
                       name="businessName"
                       className={styles.formInput}
                       required
-                      placeholder="Company name"
+                      placeholder={tx('Company name')}
                       disabled={isCreatingSupplier}
                     />
                   </div>
@@ -1111,7 +1103,7 @@ export default function SuppliersPage() {
 
                 <div className={styles.formRow}>
                   <div className={styles.formGroup}>
-                    <label className={styles.formLabel}>Phone *</label>
+                    <label className={styles.formLabel}>{tx('Phone *')}</label>
                     <input
                       type="tel"
                       name="phone"
@@ -1122,42 +1114,42 @@ export default function SuppliersPage() {
                     />
                   </div>
                   <div className={styles.formGroup}>
-                    <label className={styles.formLabel}>Email</label>
+                    <label className={styles.formLabel}>{tx('Email')}</label>
                     <input
                       type="email"
                       name="email"
                       className={styles.formInput}
-                      placeholder="email@example.com"
+                      placeholder={tx('email@example.com')}
                       disabled={isCreatingSupplier}
                     />
                   </div>
                 </div>
 
                 <div className={styles.formGroup}>
-                  <label className={styles.formLabel}>Address</label>
+                  <label className={styles.formLabel}>{tx('Address')}</label>
                   <input
                     type="text"
                     name="address"
                     className={styles.formInput}
-                    placeholder="Street, city"
+                    placeholder={tx('Street, city')}
                     disabled={isCreatingSupplier}
                   />
                 </div>
 
                 <div className={styles.formGroup}>
-                  <label className={styles.formLabel}>Payment terms</label>
+                  <label className={styles.formLabel}>{tx('Payment terms')}</label>
                   <select
                     name="paymentTerms"
                     className={styles.formInput}
                     defaultValue="net_30"
                     disabled={isCreatingSupplier}
                   >
-                    <option value="cash">Cash on delivery</option>
-                    <option value="net_7">Net 7 days</option>
-                    <option value="net_14">Net 14 days</option>
-                    <option value="net_30">Net 30 days</option>
-                    <option value="net_60">Net 60 days</option>
-                    <option value="net_90">Net 90 days</option>
+                    <option value="cash">{tx('Cash on delivery')}</option>
+                    <option value="net_7">{tx('Net 7 days')}</option>
+                    <option value="net_14">{tx('Net 14 days')}</option>
+                    <option value="net_30">{tx('Net 30 days')}</option>
+                    <option value="net_60">{tx('Net 60 days')}</option>
+                    <option value="net_90">{tx('Net 90 days')}</option>
                   </select>
                 </div>
 
@@ -1168,8 +1160,7 @@ export default function SuppliersPage() {
                     className={styles.cancelButton}
                     disabled={isCreatingSupplier}
                   >
-                    Cancel
-                  </button>
+                    {tx('Cancel')}</button>
                   <button
                     type="submit"
                     disabled={isCreatingSupplier}
@@ -1178,8 +1169,7 @@ export default function SuppliersPage() {
                     {isCreatingSupplier ? (
                       <>
                         <Loader2 size={16} className={styles.spin} />
-                        Creating…
-                      </>
+                        {tx('Creating…')}</>
                     ) : (
                       'Create supplier'
                     )}

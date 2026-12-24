@@ -1,5 +1,7 @@
 'use client';
 
+import { useTranslation } from './LangContext';
+import { translateServerError } from '@/lib/i18n/serverErrors';
 import React, { useState, useEffect, useCallback, useMemo } from 'react';
 import { useApp } from './AppContext';
 import { useCurrency } from './CurrencyContext';
@@ -59,6 +61,7 @@ function currentPeriod(): string {
 }
 
 export default function PayrollPage() {
+  const { tx } = useTranslation();
   const { user, showToast } = useApp();
   const { formatMoney } = useCurrency();
 
@@ -238,7 +241,7 @@ export default function PayrollPage() {
   const handleSave = async () => {
     if (!businessId) return;
     if (!formData.staffId || !formData.period || !formData.baseSalary) {
-      showToast('Staff, period and base salary are required');
+      showToast(tx('Staff, period and base salary are required'));
       return;
     }
     setIsSaving(true);
@@ -273,10 +276,10 @@ export default function PayrollPage() {
 
       if (editingEntry) {
         await updateDoc(path, editingEntry.id, entryData);
-        showToast('Payroll entry updated');
+        showToast(tx('Payroll entry updated'));
       } else {
         await addDoc(path, { ...entryData, id: crypto.randomUUID() });
-        showToast('Payroll entry created');
+        showToast(tx('Payroll entry created'));
       }
       setShowAddModal(false);
       setEditingEntry(null);
@@ -284,7 +287,7 @@ export default function PayrollPage() {
       await loadPayrollEntries();
     } catch (e) {
       console.error(e);
-      showToast('Failed to save payroll entry');
+      showToast(tx('Failed to save payroll entry'));
     } finally {
       setIsSaving(false);
     }
@@ -292,11 +295,11 @@ export default function PayrollPage() {
 
   const handleDelete = async (entryId: string) => {
     if (!businessId) return;
-    if (!confirm('Delete this payroll entry?')) return;
+    if (!confirm(tx('Delete this payroll entry?'))) return;
     try {
       const path = `businesses/${businessId}/payroll`;
       await deleteDoc(path, entryId);
-      showToast('Payroll entry deleted');
+      showToast(tx('Payroll entry deleted'));
       setSelectedIds((prev) => {
         const n = new Set(prev);
         n.delete(entryId);
@@ -305,7 +308,7 @@ export default function PayrollPage() {
       await loadPayrollEntries();
     } catch (e) {
       console.error(e);
-      showToast('Failed to delete entry');
+      showToast(tx('Failed to delete entry'));
     }
   };
 
@@ -313,7 +316,7 @@ export default function PayrollPage() {
     if (!businessId) return;
     const amount = parseFloat(fundAmount);
     if (!Number.isFinite(amount) || amount < 100) {
-      showToast('Enter at least ₦100 to fund the Busmo wallet');
+      showToast(tx('Enter at least ₦100 to fund the Busmo wallet'));
       return;
     }
     setIsFunding(true);
@@ -338,7 +341,7 @@ export default function PayrollPage() {
       throw new Error('No payment URL returned');
     } catch (e: any) {
       console.error(e);
-      showToast(e?.message || 'Failed to fund wallet');
+      showToast(translateServerError(tx, e?.message, 'Failed to fund wallet'));
     } finally {
       setIsFunding(false);
     }
@@ -367,7 +370,7 @@ export default function PayrollPage() {
 
   const resolveAccountName = async () => {
     if (!bankForm.bankCode || bankForm.accountNumber.replace(/\D/g, '').length < 10) {
-      showToast('Select a bank and enter a 10-digit account number');
+      showToast(tx('Select a bank and enter a 10-digit account number'));
       return;
     }
     setResolvingAccount(true);
@@ -384,9 +387,9 @@ export default function PayrollPage() {
       const json = await res.json().catch(() => ({}));
       if (!res.ok) throw new Error(json.error || 'Could not resolve account');
       setBankForm((f) => ({ ...f, accountName: json.accountName || f.accountName }));
-      showToast(`Account name: ${json.accountName}`);
+      showToast(tx('Account name: {name}', { name: json.accountName }));
     } catch (e: any) {
-      showToast(e?.message || 'Account resolve failed');
+      showToast(translateServerError(tx, e?.message, 'Account resolve failed'));
     } finally {
       setResolvingAccount(false);
     }
@@ -396,7 +399,7 @@ export default function PayrollPage() {
     if (!businessId || !bankStaffId) return;
     const accountNumber = bankForm.accountNumber.replace(/\D/g, '');
     if (!bankForm.bankCode || accountNumber.length < 10) {
-      showToast('Bank and 10-digit account number are required');
+      showToast(tx('Bank and 10-digit account number are required'));
       return;
     }
     setIsSaving(true);
@@ -411,11 +414,11 @@ export default function PayrollPage() {
         accountNumber,
         accountName: bankForm.accountName || '',
       });
-      showToast('Staff bank details saved');
+      showToast(tx('Staff bank details saved'));
       setShowBankModal(false);
       await loadStaffMembers();
     } catch (e: any) {
-      showToast(e?.message || 'Failed to save bank details');
+      showToast(translateServerError(tx, e?.message, 'Failed to save bank details'));
     } finally {
       setIsSaving(false);
     }
@@ -424,7 +427,7 @@ export default function PayrollPage() {
   const handleBulkPay = async () => {
     if (!businessId || selectedEntries.length === 0) return;
     if (walletBalance < selectedTotal) {
-      showToast('Insufficient Busmo wallet balance. Fund your wallet first.');
+      showToast(tx('Insufficient Busmo wallet balance. Fund your wallet first.'));
       return;
     }
     // Require bank details on staff for each entry
@@ -454,7 +457,7 @@ export default function PayrollPage() {
       const json = await res.json().catch(() => ({}));
       if (!res.ok) {
         if (json.error === 'insufficient_balance') {
-          showToast('Insufficient Busmo wallet balance. Fund your wallet first.');
+          showToast(tx('Insufficient Busmo wallet balance. Fund your wallet first.'));
         } else {
           throw new Error(json.error || 'Payroll payout failed');
         }
@@ -474,7 +477,7 @@ export default function PayrollPage() {
       await Promise.all([loadPayrollEntries(), loadWallet()]);
     } catch (e: any) {
       console.error(e);
-      showToast(e?.message || 'Bulk payout failed. Try again.');
+      showToast(translateServerError(tx, e?.message, 'Bulk payout failed. Try again.'));
     } finally {
       setIsPaying(false);
     }
@@ -519,7 +522,7 @@ export default function PayrollPage() {
       await loadPayrollEntries();
     } catch (e) {
       console.error(e);
-      showToast('Failed to generate payroll');
+      showToast(tx('Failed to generate payroll'));
     }
   };
 
@@ -610,7 +613,7 @@ export default function PayrollPage() {
     return (
       <div className={styles.loading}>
         <div className={styles.spinner} />
-        <p>Loading payroll…</p>
+        <p>{tx('Loading payroll…')}</p>
       </div>
     );
   }
@@ -619,15 +622,13 @@ export default function PayrollPage() {
     <div className={styles.wrapper}>
       <div className={styles.pageHeader}>
         <div>
-          <h2 className={styles.pageTitle}>Payroll</h2>
+          <h2 className={styles.pageTitle}>{tx('Payroll')}</h2>
           <p className={styles.pageDesc}>
-            Fund your wallet and pay staff salaries in bulk — even when you are not at the shop.
-          </p>
+            {tx('Fund your wallet and pay staff salaries in bulk — even when you are not at the shop.')}</p>
         </div>
         <div className={styles.headerActions}>
           <button type="button" className={styles.btnSubtle} onClick={handleGeneratePeriod}>
-            Generate this month
-          </button>
+            {tx('Generate this month')}</button>
           <button
             type="button"
             className={styles.btnPrimary}
@@ -637,49 +638,46 @@ export default function PayrollPage() {
               setShowAddModal(true);
             }}
           >
-            + Add entry
-          </button>
+            {tx('+ Add entry')}</button>
         </div>
       </div>
 
       <div className={styles.walletCard}>
         <div className={styles.walletLeft}>
-          <div className={styles.walletLabel}>Busmo wallet</div>
+          <div className={styles.walletLabel}>{tx('Busmo wallet')}</div>
           <div className={styles.walletBalance}>{formatMoney(walletBalance)}</div>
           <div className={styles.walletHint}>
-            Add money here, then pay selected staff in one go.
-          </div>
+            {tx('Add money here, then pay selected staff in one go.')}</div>
         </div>
         <div className={styles.walletActions}>
           <button type="button" className={styles.btnPrimary} onClick={() => setShowFundModal(true)}>
-            + Add money
-          </button>
+            {tx('+ Add money')}</button>
           <button
             type="button"
             className={styles.btnSubtle}
             disabled={selectedEntries.length === 0}
             onClick={() => setShowBulkConfirm(true)}
           >
-            Pay selected ({selectedEntries.length})
+            {tx('Pay selected (')}{selectedEntries.length})
           </button>
         </div>
       </div>
 
       <div className={styles.summaryRow}>
         <div className={styles.summaryCard}>
-          <span className={styles.summaryLabel}>Wallet</span>
+          <span className={styles.summaryLabel}>{tx('Wallet')}</span>
           <span className={styles.summaryValue}>{formatMoney(walletBalance)}</span>
         </div>
         <div className={styles.summaryCard}>
-          <span className={styles.summaryLabel}>Unpaid</span>
+          <span className={styles.summaryLabel}>{tx('Unpaid')}</span>
           <span className={styles.summaryValue}>{formatMoney(pendingTotal)}</span>
         </div>
         <div className={styles.summaryCard}>
-          <span className={styles.summaryLabel}>Paid (all time)</span>
+          <span className={styles.summaryLabel}>{tx('Paid (all time)')}</span>
           <span className={styles.summaryValue}>{formatMoney(paidTotal)}</span>
         </div>
         <div className={styles.summaryCard}>
-          <span className={styles.summaryLabel}>Selected</span>
+          <span className={styles.summaryLabel}>{tx('Selected')}</span>
           <span className={styles.summaryValue}>{formatMoney(selectedTotal)}</span>
         </div>
       </div>
@@ -688,7 +686,7 @@ export default function PayrollPage() {
         <input
           type="search"
           className={styles.search}
-          placeholder="Search staff or period…"
+          placeholder={tx('Search staff or period…')}
           value={searchQuery}
           onChange={(e) => setSearchQuery(e.target.value)}
         />
@@ -697,7 +695,7 @@ export default function PayrollPage() {
           value={filterPeriod}
           onChange={(e) => setFilterPeriod(e.target.value)}
         >
-          <option value="all">All periods</option>
+          <option value="all">{tx('All periods')}</option>
           {uniquePeriods.map((p) => (
             <option key={p} value={p}>
               {p}
@@ -709,38 +707,35 @@ export default function PayrollPage() {
           value={filterStatus}
           onChange={(e) => setFilterStatus(e.target.value)}
         >
-          <option value="all">All statuses</option>
-          <option value="pending">Pending</option>
-          <option value="processed">Processed</option>
-          <option value="paid">Paid</option>
+          <option value="all">{tx('All statuses')}</option>
+          <option value="pending">{tx('Pending')}</option>
+          <option value="processed">{tx('Processed')}</option>
+          <option value="paid">{tx('Paid')}</option>
         </select>
         <button type="button" className={styles.btnSubtle} onClick={toggleSelectAllPending}>
-          Select unpaid
-        </button>
+          {tx('Select unpaid')}</button>
       </div>
 
       <div className={styles.tableWrap}>
         {filteredEntries.length === 0 ? (
           <div className={styles.empty}>
-            <p>No payroll entries yet.</p>
+            <p>{tx('No payroll entries yet.')}</p>
             <p className={styles.emptyHint}>
-              Use “Generate this month” to create pending salaries from staff base pay, or add an entry
-              manually.
-            </p>
+              {tx('Use “Generate this month” to create pending salaries from staff base pay, or add an entry manually.')}</p>
           </div>
         ) : (
           <table className={styles.table}>
             <thead>
               <tr>
                 <th className={styles.colCheck}>
-                  <span className={styles.srOnly}>Select</span>
+                  <span className={styles.srOnly}>{tx('Select')}</span>
                 </th>
-                <th>Staff</th>
-                <th>Period</th>
-                <th>Base</th>
-                <th>Net</th>
-                <th>Status</th>
-                <th>Actions</th>
+                <th>{tx('Staff')}</th>
+                <th>{tx('Period')}</th>
+                <th>{tx('Base')}</th>
+                <th>{tx('Net')}</th>
+                <th>{tx('Status')}</th>
+                <th>{tx('Actions')}</th>
               </tr>
             </thead>
             <tbody>
@@ -777,8 +772,7 @@ export default function PayrollPage() {
                       <div className={styles.rowActions}>
                         {entry.status !== 'paid' && (
                           <button type="button" className={styles.linkBtn} onClick={() => openEdit(entry)}>
-                            Edit
-                          </button>
+                            {tx('Edit')}</button>
                         )}
                         {entry.status !== 'paid' && (
                           <button
@@ -786,8 +780,7 @@ export default function PayrollPage() {
                             className={styles.linkDanger}
                             onClick={() => handleDelete(entry.id)}
                           >
-                            Delete
-                          </button>
+                            {tx('Delete')}</button>
                         )}
                       </div>
                     </td>
@@ -801,16 +794,16 @@ export default function PayrollPage() {
 
       {walletTx.length > 0 && (
         <div className={styles.txSection}>
-          <h3 className={styles.txTitle}>Recent wallet activity</h3>
+          <h3 className={styles.txTitle}>{tx('Recent wallet activity')}</h3>
           <ul className={styles.txList}>
-            {walletTx.map((tx) => (
-              <li key={tx.id} className={styles.txItem}>
-                <span className={tx.type === 'deposit' ? styles.txIn : styles.txOut}>
-                  {tx.type === 'deposit' ? '+' : '−'}
-                  {formatMoney(tx.amount)}
+            {walletTx.map((wtx) => (
+              <li key={wtx.id} className={styles.txItem}>
+                <span className={wtx.type === 'deposit' ? styles.txIn : styles.txOut}>
+                  {wtx.type === 'deposit' ? '+' : '−'}
+                  {formatMoney(wtx.amount)}
                 </span>
-                <span className={styles.txNote}>{tx.note || tx.type}</span>
-                <span className={styles.txBal}>Bal {formatMoney(tx.balanceAfter)}</span>
+                <span className={styles.txNote}>{wtx.note || wtx.type}</span>
+                <span className={styles.txBal}>{tx('Bal')} {formatMoney(wtx.balanceAfter)}</span>
               </li>
             ))}
           </ul>
@@ -820,13 +813,11 @@ export default function PayrollPage() {
       {showFundModal && (
         <div className={styles.overlay} onClick={() => setShowFundModal(false)}>
           <div className={styles.modal} onClick={(e) => e.stopPropagation()}>
-            <h3 className={styles.modalTitle}>Add money to Busmo wallet</h3>
+            <h3 className={styles.modalTitle}>{tx('Add money to Busmo wallet')}</h3>
             <p className={styles.modalDesc}>
-              Record funds available to pay staff. This balance is used for bulk salary payouts.
-            </p>
+              {tx('Record funds available to pay staff. This balance is used for bulk salary payouts.')}</p>
             <label className={styles.label}>
-              Amount (₦)
-              <input
+              {tx('Amount (₦)')}<input
                 type="number"
                 min="1"
                 step="100"
@@ -838,26 +829,24 @@ export default function PayrollPage() {
               />
             </label>
             <label className={styles.label}>
-              Note (optional)
-              <input
+              {tx('Note (optional)')}<input
                 type="text"
                 className={styles.input}
                 value={fundNote}
                 onChange={(e) => setFundNote(e.target.value)}
-                placeholder="Bank transfer, cash, etc."
+                placeholder={tx('Bank transfer, cash, etc.')}
               />
             </label>
             <div className={styles.modalActions}>
               <button type="button" className={styles.btnSubtle} onClick={() => setShowFundModal(false)}>
-                Cancel
-              </button>
+                {tx('Cancel')}</button>
               <button
                 type="button"
                 className={styles.btnPrimary}
                 disabled={isFunding}
                 onClick={handleFundWallet}
               >
-                {isFunding ? 'Adding…' : 'Add to wallet'}
+                {isFunding ? tx('Adding…') : tx('Add to wallet')}
               </button>
             </div>
           </div>
@@ -867,25 +856,21 @@ export default function PayrollPage() {
       {showBulkConfirm && (
         <div className={styles.overlay} onClick={() => setShowBulkConfirm(false)}>
           <div className={styles.modal} onClick={(e) => e.stopPropagation()}>
-            <h3 className={styles.modalTitle}>Pay selected staff</h3>
+            <h3 className={styles.modalTitle}>{tx('Pay selected staff')}</h3>
             <p className={styles.modalDesc}>
-              You are about to transfer salaries to <strong>{selectedEntries.length}</strong> staff
-              (total <strong>{formatMoney(selectedTotal)}</strong>) from your Busmo wallet via Paystack
-              to each staff bank account.
-            </p>
+              {tx('You are about to transfer salaries to')}<strong>{selectedEntries.length}</strong> {tx('staff (total')}<strong>{formatMoney(selectedTotal)}</strong>{tx(') from your Busmo wallet via Paystack to each staff bank account.')}</p>
             <div className={styles.confirmBox}>
               <div>
-                Wallet balance: <strong>{formatMoney(walletBalance)}</strong>
+                {tx('Wallet balance:')}<strong>{formatMoney(walletBalance)}</strong>
               </div>
               <div>
-                After payout:{' '}
+                {tx('After payout:')}{' '}
                 <strong>{formatMoney(walletBalance - selectedTotal)}</strong>
               </div>
             </div>
             {walletBalance < selectedTotal && (
               <p className={styles.errorText}>
-                Insufficient balance. Add at least {formatMoney(selectedTotal - walletBalance)} more.
-              </p>
+                {tx('Insufficient balance. Add at least')}{formatMoney(selectedTotal - walletBalance)} {tx('more.')}</p>
             )}
             <ul className={styles.confirmList}>
               {selectedEntries.slice(0, 8).map((e) => {
@@ -897,24 +882,23 @@ export default function PayrollPage() {
                     {bank ? (
                       <span className={styles.muted}> · ···{String(bank).slice(-4)}</span>
                     ) : (
-                      <span className={styles.errorText}> · no bank</span>
+                      <span className={styles.errorText}> {tx('· no bank')}</span>
                     )}
                   </li>
                 );
               })}
-              {selectedEntries.length > 8 && <li>…and {selectedEntries.length - 8} more</li>}
+              {selectedEntries.length > 8 && <li>{tx('…and')}{selectedEntries.length - 8} {tx('more')}</li>}
             </ul>
             <div className={styles.modalActions}>
               <button type="button" className={styles.btnSubtle} onClick={() => setShowBulkConfirm(false)}>
-                Cancel
-              </button>
+                {tx('Cancel')}</button>
               <button
                 type="button"
                 className={styles.btnPrimary}
                 disabled={isPaying || walletBalance < selectedTotal}
                 onClick={handleBulkPay}
               >
-                {isPaying ? 'Paying…' : `Pay ${formatMoney(selectedTotal)}`}
+                {isPaying ? tx('Paying…') : `Pay ${formatMoney(selectedTotal)}`}
               </button>
             </div>
           </div>
@@ -925,13 +909,12 @@ export default function PayrollPage() {
       {showBankModal && (
         <div className={styles.overlay} onClick={() => setShowBankModal(false)}>
           <div className={styles.modal} onClick={(e) => e.stopPropagation()}>
-            <h3 className={styles.modalTitle}>Staff bank details</h3>
+            <h3 className={styles.modalTitle}>{tx('Staff bank details')}</h3>
             <p className={styles.modalDesc}>
-              Required for salary transfers. Account name should match the bank records.
-            </p>
+              {tx('Required for salary transfers. Account name should match the bank records.')}</p>
             <div className={styles.formGrid}>
               <label className={styles.field}>
-                <span>Staff</span>
+                <span>{tx('Staff')}</span>
                 <select
                   value={bankStaffId}
                   onChange={(e) => {
@@ -946,7 +929,7 @@ export default function PayrollPage() {
                     });
                   }}
                 >
-                  <option value="">Select staff</option>
+                  <option value="">{tx('Select staff')}</option>
                   {staffMembers.map((s) => (
                     <option key={s.id} value={s.id}>
                       {s.name} {s.accountNumber ? '✓' : ''}
@@ -955,7 +938,7 @@ export default function PayrollPage() {
                 </select>
               </label>
               <label className={styles.field}>
-                <span>Bank</span>
+                <span>{tx('Bank')}</span>
                 <select
                   value={bankForm.bankCode}
                   onChange={(e) => {
@@ -968,7 +951,7 @@ export default function PayrollPage() {
                     }));
                   }}
                 >
-                  <option value="">Select bank</option>
+                  <option value="">{tx('Select bank')}</option>
                   {banks.map((b) => (
                     <option key={b.code} value={b.code}>
                       {b.name}
@@ -977,7 +960,7 @@ export default function PayrollPage() {
                 </select>
               </label>
               <label className={styles.field}>
-                <span>Account number</span>
+                <span>{tx('Account number')}</span>
                 <input
                   inputMode="numeric"
                   maxLength={10}
@@ -992,12 +975,12 @@ export default function PayrollPage() {
                 />
               </label>
               <label className={styles.field}>
-                <span>Account name</span>
+                <span>{tx('Account name')}</span>
                 <div className={styles.inlineRow}>
                   <input
                     value={bankForm.accountName}
                     onChange={(e) => setBankForm((f) => ({ ...f, accountName: e.target.value }))}
-                    placeholder="As on bank account"
+                    placeholder={tx('As on bank account')}
                   />
                   <button
                     type="button"
@@ -1005,22 +988,21 @@ export default function PayrollPage() {
                     disabled={resolvingAccount}
                     onClick={resolveAccountName}
                   >
-                    {resolvingAccount ? '…' : 'Verify'}
+                    {resolvingAccount ? '…' : tx('Verify')}
                   </button>
                 </div>
               </label>
             </div>
             <div className={styles.modalActions}>
               <button type="button" className={styles.btnSubtle} onClick={() => setShowBankModal(false)}>
-                Cancel
-              </button>
+                {tx('Cancel')}</button>
               <button
                 type="button"
                 className={styles.btnPrimary}
                 disabled={isSaving || !bankStaffId}
                 onClick={saveStaffBank}
               >
-                {isSaving ? 'Saving…' : 'Save bank details'}
+                {isSaving ? tx('Saving…') : tx('Save bank details')}
               </button>
             </div>
           </div>
@@ -1030,10 +1012,9 @@ export default function PayrollPage() {
       {showAddModal && (
         <div className={styles.overlay} onClick={() => setShowAddModal(false)}>
           <div className={styles.modal} onClick={(e) => e.stopPropagation()}>
-            <h3 className={styles.modalTitle}>{editingEntry ? 'Edit payroll entry' : 'Add payroll entry'}</h3>
+            <h3 className={styles.modalTitle}>{editingEntry ? tx('Edit payroll entry') : tx('Add payroll entry')}</h3>
             <label className={styles.label}>
-              Staff
-              <select
+              {tx('Staff')}<select
                 className={styles.input}
                 value={formData.staffId}
                 disabled={!!editingEntry}
@@ -1049,17 +1030,16 @@ export default function PayrollPage() {
                   }));
                 }}
               >
-                <option value="">Select staff…</option>
+                <option value="">{tx('Select staff…')}</option>
                 {staffMembers.map((s) => (
                   <option key={s.id} value={s.id}>
-                    {s.name} ({s.role || 'Staff'})
+                    {s.name} ({s.role || tx('Staff')})
                   </option>
                 ))}
               </select>
             </label>
             <label className={styles.label}>
-              Period (YYYY-MM)
-              <input
+              {tx('Period (YYYY-MM)')}<input
                 type="month"
                 className={styles.input}
                 value={formData.period}
@@ -1068,8 +1048,7 @@ export default function PayrollPage() {
             </label>
             <div className={styles.formGrid}>
               <label className={styles.label}>
-                Base salary
-                <input
+                {tx('Base salary')}<input
                   type="number"
                   className={styles.input}
                   value={formData.baseSalary}
@@ -1077,8 +1056,7 @@ export default function PayrollPage() {
                 />
               </label>
               <label className={styles.label}>
-                Bonuses
-                <input
+                {tx('Bonuses')}<input
                   type="number"
                   className={styles.input}
                   value={formData.bonuses}
@@ -1086,8 +1064,7 @@ export default function PayrollPage() {
                 />
               </label>
               <label className={styles.label}>
-                Deductions
-                <input
+                {tx('Deductions')}<input
                   type="number"
                   className={styles.input}
                   value={formData.deductions}
@@ -1095,8 +1072,7 @@ export default function PayrollPage() {
                 />
               </label>
               <label className={styles.label}>
-                Overtime hours
-                <input
+                {tx('Overtime hours')}<input
                   type="number"
                   className={styles.input}
                   value={formData.overtimeHours}
@@ -1104,8 +1080,7 @@ export default function PayrollPage() {
                 />
               </label>
               <label className={styles.label}>
-                Overtime rate
-                <input
+                {tx('Overtime rate')}<input
                   type="number"
                   className={styles.input}
                   value={formData.overtimeRate}
@@ -1114,8 +1089,7 @@ export default function PayrollPage() {
               </label>
             </div>
             <label className={styles.label}>
-              Notes
-              <input
+              {tx('Notes')}<input
                 type="text"
                 className={styles.input}
                 value={formData.notes}
@@ -1124,10 +1098,9 @@ export default function PayrollPage() {
             </label>
             <div className={styles.modalActions}>
               <button type="button" className={styles.btnSubtle} onClick={() => setShowAddModal(false)}>
-                Cancel
-              </button>
+                {tx('Cancel')}</button>
               <button type="button" className={styles.btnPrimary} disabled={isSaving} onClick={handleSave}>
-                {isSaving ? 'Saving…' : 'Save'}
+                {isSaving ? tx('Saving…') : tx('Save')}
               </button>
             </div>
           </div>

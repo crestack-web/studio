@@ -108,7 +108,7 @@ const PAGE_COMPONENTS: Record<string, React.ComponentType> = {
 const FULL_HEIGHT_PAGES = new Set<string>(['mo', 'mo-mobile']);
 
 export function AppShell() {
-  const { tx } = useTranslation();
+  const { tx, lang, isRTL } = useTranslation();
   const { activePage } = useApp();
   const isMobileAskMO = activePage === 'mo-mobile';
 
@@ -127,7 +127,7 @@ export function AppShell() {
   const isFullHeight = FULL_HEIGHT_PAGES.has(activePage);
 
   return (
-    <div className={styles.shell}>
+    <div className={styles.shell} dir={isRTL ? 'rtl' : 'ltr'} lang={lang}>
       {!isMobileAskMO && <Sidebar />}
 
       <div className={styles.main}>
