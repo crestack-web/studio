@@ -605,3 +605,21 @@
     border-radius: 14px;
   }
 }
+
+/* ── Quality pass 2026-12-23 ── */
+.pageTitle { font-size: 1.35rem; font-weight: 750; letter-spacing: -0.02em; line-height: 1.2; color: var(--text-1); }
+.pageDesc { font-size: 0.9rem; color: var(--text-2); line-height: 1.5; }
+@media (max-width: 640px) { .pageTitle { font-size: 1.2rem; } }
+
+.search { min-height: 46px; padding-inline: 14px; border: 1px solid var(--border); border-radius: 12px; }
+.productGrid { grid-template-columns: repeat(auto-fill, minmax(132px, 1fr)); gap: 10px; }
+.productCard { background: var(--surface); border: 1px solid var(--border-subtle); border-radius: var(--radius-lg); padding: 14px; text-align: start; }
+.productCard:hover { border-color: var(--border); box-shadow: var(--shadow-sm); }
+.paymentMethodCard { border-radius: var(--radius-lg); border-color: var(--border-subtle); min-height: 52px; }
+.cartEmpty { padding: 36px 20px; border: 1px dashed var(--border); border-radius: var(--radius-lg); color: var(--text-2); background: var(--surface); }
+
+.formInput { min-height: 44px; border-radius: 12px; border: 1px solid var(--border);
+  background: var(--surface); color: var(--text-1); font-weight: 500; box-sizing: border-box; }
+.formInput:focus { border-color: var(--purple); box-shadow: var(--focus-ring); outline: none; }
+
+@media (max-width: 480px) { .productGrid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }

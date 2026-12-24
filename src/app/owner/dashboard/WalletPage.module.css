@@ -326,3 +326,16 @@
     font-size: 1.5rem;
   }
 }
+
+/* ── Quality pass 2026-12-23 ── */.page { padding: 0 0 8px; max-width: none; margin: 0; }
+.title { font-size: 1.35rem; font-weight: 750; letter-spacing: -0.02em; }
+.balanceCard, .fundCard, .txCard, .usesCard { border-color: var(--border-subtle); border-radius: var(--radius-lg); box-shadow: var(--shadow-sm); }
+.sectionTitle, .txTitle { font-size: 1.02rem; font-weight: 700; }
+.primaryBtn { min-height: 48px; border-radius: 999px; }
+.quickBtn { min-height: 38px; border-radius: 999px; padding-inline: 16px; }
+
+.input { min-height: 44px; border-radius: 12px; border: 1px solid var(--border);
+  background: var(--surface); color: var(--text-1); font-weight: 500; box-sizing: border-box; }
+.input:focus { border-color: var(--purple); box-shadow: var(--focus-ring); outline: none; }
+
+@media (max-width: 640px) { .grid { grid-template-columns: 1fr; } }

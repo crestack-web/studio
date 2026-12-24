@@ -49,8 +49,8 @@ function ForgotPasswordInner() {
 
   if (success) {
     return (
-      <main className="min-h-screen">
-        <div style={{ maxWidth: 400, margin: "60px auto", padding: 32, background: "#fff", borderRadius: 16, boxShadow: "0 2px 16px #e8e8f0", textAlign: "center" }}>
+      <main className="min-h-screen bg-[#F7F7F5] px-4">
+        <div style={{ maxWidth: 440, margin: "48px auto", padding: "36px 28px", background: "#fff", borderRadius: 24, boxShadow: "0 1px 2px rgba(25,25,25,0.04), 0 20px 48px -24px rgba(25,25,25,0.18)", border: "1px solid #E7E5E0", textAlign: "center" }}>
           <div style={{
             width: 64,
             height: 64,
@@ -65,11 +65,11 @@ function ForgotPasswordInner() {
             ✉️
           </div>
           
-          <h2 style={{ fontSize: 22, fontWeight: 700, marginBottom: 12, color: "#0A1F14" }}>
+          <h2 style={{ fontSize: 22, fontWeight: 700, marginBottom: 12, color: "#191919" }}>
             {t('Check Your Email')}
           </h2>
           
-          <p style={{ fontSize: 15, color: "#3D6652", marginBottom: 24, lineHeight: 1.6 }}>
+          <p style={{ fontSize: 15, color: "#5F5E5A", marginBottom: 24, lineHeight: 1.6 }}>
             {t("We've sent a password reset link to")} <strong>{email}</strong>
           </p>
           
@@ -94,7 +94,7 @@ function ForgotPasswordInner() {
             href="/login"
             style={{
               display: "inline-block",
-              background: "#14A05A",
+              background: "#6B3FE7",
               color: "#fff",
               textDecoration: "none",
               borderRadius: 10,
@@ -114,20 +114,20 @@ function ForgotPasswordInner() {
   }
 
   return (
-    <main className="min-h-screen">
-      <div style={{ maxWidth: 400, margin: "60px auto", padding: 32, background: "#fff", borderRadius: 16, boxShadow: "0 2px 16px #e8e8f0" }}>
+    <main className="min-h-screen bg-[#F7F7F5] px-4">
+      <div style={{ maxWidth: 440, margin: "48px auto", padding: "36px 28px", background: "#fff", borderRadius: 24, boxShadow: "0 1px 2px rgba(25,25,25,0.04), 0 20px 48px -24px rgba(25,25,25,0.18)", border: "1px solid #E7E5E0" }}>
         <div style={{ textAlign: "center", marginBottom: 24 }}>
-          <h2 style={{ fontSize: 22, fontWeight: 700, color: "#0A1F14", marginBottom: 8 }}>
+          <h2 style={{ fontSize: 22, fontWeight: 700, color: "#191919", marginBottom: 8 }}>
             {t('Forgot Password?')}
           </h2>
-          <p style={{ fontSize: 14, color: "#82A993", margin: 0 }}>
+          <p style={{ fontSize: 14, color: "#6E6D66", margin: 0 }}>
             {t("No worries! We'll send you reset instructions.")}
           </p>
         </div>
 
         <form onSubmit={handleResetPassword} style={{ display: "flex", flexDirection: "column", gap: 20 }}>
           <div>
-            <label htmlFor="email" style={{ display: "block", fontWeight: 600, color: "#0A1F14", marginBottom: 8 }}>
+            <label htmlFor="email" style={{ display: "block", fontWeight: 600, color: "#191919", marginBottom: 8 }}>
               {t('Email Address')}
             </label>
             <input
@@ -139,10 +139,11 @@ function ForgotPasswordInner() {
               placeholder={t('Enter your email')}
               style={{
                 width: "100%",
-                borderRadius: 10,
-                padding: "12px 14px",
-                border: "1.5px solid #E8E8F0",
-                fontSize: 15,
+                borderRadius: 14,
+                padding: "14px 16px",
+                border: "1.5px solid #E7E5E0",
+                fontSize: 16,
+                fontWeight: 500,
                 outline: "none",
                 boxSizing: "border-box",
               }}
@@ -167,11 +168,12 @@ function ForgotPasswordInner() {
             disabled={loading || !email}
             style={{
               width: "100%",
-              background: "#14A05A",
+              background: "#6B3FE7",
               color: "#fff",
               border: "none",
-              borderRadius: 10,
-              padding: "12px 0",
+              borderRadius: 999,
+              padding: "14px 0",
+              minHeight: 52,
               fontWeight: 700,
               fontSize: 15,
               cursor: loading ? "not-allowed" : "pointer",
@@ -186,7 +188,7 @@ function ForgotPasswordInner() {
           <Link
             href="/login"
             style={{
-              color: "#14A05A",
+              color: "#6B3FE7",
               textDecoration: "none",
               fontSize: 14,
               fontWeight: 500,

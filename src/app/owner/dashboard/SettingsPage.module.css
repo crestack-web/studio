@@ -1197,3 +1197,31 @@
     font-size: 1rem;
   }
 }
+
+/* ── Quality pass 2026-12-23 ── */
+.title { font-size: 1.5rem; font-weight: 750; letter-spacing: -0.02em; }
+.subtitle { color: var(--text-2); font-size: 0.92rem; }
+.header { border-bottom-color: var(--border-subtle); padding-bottom: 20px; margin-bottom: 8px; }
+.section { padding: 28px 0; border-bottom-color: var(--border-subtle); }
+.sectionTitle { color: var(--text-2); }
+/* Forms/rows stop stretching across wide desktops */
+.formGrid, .sectionBody { max-width: 880px; }
+.row { border-radius: var(--radius-lg); padding: 16px; }
+.row:hover { background: var(--surface); }
+.rowDesc { font-size: 0.82rem; color: var(--text-2); }
+.planCard, .featureCard, .currencyCard, .langCard { background: var(--surface); border-color: var(--border-subtle); border-radius: var(--radius-lg); box-shadow: var(--shadow-sm); }
+.chipsContainer { border-color: var(--border-subtle); border-radius: 999px; padding: 5px; }
+.chip { min-height: 40px; border-radius: 999px; padding-inline: 16px; }
+.saveBtn, .featureUpgradeBtn { min-height: 44px; border-radius: 999px; padding-inline: 24px; }
+.cancelBtn, .dangerBtn, .logoutBtn, .themeBtn { min-height: 42px; border-radius: 12px; }
+
+.input, .currencySearch { min-height: 44px; border-radius: 12px; border: 1px solid var(--border);
+  background: var(--surface); color: var(--text-1); font-weight: 500; box-sizing: border-box; }
+.input, .currencySearch:focus { border-color: var(--purple); box-shadow: var(--focus-ring); outline: none; }
+
+@media (max-width: 640px) {
+  .formGrid { grid-template-columns: 1fr; }
+  .featuresGrid, .currencyGrid, .previewGrid { grid-template-columns: 1fr; }
+  .row { flex-wrap: wrap; }
+  .chipsContainer { border-radius: 18px; }
+}

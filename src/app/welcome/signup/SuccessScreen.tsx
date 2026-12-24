@@ -17,7 +17,7 @@ function PrimaryBtn({ children, ...props }: PrimaryBtnProps) {
         alignItems: "center",
         justifyContent: "center",
         gap: 6,
-        background: props.disabled ? "#E8E8F0" : "#6B3FE7",
+        background: props.disabled ? "#E7E5E0" : "#6B3FE7",
         color: "white",
         fontWeight: 700,
         fontSize: 15,
@@ -87,7 +87,7 @@ export default function SuccessScreen({
             width: 72,
             height: 72,
             borderRadius: 20,
-            background: "#F3EFFE",
+            background: "#F0EBFD",
             display: "inline-flex",
             alignItems: "center",
             justifyContent: "center",
@@ -103,7 +103,7 @@ export default function SuccessScreen({
             fontWeight: 800,
             marginBottom: 8,
             fontFamily: "'Sora', sans-serif",
-            color: "#0A0A0F",
+            color: "#191919",
           }}
         >
           {t('Check your inbox')}
@@ -111,7 +111,7 @@ export default function SuccessScreen({
         <p
           style={{
             fontSize: 15,
-            color: "#555568",
+            color: "#5F5E5A",
             marginBottom: 8,
             lineHeight: 1.55,
           }}
@@ -121,7 +121,7 @@ export default function SuccessScreen({
         <p
           style={{
             fontSize: 13,
-            color: "#8888A0",
+            color: "#6E6D66",
             marginBottom: 24,
             lineHeight: 1.55,
           }}
@@ -162,7 +162,7 @@ export default function SuccessScreen({
             {resending ? t("Sending...") : t("Didn't get it? Resend email")}
           </button>
           {resendMsg && (
-            <p style={{ fontSize: 13, color: "#555568", margin: 0 }}>
+            <p style={{ fontSize: 13, color: "#5F5E5A", margin: 0 }}>
               {resendMsg}
             </p>
           )}
@@ -180,7 +180,7 @@ export default function SuccessScreen({
           width: 72,
           height: 72,
           borderRadius: 20,
-          background: "linear-gradient(135deg, #F3EFFE 0%, #EEFBF3 100%)",
+          background: "#F7F7F5",
           display: "inline-flex",
           alignItems: "center",
           justifyContent: "center",
@@ -196,7 +196,7 @@ export default function SuccessScreen({
           fontWeight: 800,
           marginBottom: 8,
           fontFamily: "'Sora', sans-serif",
-          color: "#0A0A0F",
+          color: "#191919",
         }}
       >
         {t('Welcome, {name}!', { name: first })}
@@ -204,7 +204,7 @@ export default function SuccessScreen({
       <p
         style={{
           fontSize: 15,
-          color: "#555568",
+          color: "#5F5E5A",
           marginBottom: 18,
           lineHeight: 1.5,
         }}
@@ -214,17 +214,17 @@ export default function SuccessScreen({
       <div
         style={{
           textAlign: "left",
-          background: "#FAFAFC",
-          border: "1px solid #E8E8F0",
+          background: "#FFFFFF",
+          border: "1px solid #E7E5E0",
           borderRadius: 12,
           padding: "12px 14px",
           marginBottom: 20,
           fontSize: 13,
-          color: "#555568",
+          color: "#5F5E5A",
           lineHeight: 1.55,
         }}
       >
-        <div style={{ fontWeight: 700, color: "#0A0A0F", marginBottom: 8 }}>
+        <div style={{ fontWeight: 700, color: "#191919", marginBottom: 8 }}>
           {t('Suggested first moves')}
         </div>
         <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>

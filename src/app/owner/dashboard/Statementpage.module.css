@@ -701,3 +701,25 @@
     font-size: 1.3rem;
   }
 }
+
+/* ── Quality pass 2026-12-23 ── */
+.page { padding: 0 0 8px; }
+.pageHeader { flex-wrap: wrap; gap: 12px; }
+.sectionTitle { font-size: 1.05rem; font-weight: 700; letter-spacing: -0.015em; }
+.card, .kpiCard, .insightCard { border-color: var(--border-subtle); border-radius: var(--radius-lg); box-shadow: var(--shadow-sm); }
+.insightPositive { background: var(--green-bg); }
+.insightNegative { background: var(--red-bg); }
+.kpiGrid, .topCards { gap: 12px; }
+.tableWrap { border: 1px solid var(--border-subtle); border-radius: var(--radius-lg); background: var(--surface); overflow: hidden; }
+.tableScroll { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+.ledgerTable, .plTable, .stockTable { min-width: 560px; font-variant-numeric: tabular-nums; }
+.btnPrimary, .btnGhost { min-height: 42px; border-radius: 12px; padding-inline: 18px; }
+
+.searchInput, .filterInput { min-height: 44px; border-radius: 12px; border: 1px solid var(--border);
+  background: var(--surface); color: var(--text-1); font-weight: 500; box-sizing: border-box; }
+.searchInput, .filterInput:focus { border-color: var(--purple); box-shadow: var(--focus-ring); outline: none; }
+
+.emptyState { padding: 40px 24px; text-align: center; background: var(--surface);
+  border: 1px dashed var(--border); border-radius: var(--radius-lg); color: var(--text-2); }
+
+@media (max-width: 640px) { .kpiGrid, .topCards { grid-template-columns: repeat(2, minmax(0, 1fr)); } .headerActions { flex-wrap: wrap; } }

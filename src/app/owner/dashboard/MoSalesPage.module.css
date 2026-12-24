@@ -969,3 +969,15 @@
     background: #f0fdf4;
   }
 }
+
+/* ── Quality pass 2026-12-23 ── */
+.wrap { padding: 0 0 8px; }
+.title { font-size: 1.35rem; font-weight: 750; letter-spacing: -0.02em; }
+.subtitle { color: var(--text-2); font-size: 0.9rem; }
+.creditHero { background: var(--surface); border: 1px solid var(--border-subtle); border-radius: var(--radius-lg); box-shadow: var(--shadow-sm); padding: 22px; }
+.card, .heroCard, .packageCard { border-color: var(--border-subtle); border-radius: var(--radius-lg); box-shadow: var(--shadow-sm); }
+.btnPrimary, .btnGhost, .btnWhatsApp { min-height: 42px; border-radius: 12px; padding-inline: 18px; }
+.usageTable { font-variant-numeric: tabular-nums; overflow-x: auto; }
+.empty, .threadEmpty { padding: 40px 24px; border-radius: var(--radius-lg); color: var(--text-2); }
+.header { flex-wrap: wrap; gap: 12px; }
+@media (max-width: 640px) { .grid2, .personalityGrid { grid-template-columns: 1fr; } .creditHero { padding: 18px; } }

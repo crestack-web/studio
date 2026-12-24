@@ -19,7 +19,7 @@ function AboutInner() {
   const { t } = usePublicLang();
   return (
     <InvestorLayout>
-      <div className="container mx-auto px-4 py-12 sm:py-16">
+      <div className="py-14 sm:py-20">
         <section className="text-center">
           <h1 className="text-4xl font-bold tracking-tight sm:text-5xl font-headline">
             {t('About Busmo')}
@@ -29,7 +29,7 @@ function AboutInner() {
           </p>
         </section>
 
-        <section className="mt-24 max-w-4xl mx-auto">
+        <section className="mt-20 max-w-3xl mx-auto rounded-3xl border border-[#E7E5E0] bg-white p-8 sm:p-12 shadow-sm">
           <h2 className="text-3xl font-bold text-center font-headline">{t('Our Mission')}</h2>
           <div className="mt-8 text-center text-muted-foreground text-lg">
             <p>
@@ -38,30 +38,30 @@ function AboutInner() {
           </div>
         </section>
 
-        <section className="mt-24">
+        <section className="mt-20 pb-20">
           <h2 className="text-3xl font-bold text-center font-headline">{t('Our Values')}</h2>
-          <div className="mt-12 grid grid-cols-1 md:grid-cols-3 gap-8">
-            <Card>
+          <div className="mt-10 grid grid-cols-1 md:grid-cols-3 gap-5">
+            <Card className="rounded-3xl border-[#E7E5E0] bg-white shadow-sm">
               <CardContent className="p-8 text-center">
-                <Users className="w-12 h-12 text-primary mx-auto mb-4" />
+                <Users className="w-10 h-10 text-[#6B3FE7] mx-auto mb-4" />
                 <h3 className="text-xl font-semibold">{t('Owner-Centric')}</h3>
                 <p className="mt-2 text-muted-foreground">
                   {t('We build for the business owner, not the accountant. Our focus is on providing immediate answers and clarity, not complex reports.')}
                 </p>
               </CardContent>
             </Card>
-            <Card>
+            <Card className="rounded-3xl border-[#E7E5E0] bg-white shadow-sm">
               <CardContent className="p-8 text-center">
-                <Rocket className="w-12 h-12 text-primary mx-auto mb-4" />
+                <Rocket className="w-10 h-10 text-[#6B3FE7] mx-auto mb-4" />
                 <h3 className="text-xl font-semibold">{t('Simplicity is Power')}</h3>
                 <p className="mt-2 text-muted-foreground">
                   {t('We believe the most powerful tools are the ones that are easy to use every day. We strip away complexity to deliver essential insights.')}
                 </p>
               </CardContent>
             </Card>
-            <Card>
+            <Card className="rounded-3xl border-[#E7E5E0] bg-white shadow-sm">
               <CardContent className="p-8 text-center">
-                <Eye className="w-12 h-12 text-primary mx-auto mb-4" />
+                <Eye className="w-10 h-10 text-[#6B3FE7] mx-auto mb-4" />
                 <h3 className="text-xl font-semibold">{t('Transparency Builds Trust')}</h3>
                 <p className="mt-2 text-muted-foreground">
                   {t('From financial data to investment opportunities, we create a transparent ecosystem where businesses and investors can connect with confidence.')}

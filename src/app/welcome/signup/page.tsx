@@ -483,27 +483,27 @@ function BusmoOnboardingInner() {
         <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
           {trialInfo && (
             <span style={{
-              fontSize: 10, fontWeight: 700, color: "#6B3FE7", background: "#F3EFFE",
+              fontSize: 10, fontWeight: 700, color: "#6B3FE7", background: "#F0EBFD",
               border: "1px solid #D4C6FA", borderRadius: 999, padding: "4px 9px",
               whiteSpace: "nowrap",
             }}>
               {t('14-day trial')}
             </span>
           )}
-          <span style={{ fontSize: 11, color: "#8888A0", fontWeight: 600 }}>{t('{step} of 3', { step })}</span>
+          <span style={{ fontSize: 11, color: "#6E6D66", fontWeight: 600 }}>{t('{step} of 3', { step })}</span>
         </div>
       </div>
 
       <StepProgress current={step} />
 
       <div style={{ display: "flex", flexDirection: "column", gap: 4, marginTop: -2 }}>
-        <h1 style={{ fontSize: 20, fontWeight: 800, color: "#0A0A0F", fontFamily: "'Sora', sans-serif", letterSpacing: "-0.025em", lineHeight: 1.25, margin: 0 }}>
+        <h1 style={{ fontSize: 24, fontWeight: 800, color: "#191919", fontFamily: "'Sora', sans-serif", letterSpacing: "-0.025em", lineHeight: 1.25, margin: 0 }}>
           {t(STEP_COPY[step].title)}
         </h1>
-        <p style={{ fontSize: 13, color: "#8888A0", lineHeight: 1.55, margin: 0 }}>{t(STEP_COPY[step].sub)}</p>
+        <p style={{ fontSize: 14, color: "#5F5E5A", lineHeight: 1.55, margin: 0 }}>{t(STEP_COPY[step].sub)}</p>
       </div>
 
-      <div style={{ height: 1, background: "#E8E8F0" }} />
+      <div style={{ height: 1, background: "#E7E5E0" }} />
 
       {error && (
         <p style={{ fontSize: 13, color: error.includes("setting things") ? "#6B3FE7" : "#E8503A", margin: 0 }}>
@@ -520,7 +520,7 @@ function BusmoOnboardingInner() {
           <button
             type="button"
             onClick={handleBack}
-            style={{ display: "flex", alignItems: "center", gap: 4, fontSize: 13, fontWeight: 600, color: "#8888A0", background: "none", border: "none", cursor: "pointer", fontFamily: "'DM Sans', sans-serif", padding: 0 }}
+            style={{ display: "flex", alignItems: "center", gap: 4, fontSize: 13, fontWeight: 600, color: "#6E6D66", background: "none", border: "none", cursor: "pointer", fontFamily: "'DM Sans', sans-serif", padding: 0 }}
           >
             {t('Back')}
           </button>
@@ -543,7 +543,7 @@ function BusmoOnboardingInner() {
       </div>
 
       {step === 1 && (
-        <p style={{ textAlign: "center", fontSize: 12, color: "#8888A0", marginTop: -3 }}>
+        <p style={{ textAlign: "center", fontSize: 12, color: "#6E6D66", marginTop: -3 }}>
           {t('Already have an account?')}{" "}
           <a href="/login" style={{ color: "#6B3FE7", fontWeight: 600, textDecoration: "none" }}>
             {t('Log in')}
@@ -563,8 +563,8 @@ function OnboardingShell({ children }: { children: React.ReactNode }) {
         display: "flex",
         alignItems: "center",
         justifyContent: "center",
-        padding: "24px 12px",
-        background: "radial-gradient(ellipse 80% 55% at 50% -10%, rgba(107,63,231,0.07) 0%, transparent 65%), #F4F4F8",
+        padding: "32px 16px",
+        background: "#F7F7F5",
         fontFamily: "'DM Sans', system-ui, sans-serif",
       }}
     >
@@ -574,7 +574,7 @@ function OnboardingShell({ children }: { children: React.ReactNode }) {
           inset: 0,
           pointerEvents: "none",
           opacity: 0.6,
-          backgroundImage: "radial-gradient(circle, rgba(107,63,231,0.12) 1px, transparent 1px)",
+          backgroundImage: "none",
           backgroundSize: "28px 28px",
         }}
       />
@@ -593,8 +593,8 @@ function OnboardingShell({ children }: { children: React.ReactNode }) {
           style={{
             background: "white",
             borderRadius: 24,
-            padding: "24px 20px",
-            border: "1px solid #E8E8F0",
+            padding: "32px 28px",
+            border: "1px solid #E7E5E0",
             boxShadow: "0 4px 6px rgba(0,0,0,0.04), 0 20px 48px rgba(107,63,231,0.09)",
             display: "flex",
             flexDirection: "column",
@@ -603,7 +603,7 @@ function OnboardingShell({ children }: { children: React.ReactNode }) {
         >
           {children}
         </div>
-        <p style={{ textAlign: "center", fontSize: 11, color: "#8888A0" }}>
+        <p style={{ textAlign: "center", fontSize: 11, color: "#6E6D66" }}>
           © {new Date().getFullYear()} Busmo · {t('Sales, stock & cash in one place')}
         </p>
         <div style={{ display: "flex", justifyContent: "center", marginTop: 8 }}>

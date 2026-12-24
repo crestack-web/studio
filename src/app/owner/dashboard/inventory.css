@@ -2669,3 +2669,33 @@
     width: 100%;
   }
 }
+
+/* ── Quality pass 2026-12-23 ──
+   Shell owns padding/max-width; header is a plain page header,
+   not a card stacked on the canvas. */
+.inv-page { padding: 0 0 8px; max-width: none; margin: 0; gap: 18px; }
+.inv-page-header {
+  padding: 0; background: transparent; border: 0; box-shadow: none;
+}
+.inv-page-title { font-size: 1.35rem; font-weight: 750; letter-spacing: -0.02em; }
+.inv-page-sub { color: var(--text-2); font-size: 0.9rem; }
+.inv-header-actions { flex-wrap: wrap; gap: 10px; }
+.inv-stat-card, .inv-table-container {
+  border-color: var(--border-subtle); border-radius: var(--radius-lg); box-shadow: var(--shadow-sm);
+}
+.inv-search-wrap, .inv-search { min-height: 46px; border-radius: 12px; }
+.inv-filters { flex-wrap: wrap; gap: 10px; }
+.inv-table-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+.inv-table { font-variant-numeric: tabular-nums; }
+.inv-table th { text-align: start; }
+.inv-empty-state, .inv-section-empty {
+  padding: 40px 24px; text-align: center; background: var(--surface);
+  border: 1px dashed var(--border); border-radius: var(--radius-lg); color: var(--text-2);
+}
+.inv-add-first-btn, .inv-add-product-btn, .inv-retry-btn {
+  min-height: 44px; border-radius: 999px; padding-inline: 22px;
+}
+@media (max-width: 640px) {
+  .inv-overview-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .inv-page-title { font-size: 1.2rem; }
+}

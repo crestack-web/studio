@@ -69,11 +69,11 @@ function SubscriptionSuccessContent() {
 
   if (isVerifying) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-[#F4F4F8] to-[#E8E8F0] px-4">
+      <div className="min-h-screen flex items-center justify-center bg-[#F7F7F5] px-4">
         <div className="text-center">
           <BusmoLogoLoadingSpinner size={120} />
-          <h2 className="text-xl font-semibold text-[#0A0A0F] mb-2 mt-4">{t('Verifying Payment')}</h2>
-          <p className="text-[#555568]">{t('Please wait while we confirm your subscription...')}</p>
+          <h2 className="text-xl font-semibold text-[#191919] mb-2 mt-4">{t('Verifying Payment')}</h2>
+          <p className="text-[#5F5E5A]">{t('Please wait while we confirm your subscription...')}</p>
         </div>
       </div>
     );
@@ -81,7 +81,7 @@ function SubscriptionSuccessContent() {
 
   if (error) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-[#F4F4F8] to-[#E8E8F0] px-4">
+      <div className="min-h-screen flex items-center justify-center bg-[#F7F7F5] px-4">
         <div className="max-w-md w-full bg-white rounded-2xl shadow-lg p-8 text-center">
           <div className="mb-6">
             <svg width="80" height="80" viewBox="0 0 80 80" fill="none" xmlns="http://www.w3.org/2000/svg">
@@ -90,10 +90,10 @@ function SubscriptionSuccessContent() {
               <path d="M25 25L55 55M55 25L25 55" stroke="#DC2626" strokeWidth="4" strokeLinecap="round"/>
             </svg>
           </div>
-          <h2 className="text-2xl font-bold font-headline text-[#0A0A0F] mb-3">
+          <h2 className="text-2xl font-bold font-headline text-[#191919] mb-3">
             {t('Payment Verification Failed')}
           </h2>
-          <p className="text-[#555568] mb-6">
+          <p className="text-[#5F5E5A] mb-6">
             {error}
           </p>
           <div className="flex flex-col gap-3">
@@ -105,7 +105,7 @@ function SubscriptionSuccessContent() {
             </button>
             <button
               onClick={() => router.push('/owner/dashboard')}
-              className="w-full bg-gray-100 text-[#555568] font-semibold rounded-xl h-12 flex items-center justify-center text-base transition hover:bg-gray-200"
+              className="w-full bg-gray-100 text-[#5F5E5A] font-semibold rounded-xl h-12 flex items-center justify-center text-base transition hover:bg-gray-200"
             >
               {t('Return to Dashboard')}
             </button>
@@ -116,7 +116,7 @@ function SubscriptionSuccessContent() {
   }
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-[#F4F4F8] to-[#E8E8F0] px-4">
+    <div className="min-h-screen flex items-center justify-center bg-[#F7F7F5] px-4">
       <div className="max-w-md w-full bg-white rounded-2xl shadow-lg p-8 text-center">
         <div className="mb-6">
           <svg width="80" height="80" viewBox="0 0 80 80" fill="none" xmlns="http://www.w3.org/2000/svg">
@@ -125,10 +125,10 @@ function SubscriptionSuccessContent() {
             <path d="M25 40L35 50L55 30" stroke="#059669" strokeWidth="4" strokeLinecap="round" strokeLinejoin="round"/>
           </svg>
         </div>
-        <h2 className="text-2xl font-bold font-headline text-[#0A0A0F] mb-3">
+        <h2 className="text-2xl font-bold font-headline text-[#191919] mb-3">
           {t('Congratulations!')} 🎉
         </h2>
-        <p className="text-[#555568] mb-6">
+        <p className="text-[#5F5E5A] mb-6">
           {t('Your subscription has been activated successfully. You now have full access to all Busmo features.')}
         </p>
         <button
@@ -146,10 +146,10 @@ export default function SubscriptionSuccessPage() {
   return (
     <PublicLangProvider>
     <Suspense fallback={
-      <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-[#F4F4F8] to-[#E8E8F0] px-4">
+      <div className="min-h-screen flex items-center justify-center bg-[#F7F7F5] px-4">
         <div className="text-center">
           <BusmoLogoLoadingSpinner size={120} />
-          <h2 className="text-xl font-semibold text-[#0A0A0F] mb-2 mt-4">Loading...</h2>
+          <h2 className="text-xl font-semibold text-[#191919] mb-2 mt-4">Loading...</h2>
         </div>
       </div>
     }>

@@ -60,3 +60,19 @@
 .actions { display: flex; gap: 12px; padding-bottom: 40px; }
 
 @media (max-width: 640px) { .page { padding: 16px; } .row2 { grid-template-columns: 1fr; } }
+
+/* ── Quality pass 2026-12-23 ── */.page { padding: 0 0 8px; max-width: none; margin: 0; }
+.card { border-color: var(--border-subtle); border-radius: var(--radius-lg); box-shadow: var(--shadow-sm); padding: 22px; }
+.cardTitle, .sectionTitle { font-size: 1.05rem; font-weight: 700; letter-spacing: -0.015em; }
+.cardSub { color: var(--text-2); }
+.btnPrimary, .btnGhost { min-height: 44px; border-radius: 12px; padding-inline: 20px; font-weight: 650; }
+
+.input { min-height: 44px; border-radius: 12px; border: 1px solid var(--border);
+  background: var(--surface); color: var(--text-1); font-weight: 500; box-sizing: border-box; }
+.input:focus { border-color: var(--purple); box-shadow: var(--focus-ring); outline: none; }
+
+@media (max-width: 640px) { .card { padding: 16px; } }
+/* Form pages: readable measure instead of stretched desktop panel */
+.page { max-width: 920px; }
+.heading { font-size: 1.35rem; font-weight: 750; letter-spacing: -0.02em; }
+.sub { font-size: 0.9rem; color: var(--text-2); }

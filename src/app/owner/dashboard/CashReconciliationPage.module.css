@@ -349,3 +349,20 @@
     /* still in scroll area */
   }
 }
+
+/* ── Quality pass 2026-12-23 ── */
+.page { padding: 0 0 8px; max-width: none; margin: 0; }
+
+.pageTitle { font-size: 1.35rem; font-weight: 750; letter-spacing: -0.02em; line-height: 1.2; color: var(--text-1); }
+.pageDesc { font-size: 0.9rem; color: var(--text-2); line-height: 1.5; }
+@media (max-width: 640px) { .pageTitle { font-size: 1.2rem; } }
+
+.tableScroll { overflow-x: auto; -webkit-overflow-scrolling: touch; border: 1px solid var(--border-subtle); border-radius: var(--radius-lg); background: var(--surface); }
+.submitBtn { min-height: 46px; border-radius: 12px; padding-inline: 22px; font-weight: 650; }
+
+.formInput { min-height: 44px; border-radius: 12px; border: 1px solid var(--border);
+  background: var(--surface); color: var(--text-1); font-weight: 500; box-sizing: border-box; }
+.formInput:focus { border-color: var(--purple); box-shadow: var(--focus-ring); outline: none; }
+
+.empty { padding: 40px 24px; text-align: center; background: var(--surface);
+  border: 1px dashed var(--border); border-radius: var(--radius-lg); color: var(--text-2); }

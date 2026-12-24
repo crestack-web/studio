@@ -577,3 +577,15 @@
 :global(.dark) .pulseSummary {
   color: var(--text-2, #d1d5db);
 }
+
+/* ── Quality pass 2026-12-23 ── */
+.page { padding: 0 0 8px; max-width: 1080px; margin: 0; }
+.title { font-size: 1.35rem; font-weight: 750; letter-spacing: -0.02em; }
+.subTitle { color: var(--text-2); font-size: 0.9rem; }
+.card { border-color: var(--border-subtle); border-radius: var(--radius-lg); box-shadow: var(--shadow-sm); padding: 20px; }
+.cardTitle { font-size: 1.02rem; font-weight: 700; }
+.moBtn { background: var(--purple); border-radius: 999px; min-height: 42px; padding-inline: 18px; box-shadow: none; }
+.moBtn:hover { background: var(--purple-dk); }
+.secondaryBtn, .moBtnGhost { min-height: 42px; border-radius: 999px; padding-inline: 18px; }
+.pulseSummary { border-color: var(--border-subtle); border-radius: var(--radius-lg); }
+@media (max-width: 640px) { .grid { grid-template-columns: 1fr; } .card { padding: 16px; } }

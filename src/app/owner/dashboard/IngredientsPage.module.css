@@ -709,3 +709,30 @@
   font-size: 0.875rem;
   flex-wrap: wrap;
 }
+
+/* ── Quality pass 2026-12-23 ── */.wrapper { padding: 0 0 8px; max-width: none; margin: 0; }
+.pageTitle { font-size: 1.35rem; font-weight: 750; letter-spacing: -0.02em; line-height: 1.2; color: var(--text-1); }
+.pageDesc { font-size: 0.9rem; color: var(--text-2); line-height: 1.5; }
+@media (max-width: 640px) { .pageTitle { font-size: 1.2rem; } }
+
+.searchWrapper { min-height: 46px; border-radius: 12px; border-color: var(--border); }
+.addButton, .actionButton, .refreshButton { min-height: 42px; border-radius: 12px; padding-inline: 18px; }
+.headerActions { flex-wrap: wrap; gap: 10px; }
+.statusBadge { border-radius: 999px; }
+
+.formInput, .searchInput { min-height: 44px; border-radius: 12px; border: 1px solid var(--border);
+  background: var(--surface); color: var(--text-1); font-weight: 500; box-sizing: border-box; }
+.formInput, .searchInput:focus { border-color: var(--purple); box-shadow: var(--focus-ring); outline: none; }
+
+.emptyState { padding: 40px 24px; text-align: center; background: var(--surface);
+  border: 1px dashed var(--border); border-radius: var(--radius-lg); color: var(--text-2); }
+
+.summaryCard { border-color: var(--border-subtle); border-radius: var(--radius-lg); box-shadow: var(--shadow-sm); }
+.summaryValue { font-variant-numeric: tabular-nums; }
+.tableContainer { overflow-x: auto; -webkit-overflow-scrolling: touch; border: 1px solid var(--border-subtle); border-radius: var(--radius-lg); background: var(--surface); }
+.table { min-width: 600px; }
+.tableHeader { text-align: start; font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--text-3); padding: 12px 16px; }
+.tableCell { padding: 13px 16px; }
+.tableRow:hover { background: var(--hover); }
+
+@media (max-width: 640px) { .cardsGrid, .menuGrid, .summaryCards { grid-template-columns: 1fr; } }

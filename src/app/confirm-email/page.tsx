@@ -57,7 +57,7 @@ function ConfirmEmailInner() {
         justifyContent: 'center',
         padding: 24,
         background:
-          'radial-gradient(ellipse 80% 55% at 50% -10%, rgba(107,63,231,0.08) 0%, transparent 65%), #F4F4F8',
+          '#F7F7F5',
         fontFamily: "'DM Sans', system-ui, sans-serif",
       }}
     >
@@ -69,7 +69,7 @@ function ConfirmEmailInner() {
           borderRadius: 20,
           padding: 32,
           boxShadow: '0 4px 24px rgba(0,0,0,0.06)',
-          border: '1px solid #E8E8F0',
+          border: '1px solid #E7E5E0',
           textAlign: 'center',
         }}
       >
@@ -80,7 +80,7 @@ function ConfirmEmailInner() {
           style={{
             fontSize: 22,
             fontWeight: 800,
-            color: '#0A0A0F',
+            color: '#191919',
             margin: '0 0 12px',
             fontFamily: "'Sora', sans-serif",
           }}
@@ -91,7 +91,7 @@ function ConfirmEmailInner() {
               ? t('Email confirmed')
               : t('Confirmation failed')}
         </h1>
-        <p style={{ fontSize: 15, color: '#555568', lineHeight: 1.55, margin: '0 0 24px' }}>
+        <p style={{ fontSize: 15, color: '#5F5E5A', lineHeight: 1.55, margin: '0 0 24px' }}>
           {t(message)}
         </p>
 
@@ -101,9 +101,11 @@ function ConfirmEmailInner() {
               href="/login"
               style={{
                 display: 'block',
-                padding: '13px 20px',
-                borderRadius: 12,
-                background: 'linear-gradient(135deg,#6B3FE7,#8B5CF6)',
+                padding: '14px 20px',
+                borderRadius: 999,
+                minHeight: 52,
+                boxSizing: 'border-box',
+                background: '#6B3FE7',
                 color: '#fff',
                 fontWeight: 700,
                 textDecoration: 'none',
@@ -115,9 +117,11 @@ function ConfirmEmailInner() {
               href="/login/staff"
               style={{
                 display: 'block',
-                padding: '13px 20px',
-                borderRadius: 12,
-                background: '#16A34A',
+                padding: '14px 20px',
+                borderRadius: 999,
+                minHeight: 52,
+                boxSizing: 'border-box',
+                background: '#191919',
                 color: '#fff',
                 fontWeight: 700,
                 textDecoration: 'none',
