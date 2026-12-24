@@ -1,7 +1,9 @@
 'use client';
 
 import React, { useRef, useState } from 'react';
-import { formatCurrency } from '@/lib/currency';
+import { currencyMap, getCountryCode } from '@/lib/currency';
+import { useTranslation } from './LangContext';
+import { usePublicLang } from '@/lib/i18n/PublicLang';
 import { Printer, FileText, X, Share2, Copy } from 'lucide-react';
 import styles from './ReceiptGenerator.module.css';
 
@@ -101,7 +103,21 @@ export function ReceiptGenerator({
   isWholesale = false,
   receiptType = 'supermarket',
 }: ReceiptGeneratorProps) {
-  // Works in owner dashboard and staff portal (no AppContext / CurrencyContext required)
+  // Language follows the selected language; business, product and
+  // customer data and amounts are never translated. The owner dashboard
+  // provides LangContext, while the staff portal (which also renders this
+  // receipt) provides PublicLang instead — useTranslation throws without
+  // its provider, so fall back to the public language there. Both hooks
+  // run unconditionally on every render, keeping hook order stable.
+  let dashboardLang: ReturnType<typeof useTranslation> | null = null;
+  try {
+    dashboardLang = useTranslation();
+  } catch {
+    dashboardLang = null;
+  }
+  const publicLang = usePublicLang();
+  const lang = dashboardLang?.lang ?? publicLang.lang;
+  const tx = dashboardLang?.tx ?? publicLang.t;
   const showToast = (message: string) => {
     try {
       window.dispatchEvent(new CustomEvent('busmo-toast', { detail: { message } }));
@@ -109,10 +125,55 @@ export function ReceiptGenerator({
     console.log('[Receipt]', message);
   };
   const formatMoney = (amount: number) => {
-    try {
-      return formatCurrency(Number(amount) || 0, receiptData.currency || '₦');
-    } catch {
-      return `₦${Number(amount || 0).toLocaleString()}`;
+    // Same symbol/position rules as formatCurrency, but digit grouping
+    // follows the selected language.
+    const formatted = new Intl.NumberFormat(lang, {
+      maximumFractionDigits: 0,
+    }).format(Math.round(Number(amount) || 0));
+    const currency = receiptData.currency || '₦';
+    if (currency.length <= 3 && !/^[A-Z]{2,3}$/.test(currency)) {
+      return `${currency}${formatted}`;
+    }
+    const config = currencyMap[getCountryCode(currency)] || currencyMap['US'];
+    return config.position === 'after'
+      ? `${formatted} ${config.symbol}`
+      : `${config.symbol}${formatted}`;
+  };
+  const formatQty = (qty: number) =>
+    new Intl.NumberFormat(lang).format(Number(qty) || 0);
+  // receiptData.date arrives as ISO, a locale date string, or a locale
+  // date-time string depending on the caller; reformat parseable values
+  // for the selected language and leave anything else as supplied.
+  const formatReceiptDate = (raw: string) => {
+    if (!raw) return raw;
+    const dateOnly = /^(\d{4})-(\d{2})-(\d{2})$/.exec(raw.trim());
+    const parsed = dateOnly
+      ? new Date(Number(dateOnly[1]), Number(dateOnly[2]) - 1, Number(dateOnly[3]))
+      : new Date(raw);
+    if (Number.isNaN(parsed.getTime())) return raw;
+    const hasTime = !dateOnly && /\d{1,2}:\d{2}/.test(raw);
+    return new Intl.DateTimeFormat(lang, {
+      dateStyle: 'medium',
+      ...(hasTime ? { timeStyle: 'short' as const } : {}),
+    }).format(parsed);
+  };
+  // Logic values stay English; only the printed label translates.
+  const paymentMethodLabel = (method?: string) => {
+    switch ((method || 'cash').trim().toLowerCase().replace(/[\s-]+/g, '_')) {
+      case 'cash': return tx('Cash');
+      case 'transfer':
+      case 'bank_transfer':
+      case 'bank': return tx('Bank transfer');
+      case 'pos': return tx('POS');
+      case 'moniepoint_pos': return tx('Moniepoint POS');
+      case 'credit': return tx('Credit');
+      case 'card': return tx('Card');
+      case 'split': return tx('Split payment');
+      case 'mobile_money': return tx('Mobile money');
+      default: {
+        const pretty = (method || 'cash').replace(/_/g, ' ');
+        return pretty.charAt(0).toUpperCase() + pretty.slice(1);
+      }
     }
   };
   const receiptRef = useRef<HTMLDivElement>(null);
@@ -175,7 +236,7 @@ export function ReceiptGenerator({
       if (nav && typeof nav.canShare === 'function' && nav.canShare({ files: [file] })) {
         await nav.share({
           files: [file],
-          title: `${isInvoice ? 'Invoice' : 'Receipt'} ${receiptData.saleNumber}`,
+          title: `${isInvoice ? tx('Invoice') : tx('Receipt')} ${receiptData.saleNumber}`,
         });
         return;
       }
@@ -192,7 +253,7 @@ export function ReceiptGenerator({
     try {
       const pngBlob = await captureReceiptPngBlob();
       if (!pngBlob) {
-        showToast('Could not capture receipt');
+        showToast(tx('Could not capture receipt'));
         return;
       }
       const { PDFDocument } = await import('pdf-lib');
@@ -216,11 +277,11 @@ export function ReceiptGenerator({
       });
       await shareFileOrDownload(
         file,
-        'PDF saved — open the file and share it on WhatsApp'
+        tx('PDF saved — open the file and share it on WhatsApp')
       );
     } catch (e) {
       console.error('[Receipt] PDF failed', e);
-      showToast('Could not create PDF');
+      showToast(tx('Could not create PDF'));
     } finally {
       setIsGeneratingPDF(false);
     }
@@ -232,7 +293,7 @@ export function ReceiptGenerator({
     try {
       const pngBlob = await captureReceiptPngBlob();
       if (!pngBlob) {
-        showToast('Could not capture receipt image');
+        showToast(tx('Could not capture receipt image'));
         return;
       }
       const file = new File([pngBlob], `${safeFileSlug}.png`, {
@@ -240,11 +301,11 @@ export function ReceiptGenerator({
       });
       await shareFileOrDownload(
         file,
-        'Image saved — open the file and share it on WhatsApp'
+        tx('Image saved — open the file and share it on WhatsApp')
       );
     } catch (e) {
       console.error('[Receipt] image share failed', e);
-      showToast('Could not share receipt image');
+      showToast(tx('Could not share receipt image'));
     } finally {
       setIsSharing(false);
     }
@@ -259,7 +320,7 @@ export function ReceiptGenerator({
     try {
       const pngBlob = await captureReceiptPngBlob();
       if (!pngBlob) {
-        showToast('Could not capture receipt');
+        showToast(tx('Could not capture receipt'));
         return;
       }
       // Prefer image on clipboard when supported
@@ -268,14 +329,14 @@ export function ReceiptGenerator({
         await navigator.clipboard.write([
           new ClipboardItemCtor({ 'image/png': pngBlob }),
         ]);
-        showToast('Receipt image copied');
+        showToast(tx('Receipt image copied'));
         return;
       }
       downloadBlob(pngBlob, `${safeFileSlug}.png`);
-      showToast('Receipt image downloaded');
+      showToast(tx('Receipt image downloaded'));
     } catch (e) {
       console.error('[Receipt] copy image failed', e);
-      showToast('Could not copy receipt image');
+      showToast(tx('Could not copy receipt image'));
     } finally {
       setIsSharing(false);
     }
@@ -296,7 +357,7 @@ export function ReceiptGenerator({
       className={styles.overlay}
       role="dialog"
       aria-modal="true"
-      aria-label={isInvoice ? 'Sale invoice' : 'Sale receipt'}
+      aria-label={isInvoice ? tx('Sale invoice') : tx('Sale receipt')}
       onClick={(e) => {
         if (e.target === e.currentTarget) onClose();
       }}
@@ -305,7 +366,7 @@ export function ReceiptGenerator({
         <div className={styles.modalHeader}>
           <div className={styles.modalHeaderText}>
             <h2 className={styles.modalTitle}>
-              {isInvoice ? 'Invoice' : 'Sale receipt'}
+              {isInvoice ? tx('Invoice') : tx('Sale receipt')}
             </h2>
             <p className={styles.modalSubtitle}>{receiptData.saleNumber}</p>
           </div>
@@ -313,7 +374,7 @@ export function ReceiptGenerator({
             type="button"
             className={styles.modalClose}
             onClick={onClose}
-            aria-label="Close receipt"
+            aria-label={tx('Close receipt')}
           >
             <X size={18} />
           </button>
@@ -357,7 +418,7 @@ export function ReceiptGenerator({
                   className={styles.receiptTitle}
                   style={{ color: theme.primaryColor }}
                 >
-                  {receiptData.businessName || 'Business'}
+                  {receiptData.businessName || tx('Business')}
                 </h3>
 
                 {theme.showBusinessAddress && receiptData.businessAddress ? (
@@ -373,7 +434,7 @@ export function ReceiptGenerator({
               </header>
 
               <div className={styles.receiptDocBadge} style={{ borderColor: theme.primaryColor, color: theme.primaryColor }}>
-                {isInvoice ? 'INVOICE' : 'RECEIPT'}
+                {isInvoice ? tx('INVOICE') : tx('RECEIPT')}
               </div>
 
               <hr
@@ -384,21 +445,21 @@ export function ReceiptGenerator({
               <div className={styles.receiptMeta}>
                 <div className={styles.receiptMetaRow}>
                   <span className={styles.receiptMetaLabel}>
-                    {isInvoice ? 'Invoice #' : 'Receipt #'}
+                    {isInvoice ? tx('Invoice #') : tx('Receipt #')}
                   </span>
                   <span className={styles.receiptMetaValue}>
                     {receiptData.saleNumber}
                   </span>
                 </div>
                 <div className={styles.receiptMetaRow}>
-                  <span className={styles.receiptMetaLabel}>Date</span>
+                  <span className={styles.receiptMetaLabel}>{tx('Date')}</span>
                   <span className={styles.receiptMetaValue}>
-                    {receiptData.date}
+                    {formatReceiptDate(receiptData.date)}
                   </span>
                 </div>
                 {receiptData.sourceLocation ? (
                   <div className={styles.receiptMetaRow}>
-                    <span className={styles.receiptMetaLabel}>Location</span>
+                    <span className={styles.receiptMetaLabel}>{tx('Location')}</span>
                     <span className={styles.receiptMetaValue}>
                       {receiptData.sourceLocation}
                     </span>
@@ -406,7 +467,7 @@ export function ReceiptGenerator({
                 ) : null}
                 {receiptData.soldBy ? (
                   <div className={styles.receiptMetaRow}>
-                    <span className={styles.receiptMetaLabel}>Sold by</span>
+                    <span className={styles.receiptMetaLabel}>{tx('Sold by')}</span>
                     <span className={styles.receiptMetaValue}>
                       {receiptData.soldBy}
                     </span>
@@ -414,7 +475,7 @@ export function ReceiptGenerator({
                 ) : null}
                 {showCustomer && receiptData.customerName ? (
                   <div className={styles.receiptMetaRow}>
-                    <span className={styles.receiptMetaLabel}>Customer</span>
+                    <span className={styles.receiptMetaLabel}>{tx('Customer')}</span>
                     <span className={styles.receiptMetaValue}>
                       {receiptData.customerName}
                     </span>
@@ -422,7 +483,7 @@ export function ReceiptGenerator({
                 ) : null}
                 {showCustomer && receiptData.customerPhone ? (
                   <div className={styles.receiptMetaRow}>
-                    <span className={styles.receiptMetaLabel}>Phone</span>
+                    <span className={styles.receiptMetaLabel}>{tx('Phone')}</span>
                     <span className={styles.receiptMetaValue}>
                       {receiptData.customerPhone}
                     </span>
@@ -430,9 +491,9 @@ export function ReceiptGenerator({
                 ) : null}
                 {isWholesale || isInvoice ? (
                   <div className={styles.receiptMetaRow}>
-                    <span className={styles.receiptMetaLabel}>Type</span>
+                    <span className={styles.receiptMetaLabel}>{tx('Type')}</span>
                     <span className={styles.receiptMetaValue}>
-                      {isInvoice ? 'Invoice' : 'Wholesale'}
+                      {isInvoice ? tx('Invoice') : tx('Wholesale')}
                     </span>
                   </div>
                 ) : null}
@@ -445,21 +506,21 @@ export function ReceiptGenerator({
 
               <div className={styles.receiptItems}>
                 <div className={styles.receiptItemHeader}>
-                  <span>Item</span>
-                  <span>Qty</span>
-                  <span>Amount</span>
+                  <span>{tx('Item')}</span>
+                  <span>{tx('Qty')}</span>
+                  <span>{tx('Amount')}</span>
                 </div>
                 {receiptData.items.map((item, idx) => (
                   <React.Fragment key={`${item.name}-${idx}`}>
                     <div className={styles.receiptItem}>
                       <span className={styles.itemName}>{item.name}</span>
-                      <span className={styles.itemQty}>×{item.quantity}</span>
+                      <span className={styles.itemQty}>×{formatQty(item.quantity)}</span>
                       <span className={styles.itemTotal}>
                         {formatMoney(item.total)}
                       </span>
                     </div>
                     <div className={styles.itemUnit}>
-                      {formatMoney(item.price)} each
+                      {tx('{amount} each', { amount: formatMoney(item.price) })}
                     </div>
                   </React.Fragment>
                 ))}
@@ -472,11 +533,11 @@ export function ReceiptGenerator({
 
               <div className={styles.receiptTotals}>
                 <div className={styles.receiptTotal}>
-                  <span>Subtotal</span>
+                  <span>{tx('Subtotal')}</span>
                   <span>{formatMoney(receiptData.subtotal)}</span>
                 </div>
                 <div className={styles.receiptTotal}>
-                  <span>Amount paid</span>
+                  <span>{tx('Amount paid')}</span>
                   <span>{formatMoney(receiptData.amountPaid)}</span>
                 </div>
                 {receiptData.outstandingBalance > 0 ? (
@@ -484,17 +545,15 @@ export function ReceiptGenerator({
                     className={styles.receiptTotal}
                     style={{ color: theme.secondaryColor }}
                   >
-                    <span>Outstanding</span>
+                    <span>{tx('Outstanding')}</span>
                     <span>
                       {formatMoney(receiptData.outstandingBalance)}
                     </span>
                   </div>
                 ) : null}
                 <div className={styles.receiptTotal}>
-                  <span>Payment</span>
-                  <span style={{ textTransform: 'capitalize' }}>
-                    {receiptData.paymentMethod || 'cash'}
-                  </span>
+                  <span>{tx('Payment')}</span>
+                  <span>{paymentMethodLabel(receiptData.paymentMethod)}</span>
                 </div>
               </div>
 
@@ -502,7 +561,7 @@ export function ReceiptGenerator({
                 className={styles.receiptGrand}
                 style={{ borderColor: theme.primaryColor }}
               >
-                <span>Total</span>
+                <span>{tx('Total')}</span>
                 <span style={{ color: theme.primaryColor }}>
                   {formatMoney(receiptData.subtotal)}
                 </span>
@@ -521,17 +580,17 @@ export function ReceiptGenerator({
                   <>
                     <div>
                       <strong style={{ color: theme.textColor }}>
-                        Payment terms:
+                        {tx('Payment terms:')}
                       </strong>{' '}
-                      due within 30 days
+                      {tx('due within 30 days')}
                     </div>
                     <div style={{ marginTop: 6 }}>
-                      Thank you for your business!
+                      {tx('Thank you for your business!')}
                     </div>
                   </>
                 ) : (
                   <div>
-                    {theme.customFooter || 'Thank you for your business!'}
+                    {theme.customFooter || tx('Thank you for your business!')}
                   </div>
                 )}
                 {theme.showBarcode ? (
@@ -553,37 +612,37 @@ export function ReceiptGenerator({
             disabled={isPrinting}
           >
             <Printer size={18} />
-            {isPrinting ? 'Printing…' : 'Print'}
+            {isPrinting ? tx('Printing…') : tx('Print')}
           </button>
           <button
             type="button"
             className={`${styles.actionButton} ${styles.actionButtonShare}`}
             onClick={handleShare}
             disabled={isSharing}
-            title="Share as image on WhatsApp"
+            title={tx('Share as image on WhatsApp')}
           >
             <Share2 size={18} />
-            {isSharing ? 'Sharing…' : 'WhatsApp image'}
+            {isSharing ? tx('Sharing…') : tx('WhatsApp image')}
           </button>
           <button
             type="button"
             className={styles.actionButton}
             onClick={handleSharePdf}
             disabled={isGeneratingPDF}
-            title="Share or download as PDF"
+            title={tx('Share or download as PDF')}
           >
             <FileText size={18} />
-            {isGeneratingPDF ? 'PDF…' : 'WhatsApp PDF'}
+            {isGeneratingPDF ? tx('PDF…') : tx('WhatsApp PDF')}
           </button>
           <button
             type="button"
             className={styles.actionButton}
             onClick={handleCopy}
-            aria-label="Copy receipt image"
-            title="Copy receipt image"
+            aria-label={tx('Copy receipt image')}
+            title={tx('Copy receipt image')}
           >
             <Copy size={18} />
-            Copy image
+            {tx('Copy image')}
           </button>
         </div>
       </div>

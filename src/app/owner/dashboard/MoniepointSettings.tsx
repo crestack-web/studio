@@ -33,11 +33,11 @@ export default function MoniepointSettings() {
     else if (res.status === 402) {
       setError(
         (res.data as any)?.error ||
-          'Moniepoint POS is a Growth plan feature. Upgrade to connect your terminal.'
+          tx('Moniepoint POS is a Growth plan feature. Upgrade to connect your terminal.')
       );
     }
     setLoading(false);
-  }, [businessId]);
+  }, [businessId, tx]);
 
   useEffect(() => {
     load();

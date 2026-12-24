@@ -11,6 +11,7 @@ import {
 } from '@/lib/recycling';
 import { formatCurrency } from '@/lib/currency';
 import { Scale } from 'lucide-react';
+import { usePublicLang } from '@/lib/i18n/PublicLang';
 
 interface Props {
   hasAccess: boolean;
@@ -32,6 +33,7 @@ export default function MaterialCollectionPage({
   staffName = 'Staff',
   currency = 'NGN',
 }: Props) {
+  const { t } = usePublicLang();
   const money = (n: number) => formatCurrency(n, currency);
 
   const [loading, setLoading] = useState(true);
@@ -129,7 +131,7 @@ export default function MaterialCollectionPage({
         }))
       );
     } catch (e: any) {
-      showMsg(e?.message || 'Failed to load collection data');
+      showMsg(e?.message || t('Failed to load collection data'));
     } finally {
       setLoading(false);
     }
@@ -158,7 +160,7 @@ export default function MaterialCollectionPage({
 
   const handleCreateSupplier = async () => {
     if (!newSupplier.name.trim() || !newSupplier.phone.trim()) {
-      showMsg('Name and phone required');
+      showMsg(t('Name and phone required'));
       return;
     }
     setSaving(true);
@@ -181,9 +183,9 @@ export default function MaterialCollectionPage({
       setNewSupplier({ name: '', phone: '' });
       await loadAll();
       setForm((f) => ({ ...f, supplierId: id }));
-      showMsg('Supplier added');
+      showMsg(t('Supplier added'));
     } catch (e: any) {
-      showMsg(e?.message || 'Could not add supplier');
+      showMsg(e?.message || t('Could not add supplier'));
     } finally {
       setSaving(false);
     }
@@ -263,7 +265,7 @@ export default function MaterialCollectionPage({
         /* */
       }
 
-      showMsg('Purchase recorded');
+      showMsg(t('Purchase recorded'));
       setForm((f) => ({
         ...f,
         weightKg: '',
@@ -272,7 +274,7 @@ export default function MaterialCollectionPage({
       }));
       await loadAll();
     } catch (e: any) {
-      showMsg(e?.message || 'Could not record purchase');
+      showMsg(e?.message || t('Could not record purchase'));
     } finally {
       setSaving(false);
     }
@@ -281,13 +283,13 @@ export default function MaterialCollectionPage({
   if (!hasAccess) {
     return (
       <div style={{ padding: 24, color: 'var(--text-3)' }}>
-        Material collection is not enabled for your role. Ask the owner to grant access.
+        {t('Material collection is not enabled for your role. Ask the owner to grant access.')}
       </div>
     );
   }
 
   if (loading) {
-    return <div style={{ padding: 24, color: 'var(--text-3)' }}>Loading materials…</div>;
+    return <div style={{ padding: 24, color: 'var(--text-3)' }}>{t('Loading materials…')}</div>;
   }
 
   return (
@@ -328,9 +330,9 @@ export default function MaterialCollectionPage({
           <Scale size={20} />
         </div>
         <div>
-          <h1 style={{ margin: 0, fontSize: '1.15rem', color: 'var(--text-1)' }}>Collect materials</h1>
+          <h1 style={{ margin: 0, fontSize: '1.15rem', color: 'var(--text-1)' }}>{t('Collect materials')}</h1>
           <p style={{ margin: 0, fontSize: 12, color: 'var(--text-3)' }}>
-            Uses owner prices · {materials.length} materials
+            {t('Uses owner prices · {count} materials', { count: materials.length })}
           </p>
         </div>
       </div>
@@ -347,13 +349,13 @@ export default function MaterialCollectionPage({
         }}
       >
         <label style={{ display: 'flex', flexDirection: 'column', gap: 6, fontSize: 12, fontWeight: 600, color: 'var(--text-3)' }}>
-          Supplier
+          {t('Supplier')}
           <select
             value={form.supplierId}
             onChange={(e) => setForm((f) => ({ ...f, supplierId: e.target.value }))}
             style={inputStyle}
           >
-            <option value="">Select supplier</option>
+            <option value="">{t('Select supplier')}</option>
             {suppliers.map((s) => (
               <option key={s.id} value={s.id}>
                 {s.name}
@@ -367,39 +369,39 @@ export default function MaterialCollectionPage({
           onClick={() => setShowNewSupplier((v) => !v)}
           style={{ ...ghostBtn, alignSelf: 'flex-start' }}
         >
-          {showNewSupplier ? 'Cancel' : '+ New supplier'}
+          {showNewSupplier ? t('Cancel') : t('+ New supplier')}
         </button>
         {showNewSupplier && (
           <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
             <input
-              placeholder="Name"
+              placeholder={t('Name')}
               value={newSupplier.name}
               onChange={(e) => setNewSupplier((s) => ({ ...s, name: e.target.value }))}
               style={inputStyle}
             />
             <input
-              placeholder="Phone"
+              placeholder={t('Phone')}
               value={newSupplier.phone}
               onChange={(e) => setNewSupplier((s) => ({ ...s, phone: e.target.value }))}
               style={inputStyle}
             />
             <button type="button" disabled={saving} onClick={handleCreateSupplier} style={primaryBtn}>
-              Save supplier
+              {t('Save supplier')}
             </button>
           </div>
         )}
 
         <label style={{ display: 'flex', flexDirection: 'column', gap: 6, fontSize: 12, fontWeight: 600, color: 'var(--text-3)' }}>
-          Material
+          {t('Material')}
           <select
             value={form.materialId}
             onChange={(e) => setForm((f) => ({ ...f, materialId: e.target.value }))}
             style={inputStyle}
           >
-            <option value="">Select material</option>
+            <option value="">{t('Select material')}</option>
             {materials.map((m) => (
               <option key={m.id} value={m.id}>
-                {m.name} (per {m.unit})
+                {t('{name} (per {unit})', { name: m.name, unit: m.unit })}
                 {prices[m.id] != null ? ` · ${money(prices[m.id])}/kg` : ''}
               </option>
             ))}
@@ -408,7 +410,7 @@ export default function MaterialCollectionPage({
 
         <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10 }}>
           <label style={{ display: 'flex', flexDirection: 'column', gap: 6, fontSize: 12, fontWeight: 600, color: 'var(--text-3)' }}>
-            Weight (kg)
+            {t('Weight (kg)')}
             <input
               type="number"
               min="0"
@@ -419,7 +421,7 @@ export default function MaterialCollectionPage({
             />
           </label>
           <label style={{ display: 'flex', flexDirection: 'column', gap: 6, fontSize: 12, fontWeight: 600, color: 'var(--text-3)' }}>
-            Price / kg
+            {t('Price / kg')}
             <input
               type="number"
               min="0"
@@ -439,12 +441,12 @@ export default function MaterialCollectionPage({
             textAlign: 'center',
           }}
         >
-          <div style={{ fontSize: 12, color: 'var(--purple, #6B3FE7)', fontWeight: 700 }}>Total</div>
+          <div style={{ fontSize: 12, color: 'var(--purple, #6B3FE7)', fontWeight: 700 }}>{t('Total')}</div>
           <div style={{ fontSize: '1.35rem', fontWeight: 800, color: 'var(--text-1)' }}>{money(totalAmount)}</div>
         </div>
 
         <label style={{ display: 'flex', flexDirection: 'column', gap: 6, fontSize: 12, fontWeight: 600, color: 'var(--text-3)' }}>
-          Amount paid
+          {t('Amount paid')}
           <input
             type="number"
             min="0"
@@ -456,27 +458,27 @@ export default function MaterialCollectionPage({
         </label>
 
         <label style={{ display: 'flex', flexDirection: 'column', gap: 6, fontSize: 12, fontWeight: 600, color: 'var(--text-3)' }}>
-          Payment
+          {t('Payment')}
           <select
             value={form.paymentMethod}
             onChange={(e) => setForm((f) => ({ ...f, paymentMethod: e.target.value }))}
             style={inputStyle}
           >
-            <option value="cash">Cash</option>
-            <option value="transfer">Transfer</option>
-            <option value="pos">POS</option>
+            <option value="cash">{t('Cash')}</option>
+            <option value="transfer">{t('Transfer')}</option>
+            <option value="pos">{t('POS')}</option>
           </select>
         </label>
 
         <button type="button" disabled={saving} onClick={handleRecord} style={primaryBtn}>
-          {saving ? 'Saving…' : 'Record collection'}
+          {saving ? t('Saving…') : t('Record collection')}
         </button>
       </div>
 
-      <h2 style={{ fontSize: 14, margin: '18px 0 8px', color: 'var(--text-1)' }}>Recent</h2>
+      <h2 style={{ fontSize: 14, margin: '18px 0 8px', color: 'var(--text-1)' }}>{t('Recent')}</h2>
       <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
         {recent.length === 0 && (
-          <div style={{ color: 'var(--text-3)', fontSize: 13, padding: 12 }}>No collections yet</div>
+          <div style={{ color: 'var(--text-3)', fontSize: 13, padding: 12 }}>{t('No collections yet')}</div>
         )}
         {recent.map((r) => (
           <div

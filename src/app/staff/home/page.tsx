@@ -7,6 +7,10 @@ import { StaffDashboard } from './StaffDashboard';
 import { StaffProvider, type StaffWorkspace } from './StaffContext';
 import type { Permissions, StaffUser } from './types';
 import { getSupabase } from '@/lib/supabase';
+import {
+  PublicLangProvider,
+  usePublicLang,
+} from '@/lib/i18n/PublicLang';
 
 import './busmo.css';
 
@@ -270,6 +274,15 @@ async function resolveStaffBusinessId(
 }
 
 export default function StaffHomePage() {
+  return (
+    <PublicLangProvider>
+      <StaffHomePageInner />
+    </PublicLangProvider>
+  );
+}
+
+function StaffHomePageInner() {
+  const { t } = usePublicLang();
   const router = useRouter();
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState('');
@@ -402,7 +415,7 @@ export default function StaffHomePage() {
       <div className="min-h-screen flex items-center justify-center bg-gray-50 px-4">
         <div className="text-center">
           <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-green-600 mx-auto mb-4" />
-          <p className="text-gray-600 text-sm sm:text-base">Loading staff dashboard...</p>
+          <p className="text-gray-600 text-sm sm:text-base">{t('Loading staff dashboard...')}</p>
         </div>
       </div>
     );
@@ -412,7 +425,7 @@ export default function StaffHomePage() {
     return (
       <div className="min-h-screen flex items-center justify-center bg-gray-50 p-6">
         <div className="text-center max-w-sm">
-          <p className="text-red-600 mb-4 text-sm sm:text-base">{error}</p>
+          <p className="text-red-600 mb-4 text-sm sm:text-base">{t(error)}</p>
           <button
             type="button"
             className="px-4 py-2 rounded-lg bg-green-600 text-white font-semibold text-sm"
@@ -420,7 +433,7 @@ export default function StaffHomePage() {
               window.location.href = '/login/staff';
             }}
           >
-            Back to login
+            {t('Back to login')}
           </button>
         </div>
       </div>
@@ -432,7 +445,7 @@ export default function StaffHomePage() {
       <div className="min-h-screen flex items-center justify-center bg-gray-50 p-6">
         <div className="text-center max-w-sm">
           <p className="text-gray-600 mb-4 text-sm">
-            Session expired or incomplete. Please sign in again.
+            {t('Session expired or incomplete. Please sign in again.')}
           </p>
           <button
             type="button"
@@ -441,7 +454,7 @@ export default function StaffHomePage() {
               window.location.href = '/login/staff';
             }}
           >
-            Staff login
+            {t('Staff login')}
           </button>
         </div>
       </div>

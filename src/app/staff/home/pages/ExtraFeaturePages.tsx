@@ -5,6 +5,7 @@ import { LockedPage } from '../components/shared';
 import { fetchDocs, addDoc as sbAddDoc } from '@/lib/supabase-client-data';
 import { fetchProducts, type Product } from '../services/dataService';
 import { getSupabase } from '@/lib/supabase';
+import { usePublicLang } from '@/lib/i18n/PublicLang';
 
 type BaseProps = {
   hasAccess: boolean;
@@ -90,6 +91,7 @@ async function saveStaffShiftClose(opts: {
   variance: number;
   note: string;
   cashSalesCount: number;
+  t: (source: string, params?: Record<string, string | number>) => string;
 }): Promise<string> {
   const {
     businessId,
@@ -101,6 +103,7 @@ async function saveStaffShiftClose(opts: {
     variance,
     note,
     cashSalesCount,
+    t,
   } = opts;
   const id = crypto.randomUUID();
   const now = new Date().toISOString();
@@ -140,11 +143,12 @@ async function saveStaffShiftClose(opts: {
     };
     const { error } = await supabase.from('cash_reconciliations').insert(slim);
     if (!error) return id;
-    throw new Error(error.message || firstErr?.message || 'Failed to save shift close');
+    throw new Error(error.message || firstErr?.message || t('Failed to save shift close'));
   }
 }
 
 export function CustomersPage({ hasAccess, businessId }: BaseProps) {
+  const { t, lang } = usePublicLang();
   const [rows, setRows] = useState<any[]>([]);
   const [q, setQ] = useState('');
   const [loading, setLoading] = useState(true);
@@ -170,7 +174,7 @@ export function CustomersPage({ hasAccess, businessId }: BaseProps) {
     })();
   }, [hasAccess, businessId]);
 
-  if (!hasAccess) return <LockedPage pageName="Customers" />;
+  if (!hasAccess) return <LockedPage pageName={t('Customers')} />;
   const filtered = rows.filter(
     (r) =>
       !q ||
@@ -181,12 +185,12 @@ export function CustomersPage({ hasAccess, businessId }: BaseProps) {
   );
 
   return (
-    <Shell title="Customers" subtitle="Look up customers to assist at the counter. Attach them when recording a sale.">
-      <input style={field} placeholder="Search name or phone…" value={q} onChange={(e) => setQ(e.target.value)} />
+    <Shell title={t('Customers')} subtitle={t('Look up customers to assist at the counter. Attach them when recording a sale.')}>
+      <input style={field} placeholder={t('Search name or phone…')} value={q} onChange={(e) => setQ(e.target.value)} />
       {loading ? (
-        <p style={{ color: 'var(--t3)' }}>Loading…</p>
+        <p style={{ color: 'var(--t3)' }}>{t('Loading…')}</p>
       ) : filtered.length === 0 ? (
-        <p style={{ color: 'var(--t3)' }}>No customers yet. Owner can add them, or create on credit sales.</p>
+        <p style={{ color: 'var(--t3)' }}>{t('No customers yet. Owner can add them, or create on credit sales.')}</p>
       ) : (
         <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
           {filtered.slice(0, 50).map((c) => (
@@ -199,12 +203,19 @@ export function CustomersPage({ hasAccess, businessId }: BaseProps) {
                 background: 'var(--surf, #fff)',
               }}
             >
-              <div style={{ fontWeight: 700 }}>{c.name || 'Customer'}</div>
+              <div style={{ fontWeight: 700 }}>{c.name || t('Customer')}</div>
               <div style={{ fontSize: '0.8rem', color: 'var(--t3)' }}>
-                {c.phone || 'No phone'}
-                {Number(c.currentBalance || c.balance || 0) > 0
-                  ? ` · Balance: ${Number(c.currentBalance || c.balance).toLocaleString()}`
-                  : ''}
+                {c.phone || t('No phone')}
+                {Number(c.currentBalance || c.balance || 0) > 0 ? (
+                  <>
+                    {' · '}
+                    {t('Balance: {amount}', {
+                      amount: Number(c.currentBalance || c.balance).toLocaleString(lang),
+                    })}
+                  </>
+                ) : (
+                  ''
+                )}
               </div>
             </div>
           ))}
@@ -215,6 +226,7 @@ export function CustomersPage({ hasAccess, businessId }: BaseProps) {
 }
 
 export function CreditPage({ hasAccess, businessId }: BaseProps) {
+  const { t, lang } = usePublicLang();
   const [rows, setRows] = useState<any[]>([]);
   useEffect(() => {
     if (!hasAccess || !businessId) return;
@@ -222,12 +234,12 @@ export function CreditPage({ hasAccess, businessId }: BaseProps) {
       .then((d) => setRows(d || []))
       .catch(() => setRows([]));
   }, [hasAccess, businessId]);
-  if (!hasAccess) return <LockedPage pageName="Credit" />;
+  if (!hasAccess) return <LockedPage pageName={t('Credit')} />;
   const withBalance = rows.filter((r) => Number(r.currentBalance || 0) > 0);
   return (
-    <Shell title="Credit balances" subtitle="Customers with outstanding pay-later balances. Use Record Sale → Credit to issue new credit.">
+    <Shell title={t('Credit balances')} subtitle={t('Customers with outstanding pay-later balances. Use Record Sale → Credit to issue new credit.')}>
       {withBalance.length === 0 ? (
-        <p style={{ color: 'var(--t3)' }}>No open credit balances.</p>
+        <p style={{ color: 'var(--t3)' }}>{t('No open credit balances.')}</p>
       ) : (
         withBalance.map((c) => (
           <div
@@ -244,7 +256,7 @@ export function CreditPage({ hasAccess, businessId }: BaseProps) {
           >
             <span style={{ fontWeight: 600 }}>{c.name}</span>
             <span style={{ fontWeight: 800, color: 'var(--amber, #d97706)' }}>
-              {Number(c.currentBalance || 0).toLocaleString()}
+              {Number(c.currentBalance || 0).toLocaleString(lang)}
             </span>
           </div>
         ))
@@ -254,6 +266,7 @@ export function CreditPage({ hasAccess, businessId }: BaseProps) {
 }
 
 export function ReturnsPage({ hasAccess, businessId, staffId, staffName }: BaseProps) {
+  const { t, lang } = usePublicLang();
   const [products, setProducts] = useState<Product[]>([]);
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState('');
@@ -277,7 +290,7 @@ export function ReturnsPage({ hasAccess, businessId, staffId, staffName }: BaseP
         const list = await fetchProducts(undefined, businessId);
         if (!cancelled) setProducts(list);
       } catch (e: any) {
-        if (!cancelled) setError(e?.message || 'Could not load products');
+        if (!cancelled) setError(e?.message || t('Could not load products'));
       } finally {
         if (!cancelled) setLoading(false);
       }
@@ -287,7 +300,7 @@ export function ReturnsPage({ hasAccess, businessId, staffId, staffName }: BaseP
     };
   }, [businessId]);
 
-  if (!hasAccess) return <LockedPage pageName="Returns" />;
+  if (!hasAccess) return <LockedPage pageName={t('Returns')} />;
 
   const selected = products.find((p) => p.id === selectedId) || null;
   const qtyNum = Math.max(1, Math.floor(Number(qty) || 1));
@@ -308,11 +321,11 @@ export function ReturnsPage({ hasAccess, businessId, staffId, staffName }: BaseP
 
   const submit = async () => {
     if (!businessId) {
-      setError('Missing business. Sign out and sign in again.');
+      setError(t('Missing business. Sign out and sign in again.'));
       return;
     }
     if (!selected) {
-      setError('Select a product to return.');
+      setError(t('Select a product to return.'));
       return;
     }
     if (submitting) return;
@@ -324,7 +337,7 @@ export function ReturnsPage({ hasAccess, businessId, staffId, staffName }: BaseP
       const supabase = getSupabase();
       const { data: sessionData } = await supabase.auth.getSession();
       const token = sessionData?.session?.access_token;
-      if (!token) throw new Error('Session expired. Sign in again.');
+      if (!token) throw new Error(t('Session expired. Sign in again.'));
 
       const saleProducts = [
         {
@@ -361,7 +374,7 @@ export function ReturnsPage({ hasAccess, businessId, staffId, staffName }: BaseP
 
       const json = await res.json().catch(() => ({}));
       if (!res.ok) {
-        throw new Error(json.error || json.message || `Return failed (${res.status})`);
+        throw new Error(json.error || json.message || t('Return failed ({status})', { status: res.status }));
       }
 
       // Audit row (best-effort; does not block success)
@@ -391,9 +404,8 @@ export function ReturnsPage({ hasAccess, businessId, staffId, staffName }: BaseP
       );
 
       setSavedMsg(
-        `Return logged · stock +${qtyNum} · ${selected.name}${
-          json.stockErrors?.length ? ' (stock warning — check inventory)' : ''
-        }`
+        t('Return logged · stock +{qty} · {name}', { qty: qtyNum, name: selected.name }) +
+          (json.stockErrors?.length ? ` ${t('(stock warning — check inventory)')}` : '')
       );
       setSelectedId(null);
       setQty('1');
@@ -401,7 +413,7 @@ export function ReturnsPage({ hasAccess, businessId, staffId, staffName }: BaseP
       setSearch('');
       setTimeout(() => setSavedMsg(null), 4000);
     } catch (e: any) {
-      setError(e?.message || 'Failed to log return');
+      setError(e?.message || t('Failed to log return'));
     } finally {
       setSubmitting(false);
     }
@@ -409,18 +421,18 @@ export function ReturnsPage({ hasAccess, businessId, staffId, staffName }: BaseP
 
   return (
     <Shell
-      title="Returns"
-      subtitle="Log a return sale — stock is put back and the refund is recorded for the owner."
+      title={t('Returns')}
+      subtitle={t('Log a return sale — stock is put back and the refund is recorded for the owner.')}
     >
       <input
         style={field}
-        placeholder="Search product name, SKU, barcode…"
+        placeholder={t('Search product name, SKU, barcode…')}
         value={search}
         onChange={(e) => setSearch(e.target.value)}
       />
 
       {loading ? (
-        <p style={{ color: 'var(--t3, #64748b)', fontSize: '0.85rem' }}>Loading products…</p>
+        <p style={{ color: 'var(--t3, #64748b)', fontSize: '0.85rem' }}>{t('Loading products…')}</p>
       ) : (
         <div
           style={{
@@ -434,7 +446,7 @@ export function ReturnsPage({ hasAccess, businessId, staffId, staffName }: BaseP
         >
           {filtered.length === 0 ? (
             <p style={{ padding: 12, margin: 0, color: 'var(--t3)', fontSize: '0.85rem' }}>
-              No products match.
+              {t('No products match.')}
             </p>
           ) : (
             filtered.map((p) => {
@@ -463,12 +475,12 @@ export function ReturnsPage({ hasAccess, businessId, staffId, staffName }: BaseP
                       {p.name}
                     </span>
                     <span style={{ fontSize: '0.75rem', color: 'var(--t3, #64748b)' }}>
-                      Stock {p.stock ?? 0} · {Number(p.price || 0).toLocaleString()}
+                      {t('Stock {stock} · {amount}', { stock: p.stock ?? 0, amount: Number(p.price || 0).toLocaleString(lang) })}
                     </span>
                   </span>
                   {on && (
                     <span style={{ color: 'var(--brand, #6B3FE7)', fontWeight: 700, fontSize: 12 }}>
-                      Selected
+                      {t('Selected')}
                     </span>
                   )}
                 </button>
@@ -480,7 +492,7 @@ export function ReturnsPage({ hasAccess, businessId, staffId, staffName }: BaseP
 
       <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10 }}>
         <div>
-          <label style={{ fontSize: 12, fontWeight: 600, color: 'var(--t3)' }}>Quantity</label>
+          <label style={{ fontSize: 12, fontWeight: 600, color: 'var(--t3)' }}>{t('Quantity')}</label>
           <input
             style={field}
             type="number"
@@ -490,30 +502,30 @@ export function ReturnsPage({ hasAccess, businessId, staffId, staffName }: BaseP
           />
         </div>
         <div>
-          <label style={{ fontSize: 12, fontWeight: 600, color: 'var(--t3)' }}>Refund method</label>
+          <label style={{ fontSize: 12, fontWeight: 600, color: 'var(--t3)' }}>{t('Refund method')}</label>
           <select
             style={field}
             value={refundMethod}
             onChange={(e) => setRefundMethod(e.target.value as any)}
           >
-            <option value="cash">Cash</option>
-            <option value="transfer">Transfer</option>
-            <option value="pos">POS / card</option>
-            <option value="credit">Credit note</option>
+            <option value="cash">{t('Cash')}</option>
+            <option value="transfer">{t('Transfer')}</option>
+            <option value="pos">{t('POS / card')}</option>
+            <option value="credit">{t('Credit note')}</option>
           </select>
         </div>
       </div>
 
       <textarea
         style={{ ...field, minHeight: 72 }}
-        placeholder="Reason (damaged, wrong item, customer change of mind…)"
+        placeholder={t('Reason (damaged, wrong item, customer change of mind…)')}
         value={reason}
         onChange={(e) => setReason(e.target.value)}
       />
 
       {selected && (
         <p style={{ margin: '0 0 12px', fontSize: '0.9rem', fontWeight: 600 }}>
-          Refund ≈ {refundAmount.toLocaleString()} · will restock {qtyNum} × {selected.name}
+          {t('Refund ≈ {amount} · will restock {qty} × {name}', { amount: refundAmount.toLocaleString(lang), qty: qtyNum, name: selected.name })}
         </p>
       )}
 
@@ -532,17 +544,18 @@ export function ReturnsPage({ hasAccess, businessId, staffId, staffName }: BaseP
         disabled={submitting || !selected}
         onClick={submit}
       >
-        {submitting ? 'Logging return…' : 'Log return sale'}
+        {submitting ? t('Logging return…') : t('Log return sale')}
       </button>
     </Shell>
   );
 }
 
 export function ReceiveStockPage({ hasAccess, businessId, staffId, staffName }: BaseProps) {
+  const { t } = usePublicLang();
   const [product, setProduct] = useState('');
   const [qty, setQty] = useState('1');
   const [saved, setSaved] = useState(false);
-  if (!hasAccess) return <LockedPage pageName="Receive stock" />;
+  if (!hasAccess) return <LockedPage pageName={t('Receive stock')} />;
 
   const submit = async () => {
     if (!businessId || !product.trim()) return;
@@ -562,23 +575,24 @@ export function ReceiveStockPage({ hasAccess, businessId, staffId, staffName }: 
   };
 
   return (
-    <Shell title="Receive stock" subtitle="Log inbound goods. Owner can confirm and apply to inventory.">
-      <input style={field} placeholder="Product / description *" value={product} onChange={(e) => setProduct(e.target.value)} />
-      <input style={field} placeholder="Quantity" type="number" value={qty} onChange={(e) => setQty(e.target.value)} />
+    <Shell title={t('Receive stock')} subtitle={t('Log inbound goods. Owner can confirm and apply to inventory.')}>
+      <input style={field} placeholder={t('Product / description *')} value={product} onChange={(e) => setProduct(e.target.value)} />
+      <input style={field} placeholder={t('Quantity')} type="number" value={qty} onChange={(e) => setQty(e.target.value)} />
       <button type="button" style={btn} onClick={submit}>
-        Submit receipt
+        {t('Submit receipt')}
       </button>
-      {saved && <p style={{ color: 'var(--brand)', marginTop: 10, fontWeight: 600 }}>Receipt submitted.</p>}
+      {saved && <p style={{ color: 'var(--brand)', marginTop: 10, fontWeight: 600 }}>{t('Receipt submitted.')}</p>}
     </Shell>
   );
 }
 
 export function ExpensesPage({ hasAccess, businessId, staffId, staffName }: BaseProps) {
+  const { t } = usePublicLang();
   const [category, setCategory] = useState('Petty cash');
   const [amount, setAmount] = useState('');
   const [note, setNote] = useState('');
   const [saved, setSaved] = useState(false);
-  if (!hasAccess) return <LockedPage pageName="Expenses" />;
+  if (!hasAccess) return <LockedPage pageName={t('Expenses')} />;
 
   const submit = async () => {
     if (!businessId || !amount) return;
@@ -601,25 +615,26 @@ export function ExpensesPage({ hasAccess, businessId, staffId, staffName }: Base
   };
 
   return (
-    <Shell title="Record expense" subtitle="For approved petty cash and small spends only.">
+    <Shell title={t('Record expense')} subtitle={t('For approved petty cash and small spends only.')}>
       <select style={field} value={category} onChange={(e) => setCategory(e.target.value)}>
-        <option>Petty cash</option>
-        <option>Transport</option>
-        <option>Supplies</option>
-        <option>Utilities</option>
-        <option>Other</option>
+        <option value="Petty cash">{t('Petty cash')}</option>
+        <option value="Transport">{t('Transport')}</option>
+        <option value="Supplies">{t('Supplies')}</option>
+        <option value="Utilities">{t('Utilities')}</option>
+        <option value="Other">{t('Other')}</option>
       </select>
-      <input style={field} type="number" placeholder="Amount *" value={amount} onChange={(e) => setAmount(e.target.value)} />
-      <input style={field} placeholder="Note" value={note} onChange={(e) => setNote(e.target.value)} />
+      <input style={field} type="number" placeholder={t('Amount *')} value={amount} onChange={(e) => setAmount(e.target.value)} />
+      <input style={field} placeholder={t('Note')} value={note} onChange={(e) => setNote(e.target.value)} />
       <button type="button" style={btn} onClick={submit}>
-        Save expense
+        {t('Save expense')}
       </button>
-      {saved && <p style={{ color: 'var(--brand)', marginTop: 10, fontWeight: 600 }}>Expense saved.</p>}
+      {saved && <p style={{ color: 'var(--brand)', marginTop: 10, fontWeight: 600 }}>{t('Expense saved.')}</p>}
     </Shell>
   );
 }
 
 export function ShiftClosePage({ hasAccess, businessId, staffId, staffName }: BaseProps) {
+  const { t, lang } = usePublicLang();
   const [counted, setCounted] = useState('');
   const [expectedOverride, setExpectedOverride] = useState('');
   const [note, setNote] = useState('');
@@ -667,7 +682,7 @@ export function ShiftClosePage({ hasAccess, businessId, staffId, staffName }: Ba
         .slice(0, 8);
       setHistory(mine);
     } catch (e: any) {
-      setError(e?.message || 'Could not load shift data');
+      setError(e?.message || t('Could not load shift data'));
     } finally {
       setLoading(false);
     }
@@ -692,11 +707,11 @@ export function ShiftClosePage({ hasAccess, businessId, staffId, staffName }: Ba
 
   const submit = async () => {
     if (!businessId) {
-      setError('Missing business. Sign out and sign in again.');
+      setError(t('Missing business. Sign out and sign in again.'));
       return;
     }
     if (counted.trim() === '' || !Number.isFinite(Number(counted))) {
-      setError('Enter the cash you counted in the drawer.');
+      setError(t('Enter the cash you counted in the drawer.'));
       return;
     }
     setSubmitting(true);
@@ -714,6 +729,7 @@ export function ShiftClosePage({ hasAccess, businessId, staffId, staffName }: Ba
         variance,
         note,
         cashSalesCount,
+        t,
       });
       setCounted('');
       setNote('');
@@ -742,24 +758,24 @@ export function ShiftClosePage({ hasAccess, businessId, staffId, staffName }: Ba
         setCounted('');
         setNote('');
         setSaved(true);
-        setError(`Could not reach server (${e?.message || 'error'}). Saved on this device only.`);
+        setError(t('Could not reach server ({error}). Saved on this device only.', { error: e?.message || t('unknown error') }));
       } catch {
-        setError(e?.message || 'Failed to submit shift close');
+        setError(e?.message || t('Failed to submit shift close'));
       }
     } finally {
       setSubmitting(false);
     }
   };
 
-  if (!hasAccess) return <LockedPage pageName="Shift close" />;
+  if (!hasAccess) return <LockedPage pageName={t('Shift close')} />;
 
   return (
     <Shell
-      title="Shift close"
-      subtitle="Count the cash drawer, compare to today’s cash sales, and submit for owner review."
+      title={t('Shift close')}
+      subtitle={t('Count the cash drawer, compare to today’s cash sales, and submit for owner review.')}
     >
       {loading ? (
-        <p style={{ color: 'var(--t3)' }}>Loading today’s cash sales…</p>
+        <p style={{ color: 'var(--t3)' }}>{t('Loading today’s cash sales…')}</p>
       ) : (
         <>
           <div
@@ -779,13 +795,15 @@ export function ShiftClosePage({ hasAccess, businessId, staffId, staffName }: Ba
               }}
             >
               <div style={{ fontSize: '0.72rem', fontWeight: 700, color: 'var(--t3)', textTransform: 'uppercase' }}>
-                Expected (cash sales)
+                {t('Expected (cash sales)')}
               </div>
               <div style={{ fontSize: '1.25rem', fontWeight: 800, marginTop: 4 }}>
-                {expected.toLocaleString(undefined, { maximumFractionDigits: 2 })}
+                {expected.toLocaleString(lang, { maximumFractionDigits: 2 })}
               </div>
               <div style={{ fontSize: '0.75rem', color: 'var(--t3)', marginTop: 4 }}>
-                {cashSalesCount} cash sale{cashSalesCount === 1 ? '' : 's'} today
+                {cashSalesCount === 1
+                  ? t('{count} cash sale today', { count: cashSalesCount })
+                  : t('{count} cash sales today', { count: cashSalesCount })}
               </div>
             </div>
             <div
@@ -797,7 +815,7 @@ export function ShiftClosePage({ hasAccess, businessId, staffId, staffName }: Ba
               }}
             >
               <div style={{ fontSize: '0.72rem', fontWeight: 700, color: 'var(--t3)', textTransform: 'uppercase' }}>
-                Variance
+                {t('Variance')}
               </div>
               <div
                 style={{
@@ -816,49 +834,49 @@ export function ShiftClosePage({ hasAccess, businessId, staffId, staffName }: Ba
               >
                 {counted.trim() === ''
                   ? '—'
-                  : `${variance > 0 ? '+' : ''}${variance.toLocaleString(undefined, { maximumFractionDigits: 2 })}`}
+                  : `${variance > 0 ? '+' : ''}${variance.toLocaleString(lang, { maximumFractionDigits: 2 })}`}
               </div>
-              <div style={{ fontSize: '0.75rem', color: 'var(--t3)', marginTop: 4 }}>Counted − expected</div>
+              <div style={{ fontSize: '0.75rem', color: 'var(--t3)', marginTop: 4 }}>{t('Counted − expected')}</div>
             </div>
           </div>
 
-          <label style={{ fontSize: '0.8rem', fontWeight: 600, display: 'block', marginBottom: 4 }}>Cash counted *</label>
+          <label style={{ fontSize: '0.8rem', fontWeight: 600, display: 'block', marginBottom: 4 }}>{t('Cash counted *')}</label>
           <input
             style={field}
             type="number"
             inputMode="decimal"
-            placeholder="Amount in drawer"
+            placeholder={t('Amount in drawer')}
             value={counted}
             onChange={(e) => setCounted(e.target.value)}
           />
 
           <label style={{ fontSize: '0.8rem', fontWeight: 600, display: 'block', marginBottom: 4 }}>
-            Expected override (optional)
+            {t('Expected override (optional)')}
           </label>
           <input
             style={field}
             type="number"
             inputMode="decimal"
-            placeholder={`Leave blank to use ${expectedCash.toLocaleString()}`}
+            placeholder={t('Leave blank to use {amount}', { amount: expectedCash.toLocaleString(lang) })}
             value={expectedOverride}
             onChange={(e) => setExpectedOverride(e.target.value)}
           />
 
-          <label style={{ fontSize: '0.8rem', fontWeight: 600, display: 'block', marginBottom: 4 }}>Note</label>
+          <label style={{ fontSize: '0.8rem', fontWeight: 600, display: 'block', marginBottom: 4 }}>{t('Note')}</label>
           <input
             style={field}
-            placeholder="e.g. float left in drawer, expenses paid"
+            placeholder={t('e.g. float left in drawer, expenses paid')}
             value={note}
             onChange={(e) => setNote(e.target.value)}
           />
 
           <button type="button" style={submitting ? btnDisabled : btn} onClick={submit} disabled={submitting}>
-            {submitting ? 'Submitting…' : 'Submit shift close'}
+            {submitting ? t('Submitting…') : t('Submit shift close')}
           </button>
 
           {saved && !error && (
             <p style={{ color: 'var(--brand)', marginTop: 10, fontWeight: 600 }}>
-              Shift close submitted for owner review.
+              {t('Shift close submitted for owner review.')}
             </p>
           )}
           {error && (
@@ -867,7 +885,7 @@ export function ShiftClosePage({ hasAccess, businessId, staffId, staffName }: Ba
 
           {history.length > 0 && (
             <div style={{ marginTop: 24 }}>
-              <h3 style={{ fontSize: '0.95rem', fontWeight: 800, margin: '0 0 10px' }}>Recent submissions</h3>
+              <h3 style={{ fontSize: '0.95rem', fontWeight: 800, margin: '0 0 10px' }}>{t('Recent submissions')}</h3>
               <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
                 {history.map((h) => {
                   const exp = Number(h.expectedCash ?? h.expected_cash ?? 0);
@@ -888,12 +906,15 @@ export function ShiftClosePage({ hasAccess, businessId, staffId, staffName }: Ba
                         <strong>{String(h.date || h.created_at || '').slice(0, 16)}</strong>
                         <span style={{ color: varn === 0 ? 'var(--brand)' : 'var(--amber, #d97706)', fontWeight: 700 }}>
                           Δ {varn > 0 ? '+' : ''}
-                          {varn.toLocaleString()}
+                          {varn.toLocaleString(lang)}
                         </span>
                       </div>
                       <div style={{ color: 'var(--t3)', marginTop: 4 }}>
-                        Expected {exp.toLocaleString()} · Counted {act.toLocaleString()}
-                        {h.offline ? ' · device only' : ''}
+                        {t('Expected {expected} · Counted {counted}', {
+                          expected: exp.toLocaleString(lang),
+                          counted: act.toLocaleString(lang),
+                        })}
+                        {h.offline ? ` · ${t('device only')}` : ''}
                       </div>
                       {(h.notes || h.note) && <div style={{ marginTop: 4 }}>{h.notes || h.note}</div>}
                     </div>
@@ -909,6 +930,7 @@ export function ShiftClosePage({ hasAccess, businessId, staffId, staffName }: Ba
 }
 
 export function ExpiryPage({ hasAccess, businessId }: BaseProps) {
+  const { t } = usePublicLang();
   const [products, setProducts] = useState<any[]>([]);
   useEffect(() => {
     if (!hasAccess || !businessId) return;
@@ -916,11 +938,11 @@ export function ExpiryPage({ hasAccess, businessId }: BaseProps) {
       .then((d) => setProducts((d || []).slice(0, 40)))
       .catch(() => setProducts([]));
   }, [hasAccess, businessId]);
-  if (!hasAccess) return <LockedPage pageName="Expiry" />;
+  if (!hasAccess) return <LockedPage pageName={t('Expiry')} />;
   return (
-    <Shell title="Expiry checks" subtitle="Review products and flag near-expiry items for the owner.">
+    <Shell title={t('Expiry checks')} subtitle={t('Review products and flag near-expiry items for the owner.')}>
       <p style={{ fontSize: '0.85rem', color: 'var(--t3)', marginBottom: 12 }}>
-        Check physical stock against this list. Mark issues in Messages if something is expired.
+        {t('Check physical stock against this list. Mark issues in Messages if something is expired.')}
       </p>
       {products.map((p) => (
         <div
@@ -934,7 +956,7 @@ export function ExpiryPage({ hasAccess, businessId }: BaseProps) {
           }}
         >
           <span style={{ fontWeight: 600 }}>{p.name}</span>
-          <span style={{ color: 'var(--t3)', fontSize: '0.8rem' }}>Stock: {p.stock ?? p.quantity ?? '—'}</span>
+          <span style={{ color: 'var(--t3)', fontSize: '0.8rem' }}>{t('Stock: {count}', { count: p.stock ?? p.quantity ?? '—' })}</span>
         </div>
       ))}
     </Shell>
@@ -942,10 +964,11 @@ export function ExpiryPage({ hasAccess, businessId }: BaseProps) {
 }
 
 export function ProductionPage({ hasAccess, businessId, staffId, staffName }: BaseProps) {
+  const { t } = usePublicLang();
   const [item, setItem] = useState('');
   const [qty, setQty] = useState('1');
   const [saved, setSaved] = useState(false);
-  if (!hasAccess) return <LockedPage pageName="Production" />;
+  if (!hasAccess) return <LockedPage pageName={t('Production')} />;
   const submit = async () => {
     if (!businessId || !item.trim()) return;
     await sbAddDoc(`businesses/${businessId}/production_runs`, {
@@ -963,18 +986,19 @@ export function ProductionPage({ hasAccess, businessId, staffId, staffName }: Ba
     setTimeout(() => setSaved(false), 2500);
   };
   return (
-    <Shell title="Production" subtitle="Log finished goods from a production run.">
-      <input style={field} placeholder="Finished product *" value={item} onChange={(e) => setItem(e.target.value)} />
-      <input style={field} type="number" placeholder="Quantity" value={qty} onChange={(e) => setQty(e.target.value)} />
+    <Shell title={t('Production')} subtitle={t('Log finished goods from a production run.')}>
+      <input style={field} placeholder={t('Finished product *')} value={item} onChange={(e) => setItem(e.target.value)} />
+      <input style={field} type="number" placeholder={t('Quantity')} value={qty} onChange={(e) => setQty(e.target.value)} />
       <button type="button" style={btn} onClick={submit}>
-        Log production
+        {t('Log production')}
       </button>
-      {saved && <p style={{ color: 'var(--brand)', marginTop: 10, fontWeight: 600 }}>Logged.</p>}
+      {saved && <p style={{ color: 'var(--brand)', marginTop: 10, fontWeight: 600 }}>{t('Logged.')}</p>}
     </Shell>
   );
 }
 
 export function MenuAssistPage({ hasAccess, businessId }: BaseProps) {
+  const { t, lang } = usePublicLang();
   const [items, setItems] = useState<any[]>([]);
   const [q, setQ] = useState('');
   const [loading, setLoading] = useState(true);
@@ -1019,7 +1043,7 @@ export function MenuAssistPage({ hasAccess, businessId }: BaseProps) {
     })();
   }, [hasAccess, businessId]);
 
-  if (!hasAccess) return <LockedPage pageName="Menu" />;
+  if (!hasAccess) return <LockedPage pageName={t('Menu')} />;
 
   const filtered = items.filter(
     (i) =>
@@ -1035,27 +1059,29 @@ export function MenuAssistPage({ hasAccess, businessId }: BaseProps) {
   };
 
   const qtyLabel = (item: any) => {
-    if (!item.available) return 'Unavailable';
-    if (item.quantity <= 0) return `0 ${item.unit} left`;
-    return `${item.quantity} ${item.unit}${item.quantity === 1 ? '' : 's'} available`;
+    if (!item.available) return t('Unavailable');
+    if (item.quantity <= 0) return t('0 {unit} left', { unit: item.unit });
+    return item.quantity === 1
+      ? t('{count} {unit} available', { count: item.quantity, unit: item.unit })
+      : t('{count} {units} available', { count: item.quantity, units: `${item.unit}s` });
   };
 
   return (
     <Shell
-      title="Menu / floor"
-      subtitle="Live portion counts for dishes. Sell from Record Sale; quantities update when the owner sets stock."
+      title={t('Menu / floor')}
+      subtitle={t('Live portion counts for dishes. Sell from Record Sale; quantities update when the owner sets stock.')}
     >
       <input
         style={field}
-        placeholder="Search menu item or category…"
+        placeholder={t('Search menu item or category…')}
         value={q}
         onChange={(e) => setQ(e.target.value)}
       />
       {loading ? (
-        <p style={{ color: 'var(--t3)' }}>Loading menu…</p>
+        <p style={{ color: 'var(--t3)' }}>{t('Loading menu…')}</p>
       ) : filtered.length === 0 ? (
         <p style={{ color: 'var(--t3)' }}>
-          No menu dishes yet. Owner can add them under Menu Management with portion quantity and unit.
+          {t('No menu dishes yet. Owner can add them under Menu Management with portion quantity and unit.')}
         </p>
       ) : (
         <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
@@ -1074,11 +1100,13 @@ export function MenuAssistPage({ hasAccess, businessId }: BaseProps) {
               }}
             >
               <div style={{ minWidth: 0 }}>
-                <div style={{ fontWeight: 700 }}>{item.name}</div>
+                <div style={{ fontWeight: 700 }}>{item.name === 'Unnamed' ? t('Unnamed') : item.name}</div>
                 <div style={{ fontSize: '0.8rem', color: 'var(--t3)' }}>
-                  {item.category}
-                  {item.price > 0 ? ` · ${Number(item.price).toLocaleString()}` : ''}
-                  {item.preparationTime > 0 ? ` · ${item.preparationTime} min` : ''}
+                  {item.category === 'Other' ? t('Other') : item.category}
+                  {item.price > 0 ? ` · ${Number(item.price).toLocaleString(lang)}` : ''}
+                  {item.preparationTime > 0
+                    ? ` · ${t('{mins} min', { mins: item.preparationTime })}`
+                    : ''}
                 </div>
               </div>
               <div style={{ textAlign: 'right', flexShrink: 0 }}>
@@ -1086,7 +1114,7 @@ export function MenuAssistPage({ hasAccess, businessId }: BaseProps) {
                   {qtyLabel(item)}
                 </div>
                 <div style={{ fontSize: '0.7rem', color: 'var(--t3)', marginTop: 2 }}>
-                  Unit: {item.unit}
+                  {t('Unit: {unit}', { unit: item.unit })}
                 </div>
               </div>
             </div>
@@ -1094,17 +1122,20 @@ export function MenuAssistPage({ hasAccess, businessId }: BaseProps) {
         </div>
       )}
       <p style={{ marginTop: 16, fontSize: '0.8rem', color: 'var(--t3)', lineHeight: 1.45 }}>
-        Take orders in <strong>Record Sale</strong>. Low or zero portion counts mean check with kitchen before promising the dish.
+        {t('Take orders in')} <strong>{t('Record Sale')}</strong>
+        {'. '}
+        {t('Low or zero portion counts mean check with kitchen before promising the dish.')}
       </p>
     </Shell>
   );
 }
 
 export function TransfersPage({ hasAccess, businessId, staffId, staffName }: BaseProps) {
+  const { t } = usePublicLang();
   const [detail, setDetail] = useState('');
   const [qty, setQty] = useState('1');
   const [saved, setSaved] = useState(false);
-  if (!hasAccess) return <LockedPage pageName="Transfers" />;
+  if (!hasAccess) return <LockedPage pageName={t('Transfers')} />;
   const submit = async () => {
     if (!businessId || !detail.trim()) return;
     await sbAddDoc(`businesses/${businessId}/stock_transfer_requests`, {
@@ -1122,13 +1153,13 @@ export function TransfersPage({ hasAccess, businessId, staffId, staffName }: Bas
     setTimeout(() => setSaved(false), 2500);
   };
   return (
-    <Shell title="Stock transfers" subtitle="Request a move between store, warehouse, or branch.">
-      <input style={field} placeholder="What & from → to *" value={detail} onChange={(e) => setDetail(e.target.value)} />
-      <input style={field} type="number" placeholder="Quantity" value={qty} onChange={(e) => setQty(e.target.value)} />
+    <Shell title={t('Stock transfers')} subtitle={t('Request a move between store, warehouse, or branch.')}>
+      <input style={field} placeholder={t('What & from → to *')} value={detail} onChange={(e) => setDetail(e.target.value)} />
+      <input style={field} type="number" placeholder={t('Quantity')} value={qty} onChange={(e) => setQty(e.target.value)} />
       <button type="button" style={btn} onClick={submit}>
-        Request transfer
+        {t('Request transfer')}
       </button>
-      {saved && <p style={{ color: 'var(--brand)', marginTop: 10, fontWeight: 600 }}>Request sent.</p>}
+      {saved && <p style={{ color: 'var(--brand)', marginTop: 10, fontWeight: 600 }}>{t('Request sent.')}</p>}
     </Shell>
   );
 }

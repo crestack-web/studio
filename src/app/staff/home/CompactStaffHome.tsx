@@ -4,6 +4,7 @@ import React, { useEffect, useState } from 'react';
 import type { PageId, Permissions } from './types';
 import { fetchDocs } from '@/lib/supabase-client-data';
 import { formatCurrency } from '@/lib/currency';
+import { usePublicLang } from '@/lib/i18n/PublicLang';
 
 interface CompactStaffHomeProps {
   staffName: string;
@@ -30,6 +31,7 @@ export function CompactStaffHome({
   permissions,
   onNav,
 }: CompactStaffHomeProps) {
+  const { t, lang } = usePublicLang();
   const [salesTotal, setSalesTotal] = useState(0);
   const [transactions, setTransactions] = useState(0);
   const [itemsSold, setItemsSold] = useState(0);
@@ -86,70 +88,73 @@ export function CompactStaffHome({
     <div className="staff-home-compact">
       <div className="sh-header">
         <div>
-          <div className="sh-name">Hi, {first}</div>
+          <div className="sh-name">{t('Hi, {name}', { name: first })}</div>
           <div className="sh-meta">
-            {businessName} · Shift {shiftElapsed}
+            {t('{business} · Shift {elapsed}', {
+              business: businessName,
+              elapsed: shiftElapsed,
+            })}
           </div>
         </div>
       </div>
 
-      <div className="sh-summary" aria-label="Today summary">
+      <div className="sh-summary" aria-label={t('Today summary')}>
         <div className="sh-metric">
           <strong>{formatCurrency(salesTotal, currency)}</strong>
-          <span>Today</span>
+          <span>{t('Today')}</span>
         </div>
         <div className="sh-metric">
-          <strong>{transactions}</strong>
-          <span>Sales</span>
+          <strong>{new Intl.NumberFormat(lang).format(transactions)}</strong>
+          <span>{t('Sales')}</span>
         </div>
         <div className="sh-metric">
-          <strong>{itemsSold}</strong>
-          <span>Items</span>
+          <strong>{new Intl.NumberFormat(lang).format(itemsSold)}</strong>
+          <span>{t('Items')}</span>
         </div>
       </div>
 
       {permissions.sale && (
         <button type="button" className="sh-cta" onClick={() => onNav('sale')}>
-          + New Sale
+          {t('+ New Sale')}
         </button>
       )}
 
-      <p className="sh-section-title">Performance</p>
+      <p className="sh-section-title">{t('Performance')}</p>
       <div className="sh-perf">
         <div className="sh-perf-item">
           <strong>{formatCurrency(avg, currency)}</strong>
-          <span>Average sale</span>
+          <span>{t('Average sale')}</span>
         </div>
         <div className="sh-perf-item">
           <strong>{shiftElapsed}</strong>
-          <span>Shift duration</span>
+          <span>{t('Shift duration')}</span>
         </div>
       </div>
 
-      <p className="sh-section-title">Shortcuts</p>
+      <p className="sh-section-title">{t('Shortcuts')}</p>
       <div className="sh-actions">
         {permissions.sale && (
           <button type="button" className="sh-action" onClick={() => onNav('sale')}>
-            Record sale
+            {t('Record sale')}
           </button>
         )}
         {permissions.inv && (
           <button type="button" className="sh-action" onClick={() => onNav('inv')}>
-            Inventory
+            {t('Inventory')}
           </button>
         )}
         {permissions.hist && (
           <button type="button" className="sh-action" onClick={() => onNav('hist')}>
-            History
+            {t('History')}
           </button>
         )}
         {permissions.shift && (
           <button type="button" className="sh-action" onClick={() => onNav('shift')}>
-            Shift close
+            {t('Shift close')}
           </button>
         )}
         <button type="button" className="sh-action" onClick={() => onNav('settings')}>
-          Settings
+          {t('Settings')}
         </button>
       </div>
     </div>

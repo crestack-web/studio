@@ -471,21 +471,28 @@ export function RecordSalePage() {
         
         if (currentStock < item.qty) {
           stockValidationErrors.push(
-            `${item.name}: Requested ${item.qty}, but only ${currentStock} available`
+            tx('{name}: Requested {qty}, but only {stock} available', {
+              name: item.name,
+              qty: item.qty,
+              stock: currentStock,
+            })
           );
         }
       }
     }
 
     if (stockValidationErrors.length > 0) {
-      showToast(`Insufficient stock:\n${stockValidationErrors.join('\n')}`);
+      showToast(`${tx('Insufficient stock:')}\n${stockValidationErrors.join('\n')}`);
       return;
     }
     
     // Validate payment amounts match final total (after discount)
     const totalPayment = paymentBreakdown.reduce((sum, pb) => sum + pb.amount, 0);
     if (totalPayment !== finalTotal) {
-      return showToast(`Payment total (${formatMoney(totalPayment)}) must match sale total (${formatMoney(finalTotal)})`);
+      return showToast(tx('Payment total ({payment}) must match sale total ({total})', {
+        payment: formatMoney(totalPayment),
+        total: formatMoney(finalTotal),
+      }));
     }
 
     // Validate credit payment details
@@ -1414,7 +1421,7 @@ export function RecordSalePage() {
             onClick={() => setShowCustomItem(!showCustomItem)}
             style={{ marginBottom: showCustomItem ? 0 : 14 }}
           >
-            {showCustomItem ? '− Hide Custom Item' : '+ Add Custom Item'}
+            {showCustomItem ? `− ${tx('Hide Custom Item')}` : `+ ${tx('Add Custom Item')}`}
           </Button>
 
           {/* Custom item */}

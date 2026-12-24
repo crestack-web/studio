@@ -17,6 +17,7 @@ import {
   type ReceiptData as PrintReceipt,
 } from '@/lib/terminal/receipt-printer';
 import { isDemoMode } from '@/lib/terminal/terminal-session';
+import { usePublicLang } from '@/lib/i18n/PublicLang';
 
 type TerminalProduct = DsProduct & { barcode?: string; sku?: string };
 
@@ -43,8 +44,8 @@ interface TerminalModePageProps {
   canCreateProducts?: boolean;
 }
 
-function money(n: number, cur: string) {
-  return `${cur}${Number(n || 0).toLocaleString(undefined, { maximumFractionDigits: 2 })}`;
+function money(n: number, cur: string, lang?: string) {
+  return `${cur}${Number(n || 0).toLocaleString(lang, { maximumFractionDigits: 2 })}`;
 }
 
 export function TerminalModePage({
@@ -58,6 +59,7 @@ export function TerminalModePage({
   onExit,
   canCreateProducts = false,
 }: TerminalModePageProps) {
+  const { t, lang } = usePublicLang();
   const [products, setProducts] = useState<TerminalProduct[]>([]);
   const [cart, setCart] = useState<CartLine[]>([]);
   const [search, setSearch] = useState('');
@@ -98,6 +100,13 @@ export function TerminalModePage({
     () => payLines.reduce((s, p) => s + (Number(p.amount) || 0), 0),
     [payLines]
   );
+
+  const methodLabel = (method: PayMethod): string =>
+    method === 'pos'
+      ? t('External POS')
+      : method === 'transfer'
+        ? t('Transfer')
+        : t('Cash');
 
   const togglePayMethod = (id: PayMethod) => {
     setPayLines((prev) => {
@@ -157,7 +166,7 @@ export function TerminalModePage({
           if (biz.currency) setCurrency(String(biz.currency));
         }
       } catch (e: any) {
-        if (!cancelled) setError(e?.message || 'Failed to load products');
+        if (!cancelled) setError(e?.message || t('Failed to load products'));
       } finally {
         if (!cancelled) setLoading(false);
       }
@@ -190,7 +199,7 @@ export function TerminalModePage({
   const addProduct = useCallback((p: TerminalProduct, qty = 1) => {
     const stock = availableStock(p);
     if (stock <= 0) {
-      setError(`${p.name} is out of stock`);
+      setError(t('{name} is out of stock', { name: p.name }));
       setUnknownBarcode(null);
       return;
     }
@@ -199,7 +208,12 @@ export function TerminalModePage({
       if (idx >= 0) {
         const nextQty = prev[idx].quantity + qty;
         if (nextQty > stock) {
-          setError(`Only ${stock} in stock for ${p.name}`);
+          setError(
+            t('Only {stock} in stock for {name}', {
+              stock: new Intl.NumberFormat(lang).format(stock),
+              name: p.name,
+            })
+          );
           return prev;
         }
         const next = [...prev];
@@ -222,7 +236,7 @@ export function TerminalModePage({
     setTimeout(() => setFlash(null), 900);
     setUnknownBarcode(null);
     setError(null);
-  }, []);
+  }, [t, lang]);
 
   const onBarcode = useCallback(
     (code: string) => {
@@ -299,12 +313,17 @@ export function TerminalModePage({
     if (!businessId || cart.length === 0 || submittingRef.current) return;
     const methods = payLines.length ? payLines : [{ method: 'cash' as PayMethod, amount: total }];
     if (methods.some((m) => m.method === 'pos') && !posConfirmed) {
-      setError('Confirm that payment was received on the external POS terminal.');
+      setError(t('Confirm that payment was received on the external POS terminal.'));
       return;
     }
     const paidSum = methods.reduce((s, m) => s + (Number(m.amount) || 0), 0);
     if (Math.abs(paidSum - total) > 0.05) {
-      setError(`Split payments must add up to total. Paid ${paidSum}, need ${total}.`);
+      setError(
+        t('Split payments must add up to total. Paid {paid}, need {total}.', {
+          paid: money(paidSum, currency, lang),
+          total: money(total, currency, lang),
+        })
+      );
       return;
     }
 
@@ -329,12 +348,10 @@ export function TerminalModePage({
 
     const paymentLabel =
       methods.length > 1
-        ? methods.map((m) => `${m.method} ${money(m.amount, currency)}`).join(' + ')
-        : methods[0].method === 'pos'
-          ? 'External POS'
-          : methods[0].method === 'transfer'
-            ? 'Transfer'
-            : 'Cash';
+        ? methods
+            .map((m) => `${methodLabel(m.method)} ${money(m.amount, currency, lang)}`)
+            .join(' + ')
+        : methodLabel(methods[0].method);
 
     try {
       if (!offlineManager.isOnline()) {
@@ -351,7 +368,7 @@ export function TerminalModePage({
         const receipt: PrintReceipt = {
           businessName,
           receiptNumber: clientSaleId.slice(0, 8).toUpperCase(),
-          date: new Date().toLocaleString(),
+          date: new Date().toLocaleString(lang),
           cashier: staffName,
           branchName,
           items: cart.map((l) => ({
@@ -362,7 +379,10 @@ export function TerminalModePage({
           })),
           subtotal: total,
           total,
-          paymentMethod: (payLines.length > 1 ? 'split' : payLines[0]?.method || 'cash') + ' · offline queue',
+          paymentMethod:
+            (payLines.length > 1 ? t('Split') : methodLabel(payLines[0]?.method || 'cash')) +
+            ' · ' +
+            t('offline queue'),
           currency,
         };
         setLastReceipt(receipt);
@@ -379,9 +399,9 @@ export function TerminalModePage({
 
       if (isDemoMode()) {
         const receipt: PrintReceipt = {
-          businessName: businessName + ' (Demo)',
+          businessName: t('{business} (Demo)', { business: businessName }),
           receiptNumber: 'DEMO',
-          date: new Date().toLocaleString(),
+          date: new Date().toLocaleString(lang),
           cashier: staffName,
           branchName,
           items: cart.map((l) => ({
@@ -392,7 +412,10 @@ export function TerminalModePage({
           })),
           subtotal: total,
           total,
-          paymentMethod: (payLines.length > 1 ? 'split' : payLines[0]?.method || 'cash') + ' · demo',
+          paymentMethod:
+            (payLines.length > 1 ? t('Split') : methodLabel(payLines[0]?.method || 'cash')) +
+            ' · ' +
+            t('demo'),
           currency,
         };
         setLastReceipt(receipt);
@@ -405,7 +428,7 @@ export function TerminalModePage({
       const supabase = getSupabase();
       const { data: sessionData } = await supabase.auth.getSession();
       const token = sessionData.session?.access_token;
-      if (!token) throw new Error('Not signed in');
+      if (!token) throw new Error(t('Not signed in'));
 
       const res = await fetch('/api/sales/record', {
         method: 'POST',
@@ -446,13 +469,13 @@ export function TerminalModePage({
 
       const json = await res.json().catch(() => ({}));
       if (!res.ok) {
-        throw new Error(json.error || 'Sale failed');
+        throw new Error(json.error || t('Sale failed'));
       }
 
       const receipt: PrintReceipt = {
         businessName,
         receiptNumber: String(json.saleId || clientSaleId).slice(0, 8).toUpperCase(),
-        date: new Date().toLocaleString(),
+        date: new Date().toLocaleString(lang),
         cashier: staffName,
         branchName,
         items: cart.map((l) => ({
@@ -477,7 +500,7 @@ export function TerminalModePage({
         /* optional */
       }
     } catch (e: any) {
-      setError(e?.message || 'Could not complete sale');
+      setError(e?.message || t('Could not complete sale'));
     } finally {
       submittingRef.current = false;
       setSubmitting(false);
@@ -525,7 +548,7 @@ export function TerminalModePage({
             {branchName ? `${branchName} · ` : ''}
             {staffName}
              · <span style={{ color: online ? 'var(--s-brand, #42B775)' : '#fbbf24' }}>
-              {online ? 'Online' : 'Offline'}
+              {online ? t('Online') : t('Offline')}
             </span>
           </div>
         </div>
@@ -555,7 +578,7 @@ export function TerminalModePage({
                 cursor: 'pointer',
               }}
             >
-              Exit
+              {t('Exit')}
             </button>
           )}
         </div>
@@ -567,7 +590,7 @@ export function TerminalModePage({
           ref={scanInputRef}
           data-barcode-input="true"
           autoFocus
-          placeholder="Scan barcode or type + Enter"
+          placeholder={t('Scan barcode or type + Enter')}
           onKeyDown={(e) => {
             if (e.key === 'Enter') {
               const v = (e.target as HTMLInputElement).value.trim();
@@ -607,9 +630,11 @@ export function TerminalModePage({
             border: '1px solid var(--s-warn, #F4B544)',
           }}
         >
-          <div style={{ fontWeight: 600, marginBottom: 6 }}>Product not found</div>
+          <div style={{ fontWeight: 600, marginBottom: 6 }}>{t('Product not found')}</div>
           <div style={{ fontSize: 13, opacity: 0.9, marginBottom: 10 }}>
-            Barcode <code>{unknownBarcode}</code> is not in this business catalogue.
+            {t('Barcode {code} is not in this business catalogue.', {
+              code: unknownBarcode,
+            })}
           </div>
           <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
             <button
@@ -621,21 +646,23 @@ export function TerminalModePage({
               }}
               style={btnSecondary}
             >
-              Search products
+              {t('Search products')}
             </button>
             {canCreateProducts ? (
               <button
                 type="button"
                 onClick={() =>
-                  setError('Add products from the owner dashboard (Inventory), then rescan.')
+                  setError(
+                    t('Add products from the owner dashboard (Inventory), then rescan.')
+                  )
                 }
                 style={btnSecondary}
               >
-                Add product
+                {t('Add product')}
               </button>
             ) : null}
             <button type="button" onClick={() => setUnknownBarcode(null)} style={btnGhost}>
-              Cancel
+              {t('Cancel')}
             </button>
           </div>
         </div>
@@ -646,7 +673,7 @@ export function TerminalModePage({
         <input
           value={search}
           onChange={(e) => setSearch(e.target.value)}
-          placeholder="Search name / SKU"
+          placeholder={t('Search name / SKU')}
           style={{
             flex: 1,
             height: 40,
@@ -664,7 +691,7 @@ export function TerminalModePage({
           style={{ ...btnSecondary, height: 40 }}
           aria-pressed={showBrowse}
         >
-          {showBrowse ? 'Hide list' : 'Show list'}
+          {showBrowse ? t('Hide list') : t('Show list')}
         </button>
       </div>
       </div>
@@ -691,7 +718,7 @@ export function TerminalModePage({
           }}
         >
           {loading ? (
-            <div style={{ opacity: 0.6 }}>Loading products…</div>
+            <div style={{ opacity: 0.6 }}>{t('Loading products…')}</div>
           ) : (
             filtered.map((p) => (
               <button
@@ -713,8 +740,8 @@ export function TerminalModePage({
               >
                 <div style={{ fontWeight: 600, fontSize: 13 }}>{p.name}</div>
                 <div style={{ fontSize: 12, opacity: 0.75 }}>
-                  {money(p.price, currency)}
-                  {availableStock(p) <= 0 ? ' · Out of stock' : ''}
+                  {money(p.price, currency, lang)}
+                  {availableStock(p) <= 0 ? ` · ${t('Out of stock')}` : ''}
                 </div>
               </button>
             ))
@@ -733,7 +760,9 @@ export function TerminalModePage({
               fontSize: 14,
             }}
           >
-            Tap a product below or scan a barcode — checkout appears when the cart has items
+            {t(
+              'Tap a product below or scan a barcode — checkout appears when the cart has items'
+            )}
           </div>
         ) : (
           cart.map((l) => (
@@ -750,28 +779,38 @@ export function TerminalModePage({
               <div style={{ flex: 1, minWidth: 0 }}>
                 <div style={{ fontWeight: 600, fontSize: 14 }}>{l.name}</div>
                 <div style={{ fontSize: 12, opacity: 0.7 }}>
-                  {money(l.price, currency)} each
+                  {t('{price} each', { price: money(l.price, currency, lang) })}
                 </div>
               </div>
               <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-                <button type="button" style={qtyBtn} onClick={() => setQty(l.productId, l.quantity - 1)}>
+                <button
+                  type="button"
+                  style={qtyBtn}
+                  aria-label={t('Decrease quantity')}
+                  onClick={() => setQty(l.productId, l.quantity - 1)}
+                >
                   −
                 </button>
                 <span style={{ minWidth: 28, textAlign: 'center', fontWeight: 700 }}>
-                  {l.quantity}
+                  {new Intl.NumberFormat(lang).format(l.quantity)}
                 </span>
-                <button type="button" style={qtyBtn} onClick={() => setQty(l.productId, l.quantity + 1)}>
+                <button
+                  type="button"
+                  style={qtyBtn}
+                  aria-label={t('Increase quantity')}
+                  onClick={() => setQty(l.productId, l.quantity + 1)}
+                >
                   +
                 </button>
               </div>
               <div style={{ width: 80, textAlign: 'right', fontWeight: 600 }}>
-                {money(l.price * l.quantity, currency)}
+                {money(l.price * l.quantity, currency, lang)}
               </div>
               <button
                 type="button"
                 onClick={() => removeLine(l.productId)}
                 style={{ ...btnGhost, padding: '6px 8px' }}
-                aria-label="Remove"
+                aria-label={t('Remove')}
               >
                 ✕
               </button>
@@ -797,7 +836,7 @@ export function TerminalModePage({
         }}
       >
         <div style={{ marginBottom: 6, fontSize: 12, opacity: 0.75 }}>
-          Tap methods to split · amounts must equal total
+          {t('Tap methods to split · amounts must equal total')}
         </div>
         <div style={{ display: 'flex', gap: 8, marginBottom: 10 }}>
           {(
@@ -829,7 +868,7 @@ export function TerminalModePage({
                   cursor: 'pointer',
                 }}
               >
-                {label}
+                {t(label)}
               </button>
             );
           })}
@@ -847,8 +886,8 @@ export function TerminalModePage({
                   justifyContent: 'space-between',
                 }}
               >
-                <span style={{ fontSize: 13, textTransform: 'capitalize', minWidth: 90 }}>
-                  {line.method === 'pos' ? 'External POS' : line.method}
+                <span style={{ fontSize: 13, minWidth: 90 }}>
+                  {methodLabel(line.method)}
                 </span>
                 <input
                   type="number"
@@ -877,10 +916,10 @@ export function TerminalModePage({
                 color: Math.abs(payTotal - total) > 0.05 ? '#fbbf24' : 'var(--s-brand, #42B775)',
               }}
             >
-              Paid {money(payTotal, currency)}
+              {t('Paid {amount}', { amount: money(payTotal, currency, lang) })}
               {Math.abs(payTotal - total) > 0.05
-                ? ` · need ${money(total, currency)}`
-                : ' · balanced'}
+                ? ` · ${t('need {amount}', { amount: money(total, currency, lang) })}`
+                : ` · ${t('balanced')}`}
             </div>
           </div>
         )}
@@ -901,7 +940,7 @@ export function TerminalModePage({
               onChange={(e) => setPosConfirmed(e.target.checked)}
               style={{ width: 18, height: 18 }}
             />
-            Payment received on external POS (manual confirmation)
+            {t('Payment received on external POS (manual confirmation)')}
           </label>
         )}
 
@@ -914,8 +953,8 @@ export function TerminalModePage({
           }}
         >
           <div>
-            <div style={{ fontSize: 12, opacity: 0.6 }}>Total</div>
-            <div style={{ fontSize: 24, fontWeight: 800 }}>{money(total, currency)}</div>
+            <div style={{ fontSize: 12, opacity: 0.6 }}>{t('Total')}</div>
+            <div style={{ fontSize: 24, fontWeight: 800 }}>{money(total, currency, lang)}</div>
           </div>
           <button
             type="button"
@@ -934,19 +973,22 @@ export function TerminalModePage({
               padding: '0 20px',
             }}
           >
-            {submitting ? 'Saving…' : 'CHARGE'}
+            {submitting ? t('Saving…') : t('CHARGE')}
           </button>
         </div>
 
         {lastReceipt && (
           <div style={{ marginTop: 10, fontSize: 12, opacity: 0.75 }}>
-            Last sale {lastReceipt.receiptNumber} · {lastReceipt.paymentMethod}
+            {t('Last sale {number} · {method}', {
+              number: lastReceipt.receiptNumber,
+              method: lastReceipt.paymentMethod,
+            })}
             <button
               type="button"
               onClick={() => void createDefaultPrinter().printReceipt(lastReceipt)}
               style={{ ...btnGhost, marginLeft: 8 }}
             >
-              Reprint
+              {t('Reprint')}
             </button>
           </div>
         )}

@@ -12,6 +12,7 @@ import {
 import { fetchProducts, fetchRecentSales, getStaffBusinessId, fetchAttendance, clockInAttendance, clockOutAttendance } from './services/dataService';
 import { getSupabase } from '@/lib/supabase';
 import chatStyles from './TeamChat.module.css';
+import { usePublicLang } from '@/lib/i18n/PublicLang';
 
 /* ═══════════════════════════════════════
    INVENTORY PAGE
@@ -32,21 +33,25 @@ export const InventoryPage: React.FC<InventoryPageProps> = ({
   staffId,
   staffName,
 }) => {
+  const { t, lang } = usePublicLang();
   const [search, setSearch] = useState('');
   const [products, setProducts] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
   const [businessCurrency, setBusinessCurrency] = useState('₦');
   const [alerting, setAlerting] = useState(false);
   const [alertMsg, setAlertMsg] = useState<string | null>(null);
+  const [alertOk, setAlertOk] = useState(false);
 
   const alertOwnerAboutStock = async () => {
     const lowProducts = products.filter((p) => p.stock <= (p.lowStockThreshold || 10));
     if (!lowProducts.length) {
-      setAlertMsg('No low-stock products to report.');
+      setAlertOk(false);
+      setAlertMsg(t('No low-stock products to report.'));
       return;
     }
     if (!businessId) {
-      setAlertMsg('Business not found.');
+      setAlertOk(false);
+      setAlertMsg(t('Business not found.'));
       return;
     }
     setAlerting(true);
@@ -57,7 +62,8 @@ export const InventoryPage: React.FC<InventoryPageProps> = ({
       const { data: sessionData } = await supabase.auth.getSession();
       const token = sessionData.session?.access_token;
       if (!token) {
-        setAlertMsg('Please sign in again to send an alert.');
+        setAlertOk(false);
+        setAlertMsg(t('Please sign in again to send an alert.'));
         return;
       }
       const res = await fetch('/api/staff/stock-alert', {
@@ -80,16 +86,21 @@ export const InventoryPage: React.FC<InventoryPageProps> = ({
       });
       const json = await res.json().catch(() => ({}));
       if (!res.ok) {
-        throw new Error(json.error || json.details || 'Failed to alert owner');
+        throw new Error(json.error || json.details || t('Failed to alert owner'));
       }
       if (!json.emailed && !json.messageId) {
-        throw new Error('Email was not confirmed by the server. Try again.');
+        throw new Error(t('Email was not confirmed by the server. Try again.'));
       }
-      const dest = json.emailed ? ` to ${json.emailed}` : '';
-      setAlertMsg(`Owner alert sent${dest}.`);
+      setAlertOk(true);
+      setAlertMsg(
+        json.emailed
+          ? t('Owner alert sent to {email}.', { email: json.emailed })
+          : t('Owner alert sent.')
+      );
     } catch (e: any) {
       console.error(e);
-      setAlertMsg(e?.message || 'Could not send alert. Try again.');
+      setAlertOk(false);
+      setAlertMsg(e?.message || t('Could not send alert. Try again.'));
     } finally {
       setAlerting(false);
     }
@@ -144,7 +155,7 @@ export const InventoryPage: React.FC<InventoryPageProps> = ({
   const estValue = products.reduce((s, p) => s + p.price * p.stock, 0);
   const lowCount = products.filter((p) => p.stock <= (p.lowStockThreshold || 10)).length;
 
-  if (!hasAccess) return <LockedPage pageName="Inventory"/>;
+  if (!hasAccess) return <LockedPage pageName={t('Inventory')}/>;
 
   if (loading) {
     return (
@@ -159,15 +170,15 @@ export const InventoryPage: React.FC<InventoryPageProps> = ({
   return (
     <div className="pg act full" id="pg-inventory">
       <div className="phd">
-        <h2>Inventory</h2>
-        <p>View stock levels. Contact your owner to make changes.</p>
+        <h2>{t('Inventory')}</h2>
+        <p>{t('View stock levels. Contact your owner to make changes.')}</p>
       </div>
 
       <div className="mg" style={{ marginBottom: '14px' }}>
-        <div className="mc"><div className="mlbl">Total Products</div><div className="mv">{products.length}</div></div>
-        <div className="mc"><div className="mlbl">Low Stock</div><div className="mv neg">{lowCount}</div><span className="md dd">Action needed</span></div>
-        <div className="mc"><div className="mlbl">Total Units</div><div className="mv">{totalUnits}</div></div>
-        <div className="mc"><div className="mlbl">Est. Value</div><div className="mv">{businessCurrency}{(estValue / 1000).toFixed(0)}K</div></div>
+        <div className="mc"><div className="mlbl">{t('Total Products')}</div><div className="mv">{products.length}</div></div>
+        <div className="mc"><div className="mlbl">{t('Low Stock')}</div><div className="mv neg">{lowCount}</div><span className="md dd">{t('Action needed')}</span></div>
+        <div className="mc"><div className="mlbl">{t('Total Units')}</div><div className="mv">{totalUnits}</div></div>
+        <div className="mc"><div className="mlbl">{t('Est. Value')}</div><div className="mv">{businessCurrency}{(estValue / 1000).toFixed(0)}K</div></div>
       </div>
 
       {/* Low stock alerts */}
@@ -181,7 +192,7 @@ export const InventoryPage: React.FC<InventoryPageProps> = ({
                 <line x1="12" y1="16" x2="12.01" y2="16"/>
               </svg>
             </div>
-            Low Stock Alerts
+            {t('Low Stock Alerts')}
           </div>
           <button
             type="button"
@@ -189,10 +200,10 @@ export const InventoryPage: React.FC<InventoryPageProps> = ({
             disabled={alerting || products.filter((p) => p.stock <= (p.lowStockThreshold || 10)).length === 0}
             onClick={alertOwnerAboutStock}
           >
-            {alerting ? 'Sending…' : 'Alert Owner'}
+            {alerting ? t('Sending…') : t('Alert Owner')}
           </button>
           {alertMsg && (
-            <p style={{ fontSize: '0.8rem', marginTop: 8, color: alertMsg.includes('emailed') ? '#15803d' : '#b91c1c' }}>
+            <p style={{ fontSize: '0.8rem', marginTop: 8, color: alertOk ? '#15803d' : '#b91c1c' }}>
               {alertMsg}
             </p>
           )}
@@ -225,15 +236,15 @@ export const InventoryPage: React.FC<InventoryPageProps> = ({
                       {isOut && <line x1="12" y1="17" x2="12.01" y2="17"/>}
                     </svg>
                     <span style={{ fontSize: '.77rem', fontWeight: 600, color: isOut || isCritical ? 'var(--red)' : 'var(--amber)', flex: 1 }}>
-                      {p.emoji || '📦'} {p.name} — {isOut ? 'Out of stock' : `Only ${p.stock} units remaining`}
+                      {p.emoji || '📦'} {p.name} — {isOut ? t('Out of stock') : t('Only {count} units remaining', { count: p.stock })}
                     </span>
-                    <span className={`pill ${isOut || isCritical ? 'r' : 'a'}`}>{isOut ? 'OUT' : isCritical ? 'CRITICAL' : 'LOW'}</span>
+                    <span className={`pill ${isOut || isCritical ? 'r' : 'a'}`}>{isOut ? t('OUT') : isCritical ? t('CRITICAL') : t('LOW')}</span>
                   </div>
                 );
               })
           ) : (
             <div style={{ padding: '20px', textAlign: 'center', color: 'var(--t3)' }}>
-              ✅ All stock levels healthy
+              {t('✅ All stock levels healthy')}
             </div>
           )}
         </div>
@@ -243,7 +254,7 @@ export const InventoryPage: React.FC<InventoryPageProps> = ({
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
           <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
         </svg>
-        <input type="text" placeholder="Search products…" value={search} onChange={(e) => setSearch(e.target.value)}/>
+        <input type="text" placeholder={t('Search products…')} value={search} onChange={(e) => setSearch(e.target.value)}/>
       </div>
 
       <div className="inv-g">
@@ -255,10 +266,10 @@ export const InventoryPage: React.FC<InventoryPageProps> = ({
             <div key={p.id} className="inv-card">
               <div className="inv-em">{p.emoji || '📦'}</div>
               <div className="inv-nm">{p.name}</div>
-              <div className="inv-pr">{businessCurrency}{p.price.toLocaleString()}</div>
+              <div className="inv-pr">{businessCurrency}{p.price.toLocaleString(lang)}</div>
               <div className="inv-stock">
-                <span className="inv-stk-lbl">Stock</span>
-                <span className={`inv-stk-val${isLow ? ' low' : ''}`}>{p.stock} units{isLow ? ' ⚠️' : ''}</span>
+                <span className="inv-stk-lbl">{t('Stock')}</span>
+                <span className={`inv-stk-val${isLow ? ' low' : ''}`}>{t('{count} units', { count: p.stock })}{isLow ? ' ⚠️' : ''}</span>
               </div>
               <div className="stock-bar-w">
                 <div className={`stock-bar ${barCls}`} style={{ width: `${pct}%` }}/>
@@ -283,6 +294,7 @@ interface HistoryPageProps {
 }
 
 export const HistoryPage: React.FC<HistoryPageProps> = ({ hasAccess, sessionSales, businessId, staffId, currency: currencyProp }) => {
+  const { t, lang } = usePublicLang();
   const [filter, setFilter] = useState<'all' | 'today' | 'week' | 'month'>('all');
   const [allRecords, setAllRecords] = useState<SalesHistoryItem[]>([]);
   const [loading, setLoading] = useState(true);
@@ -307,7 +319,7 @@ export const HistoryPage: React.FC<HistoryPageProps> = ({ hasAccess, sessionSale
         const saleRecords: SalesHistoryItem[] = filtered.map((sale: any) => ({
           id: sale.id,
           time: sale.createdAt
-            ? new Date(sale.createdAt).toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' })
+            ? new Date(sale.createdAt).toLocaleTimeString(lang, { hour: '2-digit', minute: '2-digit' })
             : '',
           items: (sale.products || []).map((p: any) => `${p.name} ×${p.quantity}`).join(', '),
           amount: sale.total,
@@ -324,9 +336,9 @@ export const HistoryPage: React.FC<HistoryPageProps> = ({ hasAccess, sessionSale
     }
     loadSalesHistory();
     return () => { cancelled = true; };
-  }, [businessId, staffId]);
+  }, [businessId, staffId, lang]);
 
-  if (!hasAccess) return <LockedPage pageName="Sale History"/>;
+  if (!hasAccess) return <LockedPage pageName={t('Sale History')}/>;
 
   if (loading) {
     return (
@@ -349,8 +361,8 @@ export const HistoryPage: React.FC<HistoryPageProps> = ({ hasAccess, sessionSale
   return (
     <div className="pg act full" id="pg-history">
       <div className="phd">
-        <h2>Sale History</h2>
-        <p>All sales recorded during your shifts.</p>
+        <h2>{t('Sale History')}</h2>
+        <p>{t('All sales recorded during your shifts.')}</p>
       </div>
 
       <div className="hist-filters">
@@ -360,23 +372,23 @@ export const HistoryPage: React.FC<HistoryPageProps> = ({ hasAccess, sessionSale
             className={`hf-chip${filter === f ? ' act' : ''}`}
             onClick={() => setFilter(f)}
           >
-            {f === 'all' ? 'All Time' : f === 'today' ? 'Today' : f === 'week' ? 'This Week' : 'This Month'}
+            {f === 'all' ? t('All Time') : f === 'today' ? t('Today') : f === 'week' ? t('This Week') : t('This Month')}
           </button>
         ))}
       </div>
 
       <div className="hist-sum">
         <div className="hs-tile">
-          <div className="hs-val">{currencyProp || '₦'}{totalRevenue.toLocaleString()}</div>
-          <div className="hs-lbl">Total Revenue</div>
+          <div className="hs-val">{currencyProp || '₦'}{totalRevenue.toLocaleString(lang)}</div>
+          <div className="hs-lbl">{t('Total Revenue')}</div>
         </div>
         <div className="hs-tile">
           <div className="hs-val">{transactionCount}</div>
-          <div className="hs-lbl">Transactions</div>
+          <div className="hs-lbl">{t('Transactions')}</div>
         </div>
         <div className="hs-tile">
-          <div className="hs-val">{currencyProp || '₦'}{Math.round(avgPerSale).toLocaleString()}</div>
-          <div className="hs-lbl">Avg. per Sale</div>
+          <div className="hs-val">{currencyProp || '₦'}{Math.round(avgPerSale).toLocaleString(lang)}</div>
+          <div className="hs-lbl">{t('Avg. per Sale')}</div>
         </div>
       </div>
 
@@ -390,18 +402,18 @@ export const HistoryPage: React.FC<HistoryPageProps> = ({ hasAccess, sessionSale
                 <line x1="6" y1="20" x2="6" y2="14"/>
               </svg>
             </div>
-            Transaction Log
+            {t('Transaction Log')}
           </div>
         </div>
         <div className="tbl-w">
           <table className="tbl">
             <thead>
               <tr>
-                <th>Time</th>
-                <th>Items</th>
-                <th>Amount</th>
-                <th>Payment</th>
-                <th>Status</th>
+                <th>{t('Time')}</th>
+                <th>{t('Items')}</th>
+                <th>{t('Amount')}</th>
+                <th>{t('Payment')}</th>
+                <th>{t('Status')}</th>
               </tr>
             </thead>
             <tbody>
@@ -413,15 +425,15 @@ export const HistoryPage: React.FC<HistoryPageProps> = ({ hasAccess, sessionSale
                   </td>
                   <td>
                     <strong style={{ color: r.isReturn ? '#B45309' : undefined }}>
-                      {r.isReturn ? '−' : ''}{currencyProp || '₦'}{Math.abs(Number(r.amount) || 0).toLocaleString()}
+                      {r.isReturn ? '−' : ''}{currencyProp || '₦'}{Math.abs(Number(r.amount) || 0).toLocaleString(lang)}
                     </strong>
                   </td>
-                  <td><span className={`pill ${payPill(r.payment)}`}>{r.payment}</span></td>
+                  <td><span className={`pill ${payPill(r.payment)}`}>{r.payment === 'Cash' ? t('Cash') : r.payment === 'Transfer' ? t('Transfer') : r.payment === 'Credit' ? t('Credit') : r.payment === 'Split' ? t('Split') : r.payment}</span></td>
                   <td>
                     {r.isReturn ? (
-                      <span className="pill" style={{ background: '#FEF3C7', color: '#B45309' }}>Return</span>
+                      <span className="pill" style={{ background: '#FEF3C7', color: '#B45309' }}>{t('Return')}</span>
                     ) : (
-                      <span className="pill g">Confirmed</span>
+                      <span className="pill g">{t('Confirmed')}</span>
                     )}
                   </td>
                 </tr>
@@ -450,6 +462,7 @@ export const AttendancePage: React.FC<AttendancePageProps> = ({
   staffId: staffIdProp,
   staffName,
 }) => {
+  const { t, lang } = usePublicLang();
   const clock = useLiveClock();
   const [clockedIn, setClockedIn] = useState(false);
   const [attendanceData, setAttendanceData] = useState<any[]>([]);
@@ -465,7 +478,7 @@ export const AttendancePage: React.FC<AttendancePageProps> = ({
     const supabase = getSupabase();
     const { data } = await supabase.auth.getSession();
     const token = data.session?.access_token;
-    if (!token) throw new Error('Session expired. Please sign in again.');
+    if (!token) throw new Error(t('Session expired. Please sign in again.'));
     return {
       'Content-Type': 'application/json',
       Authorization: `Bearer ${token}`,
@@ -520,7 +533,7 @@ export const AttendancePage: React.FC<AttendancePageProps> = ({
           .filter((record) => record.clockOut)
           .slice(0, 14)
           .map((record) => ({
-            date: new Date(record.clockIn || '').toLocaleDateString(),
+            date: new Date(record.clockIn || '').toLocaleDateString(lang),
             hours: calculateShiftHours(record.clockIn, record.clockOut),
             clockIn: formatTime(record.clockIn),
             clockOut: formatTime(record.clockOut),
@@ -538,7 +551,7 @@ export const AttendancePage: React.FC<AttendancePageProps> = ({
     return () => {
       cancelled = true;
     };
-  }, [businessIdProp, staffIdProp]);
+  }, [businessIdProp, staffIdProp, lang]);
 
   const handleClockIn = async () => {
     if (!businessId || !staffIdProp || busy) return;
@@ -557,7 +570,7 @@ export const AttendancePage: React.FC<AttendancePageProps> = ({
           }),
         });
         const json = await res.json().catch(() => ({}));
-        if (!res.ok) throw new Error(json.error || 'Clock in failed');
+        if (!res.ok) throw new Error(json.error || t('Clock in failed'));
       } catch (apiErr) {
         console.warn('[attendance] API clock in failed, client fallback', apiErr);
         await clockInAttendance(businessId, staffIdProp, staffName);
@@ -569,7 +582,7 @@ export const AttendancePage: React.FC<AttendancePageProps> = ({
       console.error('Error clocking in:', error);
       alert(
         (error as any)?.message ||
-          'Could not clock in. Please try again.'
+          t('Could not clock in. Please try again.')
       );
     } finally {
       setBusy(false);
@@ -593,12 +606,12 @@ export const AttendancePage: React.FC<AttendancePageProps> = ({
           }),
         });
         const json = await res.json().catch(() => ({}));
-        if (!res.ok) throw new Error(json.error || 'Clock out failed');
+        if (!res.ok) throw new Error(json.error || t('Clock out failed'));
       } catch (apiErr: any) {
         console.warn('[attendance] API clock out failed, client fallback', apiErr);
         const ok = await clockOutAttendance(businessId, staffIdProp);
         if (!ok) {
-          alert(apiErr?.message || 'No open shift found to clock out.');
+          alert(apiErr?.message || t('No open shift found to clock out.'));
           setBusy(false);
           return;
         }
@@ -610,7 +623,7 @@ export const AttendancePage: React.FC<AttendancePageProps> = ({
         .filter((record) => record.clockOut)
         .slice(0, 14)
         .map((record) => ({
-          date: new Date(record.clockIn || '').toLocaleDateString(),
+          date: new Date(record.clockIn || '').toLocaleDateString(lang),
           hours: calculateShiftHours(record.clockIn, record.clockOut),
           clockIn: formatTime(record.clockIn),
           clockOut: formatTime(record.clockOut),
@@ -621,7 +634,7 @@ export const AttendancePage: React.FC<AttendancePageProps> = ({
       console.error('Error clocking out:', error);
       alert(
         (error as any)?.message ||
-          'Could not clock out. Please try again.'
+          t('Could not clock out. Please try again.')
       );
     } finally {
       setBusy(false);
@@ -636,17 +649,17 @@ export const AttendancePage: React.FC<AttendancePageProps> = ({
     if (Number.isNaN(diffMs) || diffMs < 0) return '—';
     const hours = Math.floor(diffMs / (1000 * 60 * 60));
     const minutes = Math.floor((diffMs % (1000 * 60 * 60)) / (1000 * 60));
-    return `${hours}h ${minutes}m`;
+    return t('{hours}h {minutes}m', { hours, minutes });
   };
 
   const formatTime = (timestamp: any) => {
     if (!timestamp) return '—';
     const date = new Date(timestamp);
     if (Number.isNaN(date.getTime())) return '—';
-    return date.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' });
+    return date.toLocaleTimeString(lang, { hour: '2-digit', minute: '2-digit' });
   };
 
-  if (!hasAccess) return <LockedPage pageName="Attendance" />;
+  if (!hasAccess) return <LockedPage pageName={t('Attendance')} />;
 
   if (loading) {
     return (
@@ -662,12 +675,12 @@ export const AttendancePage: React.FC<AttendancePageProps> = ({
     <div className="pg act full" id="pg-attendance">
       <div className="shift-hero">
         <div className="shl">
-          <h2>Shift & Attendance</h2>
-          <p>Track your daily clock-ins, clock-outs and shift hours.</p>
+          <h2>{t('Shift & Attendance')}</h2>
+          <p>{t('Track your daily clock-ins, clock-outs and shift hours.')}</p>
         </div>
         <div className="shr">
           <div className="big-time">{clock}</div>
-          <div className="shr-lbl">Current Time</div>
+          <div className="shr-lbl">{t('Current Time')}</div>
         </div>
       </div>
 
@@ -684,8 +697,8 @@ export const AttendancePage: React.FC<AttendancePageProps> = ({
             </svg>
           </div>
           <div className="sa-txt">
-            <h4>Clock In</h4>
-            <p>{clockedIn ? 'Clocked in at ' + formatTime(clockedIn ? new Date() : new Date()) : 'Tap to start your shift'}</p>
+            <h4>{t('Clock In')}</h4>
+            <p>{clockedIn ? t('Clocked in at {time}', { time: formatTime(new Date()) }) : t('Tap to start your shift')}</p>
           </div>
         </div>
         <div
@@ -701,8 +714,8 @@ export const AttendancePage: React.FC<AttendancePageProps> = ({
             </svg>
           </div>
           <div className="sa-txt">
-            <h4>Clock Out</h4>
-            <p>{!clockedIn ? 'Clocked out' : 'Tap to end your shift'}</p>
+            <h4>{t('Clock Out')}</h4>
+            <p>{!clockedIn ? t('Clocked out') : t('Tap to end your shift')}</p>
           </div>
         </div>
       </div>
@@ -719,9 +732,9 @@ export const AttendancePage: React.FC<AttendancePageProps> = ({
                 <line x1="3" y1="10" x2="21" y2="10"/>
               </svg>
             </div>
-            This Month's Attendance
+            {t("This Month's Attendance")}
           </div>
-          <span style={{ fontSize: '.7rem', color: 'var(--t3)' }}>February 2026</span>
+          <span style={{ fontSize: '.7rem', color: 'var(--t3)' }}>{new Date().toLocaleDateString(lang, { month: 'long', year: 'numeric' })}</span>
         </div>
         <div className="atd-g">
           {attendanceData.length > 0 ? (
@@ -736,14 +749,14 @@ export const AttendancePage: React.FC<AttendancePageProps> = ({
                     ? 'late'
                     : 'absent';
               return (
-                <div key={d.id || day} className={`atd-day ${status}`} title={status}>
+                <div key={d.id || day} className={`atd-day ${status}`} title={status === 'present' ? t('Present') : status === 'late' ? t('Late') : t('Absent')}>
                   {day}
                 </div>
               );
             })
           ) : (
             <div style={{ padding: '20px', textAlign: 'center', color: 'var(--t3)' }}>
-              No attendance data available yet
+              {t('No attendance data available yet')}
             </div>
           )}
         </div>
@@ -756,7 +769,7 @@ export const AttendancePage: React.FC<AttendancePageProps> = ({
           ].map(({ cls, label }) => (
             <div key={cls} style={{ display: 'flex', alignItems: 'center', gap: '5px', fontSize: '.68rem', color: 'var(--t2)' }}>
               <div className={`atd-day ${cls}`} style={{ width: '14px', height: '14px', fontSize: '0', borderRadius: '4px' }}/>
-              {label}
+              {t(label)}
             </div>
           ))}
         </div>
@@ -771,7 +784,7 @@ export const AttendancePage: React.FC<AttendancePageProps> = ({
                 <circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/>
               </svg>
             </div>
-            Shift Log
+            {t('Shift Log')}
           </div>
         </div>
         <div className="shift-log">
@@ -786,13 +799,13 @@ export const AttendancePage: React.FC<AttendancePageProps> = ({
                   {entry.clockIn} → {entry.clockOut}
                 </div>
                 <span className={`pill ${entry.status === 'complete' ? 'g' : entry.status === 'late' ? 'a' : 'r'}`}>
-                  {entry.status === 'complete' ? 'Complete' : entry.status === 'late' ? 'Late' : 'Absent'}
+                  {entry.status === 'complete' ? t('Complete') : entry.status === 'late' ? t('Late') : t('Absent')}
                 </span>
               </div>
             ))
           ) : (
             <div style={{ padding: '20px', textAlign: 'center', color: 'var(--t3)' }}>
-              No shift log data available yet
+              {t('No shift log data available yet')}
             </div>
           )}
         </div>
@@ -834,6 +847,7 @@ interface Conversation {
 }
 
 export const MessagesPage: React.FC<MessagesPageProps> = ({ hasAccess, businessId: businessIdProp, staffId: staffIdProp }) => {
+  const { t, lang } = usePublicLang();
   const [convId, setConvId] = useState<ConvId>('owner');
   const [mobileThreadOpen, setMobileThreadOpen] = useState(false);
   const [convos, setConvos] = useState<Conversations>({ owner: [], team: [] });
@@ -841,7 +855,7 @@ export const MessagesPage: React.FC<MessagesPageProps> = ({ hasAccess, businessI
   const [loading, setLoading] = useState(true);
   const [businessId, setBusinessId] = useState<string | null>(null);
   const [staffId, setStaffId] = useState<string | null>(null);
-  const [ownerName, setOwnerName] = useState<string>('Business Owner');
+  const [ownerName, setOwnerName] = useState<string>('');
   const [teamMembers, setTeamMembers] = useState<any[]>([]);
   const bodyRef = React.useRef<HTMLDivElement>(null);
 
@@ -872,7 +886,7 @@ export const MessagesPage: React.FC<MessagesPageProps> = ({ hasAccess, businessI
         const business = await fetchDoc<Record<string, any>>('businesses', businessIdProp);
         if (!cancelled && business) {
           setOwnerName(
-            business.ownerName || business.businessName || business.business_name || 'Business Owner'
+            business.ownerName || business.businessName || business.business_name || ''
           );
         }
         const staffList = await fetchDocs(`businesses/${businessIdProp}/staff`);
@@ -925,7 +939,7 @@ export const MessagesPage: React.FC<MessagesPageProps> = ({ hasAccess, businessI
       });
     } catch (error: any) {
       console.error('Error sending message:', error);
-      alert(error?.message || 'Failed to send message. Try again.');
+      alert(error?.message || t('Failed to send message. Try again.'));
     }
   };
 
@@ -935,7 +949,7 @@ export const MessagesPage: React.FC<MessagesPageProps> = ({ hasAccess, businessI
     }
   }, [convos, convId]);
 
-  if (!hasAccess) return <LockedPage pageName="Messages"/>;
+  if (!hasAccess) return <LockedPage pageName={t('Messages')}/>;
 
   if (loading) {
     return (
@@ -954,10 +968,10 @@ export const MessagesPage: React.FC<MessagesPageProps> = ({ hasAccess, businessI
     const diffMs = now.getTime() - date.getTime();
     const diffMins = Math.floor(diffMs / 60000);
     
-    if (diffMins < 1) return 'Just now';
-    if (diffMins < 60) return `${diffMins}m ago`;
-    if (diffMins < 1440) return `${Math.floor(diffMins / 60)}h ago`;
-    return date.toLocaleDateString();
+    if (diffMins < 1) return t('Just now');
+    if (diffMins < 60) return t('{mins}m ago', { mins: diffMins });
+    if (diffMins < 1440) return t('{hours}h ago', { hours: Math.floor(diffMins / 60) });
+    return date.toLocaleDateString(lang);
   };
 
   const openConv = (id: ConvId) => {
@@ -965,21 +979,21 @@ export const MessagesPage: React.FC<MessagesPageProps> = ({ hasAccess, businessI
     setMobileThreadOpen(true);
   };
 
-  const title = convId === 'owner' ? ownerName : 'Team chat';
-  const subtitle = convId === 'owner' ? 'Direct with business owner' : 'Everyone on your team';
+  const title = convId === 'owner' ? ownerName || t('Business Owner') : t('Team chat');
+  const subtitle = convId === 'owner' ? t('Direct with business owner') : t('Everyone on your team');
 
   return (
     <div className="pg act full" id="pg-messages">
       <div className="phd" style={{ marginBottom: 12 }}>
-        <h2>Messages</h2>
-        <p>Clean chat with the owner and your team.</p>
+        <h2>{t('Messages')}</h2>
+        <p>{t('Clean chat with the owner and your team.')}</p>
       </div>
 
       <div className={`${chatStyles.wrap} ${mobileThreadOpen ? chatStyles.openThread : ''}`}>
         <aside className={chatStyles.list}>
           <div className={chatStyles.listHead}>
-            <h2>Conversations</h2>
-            <p>Owner · Team</p>
+            <h2>{t('Conversations')}</h2>
+            <p>{t('Owner · Team')}</p>
           </div>
           <button
             type="button"
@@ -988,11 +1002,11 @@ export const MessagesPage: React.FC<MessagesPageProps> = ({ hasAccess, businessI
           >
             <div className={`${chatStyles.av} ${chatStyles.avOwner}`}>BO</div>
             <div className={chatStyles.meta}>
-              <div className={chatStyles.name}>{ownerName}</div>
+              <div className={chatStyles.name}>{ownerName || t('Business Owner')}</div>
               <div className={chatStyles.prev}>
                 {convos.owner.length
                   ? convos.owner[convos.owner.length - 1].text
-                  : 'Message the business owner'}
+                  : t('Message the business owner')}
               </div>
             </div>
           </button>
@@ -1003,11 +1017,11 @@ export const MessagesPage: React.FC<MessagesPageProps> = ({ hasAccess, businessI
           >
             <div className={`${chatStyles.av} ${chatStyles.avTeam}`}>👥</div>
             <div className={chatStyles.meta}>
-              <div className={chatStyles.name}>Team chat</div>
+              <div className={chatStyles.name}>{t('Team chat')}</div>
               <div className={chatStyles.prev}>
                 {convos.team.length
                   ? convos.team[convos.team.length - 1].text
-                  : 'Group conversation'}
+                  : t('Group conversation')}
               </div>
             </div>
           </button>
@@ -1019,7 +1033,7 @@ export const MessagesPage: React.FC<MessagesPageProps> = ({ hasAccess, businessI
               type="button"
               className={chatStyles.back}
               onClick={() => setMobileThreadOpen(false)}
-              aria-label="Back"
+              aria-label={t('Back')}
             >
               ←
             </button>
@@ -1034,7 +1048,7 @@ export const MessagesPage: React.FC<MessagesPageProps> = ({ hasAccess, businessI
 
           <div className={chatStyles.body} ref={bodyRef}>
             {msgs.length === 0 ? (
-              <div className={chatStyles.empty}>No messages yet. Say hello to start the conversation.</div>
+              <div className={chatStyles.empty}>{t('No messages yet. Say hello to start the conversation.')}</div>
             ) : (
               msgs.map((m, i) => {
                 const mine = m.type === 'sent';
@@ -1048,13 +1062,14 @@ export const MessagesPage: React.FC<MessagesPageProps> = ({ hasAccess, businessI
                     >
                       {!mine && (
                         <span className={chatStyles.who}>
-                          {m.senderName || (m.fromOwner ? ownerName : 'Team')}
+                          {m.senderName || (m.fromOwner ? ownerName || t('Business Owner') : t('Team'))}
                         </span>
                       )}
                       {m.text}
                       <span className={chatStyles.time}>
-                        {mine ? 'You · ' : ''}
-                        {formatTime(m.timestamp || Date.now())}
+                        {mine
+                          ? t('You · {time}', { time: formatTime(m.timestamp || Date.now()) })
+                          : formatTime(m.timestamp || Date.now())}
                       </span>
                     </div>
                   </div>
@@ -1067,7 +1082,7 @@ export const MessagesPage: React.FC<MessagesPageProps> = ({ hasAccess, businessI
             <input
               type="text"
               className={chatStyles.input}
-              placeholder={convId === 'owner' ? 'Message owner…' : 'Message team…'}
+              placeholder={convId === 'owner' ? t('Message owner…') : t('Message team…')}
               value={draft}
               onChange={(e) => setDraft(e.target.value)}
               onKeyDown={(e) => e.key === 'Enter' && sendMsg()}
@@ -1077,7 +1092,7 @@ export const MessagesPage: React.FC<MessagesPageProps> = ({ hasAccess, businessI
               className={chatStyles.send}
               onClick={sendMsg}
               disabled={!draft.trim()}
-              aria-label="Send"
+              aria-label={t('Send')}
             >
               ➤
             </button>
@@ -1104,14 +1119,15 @@ interface SettingsPageProps {
 export const SettingsPage: React.FC<SettingsPageProps> = ({
   staff, theme, onToggleTheme, onLogout, onToast, businessName,
 }) => {
+  const { t } = usePublicLang();
   const [sound, setSound] = useState(true);
   const [confirm, setConfirm] = useState(true);
 
   return (
     <div className="pg act full" id="pg-settings">
       <div className="phd">
-        <h2>Settings</h2>
-        <p>Personalise your staff portal experience.</p>
+        <h2>{t('Settings')}</h2>
+        <p>{t('Personalise your staff portal experience.')}</p>
       </div>
 
       <div className="settings-grid">
@@ -1125,13 +1141,13 @@ export const SettingsPage: React.FC<SettingsPageProps> = ({
                   <path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 010 2.83 2 2 0 01-2.83 0l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-4 0v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 01-2.83-2.83l.06-.06A1.65 1.65 0 004.68 15a1.65 1.65 0 00-1.51-1H3a2 2 0 010-4h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 012.83-2.83l.06.06A1.65 1.65 0 009 4.68a1.65 1.65 0 001-1.51V3a2 2 0 014 0v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 012.83 2.83l-.06.06A1.65 1.65 0 0019.4 9a1.65 1.65 0 001.51 1H21a2 2 0 010 4h-.09a1.65 1.65 0 00-1.51 1z"/>
                 </svg>
               </div>
-              Preferences
+              {t('Preferences')}
             </div>
           </div>
           <div className="tog-row">
             <div>
-              <div className="tr-lbl">Dark Mode</div>
-              <div className="tr-desc">Switch to dark interface</div>
+              <div className="tr-lbl">{t('Dark Mode')}</div>
+              <div className="tr-desc">{t('Switch to dark interface')}</div>
             </div>
             <label className="toggle">
               <input type="checkbox" checked={theme === 'dark'} onChange={onToggleTheme}/>
@@ -1140,8 +1156,8 @@ export const SettingsPage: React.FC<SettingsPageProps> = ({
           </div>
           <div className="tog-row">
             <div>
-              <div className="tr-lbl">Sound Alerts</div>
-              <div className="tr-desc">Beep on successful sale</div>
+              <div className="tr-lbl">{t('Sound Alerts')}</div>
+              <div className="tr-desc">{t('Beep on successful sale')}</div>
             </div>
             <label className="toggle">
               <input type="checkbox" checked={sound} onChange={(e) => setSound(e.target.checked)}/>
@@ -1150,8 +1166,8 @@ export const SettingsPage: React.FC<SettingsPageProps> = ({
           </div>
           <div className="tog-row">
             <div>
-              <div className="tr-lbl">Sale Confirmations</div>
-              <div className="tr-desc">Ask before confirming</div>
+              <div className="tr-lbl">{t('Sale Confirmations')}</div>
+              <div className="tr-desc">{t('Ask before confirming')}</div>
             </div>
             <label className="toggle">
               <input type="checkbox" checked={confirm} onChange={(e) => setConfirm(e.target.checked)}/>
@@ -1170,7 +1186,7 @@ export const SettingsPage: React.FC<SettingsPageProps> = ({
                   <circle cx="9" cy="7" r="4"/>
                 </svg>
               </div>
-              My Profile
+              {t('My Profile')}
             </div>
           </div>
           <div style={{ textAlign: 'center', padding: '10px 0' }}>
@@ -1185,11 +1201,11 @@ export const SettingsPage: React.FC<SettingsPageProps> = ({
               className="btn bsm bfull bgh"
               onClick={() => { window.location.href = '/staff/set-password'; }}
             >
-              Change password
+              {t('Change password')}
             </button>
             {onLogout && (
               <button className="btn bsm bfull bdn" style={{ marginTop: '7px' }} onClick={onLogout}>
-                Log Out
+                {t('Log Out')}
               </button>
             )}
           </div>

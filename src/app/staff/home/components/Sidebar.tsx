@@ -23,6 +23,7 @@ import {
 import type { PageId, Permissions } from '../types';
 import { STAFF_PERMISSION_DEFS } from '@/lib/staffPermissions';
 import { STAFF_BRAND_LOGO_URL, STAFF_BRAND_NAME, STAFF_BRAND_SUBTITLE } from '@/lib/staffBrand';
+import { usePublicLang } from '@/lib/i18n/PublicLang';
 
 interface SidebarProps {
   page: PageId;
@@ -69,9 +70,11 @@ const LABELS: Record<string, string> = {
   production: 'Production',
   menu: 'Menu',
   transfers: 'Transfers',
+  material: 'Material collection',
 };
 
 export function Sidebar({ page, onChangePage, permissions, open = false }: SidebarProps) {
+  const { t } = usePublicLang();
   const featureItems = STAFF_PERMISSION_DEFS.filter((d) => permissions[d.key]).map((d) => ({
     id: d.page as PageId,
     label: LABELS[d.key] || d.label,
@@ -124,7 +127,7 @@ export function Sidebar({ page, onChangePage, permissions, open = false }: Sideb
           </div>
           <div className="logo-txt">
             <span>{STAFF_BRAND_NAME}</span>
-            <span className="logo-sub">{STAFF_BRAND_SUBTITLE}</span>
+            <span className="logo-sub">{t(STAFF_BRAND_SUBTITLE)}</span>
           </div>
         </div>
       </div>
@@ -137,7 +140,7 @@ export function Sidebar({ page, onChangePage, permissions, open = false }: Sideb
                 onClick={() => onChangePage(item.id)}
               >
                 <span className={`nic ${item.class}`}>{item.icon}</span>
-                <span className="nlbl">{item.label}</span>
+                <span className="nlbl">{item.label === 'Busmo One' ? item.label : t(item.label)}</span>
               </button>
             </li>
           ))}

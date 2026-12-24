@@ -41,6 +41,10 @@ import './busmo.css';
 import './sidebar-nav.css';
 import { NetworkStatus, NetworkStatusStyles } from '@/components/app/NetworkStatus';
 import { resolveStaffExperienceMode, type StaffExperienceMode } from '@/lib/terminal/terminal-session';
+import {
+  PublicLanguagePicker,
+  usePublicLang,
+} from '@/lib/i18n/PublicLang';
 import './busmo-one-theme.css';
 
 interface StaffDashboardProps {
@@ -60,6 +64,7 @@ export const StaffDashboard: React.FC<StaffDashboardProps> = ({
   currency: currencyProp,
   onLogout,
 }) => {
+  const { t } = usePublicLang();
   const workspace = useStaffWorkspaceOptional();
   const staff = staffProp || workspace?.staff;
   const permissions = permissionsProp || workspace?.permissions;
@@ -123,10 +128,10 @@ export const StaffDashboard: React.FC<StaffDashboardProps> = ({
 
   const getGreeting = () => {
     const hour = new Date().getHours();
-    const name = staff?.firstName || staff?.name?.split(' ')[0] || 'there';
-    if (hour < 12) return `Good morning, ${name}`;
-    if (hour < 17) return `Good afternoon, ${name}`;
-    return `Good evening, ${name}`;
+    const name = staff?.firstName || staff?.name?.split(' ')[0] || t('there');
+    if (hour < 12) return t('Good morning, {name}', { name });
+    if (hour < 17) return t('Good afternoon, {name}', { name });
+    return t('Good evening, {name}', { name });
   };
 
   const [theme, setTheme] = useState<'light' | 'dark' | 'system'>(() => {
@@ -192,7 +197,7 @@ export const StaffDashboard: React.FC<StaffDashboardProps> = ({
     return (
       <div className="min-h-screen flex items-center justify-center bg-gray-50 p-6">
         <p className="text-gray-600 text-sm">
-          Workspace incomplete. Please sign in again.
+          {t('Workspace incomplete. Please sign in again.')}
         </p>
       </div>
     );
@@ -240,12 +245,25 @@ export const StaffDashboard: React.FC<StaffDashboardProps> = ({
             }}
           >
             <span>
-              Linked business:{' '}
+              {t('Linked business:')}{' '}
               <strong style={{ color: 'var(--brand, #16A34A)' }}>{businessName}</strong>
             </span>
             <span style={{ fontSize: '0.65rem', color: 'var(--t3)', opacity: 0.9 }}>
-              Sales & stock stay on this business only
+              {t('Sales & stock stay on this business only')}
             </span>
+            <PublicLanguagePicker />
+          </div>
+        )}
+
+        {isTerminal && (
+          <div
+            style={{
+              display: 'flex',
+              justifyContent: 'flex-end',
+              padding: '6px 12px 0',
+            }}
+          >
+            <PublicLanguagePicker dark />
           </div>
         )}
 
@@ -290,7 +308,7 @@ export const StaffDashboard: React.FC<StaffDashboardProps> = ({
                 canCreateProducts={Boolean(permissions.receive || permissions.inv)}
               />
             ) : (
-              <LockedPage pageName="Busmo One Terminal" />
+              <LockedPage pageName={t('Busmo One Terminal')} />
             ))}
           {page === 'sale' &&
             (permissions.sale ? (
@@ -300,10 +318,16 @@ export const StaffDashboard: React.FC<StaffDashboardProps> = ({
                 staffName={staff.name}
                 staffRole={staff.role}
                 currency={currency}
-                onComplete={() => showToast('✅ Sale recorded for ' + businessName)}
+                onComplete={() =>
+                  showToast(
+                    t('✅ Sale recorded for {business}', {
+                      business: businessName,
+                    })
+                  )
+                }
               />
             ) : (
-              <LockedPage pageName="Record Sale" />
+              <LockedPage pageName={t('Record Sale')} />
             ))}
           {page === 'inv' && (
             <InventoryPage hasAccess={permissions.inv} businessId={businessId} currency={currency} staffId={staff?.id} staffName={staff?.name} />
