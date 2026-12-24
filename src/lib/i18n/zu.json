@@ -6842,5 +6842,6 @@
  "You don't have permission to view {page}. Ask the owner to turn it on for you.": "Awunayo imvume yokubuka {page}. Cela umnikazi akuyivulele.",
  "You're on shift · {time}": "Usemsebenzini · {time}",
  "Your counter, powered by MO": "Ikhawunta yakho, inikwe amandla ngu-MO",
- "{count} items are low on stock": "Izinto ezingu-{count} ziphansi esitokweni"
+ "{count} items are low on stock": "Izinto ezingu-{count} ziphansi esitokweni",
+ "{stock} in stock": "{stock} esitokweni"
 }

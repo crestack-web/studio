@@ -303,7 +303,7 @@ export default function MaterialCollectionPage({
             top: 12,
             left: '50%',
             transform: 'translateX(-50%)',
-            background: 'var(--purple, #6B3FE7)',
+            background: 'var(--sc-green-bg, #0A6B36)',
             color: '#fff',
             padding: '10px 16px',
             borderRadius: 12,
@@ -322,11 +322,11 @@ export default function MaterialCollectionPage({
             width: 40,
             height: 40,
             borderRadius: 12,
-            background: 'color-mix(in srgb, var(--purple, #6B3FE7) 14%, transparent)',
+            background: 'color-mix(in srgb, var(--purple, #0A6B36) 14%, transparent)',
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'center',
-            color: 'var(--purple, #6B3FE7)',
+            color: 'var(--purple, #0A6B36)',
           }}
         >
           <Scale size={20} />
@@ -437,13 +437,13 @@ export default function MaterialCollectionPage({
 
         <div
           style={{
-            background: 'color-mix(in srgb, var(--purple, #6B3FE7) 10%, var(--surface))',
+            background: 'color-mix(in srgb, var(--purple, #0A6B36) 10%, var(--surface))',
             borderRadius: 12,
             padding: 12,
             textAlign: 'center',
           }}
         >
-          <div style={{ fontSize: 12, color: 'var(--purple, #6B3FE7)', fontWeight: 700 }}>{t('Total')}</div>
+          <div style={{ fontSize: 12, color: 'var(--purple, #0A6B36)', fontWeight: 700 }}>{t('Total')}</div>
           <div style={{ fontSize: '1.35rem', fontWeight: 800, color: 'var(--text-1)' }}>{money(totalAmount)}</div>
         </div>
 
@@ -521,7 +521,7 @@ const primaryBtn: React.CSSProperties = {
   padding: '12px 24px',
   borderRadius: 999,
   border: 'none',
-  background: 'var(--purple, #6B3FE7)',
+  background: 'var(--sc-green-bg, #0A6B36)',
   color: '#fff',
   fontWeight: 700,
   fontSize: 14,

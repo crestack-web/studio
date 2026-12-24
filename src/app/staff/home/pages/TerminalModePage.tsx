@@ -19,6 +19,7 @@ import {
 import { isDemoMode } from '@/lib/terminal/terminal-session';
 import { MoAvatar } from '@/components/MoAvatar';
 import { usePublicLang } from '@/lib/i18n/PublicLang';
+import { ProductCard } from '../components/ProductCard';
 
 type TerminalProduct = DsProduct & { barcode?: string; sku?: string };
 
@@ -560,7 +561,7 @@ export function TerminalModePage({
               fontSize: 11,
               fontWeight: 700,
               color: '#fff',
-              background: 'var(--s-brand, #6B3FE7)',
+              background: 'var(--sc-green-bg, #0A6B36)',
               padding: '6px 12px',
               borderRadius: 999,
             }}
@@ -607,7 +608,7 @@ export function TerminalModePage({
           style={{
             width: '100%',
             height: 48,
-            border: '2px solid var(--s-brand, #6B3FE7)',
+            border: '2px solid var(--s-brand, #0A6B36)',
             borderRadius: 999,
             background: 'var(--s-bg, #F7F6F3)',
             color: 'var(--s-text, #191919)',
@@ -617,7 +618,7 @@ export function TerminalModePage({
           }}
         />
         {flash && (
-          <div style={{ marginTop: 6, color: 'var(--s-brand, #6B3FE7)', fontSize: 13, fontWeight: 600 }}>
+          <div style={{ marginTop: 6, color: 'var(--s-brand, #0A6B36)', fontSize: 13, fontWeight: 600 }}>
             + {flash}
           </div>
         )}
@@ -713,42 +714,27 @@ export function TerminalModePage({
 
       {/* Owner catalogue — visible by default (no Browse required) */}
       {showBrowse && (
-        <div
-          style={{
-            padding: '0 12px 12px',
-            display: 'grid',
-            gridTemplateColumns: 'repeat(auto-fill, minmax(140px, 1fr))',
-            gap: 8,
-          }}
-        >
+        <div style={{ padding: '0 14px 14px' }}>
           {loading ? (
             <div style={{ opacity: 0.6 }}>{t('Loading products…')}</div>
           ) : (
-            filtered.map((p) => (
-              <button
-                key={p.id}
-                type="button"
-                onClick={() => addProduct(p, 1)}
-                disabled={availableStock(p) <= 0}
-                style={{
-                  textAlign: 'left',
-                  background: 'var(--s-elevated, #FFFFFF)',
-                  border: '1px solid var(--s-border, #E7E5E0)',
-                  borderRadius: 10,
-                  padding: 10,
-                  color: 'var(--s-text, #191919)',
-                  cursor: availableStock(p) <= 0 ? 'not-allowed' : 'pointer',
-                  minHeight: 64,
-                  opacity: availableStock(p) <= 0 ? 0.45 : 1,
-                }}
-              >
-                <div style={{ fontWeight: 600, fontSize: 13 }}>{p.name}</div>
-                <div style={{ fontSize: 12, opacity: 0.75 }}>
-                  {money(p.price, currency, lang)}
-                  {availableStock(p) <= 0 ? ` · ${t('Out of stock')}` : ''}
-                </div>
-              </button>
-            ))
+            <div className="prod-g">
+              {filtered.map((p) => (
+                <ProductCard
+                  key={p.id}
+                  name={p.name}
+                  priceLabel={money(p.price, currency, lang)}
+                  stock={availableStock(p)}
+                  imageUrl={p.imageUrl}
+                  emoji={p.emoji}
+                  category={p.category}
+                  sku={p.sku}
+                  selectedQty={cart.find((l) => l.productId === p.id)?.quantity || 0}
+                  disabled={availableStock(p) <= 0}
+                  onClick={() => addProduct(p, 1)}
+                />
+              ))}
+            </div>
           )}
         </div>
       )}
@@ -861,10 +847,10 @@ export function TerminalModePage({
                   height: 44,
                   borderRadius: 10,
                   border: active
-                    ? '2px solid var(--s-brand, #6B3FE7)'
+                    ? '2px solid var(--s-brand, #0A6B36)'
                     : '1px solid var(--s-border, #E7E5E0)',
                   background: active
-                    ? 'var(--s-brand-soft, #EFE9FD)'
+                    ? 'var(--s-brand-soft, #E3F4E9)'
                     : 'var(--s-elevated, #FFFFFF)',
                   color: 'var(--s-text, #191919)',
                   fontWeight: 600,
@@ -917,7 +903,7 @@ export function TerminalModePage({
             <div
               style={{
                 fontSize: 12,
-                color: Math.abs(payTotal - total) > 0.05 ? '#fbbf24' : 'var(--s-brand, #6B3FE7)',
+                color: Math.abs(payTotal - total) > 0.05 ? '#fbbf24' : 'var(--s-brand, #0A6B36)',
               }}
             >
               {t('Paid {amount}', { amount: money(payTotal, currency, lang) })}
@@ -969,7 +955,7 @@ export function TerminalModePage({
               minWidth: 160,
               borderRadius: 14,
               border: 'none',
-              background: cart.length === 0 || submitting ? 'var(--s-border, #E7E5E0)' : 'var(--s-brand, #6B3FE7)',
+              background: cart.length === 0 || submitting ? 'var(--s-border, #E7E5E0)' : 'var(--sc-green-bg, #0A6B36)',
               color: cart.length === 0 || submitting ? 'var(--s-text, #191919)' : '#fff',
               fontWeight: 700,
               fontSize: 16,

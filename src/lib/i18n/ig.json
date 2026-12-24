@@ -6913,5 +6913,6 @@
  "You don't have permission to view {page}. Ask the owner to turn it on for you.": "Ị nweghị ikike ilele {page}. Rịọ onye nwe ya ka ọ gbanye ya maka gị.",
  "You're on shift · {time}": "Ị nọ n'ọrụ · {time}",
  "Your counter, powered by MO": "Kaunta gị, nke MO na-akwado",
- "{count} items are low on stock": "Ihe {count} dị ala na ngwaahịa"
+ "{count} items are low on stock": "Ihe {count} dị ala na ngwaahịa",
+ "{stock} in stock": "{stock} dị na ngwa ahịa"
 }

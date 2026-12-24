@@ -52,7 +52,7 @@ const btn: React.CSSProperties = {
   padding: '12px 24px',
   borderRadius: 999,
   border: 'none',
-  background: 'var(--sc-purple, #6B3FE7)',
+  background: 'var(--sc-green-bg, #0A6B36)',
   color: '#fff',
   fontWeight: 700,
   fontSize: '0.95rem',
@@ -485,7 +485,7 @@ export function ReturnsPage({ hasAccess, businessId, staffId, staffName }: BaseP
                     </span>
                   </span>
                   {on && (
-                    <span style={{ color: 'var(--brand, #6B3FE7)', fontWeight: 700, fontSize: 12 }}>
+                    <span style={{ color: 'var(--brand, #0A6B36)', fontWeight: 700, fontSize: 12 }}>
                       {t('Selected')}
                     </span>
                   )}

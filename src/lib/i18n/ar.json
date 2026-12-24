@@ -6842,5 +6842,6 @@
  "You don't have permission to view {page}. Ask the owner to turn it on for you.": "ليس لديك إذن لعرض {page}. اطلب من المالك تفعيله لك.",
  "You're on shift · {time}": "أنت في النوبة · {time}",
  "Your counter, powered by MO": "الكاونتر الخاص بك، بدعم MO",
- "{count} items are low on stock": "{count} أصناف منخفضة المخزون"
+ "{count} items are low on stock": "{count} أصناف منخفضة المخزون",
+ "{stock} in stock": "{stock} في المخزون"
 }

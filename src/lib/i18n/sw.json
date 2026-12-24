@@ -6842,5 +6842,6 @@
  "You don't have permission to view {page}. Ask the owner to turn it on for you.": "Huna ruhusa ya kuona {page}. Mwombe mmiliki aiwashe kwako.",
  "You're on shift · {time}": "Uko zamuni · {time}",
  "Your counter, powered by MO": "Kaunta yako, inaendeshwa na MO",
- "{count} items are low on stock": "Bidhaa {count} zimepungua stokuni"
+ "{count} items are low on stock": "Bidhaa {count} zimepungua stokuni",
+ "{stock} in stock": "{stock} zipo stoku"
 }

@@ -6842,5 +6842,6 @@
  "You don't have permission to view {page}. Ask the owner to turn it on for you.": "{page} ለማየት ፍቃድ የለዎትም። ባለቤቱ ለእርስዎ እንዲያበራው ይጠይቁ።",
  "You're on shift · {time}": "በፈረቃ ላይ ነዎት · {time}",
  "Your counter, powered by MO": "ካውንተርዎ፣ በMO የሚሰራ",
- "{count} items are low on stock": "{count} ዕቃዎች ዝቅተኛ ናቸው"
+ "{count} items are low on stock": "{count} ዕቃዎች ዝቅተኛ ናቸው",
+ "{stock} in stock": "{stock} በክምችት ውስጥ"
 }

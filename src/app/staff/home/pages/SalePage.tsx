@@ -10,6 +10,7 @@ import { getSupabase } from '@/lib/supabase';
 import { MoAvatar } from '@/components/MoAvatar';
 import { usePublicLang } from '@/lib/i18n/PublicLang';
 import { CounterLoading, CounterEmpty } from '../components/SmartCounter';
+import { ProductCard } from '../components/ProductCard';
 
 interface SalePageProps {
   onComplete?: (saleData?: any) => void;
@@ -686,93 +687,26 @@ export function SalePage({
           <div className="prod-g">
             {filteredProducts.map((product) => {
               const cartItem = cart.find((c) => c.productId === product.id);
-              const isSelected = !!cartItem;
               const stock = availableStock(product);
-              const isLowStock = stock > 0 && stock <= 5;
-              const isOutOfStock = stock <= 0;
-
               return (
-                <div
+                <ProductCard
                   key={product.id}
-                  className={`pc${isSelected ? ' sel' : ''}${
-                    isOutOfStock ? ' oos' : ''
-                  }`}
+                  name={product.name}
+                  priceLabel={formatCurrency(product.price, businessCurrency)}
+                  stock={stock}
+                  imageUrl={product.imageUrl}
+                  emoji={product.emoji}
+                  category={product.category}
+                  sku={product.sku}
+                  selectedQty={cartItem?.quantity || 0}
                   onClick={() => {
-                    if (isOutOfStock) {
+                    if (stock <= 0) {
                       setSaleError(t('This product is out of stock'));
                       return;
                     }
                     addToCart(product.id);
                   }}
-                  style={{
-                    cursor: isOutOfStock ? 'not-allowed' : 'pointer',
-                    opacity: isOutOfStock ? 0.45 : 1,
-                    pointerEvents: isOutOfStock ? 'auto' : undefined,
-                  }}
-                  aria-disabled={isOutOfStock}
-                >
-                  {product.imageUrl ? (
-                    <img
-                      src={product.imageUrl}
-                      alt={product.name}
-                      className="p-img"
-                      style={{
-                        width: '100%',
-                        height: '80px',
-                        borderRadius: 'var(--rsm)',
-                        objectFit: 'cover',
-                        marginBottom: '6px',
-                      }}
-                    />
-                  ) : (
-                    <div
-                      className="p-em"
-                      style={{ fontSize: '2rem', marginBottom: '8px' }}
-                    >
-                      {product.emoji || '📦'}
-                    </div>
-                  )}
-                  <div
-                    className="p-nm"
-                    style={{ fontSize: '0.75rem', marginBottom: '4px' }}
-                  >
-                    {product.name}
-                  </div>
-                  <div
-                    className="p-pr"
-                    style={{ fontSize: '0.8rem', fontWeight: 700 }}
-                  >
-                    {formatCurrency(product.price, businessCurrency)}
-                  </div>
-                  {isLowStock && !isOutOfStock && (
-                    <div
-                      className="p-ls"
-                      style={{ fontSize: '0.6rem', marginTop: '4px' }}
-                    >
-                      {t('⚠️ Only {stock} left', {
-                        stock: new Intl.NumberFormat(lang).format(
-                          Number(product.stock) || 0
-                        ),
-                      })}
-                    </div>
-                  )}
-                  {isOutOfStock && (
-                    <div
-                      className="p-oos"
-                      style={{
-                        fontSize: '0.6rem',
-                        color: 'var(--red)',
-                        fontWeight: 700,
-                        marginTop: '4px',
-                      }}
-                    >
-                      {t('Out of Stock')}
-                    </div>
-                  )}
-                  {isSelected && (
-                    <div className="p-qt">{cartItem?.quantity}</div>
-                  )}
-                </div>
+                />
               );
             })}
           </div>

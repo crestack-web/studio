@@ -216,7 +216,7 @@ function StaffSetPasswordInner() {
             padding: '12px 16px',
             borderRadius: 10,
             border: 'none',
-            background: valid && !loading ? '#6B3FE7' : '#C9B8F5',
+            background: valid && !loading ? '#0A6B36' : '#A9D8B8',
             color: '#fff',
             fontWeight: 700,
             fontSize: 15,
