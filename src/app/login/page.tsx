@@ -2,8 +2,18 @@
 import Link from "next/link";
 import { User, Building } from "lucide-react";
 import { useState, useEffect } from 'react';
+import { PublicLangProvider, PublicLanguagePicker, usePublicLang } from '@/lib/i18n/PublicLang';
 
 export default function RoleSelectionPage() {
+  return (
+    <PublicLangProvider>
+      <RoleSelectionInner />
+    </PublicLangProvider>
+  );
+}
+
+function RoleSelectionInner() {
+  const { t } = usePublicLang();
   return (
     <div className="min-h-screen flex flex-col items-center justify-center bg-gradient-to-br from-[#F4F4F8] to-[#E8E8F0] px-4">
       <div className="w-full max-w-sm space-y-5">
@@ -26,22 +36,22 @@ export default function RoleSelectionPage() {
         <polygon points="36,58 44,58 42,66 38,66" fill="#1DB954"></polygon>
       </svg>
           </div>
-          <h2 className="text-xl font-bold font-headline text-[#0A0A0F] mb-1">Business Owner</h2>
+          <h2 className="text-xl font-bold font-headline text-[#0A0A0F] mb-1">{t('Business Owner')}</h2>
           <p className="text-sm text-[#555568] mb-5 text-center">
-            Manage your business, track performance, and sell online.
+            {t('Manage your business, track performance, and sell online.')}
           </p>
           <div className="flex gap-3 w-full">
             <Link
               href="/login/form"
               className="flex-1 bg-[#6B3FE7] text-white font-semibold rounded-2xl h-11 flex items-center justify-center text-sm transition hover:bg-[#4B27B0]"
             >
-              Log In
+              {t('Log In')}
             </Link>
             <Link
               href="/welcome/signup"
               className="flex-1 border border-[#E8E8F0] text-[#6B3FE7] font-semibold rounded-2xl h-11 flex items-center justify-center text-sm transition hover:bg-[#F4F4F8]"
             >
-              Sign Up
+              {t('Sign Up')}
             </Link>
           </div>
         </div>
@@ -78,19 +88,22 @@ export default function RoleSelectionPage() {
               <polygon points="27,50 33,50 32,58 28,58" fill="#1DB954"></polygon>
             </svg>
           </div>
-          <h2 className="text-xl font-bold font-headline text-[#0A0A0F] mb-1">Staff Member</h2>
+          <h2 className="text-xl font-bold font-headline text-[#0A0A0F] mb-1">{t('Staff Member')}</h2>
           <p className="text-sm text-[#555568] mb-5 text-center">
-            Log in to record sales and manage inventory for your employer.
+            {t('Log in to record sales and manage inventory for your employer.')}
           </p>
           <Link
             href="/login/staff"
             className="w-full bg-[#16A34A] text-white font-semibold rounded-2xl h-11 flex items-center justify-center text-sm transition hover:bg-[#12803A]"
           >
-            Staff Log In
+            {t('Staff Log In')}
           </Link>
           <p className="text-xs text-center text-[#8888A0] mt-4">
-            You must be invited by a business owner to log in as staff.
+            {t('You must be invited by a business owner to log in as staff.')}
           </p>
+        </div>
+        <div className="flex justify-center">
+          <PublicLanguagePicker />
         </div>
       </div>
     </div>

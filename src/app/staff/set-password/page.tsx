@@ -4,8 +4,18 @@ import { useEffect, useState } from 'react';
 import { getSupabase, isSupabaseConfigured } from '@/lib/supabase';
 import { STAFF_BRAND_LOGO_URL, STAFF_BRAND_NAME } from '@/lib/staffBrand';
 import { updateDoc } from '@/lib/supabase-client-data';
+import { PublicLangProvider, PublicLanguagePicker, usePublicLang } from '@/lib/i18n/PublicLang';
 
 export default function StaffSetPasswordPage() {
+  return (
+    <PublicLangProvider>
+      <StaffSetPasswordInner />
+    </PublicLangProvider>
+  );
+}
+
+function StaffSetPasswordInner() {
+  const { t } = usePublicLang();
   const [password, setPassword] = useState('');
   const [confirm, setConfirm] = useState('');
   const [loading, setLoading] = useState(false);
@@ -27,7 +37,7 @@ export default function StaffSetPasswordPage() {
     } catch { /* ignore */ }
     (async () => {
       if (!isSupabaseConfigured()) {
-        setError('Authentication is not configured.');
+        setError(t('Authentication is not configured.'));
         return;
       }
       const supabase = getSupabase();
@@ -49,7 +59,7 @@ export default function StaffSetPasswordPage() {
 
   const handleSave = async () => {
     if (!valid) {
-      setError('Use at least 8 characters with letters and a number. Passwords must match.');
+      setError(t('Use at least 8 characters with letters and a number. Passwords must match.'));
       return;
     }
     setLoading(true);
@@ -91,7 +101,7 @@ export default function StaffSetPasswordPage() {
       window.location.href = '/staff/home';
     } catch (err: any) {
       console.error(err);
-      setError(err?.message || 'Could not update password. Try again.');
+      setError(err?.message || t('Could not update password. Try again.'));
     } finally {
       setLoading(false);
     }
@@ -100,7 +110,7 @@ export default function StaffSetPasswordPage() {
   if (!ready && !error) {
     return (
       <div style={{ minHeight: '100vh', display: 'grid', placeItems: 'center', fontFamily: 'system-ui' }}>
-        <p style={{ color: '#6B7280' }}>Checking session…</p>
+        <p style={{ color: '#6B7280' }}>{t('Checking session…')}</p>
       </div>
     );
   }
@@ -129,20 +139,20 @@ export default function StaffSetPasswordPage() {
         }}
       >
         <h1 style={{ margin: '0 0 6px', fontSize: 22, fontWeight: 800, color: '#0A0A0F' }}>
-          Set your password
+          {t('Set your password')}
         </h1>
         <p style={{ margin: '0 0 20px', fontSize: 14, color: '#6B7280', lineHeight: 1.5 }}>
           {email ? (
             <>
-              Signed in as <strong>{email}</strong>. Choose a new password for your staff account.
+              {t('Signed in as')} <strong>{email}</strong>. {t('Choose a new password for your staff account.')}
             </>
           ) : (
-            'Choose a new password for your staff account.'
+            t('Choose a new password for your staff account.')
           )}
         </p>
 
         <label style={{ display: 'block', fontSize: 13, fontWeight: 600, marginBottom: 6 }}>
-          New password
+          {t('New password')}
         </label>
         <input
           type="password"
@@ -161,7 +171,7 @@ export default function StaffSetPasswordPage() {
         />
 
         <label style={{ display: 'block', fontSize: 13, fontWeight: 600, marginBottom: 6 }}>
-          Confirm password
+          {t('Confirm password')}
         </label>
         <input
           type="password"
@@ -211,7 +221,7 @@ export default function StaffSetPasswordPage() {
             cursor: valid && !loading ? 'pointer' : 'not-allowed',
           }}
         >
-          {loading ? 'Saving…' : 'Save password & continue'}
+          {loading ? t('Saving…') : t('Save password & continue')}
         </button>
       </div>
     </div>

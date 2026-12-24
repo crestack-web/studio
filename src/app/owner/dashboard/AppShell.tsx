@@ -2,6 +2,7 @@
 
 import React from 'react';
 import { useApp } from './AppContext';
+import { useTranslation } from './LangContext';
 import { Sidebar } from './Sidebar';
 import { Topbar } from './Topbar';
 import { MobileBottomNav } from './MobileBottomNav';
@@ -107,6 +108,7 @@ const PAGE_COMPONENTS: Record<string, React.ComponentType> = {
 const FULL_HEIGHT_PAGES = new Set<string>(['mo', 'mo-mobile']);
 
 export function AppShell() {
+  const { tx } = useTranslation();
   const { activePage } = useApp();
   const isMobileAskMO = activePage === 'mo-mobile';
 
@@ -117,8 +119,8 @@ export function AppShell() {
     <PageComponent key={activePage} />
   ) : (
     <div className={styles.placeholder}>
-      <h2>Coming Soon</h2>
-      <p>This page is under construction.</p>
+      <h2>{tx('Coming Soon')}</h2>
+      <p>{tx('This page is under construction.')}</p>
     </div>
   );
 

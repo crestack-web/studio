@@ -3,6 +3,7 @@
 import { useEffect, useState, useCallback } from 'react';
 import Link from 'next/link';
 import styles from './SolutionsSlideshow.module.css';
+import { usePublicLang } from '@/lib/i18n/PublicLang';
 
 type Slide = {
   id: string;
@@ -81,6 +82,7 @@ const SLIDES: Slide[] = [
 const INTERVAL_MS = 4500;
 
 export function SolutionsSlideshow() {
+  const { t } = usePublicLang();
   const [index, setIndex] = useState(0);
   const [paused, setPaused] = useState(false);
 
@@ -102,7 +104,7 @@ export function SolutionsSlideshow() {
       onMouseEnter={() => setPaused(true)}
       onMouseLeave={() => setPaused(false)}
       aria-roledescription="carousel"
-      aria-label="Busmo products"
+      aria-label={t('Busmo products')}
     >
       <div className={styles.stage} style={{ ['--slide-accent' as string]: slide.accent }}>
         <div className={styles.glow} aria-hidden />
@@ -111,11 +113,11 @@ export function SolutionsSlideshow() {
             <img src={slide.iconSrc} alt="" className={styles.icon} width={72} height={72} />
           </div>
           <div className={styles.meta}>
-            <span className={styles.tagline}>{slide.tagline}</span>
+            <span className={styles.tagline}>{t(slide.tagline)}</span>
             <h2 className={styles.name}>{slide.productName}</h2>
-            <p className={styles.desc}>{slide.description}</p>
+            <p className={styles.desc}>{t(slide.description)}</p>
             <Link href={slide.href} className={styles.cta}>
-              Open {slide.name}
+              {t('Open {name}', { name: t(slide.name) })}
               <span aria-hidden>→</span>
             </Link>
           </div>
@@ -126,11 +128,11 @@ export function SolutionsSlideshow() {
             type="button"
             className={styles.arrow}
             onClick={() => go(index - 1)}
-            aria-label="Previous product"
+            aria-label={t('Previous product')}
           >
             ‹
           </button>
-          <div className={styles.dots} role="tablist" aria-label="Product slides">
+          <div className={styles.dots} role="tablist" aria-label={t('Product slides')}>
             {SLIDES.map((s, i) => (
               <button
                 key={s.id}
@@ -147,7 +149,7 @@ export function SolutionsSlideshow() {
             type="button"
             className={styles.arrow}
             onClick={() => go(index + 1)}
-            aria-label="Next product"
+            aria-label={t('Next product')}
           >
             ›
           </button>
@@ -164,7 +166,7 @@ export function SolutionsSlideshow() {
             title={s.productName}
           >
             <img src={s.iconSrc} alt="" width={28} height={28} />
-            <span>{s.name}</span>
+            <span>{t(s.name)}</span>
           </button>
         ))}
       </div>

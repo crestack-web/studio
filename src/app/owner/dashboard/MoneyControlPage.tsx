@@ -71,7 +71,7 @@ function paymentAmount(pb: any): number {
 
 export default function MoneyControlPage() {
   const { user, navigateTo, showToast } = useApp();
-  const { t } = useTranslation();
+  const { t, tx } = useTranslation();
   const { formatMoney } = useCurrency();
   const [summary, setSummary] = useState<MoneyControlSummary | null>(null);
   const [loading, setLoading] = useState(true);
@@ -160,7 +160,7 @@ export default function MoneyControlPage() {
       }
       if (!resolvedBusinessId) {
         setLoading(false);
-        setLoadError('Business not found for this account.');
+        setLoadError(tx('Business not found for this account.'));
         return;
       }
 
@@ -414,7 +414,7 @@ export default function MoneyControlPage() {
       }
     } catch (error: any) {
       console.error('Error loading money control summary:', error);
-      setLoadError(error?.message || 'Failed to load Money Control data. Please try again.');
+      setLoadError(error?.message || tx('Failed to load Money Control data. Please try again.'));
       setSummary({
         totalSales: 0,
         cashSales: 0,
@@ -488,7 +488,7 @@ export default function MoneyControlPage() {
         </div>
         <div className={styles.saleReconciliation}>
           <div className={`${styles.reconStatus} ${isReconciled ? styles.reconMatched : styles.reconPending}`}>
-            {isReconciled ? 'Matched' : 'Pending'}
+            {isReconciled ? tx('Matched') : tx('Pending')}
           </div>
         </div>
       </div>
@@ -509,8 +509,8 @@ export default function MoneyControlPage() {
     <div className={styles.page}>
       <div className={styles.header}>
         <div>
-          <h1 className={styles.pageTitle}>Money Control</h1>
-          <p className={styles.pageDesc}>Track every sale, payment, and collection from point of sale to bank reconciliation</p>
+          <h1 className={styles.pageTitle}>{tx('Money Control')}</h1>
+          <p className={styles.pageDesc}>{tx('Track every sale, payment, and collection from point of sale to bank reconciliation')}</p>
         </div>
         <div className={styles.periodSelector}>
           {(['today', 'week', 'month', 'all'] as const).map((period) => (
@@ -535,63 +535,63 @@ export default function MoneyControlPage() {
       )}
 
       {loading ? (
-        <div className={styles.loading}>Loading...</div>
+        <div className={styles.loading}>{tx('Loading...')}</div>
       ) : summary ? (
         <div className={styles.content}>
           {/* Sales Summary */}
           <section className={styles.section}>
-            <h2 className={styles.sectionTitle}>Sales Summary</h2>
+            <h2 className={styles.sectionTitle}>{tx('Sales Summary')}</h2>
             <div className={styles.statsGrid}>
-              <StatCard icon={<DollarSign size={18} />} label="Total Sales" value={formatMoney(summary.totalSales)} color="rgba(124, 58, 237, 0.08)" />
-              <StatCard icon={<Banknote size={18} />} label="Cash Sales" value={formatMoney(summary.cashSales)} color="rgba(16, 185, 129, 0.1)" />
-              <StatCard icon={<Smartphone size={18} />} label="Transfer Sales" value={formatMoney(summary.transferSales)} color="rgba(59, 130, 246, 0.1)" />
-              <StatCard icon={<CreditCard size={18} />} label="POS Sales" value={formatMoney(summary.posSales)} color="rgba(236, 72, 153, 0.1)" />
-              <StatCard icon={<RefreshCw size={18} />} label="Split Payments" value={formatMoney(summary.splitPayments)} color="rgba(245, 158, 11, 0.1)" />
-              <StatCard icon={<FileText size={18} />} label="Credit Sales" value={formatMoney(summary.creditSales)} color="rgba(239, 68, 68, 0.1)" />
+              <StatCard icon={<DollarSign size={18} />} label={tx('Total Sales')} value={formatMoney(summary.totalSales)} color="rgba(124, 58, 237, 0.08)" />
+              <StatCard icon={<Banknote size={18} />} label={tx('Cash Sales')} value={formatMoney(summary.cashSales)} color="rgba(16, 185, 129, 0.1)" />
+              <StatCard icon={<Smartphone size={18} />} label={tx('Transfer Sales')} value={formatMoney(summary.transferSales)} color="rgba(59, 130, 246, 0.1)" />
+              <StatCard icon={<CreditCard size={18} />} label={tx('POS Sales')} value={formatMoney(summary.posSales)} color="rgba(236, 72, 153, 0.1)" />
+              <StatCard icon={<RefreshCw size={18} />} label={tx('Split Payments')} value={formatMoney(summary.splitPayments)} color="rgba(245, 158, 11, 0.1)" />
+              <StatCard icon={<FileText size={18} />} label={tx('Credit Sales')} value={formatMoney(summary.creditSales)} color="rgba(239, 68, 68, 0.1)" />
             </div>
           </section>
 
           {/* Restaurant Profit Tracking */}
           {isRestaurant && restaurantProfitMetrics && (
             <section className={styles.section}>
-              <h2 className={styles.sectionTitle}>Restaurant Profit Tracking</h2>
+              <h2 className={styles.sectionTitle}>{tx('Restaurant Profit Tracking')}</h2>
               <div className={styles.statsGrid}>
-                <StatCard icon={<Package size={18} />} label="Inventory Purchases" value={formatMoney(restaurantProfitMetrics.inventoryPurchases)} color="rgba(59, 130, 246, 0.1)" />
-                <StatCard icon={<Zap size={18} />} label="Operating Expenses" value={formatMoney(restaurantProfitMetrics.operatingExpenses)} color="rgba(239, 68, 68, 0.1)" />
-                <StatCard icon={<Users size={18} />} label="Payroll Expenses" value={formatMoney(restaurantProfitMetrics.payrollExpenses)} color="rgba(245, 158, 11, 0.1)" />
-                <StatCard icon={<BarChart3 size={18} />} label="Estimated Profit" value={formatMoney(restaurantProfitMetrics.estimatedProfit)} color="rgba(16, 185, 129, 0.1)" />
-                <StatCard icon={<Utensils size={18} />} label="Food Cost %" value={`${restaurantProfitMetrics.foodCostPercentage.toFixed(1)}%`} color="rgba(236, 72, 153, 0.1)" />
+                <StatCard icon={<Package size={18} />} label={tx('Inventory Purchases')} value={formatMoney(restaurantProfitMetrics.inventoryPurchases)} color="rgba(59, 130, 246, 0.1)" />
+                <StatCard icon={<Zap size={18} />} label={tx('Operating Expenses')} value={formatMoney(restaurantProfitMetrics.operatingExpenses)} color="rgba(239, 68, 68, 0.1)" />
+                <StatCard icon={<Users size={18} />} label={tx('Payroll Expenses')} value={formatMoney(restaurantProfitMetrics.payrollExpenses)} color="rgba(245, 158, 11, 0.1)" />
+                <StatCard icon={<BarChart3 size={18} />} label={tx('Estimated Profit')} value={formatMoney(restaurantProfitMetrics.estimatedProfit)} color="rgba(16, 185, 129, 0.1)" />
+                <StatCard icon={<Utensils size={18} />} label={tx('Food Cost %')} value={`${restaurantProfitMetrics.foodCostPercentage.toFixed(1)}%`} color="rgba(236, 72, 153, 0.1)" />
               </div>
             </section>
           )}
 
           {/* Collections Summary */}
           <section className={styles.section}>
-            <h2 className={styles.sectionTitle}>Collections Summary</h2>
+            <h2 className={styles.sectionTitle}>{tx('Collections Summary')}</h2>
             <div className={styles.statsGrid}>
-              <StatCard icon={<Download size={18} />} label="Expected Cash" value={formatMoney(summary.expectedCashCollections)} color="rgba(16, 185, 129, 0.1)" />
-              <StatCard icon={<Building2 size={18} />} label="Expected Bank" value={formatMoney(summary.expectedBankCollections)} color="rgba(59, 130, 246, 0.1)" />
-              <StatCard icon={<Check size={18} />} label="Confirmed Cash" value={formatMoney(summary.confirmedCashCollections)} color="rgba(16, 185, 129, 0.1)" />
-              <StatCard icon={<Check size={18} />} label="Confirmed Bank" value={formatMoney(summary.confirmedBankCollections)} color="rgba(59, 130, 246, 0.1)" />
-              <StatCard icon={<Clock size={18} />} label="Outstanding" value={formatMoney(summary.outstandingCollections)} color="rgba(245, 158, 11, 0.1)" />
+              <StatCard icon={<Download size={18} />} label={tx('Expected Cash')} value={formatMoney(summary.expectedCashCollections)} color="rgba(16, 185, 129, 0.1)" />
+              <StatCard icon={<Building2 size={18} />} label={tx('Expected Bank')} value={formatMoney(summary.expectedBankCollections)} color="rgba(59, 130, 246, 0.1)" />
+              <StatCard icon={<Check size={18} />} label={tx('Confirmed Cash')} value={formatMoney(summary.confirmedCashCollections)} color="rgba(16, 185, 129, 0.1)" />
+              <StatCard icon={<Check size={18} />} label={tx('Confirmed Bank')} value={formatMoney(summary.confirmedBankCollections)} color="rgba(59, 130, 246, 0.1)" />
+              <StatCard icon={<Clock size={18} />} label={tx('Outstanding')} value={formatMoney(summary.outstandingCollections)} color="rgba(245, 158, 11, 0.1)" />
             </div>
           </section>
 
           {/* Reconciliation Summary */}
           <section className={styles.section}>
-            <h2 className={styles.sectionTitle}>Reconciliation Summary</h2>
+            <h2 className={styles.sectionTitle}>{tx('Reconciliation Summary')}</h2>
             <div className={styles.statsGrid}>
-              <StatCard icon={<Link size={18} />} label="Matched Transactions" value={summary.matchedTransactions.toString()} color="rgba(16, 185, 129, 0.1)" />
-              <StatCard icon={<HelpCircle size={18} />} label="Unmatched Sales" value={summary.unmatchedSales.toString()} color="rgba(239, 68, 68, 0.1)" />
-              <StatCard icon={<HelpCircle size={18} />} label="Unmatched Bank" value={summary.unmatchedBankTransactions.toString()} color="rgba(239, 68, 68, 0.1)" />
-              <StatCard icon={<Clock size={18} />} label="Pending Reconciliation" value={summary.pendingReconciliation.toString()} color="rgba(245, 158, 11, 0.1)" />
+              <StatCard icon={<Link size={18} />} label={tx('Matched Transactions')} value={summary.matchedTransactions.toString()} color="rgba(16, 185, 129, 0.1)" />
+              <StatCard icon={<HelpCircle size={18} />} label={tx('Unmatched Sales')} value={summary.unmatchedSales.toString()} color="rgba(239, 68, 68, 0.1)" />
+              <StatCard icon={<HelpCircle size={18} />} label={tx('Unmatched Bank')} value={summary.unmatchedBankTransactions.toString()} color="rgba(239, 68, 68, 0.1)" />
+              <StatCard icon={<Clock size={18} />} label={tx('Pending Reconciliation')} value={summary.pendingReconciliation.toString()} color="rgba(245, 158, 11, 0.1)" />
             </div>
           </section>
 
           {/* Alerts */}
           {(summary.alerts.cashShortages > 0 || summary.alerts.missingTransfers > 0 || summary.alerts.unmatchedDeposits > 0 || summary.alerts.overpayments > 0 || summary.alerts.duplicatePayments > 0) && (
             <section className={styles.section}>
-              <h2 className={styles.sectionTitle}>Alerts</h2>
+              <h2 className={styles.sectionTitle}>{tx('Alerts')}</h2>
               <div className={styles.alertsGrid}>
                 {summary.alerts.cashShortages > 0 && (
                   <AlertItem type="Cash Shortages" count={summary.alerts.cashShortages} />
@@ -614,7 +614,7 @@ export default function MoneyControlPage() {
 
           {/* Sales with Payment Breakdown */}
           <section className={styles.section}>
-            <h2 className={styles.sectionTitle}>Sales &amp; Reconciliation</h2>
+            <h2 className={styles.sectionTitle}>{tx('Sales & Reconciliation')}</h2>
             <div className={styles.salesList}>
               {salesWithPayments.slice(0, 10).map(sale => (
                 <SaleRow key={sale.id} sale={sale} />
@@ -624,12 +624,12 @@ export default function MoneyControlPage() {
 
           {/* Business Insights & Analytics */}
           <section className={styles.section}>
-            <h2 className={styles.sectionTitle}>Business Insights</h2>
+            <h2 className={styles.sectionTitle}>{tx('Business Insights')}</h2>
             <div className={styles.insightsGrid}>
               <div className={styles.insightCard}>
                 <div className={styles.insightHeader}>
                   <span className={styles.insightIcon}><TrendingUp size={16} /></span>
-                  <span className={styles.insightTitle}>Sales Trend</span>
+                  <span className={styles.insightTitle}>{tx('Sales Trend')}</span>
                 </div>
                 <div className={styles.insightContent}>
                   <div className={styles.insightValue}>
@@ -644,16 +644,16 @@ export default function MoneyControlPage() {
                             <span className={isPositive ? styles.trendUp : styles.trendDown}>
                               {isPositive ? '+' : ''}{trend}%
                             </span>
-                            <span className={styles.trendLabel}>vs previous period</span>
+                            <span className={styles.trendLabel}>{tx('vs previous period')}</span>
                           </div>
                         );
                       })()
                     ) : (
-                      <span className={styles.noData}>Insufficient data</span>
+                      <span className={styles.noData}>{tx('Insufficient data')}</span>
                     )}
                   </div>
                   <div className={styles.insightDesc}>
-                    {salesWithPayments.length > 1 ? 'Sales performance compared to previous period' : 'Need more sales data for trend analysis'}
+                    {salesWithPayments.length > 1 ? tx('Sales performance compared to previous period') : tx('Need more sales data for trend analysis')}
                   </div>
                 </div>
               </div>
@@ -661,13 +661,13 @@ export default function MoneyControlPage() {
               <div className={styles.insightCard}>
                 <div className={styles.insightHeader}>
                   <span className={styles.insightIcon}><CreditCard size={16} /></span>
-                  <span className={styles.insightTitle}>Payment Preference</span>
+                  <span className={styles.insightTitle}>{tx('Payment Preference')}</span>
                 </div>
                 <div className={styles.insightContent}>
                   <div className={styles.insightValue}>
                     {summary ? (() => {
                       const total = summary.cashSales + summary.transferSales + summary.posSales + summary.splitPayments;
-                      if (total === 0) return <span className={styles.noData}>No data</span>;
+                      if (total === 0) return <span className={styles.noData}>{tx('No data')}</span>;
                       
                       const methods = [
                         { name: 'Cash', value: summary.cashSales, icon: <Banknote size={14} /> },
@@ -682,11 +682,11 @@ export default function MoneyControlPage() {
                       return (
                         <div className={styles.preferenceValue}>
                           <span className={styles.prefIcon}>{top.icon}</span>
-                          <span className={styles.prefName}>{top.name}</span>
+                          <span className={styles.prefName}>{tx(top.name)}</span>
                           <span className={styles.prefPercent}>{percentage}%</span>
                         </div>
                       );
-                    })() : <span className={styles.noData}>Loading...</span>}
+                    })() : <span className={styles.noData}>{tx('Loading...')}</span>}
                   </div>
                   <div className={styles.insightDesc}>
                     Most preferred payment method by customers
@@ -697,14 +697,14 @@ export default function MoneyControlPage() {
               <div className={styles.insightCard}>
                 <div className={styles.insightHeader}>
                   <span className={styles.insightIcon}><Target size={16} /></span>
-                  <span className={styles.insightTitle}>Collection Efficiency</span>
+                  <span className={styles.insightTitle}>{tx('Collection Efficiency')}</span>
                 </div>
                 <div className={styles.insightContent}>
                   <div className={styles.insightValue}>
                     {summary ? (() => {
                       const totalExpected = summary.expectedCashCollections + summary.expectedBankCollections;
                       const totalConfirmed = summary.confirmedCashCollections + summary.confirmedBankCollections;
-                      if (totalExpected === 0) return <span className={styles.noData}>No data</span>;
+                      if (totalExpected === 0) return <span className={styles.noData}>{tx('No data')}</span>;
                       
                       const efficiency = ((totalConfirmed / totalExpected) * 100).toFixed(0);
                       const isGood = parseFloat(efficiency) >= 80;
@@ -715,11 +715,11 @@ export default function MoneyControlPage() {
                             {efficiency}%
                           </span>
                           <span className={styles.efficiencyLabel}>
-                            {isGood ? 'Excellent' : 'Needs Improvement'}
+                            {isGood ? tx('Excellent') : tx('Needs Improvement')}
                           </span>
                         </div>
                       );
-                    })() : <span className={styles.noData}>Loading...</span>}
+                    })() : <span className={styles.noData}>{tx('Loading...')}</span>}
                   </div>
                   <div className={styles.insightDesc}>
                     Percentage of expected collections confirmed
@@ -730,7 +730,7 @@ export default function MoneyControlPage() {
               <div className={styles.insightCard}>
                 <div className={styles.insightHeader}>
                   <span className={styles.insightIcon}><Wallet size={16} /></span>
-                  <span className={styles.insightTitle}>Cash Flow Health</span>
+                  <span className={styles.insightTitle}>{tx('Cash Flow Health')}</span>
                 </div>
                 <div className={styles.insightContent}>
                   <div className={styles.insightValue}>
@@ -738,14 +738,14 @@ export default function MoneyControlPage() {
                       const cashRatio = summary.cashSales / (summary.totalSales || 1);
                       const bankRatio = (summary.transferSales + summary.posSales) / (summary.totalSales || 1);
                       
-                      let health = 'Balanced';
+                      let health = tx('Balanced');
                       let color = '#10B981';
                       
                       if (cashRatio > 0.7) {
-                        health = 'Cash Heavy';
+                        health = tx('Cash Heavy');
                         color = '#F59E0B';
                       } else if (bankRatio > 0.7) {
-                        health = 'Digital Heavy';
+                        health = tx('Digital Heavy');
                         color = '#3B82F6';
                       }
                       
@@ -754,7 +754,7 @@ export default function MoneyControlPage() {
                           <span className={styles.healthLabel} style={{ color }}>{health}</span>
                         </div>
                       );
-                    })() : <span className={styles.noData}>Loading...</span>}
+                    })() : <span className={styles.noData}>{tx('Loading...')}</span>}
                   </div>
                   <div className={styles.insightDesc}>
                     Balance between cash and digital payments
@@ -764,7 +764,7 @@ export default function MoneyControlPage() {
             </div>
 
             <div className={styles.recommendations}>
-              <h3 className={styles.recommendationsTitle}><Lightbulb size={16} /> Recommendations</h3>
+              <h3 className={styles.recommendationsTitle}><Lightbulb size={16} />{tx('Recommendations')}</h3>
               <div className={styles.recommendationsList}>
                 {summary ? (() => {
                   const recommendations: { priority: string; text: string }[] = [];
@@ -772,7 +772,7 @@ export default function MoneyControlPage() {
                   if (summary.alerts.cashShortages > 0) {
                     recommendations.push({
                       priority: 'high',
-                      text: `Address ${summary.alerts.cashShortages} cash shortage${summary.alerts.cashShortages > 1 ? 'es' : ''} by improving cash handling procedures`
+                      text: tx('Address {count} cash shortages by improving cash handling procedures', { count: summary.alerts.cashShortages })
                     });
                   }
                   
@@ -783,7 +783,7 @@ export default function MoneyControlPage() {
                     if (efficiency < 80) {
                       recommendations.push({
                         priority: 'high',
-                        text: 'Improve collection efficiency by following up on outstanding payments daily'
+                        text: tx('Improve collection efficiency by following up on outstanding payments daily')
                       });
                     }
                   }
@@ -791,7 +791,7 @@ export default function MoneyControlPage() {
                   if (summary.pendingReconciliation > 5) {
                     recommendations.push({
                       priority: 'medium',
-                      text: `Reconcile ${summary.pendingReconciliation} pending transactions to ensure accurate records`
+                      text: tx('Reconcile {count} pending transactions to ensure accurate records', { count: summary.pendingReconciliation })
                     });
                   }
                   
@@ -799,14 +799,14 @@ export default function MoneyControlPage() {
                   if (cashRatio > 0.7) {
                     recommendations.push({
                       priority: 'low',
-                      text: 'Consider encouraging digital payments to reduce cash handling risks'
+                      text: tx('Consider encouraging digital payments to reduce cash handling risks')
                     });
                   }
                   
                   if (recommendations.length === 0) {
                     recommendations.push({
                       priority: 'low',
-                      text: 'Your money control is in good shape. Keep monitoring regularly.'
+                      text: tx('Your money control is in good shape. Keep monitoring regularly.')
                     });
                   }
                   
@@ -816,29 +816,23 @@ export default function MoneyControlPage() {
                       <span className={styles.recText}>{rec.text}</span>
                     </div>
                   ));
-                })() : <div className={styles.noData}>Loading recommendations...</div>}
+                })() : <div className={styles.noData}>{tx('Loading recommendations...')}</div>}
               </div>
             </div>
           </section>
 
           {/* Quick Actions */}
           <section className={styles.section}>
-            <h2 className={styles.sectionTitle}>Quick Actions</h2>
+            <h2 className={styles.sectionTitle}>{tx('Quick Actions')}</h2>
             <div className={styles.actionsGrid}>
-              <Button className={styles.actionBtn} onClick={() => navigateTo('cash-reconciliation')}>
-                Cash Reconciliation
-              </Button>
-              <Button className={styles.actionBtn} onClick={() => navigateTo('staff-accountability')}>
-                Staff Accountability
-              </Button>
-              <Button className={styles.actionBtn} onClick={() => navigateTo('payment-traceability')}>
-                Payment Traceability
-              </Button>
+              <Button className={styles.actionBtn} onClick={() => navigateTo('cash-reconciliation')}>{tx('Cash Reconciliation')}</Button>
+              <Button className={styles.actionBtn} onClick={() => navigateTo('staff-accountability')}>{tx('Staff Accountability')}</Button>
+              <Button className={styles.actionBtn} onClick={() => navigateTo('payment-traceability')}>{tx('Payment Traceability')}</Button>
             </div>
           </section>
         </div>
       ) : (
-        <div className={styles.empty}>No data available</div>
+        <div className={styles.empty}>{tx('No data available')}</div>
       )}
     </div>
   );

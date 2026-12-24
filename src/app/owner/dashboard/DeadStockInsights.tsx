@@ -9,14 +9,14 @@ interface DeadStockInsightsProps {
 }
 
 const DeadStockInsights: React.FC<DeadStockInsightsProps> = ({ products, onProductClick }) => {
-  const { t } = useTranslation();
+  const { t, tx } = useTranslation();
   const { formatMoney } = useCurrency();
   const deadStock = getDeadStockProducts(products);
 
   return (
     <div className="insight-card">
-      <h2 className="insight-title">Slowest Movers</h2>
-      <p className="insight-sub">Products that haven't sold in 30+ days</p>
+      <h2 className="insight-title">{tx('Slowest Movers')}</h2>
+      <p className="insight-sub">{tx("Products that haven't sold in 30+ days")}</p>
 
       {deadStock.length === 0 ? (
         <div className="inv-section-empty">
@@ -42,8 +42,8 @@ const DeadStockInsights: React.FC<DeadStockInsightsProps> = ({ products, onProdu
             <text x="72" y="78" fontSize="8" fill="#7C3AED" opacity=".6" fontWeight="bold">Z</text>
             <text x="80" y="70" fontSize="6" fill="#7C3AED" opacity=".4" fontWeight="bold">z</text>
           </svg>
-          <h4>No Dead Stock</h4>
-          <p>Great! All your products are moving. No slow-moving items to worry about.</p>
+          <h4>{tx('No Dead Stock')}</h4>
+          <p>{tx('Great! All your products are moving. No slow-moving items to worry about.')}</p>
         </div>
       ) : (
         <div className="insight-list">

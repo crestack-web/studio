@@ -3,6 +3,7 @@
 import React, { useState } from 'react';
 import { Page } from '../types';
 import { useScrolled } from '../hooks/useScrolled';
+import { usePublicLang } from '@/lib/i18n/PublicLang';
 
 interface NavbarProps {
   currentPage: Page;
@@ -20,6 +21,7 @@ const NAV_LINKS: { label: string; page: Page }[] = [
 ];
 
 export const Navbar: React.FC<NavbarProps> = ({ currentPage }) => {
+  const { t } = usePublicLang();
   const scrolled = useScrolled();
   const [mobileOpen, setMobileOpen] = useState(false);
 
@@ -63,22 +65,22 @@ export const Navbar: React.FC<NavbarProps> = ({ currentPage }) => {
                 className={currentPage === page ? 'active' : ''}
                 onClick={() => go(page)}
               >
-                {label}
+                {t(label)}
               </button>
             </li>
           ))}
         </ul>
 
         <div className="nav-actions nav-actions-desktop">
-          <button className="btn-ghost" onClick={() => go('pricing')}>See Pricing</button>
-          <button className="btn-ghost" onClick={() => go('login')}>Sign In</button>
-          <button className="btn-primary" onClick={() => go('signup')}>Get Started</button>
+          <button className="btn-ghost" onClick={() => go('pricing')}>{t('See Pricing')}</button>
+          <button className="btn-ghost" onClick={() => go('login')}>{t('Sign In')}</button>
+          <button className="btn-primary" onClick={() => go('signup')}>{t('Get Started')}</button>
         </div>
 
         <button
           className="nav-hamburger"
           onClick={() => setMobileOpen(o => !o)}
-          aria-label="Toggle menu"
+          aria-label={t('Toggle menu')}
         >
           {mobileOpen ? (
             <svg width="22" height="22" viewBox="0 0 22 22" fill="none">
@@ -101,7 +103,7 @@ export const Navbar: React.FC<NavbarProps> = ({ currentPage }) => {
                   className={currentPage === page ? 'active' : ''}
                   onClick={() => go(page)}
                 >
-                  {label}
+                  {t(label)}
                 </button>
               </li>
             ))}
@@ -110,13 +112,13 @@ export const Navbar: React.FC<NavbarProps> = ({ currentPage }) => {
                 className={currentPage === 'pricing' ? 'active' : ''}
                 onClick={() => go('pricing')}
               >
-                See Pricing
+                {t('See Pricing')}
               </button>
             </li>
           </ul>
           <div className="nav-mobile-actions">
-            <button className="btn-ghost" style={{ width: '100%' }} onClick={() => go('login')}>Sign In</button>
-            <button className="btn-primary" style={{ width: '100%' }} onClick={() => go('signup')}>Get Started Free</button>
+            <button className="btn-ghost" style={{ width: '100%' }} onClick={() => go('login')}>{t('Sign In')}</button>
+            <button className="btn-primary" style={{ width: '100%' }} onClick={() => go('signup')}>{t('Get Started Free')}</button>
           </div>
         </div>
       )}

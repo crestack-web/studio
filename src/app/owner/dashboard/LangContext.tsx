@@ -23,6 +23,7 @@ import {
   LANGUAGES,
   TRANSLATIONS,
 } from './translations';
+import { tx as translateSource } from '@/lib/i18n/strings';
 
 // ── Helper: Detect browser locale and map to supported language ──
 function detectBrowserLanguage(): LangCode {
@@ -149,6 +150,8 @@ interface LangContextValue {
   langMeta: LangMeta;
   setLang: (code: LangCode) => void;
   t: (key: keyof TranslationDict, params?: Record<string, any>) => string;
+  /** Translate an English source string via src/lib/i18n dictionaries. */
+  tx: (source: string, params?: Record<string, string | number>) => string;
   isRTL: boolean;
   detectLocale: () => void;
 }
@@ -200,8 +203,14 @@ export function LangProvider({ children }: { children: ReactNode }) {
     return text;
   }, [lang]);
 
+  const tx = useCallback(
+    (source: string, params?: Record<string, string | number>) =>
+      translateSource(lang, source, params),
+    [lang],
+  );
+
   return (
-    <LangContext.Provider value={{ lang, langMeta, setLang, t, isRTL, detectLocale }}>
+    <LangContext.Provider value={{ lang, langMeta, setLang, t, tx, isRTL, detectLocale }}>
       {children}
     </LangContext.Provider>
   );
