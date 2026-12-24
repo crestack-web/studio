@@ -61,7 +61,7 @@ function StaffForgotInner() {
             height: 64,
             margin: "0 auto 20px",
             borderRadius: "50%",
-            background: "#EFE9FD",
+            background: "#E3F4E9",
             display: "flex",
             alignItems: "center",
             justifyContent: "center",
@@ -73,7 +73,7 @@ function StaffForgotInner() {
           <p style={{ fontSize: 15, color: "#555568", lineHeight: 1.6, marginBottom: 24 }}>
             {t('We sent a password reset link to')} <strong>{email}</strong>. {t('Click the link to set a new password.')}
           </p>
-          <Link href="/login/staff" style={{ color: "#6B3FE7", fontWeight: 600, textDecoration: "none" }}>
+          <Link href="/login/staff" style={{ color: "#0A6B36", fontWeight: 600, textDecoration: "none" }}>
             ← {t('Back to staff login')}
           </Link>
         </div>
@@ -100,7 +100,7 @@ function StaffForgotInner() {
         </p>
 
         <form onSubmit={handleResetPassword}>
-          <label style={{ fontSize: 13, fontWeight: 600, color: "#6B3FE7", display: "block", marginBottom: 6 }}>
+          <label style={{ fontSize: 13, fontWeight: 600, color: "#0A6B36", display: "block", marginBottom: 6 }}>
             {t('Email')}
           </label>
           <input
@@ -141,7 +141,7 @@ function StaffForgotInner() {
               width: "100%",
               padding: "13px",
               borderRadius: 12,
-              background: loading ? "#C9B8F5" : "#6B3FE7",
+              background: loading ? "#A9D8B8" : "#0A6B36",
               color: "white",
               border: "none",
               fontSize: 15,
@@ -154,7 +154,7 @@ function StaffForgotInner() {
         </form>
 
         <p style={{ textAlign: "center", marginTop: 20, fontSize: 13, color: "#6B7280" }}>
-          <Link href="/login/staff" style={{ color: "#6B3FE7", fontWeight: 600, textDecoration: "none" }}>
+          <Link href="/login/staff" style={{ color: "#0A6B36", fontWeight: 600, textDecoration: "none" }}>
             ← {t('Back to staff login')}
           </Link>
         </p>

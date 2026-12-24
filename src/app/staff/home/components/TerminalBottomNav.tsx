@@ -15,7 +15,7 @@ interface TerminalBottomNavProps {
   onAskMo?: () => void;
 }
 
-/* Terminal nav mirrors the phone Smart Counter: Sale · Home · [MO] · Stock · More. */
+/* Terminal nav mirrors the phone Smart Counter: Home · Sale · [MO] · Stock · More. */
 export function TerminalBottomNav({
   page,
   permissions,
@@ -63,13 +63,13 @@ export function TerminalBottomNav({
 
   return (
     <nav className="b1-nav" aria-label={t('Smart Counter')}>
+      {item('home', 'Home', <Home size={24} strokeWidth={2.1} aria-hidden />, false)}
       {item(
         'terminal',
         'Sale',
         <ShoppingCart size={24} strokeWidth={2.1} aria-hidden />,
         !(permissions.sale || permissions.terminal)
       )}
-      {item('home', 'Home', <Home size={24} strokeWidth={2.1} aria-hidden />, false)}
       <button
         type="button"
         className="bn-mo"

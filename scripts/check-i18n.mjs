@@ -160,6 +160,7 @@ const COVERED = [
   'src/app/staff/home/HomePage.tsx',
   'src/app/staff/home/OtherPages.tsx',
   'src/app/staff/home/pages/SalePage.tsx',
+  'src/app/staff/home/components/ProductCard.tsx',
   'src/app/staff/home/pages/TerminalModePage.tsx',
   'src/app/staff/home/pages/ExtraFeaturePages.tsx',
   'src/app/staff/home/pages/MaterialCollectionPage.tsx',
