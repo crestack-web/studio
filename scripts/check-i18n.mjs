@@ -26,7 +26,7 @@ const IDENTICAL_OK_LANG = {
   fr: new Set(['Capital','Services','Production','Source','Description','Transactions','Stock','Actions','Version','Notes']),
   af: new Set(['Filter','Status']),
 };
-// Files wired through t()/tx() in the 2026-12-23 i18n pass.
+// Files wired through t()/tx() in the 2026-12-23/24 i18n passes.
 const COVERED = [
   'src/app/about/page.tsx',
   'src/app/auth/confirm/page.tsx',
@@ -44,6 +44,8 @@ const COVERED = [
   'src/app/owner/dashboard/Addproductpage.tsx',
   'src/app/owner/dashboard/AppShell.tsx',
   'src/app/owner/dashboard/CashReconciliationPage.tsx',
+  'src/app/owner/dashboard/CreditTrackingPage.tsx',
+  'src/app/owner/dashboard/CustomersPage.tsx',
   'src/app/owner/dashboard/DeadStockInsights.tsx',
   'src/app/owner/dashboard/HomePage.tsx',
   'src/app/owner/dashboard/InlineAIChat.tsx',
@@ -53,13 +55,18 @@ const COVERED = [
   'src/app/owner/dashboard/LangContext.tsx',
   'src/app/owner/dashboard/LowStockPanel.tsx',
   'src/app/owner/dashboard/MobileAskMOPage.tsx',
+  'src/app/owner/dashboard/MoSalesPage.tsx',
   'src/app/owner/dashboard/MoneyControlPage.tsx',
   'src/app/owner/dashboard/NotificationsPanel.tsx',
+  'src/app/owner/dashboard/PayrollPage.tsx',
   'src/app/owner/dashboard/PricingModal.tsx',
   'src/app/owner/dashboard/RecordSalePage.tsx',
+  'src/app/owner/dashboard/ReportsPage.tsx',
   'src/app/owner/dashboard/SettingsPage.tsx',
+  'src/app/owner/dashboard/StaffPage.tsx',
   'src/app/owner/dashboard/Sidebar.tsx',
   'src/app/owner/dashboard/Topbar.tsx',
+  'src/app/owner/dashboard/SuppliersPage.tsx',
   'src/app/owner/dashboard/TrialBanner.tsx',
   'src/app/pricing/page.tsx',
   'src/app/privacy/page.tsx',
@@ -86,14 +93,14 @@ const COVERED = [
   'src/app/welcome/support/page.tsx',
   'src/components/BranchSwitcher.tsx'
 ];
-// Legal body copy is wired but intentionally not yet translated (headings are).
-const LEGAL_FILES = new Set(['src/app/privacy/page.tsx','src/app/terms/page.tsx']);
+// Legal body copy (privacy/terms) is translated as of 2026-12-24 and is
+// checked like every other covered file.
 
 let failures = 0;
 const fail = (msg) => { failures++; console.log('FAIL', msg); };
 const warn = (msg) => console.log('warn', msg);
 const read = (p) => readFileSync(join(ROOT, p), 'utf8');
-const unescape = (s) => s.replace(/\\'/g, '\u0000').replace(/\\\\/g, '\\').replace(/\u0000/g, "'").replace(/\\n/g, '\n');
+const unescape = (s) => s.replace(/\\'/g, '\u0000').replace(/\\"/g, '\u0001').replace(/\\\\/g, '\\').replace(/\u0000/g, "'").replace(/\u0001/g, '"').replace(/\\n/g, '\n');
 
 // Parse `const <lang>... = { 'key': 'value', ... }` blocks from a dict file.
 function parseDictFile(path, endMarker) {
@@ -150,7 +157,6 @@ for (const lang of LANGS) {
 
 // 3. Covered-file t()/tx() literals must exist in all 9 dictionaries.
 const litRe = /\b(?:t|tx)\(\s*'((?:\\.|[^'\\])*)'|\b(?:t|tx)\(\s*"((?:\\.|[^"\\])*)"/g;
-let legalMissing = 0;
 for (const file of COVERED) {
   if (!existsSync(join(ROOT, file))) { fail(`covered file missing: ${file}`); continue; }
   const src = read(file);
@@ -163,18 +169,25 @@ for (const file of COVERED) {
     if (!/[A-Za-z]/.test(lit)) continue;               // symbols/amounts
     const missingIn = LANGS.filter((l) => !(lit in jsonDicts[l]));
     if (missingIn.length) {
-      if (LEGAL_FILES.has(file)) legalMissing++;
-      else fail(`${file}: literal missing in ${missingIn.join(',')}: ${JSON.stringify(lit.slice(0, 80))}`);
+      fail(`${file}: literal missing in ${missingIn.join(',')}: ${JSON.stringify(lit.slice(0, 80))}`);
     }
   }
 }
-if (legalMissing) warn(`legal body strings wired but untranslated: ${legalMissing} (privacy+terms)`);
 
-// 4. Help-article bodies (data file, titles/excerpts are translated).
+// 4. Help-article bodies: every article content string (concatenated
+// literals in the data file) must exist in all 9 dictionaries, since the
+// help page renders t(article.content).
 try {
   const help = read('src/app/welcome/help/helpArticles.ts');
-  const bodies = (help.match(/content\s*:/g) || []).length;
-  if (bodies) warn(`welcome help article bodies untranslated: ${bodies}`);
+  let bodies = 0;
+  for (const m of help.matchAll(/content:\s*\n?((?:\s*'(?:\\.|[^'\\])*'\s*\+?)+)/g)) {
+    const body = [...m[1].matchAll(/'((?:\\.|[^'\\])*)'/g)].map((x) => unescape(x[1])).join('');
+    if (!body) continue;
+    bodies++;
+    const missingIn = LANGS.filter((l) => !(body in jsonDicts[l]));
+    if (missingIn.length) fail(`help article body missing in ${missingIn.join(',')}: ${JSON.stringify(body.slice(0, 80))}`);
+  }
+  console.log(`welcome help article bodies checked: ${bodies}`);
 } catch { /* file moved; not a failure */ }
 
 // 5. Hardcoded JSX text heuristic per area (report only).

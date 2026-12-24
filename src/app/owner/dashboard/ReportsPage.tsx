@@ -1,5 +1,6 @@
 'use client';
 
+import { useTranslation } from './LangContext';
 import React, { useState, useEffect, useCallback, useMemo } from 'react';
 import { useApp } from './AppContext';
 import { useCurrency } from './CurrencyContext';
@@ -236,6 +237,7 @@ function periodRange(
 }
 
 export function ReportsPage() {
+  const { tx } = useTranslation();
   const { showToast, user, navigateTo } = useApp();
   const { formatMoney } = useCurrency();
 
@@ -639,7 +641,7 @@ export function ReportsPage() {
       });
     } catch (error) {
       console.error('Error loading insights:', error);
-      showToast('Failed to load insights');
+      showToast(tx('Failed to load insights'));
       setInsights(null);
     } finally {
       setLoading(false);
@@ -667,7 +669,7 @@ export function ReportsPage() {
     if (!insights) return;
     const lines = [
       'Busmo Business Insights',
-      `Model,${modelLabel(businessModel)}`,
+      `Model,${tx(modelLabel(businessModel))}`,
       `Period,${period}`,
       '',
       'Metric,Value',
@@ -697,7 +699,7 @@ export function ReportsPage() {
     a.download = `busmo_insights_${period}_${new Date().toISOString().slice(0, 10)}.csv`;
     a.click();
     URL.revokeObjectURL(url);
-    showToast('Insights exported');
+    showToast(tx('Insights exported'));
   }
 
   function openStatement() {
@@ -708,15 +710,13 @@ export function ReportsPage() {
     <div className={styles.page}>
       <header className={styles.pageHeader}>
         <div className={styles.pageHeaderText}>
-          <div className={styles.eyebrow}>Insights</div>
+          <div className={styles.eyebrow}>{tx('Insights')}</div>
           <h1 className={styles.heading}>
-            Business insights
-          </h1>
+            {tx('Business insights')}</h1>
           <p className={styles.sub}>
-            {copy.body}{' '}
+            {tx(copy.body)}{' '}
             <button type="button" className={styles.inlineLink} onClick={openStatement}>
-              Open Statement for printable books →
-            </button>
+              {tx('Open Statement for printable books →')}</button>
           </p>
         </div>
         <div className={styles.headerActions}>
@@ -726,29 +726,27 @@ export function ReportsPage() {
             onClick={handleExport}
             disabled={!insights || loading}
           >
-            Export CSV
-          </button>
+            {tx('Export CSV')}</button>
           <button type="button" className={styles.btnPrimary} onClick={openStatement}>
-            Statement
-          </button>
+            {tx('Statement')}</button>
         </div>
       </header>
 
       <div className={styles.modelBanner}>
-        <div className={styles.modelBadge}>{modelLabel(businessModel)}</div>
+        <div className={styles.modelBadge}>{tx(modelLabel(businessModel))}</div>
         <div className={styles.modelCopy}>
-          <strong>{copy.title}</strong>
+          <strong>{tx(copy.title)}</strong>
           <span>
             {showFoodHints
-              ? ' Focus: dish movement, expense pressure, busy days.'
+              ? tx(' Focus: dish movement, expense pressure, busy days.')
               : showInventory
-                ? ' Focus: sellers, idle stock, stock risk, staff sales.'
-                : ' Focus: ticket size, payment mix, expense pressure.'}
+                ? tx(' Focus: sellers, idle stock, stock risk, staff sales.')
+                : tx(' Focus: ticket size, payment mix, expense pressure.')}
           </span>
         </div>
       </div>
 
-      <div className={styles.presetRow} role="tablist" aria-label="Report period">
+      <div className={styles.presetRow} role="tablist" aria-label={tx('Report period')}>
         {(['today', 'week', 'month', 'year'] as PeriodType[]).map((p) => (
           <button
             key={p}
@@ -764,8 +762,7 @@ export function ReportsPage() {
           className={`${styles.presetChip} ${period === 'custom' ? styles.presetChipActive : ''}`}
           onClick={() => setPeriod('custom')}
         >
-          Custom
-        </button>
+          {tx('Custom')}</button>
         {period === 'custom' && (
           <div className={styles.dateInputs}>
             <input
@@ -774,7 +771,7 @@ export function ReportsPage() {
               onChange={(e) => setStartDate(e.target.value)}
               className={styles.dateInput}
             />
-            <span className={styles.dateSeparator}>to</span>
+            <span className={styles.dateSeparator}>{tx('to')}</span>
             <input
               type="date"
               value={endDate}
@@ -788,18 +785,18 @@ export function ReportsPage() {
       {loading ? (
         <div className={styles.loading}>
           <div className={styles.spinner} />
-          <p>Building insights…</p>
+          <p>{tx('Building insights…')}</p>
         </div>
       ) : insights ? (
         <>
-          <section className={styles.kpiRow} aria-label="Key ratios">
+          <section className={styles.kpiRow} aria-label={tx('Key ratios')}>
             <div className={styles.kpi}>
-              <span className={styles.kpiLabel}>Avg ticket</span>
+              <span className={styles.kpiLabel}>{tx('Avg ticket')}</span>
               <span className={styles.kpiValue}>{formatMoney(insights.avgTicket)}</span>
-              <span className={styles.kpiHint}>{insights.salesCount} sales</span>
+              <span className={styles.kpiHint}>{insights.salesCount} {tx('sales')}</span>
             </div>
             <div className={styles.kpi}>
-              <span className={styles.kpiLabel}>Net margin</span>
+              <span className={styles.kpiLabel}>{tx('Net margin')}</span>
               <span
                 className={`${styles.kpiValue} ${
                   insights.marginPct >= 0 ? styles.positive : styles.negative
@@ -807,32 +804,32 @@ export function ReportsPage() {
               >
                 {insights.marginPct.toFixed(1)}%
               </span>
-              <span className={styles.kpiHint}>{formatMoney(insights.netProfit)} net</span>
+              <span className={styles.kpiHint}>{formatMoney(insights.netProfit)} {tx('net')}</span>
             </div>
             <div className={styles.kpi}>
-              <span className={styles.kpiLabel}>Expense load</span>
+              <span className={styles.kpiLabel}>{tx('Expense load')}</span>
               <span className={styles.kpiValue}>{insights.expenseRatio.toFixed(1)}%</span>
-              <span className={styles.kpiHint}>of revenue</span>
+              <span className={styles.kpiHint}>{tx('of revenue')}</span>
             </div>
             
             {showMaterial && insights && (
               <>
                 <article className={styles.module}>
                   <header className={styles.moduleHead}>
-                    <h2 className={styles.moduleTitle}>Collection volume</h2>
-                    <span className={styles.moduleHint}>Kg bought in this period</span>
+                    <h2 className={styles.moduleTitle}>{tx('Collection volume')}</h2>
+                    <span className={styles.moduleHint}>{tx('Kg bought in this period')}</span>
                   </header>
                   <div className={styles.kpiRow} style={{ margin: 0 }}>
                     <div className={styles.kpi}>
-                      <div className={styles.kpiLabel}>Total kg</div>
+                      <div className={styles.kpiLabel}>{tx('Total kg')}</div>
                       <div className={styles.kpiValue}>{insights.materialKg.toFixed(1)}</div>
                     </div>
                     <div className={styles.kpi}>
-                      <div className={styles.kpiLabel}>Spend</div>
+                      <div className={styles.kpiLabel}>{tx('Spend')}</div>
                       <div className={styles.kpiValue}>{formatMoney(insights.materialSpend)}</div>
                     </div>
                     <div className={styles.kpi}>
-                      <div className={styles.kpiLabel}>Paid out</div>
+                      <div className={styles.kpiLabel}>{tx('Paid out')}</div>
                       <div className={styles.kpiValue}>{formatMoney(insights.materialPaid)}</div>
                     </div>
                   </div>
@@ -840,20 +837,20 @@ export function ReportsPage() {
 
                 <article className={styles.module}>
                   <header className={styles.moduleHead}>
-                    <h2 className={styles.moduleTitle}>Materials</h2>
-                    <span className={styles.moduleHint}>By weight collected</span>
+                    <h2 className={styles.moduleTitle}>{tx('Materials')}</h2>
+                    <span className={styles.moduleHint}>{tx('By weight collected')}</span>
                   </header>
                   {insights.topMaterials.length === 0 ? (
-                    <p className={styles.emptyModule}>No material purchases in this period.</p>
+                    <p className={styles.emptyModule}>{tx('No material purchases in this period.')}</p>
                   ) : (
                     <ul className={styles.rankList}>
                       {insights.topMaterials.map((m) => (
                         <li key={m.name} className={styles.rankItem}>
                           <div className={styles.rankBody}>
                             <span className={styles.rankName}>{m.name}</span>
-                            <span className={styles.rankMeta}>{formatMoney(m.spend)} spend</span>
+                            <span className={styles.rankMeta}>{formatMoney(m.spend)} {tx('spend')}</span>
                           </div>
-                          <span className={styles.rankAmount}>{m.kg.toFixed(1)} kg</span>
+                          <span className={styles.rankAmount}>{m.kg.toFixed(1)} {tx('kg')}</span>
                         </li>
                       ))}
                     </ul>
@@ -862,18 +859,18 @@ export function ReportsPage() {
 
                 <article className={styles.module}>
                   <header className={styles.moduleHead}>
-                    <h2 className={styles.moduleTitle}>Suppliers</h2>
-                    <span className={styles.moduleHint}>Who you buy from most</span>
+                    <h2 className={styles.moduleTitle}>{tx('Suppliers')}</h2>
+                    <span className={styles.moduleHint}>{tx('Who you buy from most')}</span>
                   </header>
                   {insights.topSuppliers.length === 0 ? (
-                    <p className={styles.emptyModule}>No supplier activity in this period.</p>
+                    <p className={styles.emptyModule}>{tx('No supplier activity in this period.')}</p>
                   ) : (
                     <ul className={styles.rankList}>
                       {insights.topSuppliers.map((s) => (
                         <li key={s.name} className={styles.rankItem}>
                           <div className={styles.rankBody}>
                             <span className={styles.rankName}>{s.name}</span>
-                            <span className={styles.rankMeta}>{s.trips} trips · {s.kg.toFixed(1)} kg</span>
+                            <span className={styles.rankMeta}>{s.trips} {tx('trips ·')}{s.kg.toFixed(1)} {tx('kg')}</span>
                           </div>
                           <span className={styles.rankAmount}>{formatMoney(s.spend)}</span>
                         </li>
@@ -886,43 +883,40 @@ export function ReportsPage() {
 
             {showInventory && (
               <div className={styles.kpi}>
-                <span className={styles.kpiLabel}>Stock at cost</span>
+                <span className={styles.kpiLabel}>{tx('Stock at cost')}</span>
                 <span className={styles.kpiValue}>{formatMoney(insights.inventoryValue)}</span>
-                <span className={styles.kpiHint}>{insights.productsTracked} products</span>
+                <span className={styles.kpiHint}>{insights.productsTracked} {tx('products')}</span>
               </div>
             )}
             {!showInventory && (
               <div className={styles.kpi}>
-                <span className={styles.kpiLabel}>Revenue</span>
+                <span className={styles.kpiLabel}>{tx('Revenue')}</span>
                 <span className={`${styles.kpiValue} ${styles.positive}`}>
                   {formatMoney(insights.revenue)}
                 </span>
-                <span className={styles.kpiHint}>selected period</span>
+                <span className={styles.kpiHint}>{tx('selected period')}</span>
               </div>
             )}
           </section>
 
           <p className={styles.ledgerNote}>
-            Need line-by-line sales, expenses, or a printable P&amp;L? Use{' '}
+            {tx('Need line-by-line sales, expenses, or a printable P&L? Use')}{' '}
             <button type="button" className={styles.inlineLink} onClick={openStatement}>
-              Statement
-            </button>
-            — this page is for priorities, not books.
-          </p>
+              {tx('Statement')}</button>
+            {tx('— this page is for priorities, not books.')}</p>
 
           <div className={styles.moduleGrid}>
             {/* Top movers */}
             <article className={styles.module}>
               <header className={styles.moduleHead}>
                 <h2 className={styles.moduleTitle}>
-                  {showFoodHints ? 'Top dishes & items' : 'Top sellers'}
+                  {showFoodHints ? tx('Top dishes & items') : tx('Top sellers')}
                 </h2>
-                <span className={styles.moduleHint}>By revenue in period</span>
+                <span className={styles.moduleHint}>{tx('By revenue in period')}</span>
               </header>
               {insights.topProducts.length === 0 ? (
                 <p className={styles.emptyModule}>
-                  No line-item sales yet. Record sales with products to unlock this.
-                </p>
+                  {tx('No line-item sales yet. Record sales with products to unlock this.')}</p>
               ) : (
                 <ul className={styles.rankList}>
                   {insights.topProducts.map((p, i) => (
@@ -931,7 +925,7 @@ export function ReportsPage() {
                       <div className={styles.rankBody}>
                         <span className={styles.rankName}>{p.name}</span>
                         <span className={styles.rankMeta}>
-                          {p.quantity} sold · profit {formatMoney(p.profit)}
+                          {p.quantity} {tx('sold · profit')}{formatMoney(p.profit)}
                         </span>
                       </div>
                       <span className={styles.rankAmount}>{formatMoney(p.revenue)}</span>
@@ -944,11 +938,11 @@ export function ReportsPage() {
             {/* Staff */}
             <article className={styles.module}>
               <header className={styles.moduleHead}>
-                <h2 className={styles.moduleTitle}>Who is selling</h2>
-                <span className={styles.moduleHint}>Staff accountability</span>
+                <h2 className={styles.moduleTitle}>{tx('Who is selling')}</h2>
+                <span className={styles.moduleHint}>{tx('Staff accountability')}</span>
               </header>
               {insights.staffLeaders.length === 0 ? (
-                <p className={styles.emptyModule}>No sales in this period.</p>
+                <p className={styles.emptyModule}>{tx('No sales in this period.')}</p>
               ) : (
                 <ul className={styles.rankList}>
                   {insights.staffLeaders.map((s, i) => (
@@ -956,7 +950,7 @@ export function ReportsPage() {
                       <span className={styles.rankIdx}>{i + 1}</span>
                       <div className={styles.rankBody}>
                         <span className={styles.rankName}>{s.name}</span>
-                        <span className={styles.rankMeta}>{s.sales} sales</span>
+                        <span className={styles.rankMeta}>{s.sales} {tx('sales')}</span>
                       </div>
                       <span className={styles.rankAmount}>{formatMoney(s.revenue)}</span>
                     </li>
@@ -968,8 +962,8 @@ export function ReportsPage() {
             {/* Day pattern */}
             <article className={styles.module}>
               <header className={styles.moduleHead}>
-                <h2 className={styles.moduleTitle}>Busy days</h2>
-                <span className={styles.moduleHint}>Plan staffing & stock</span>
+                <h2 className={styles.moduleTitle}>{tx('Busy days')}</h2>
+                <span className={styles.moduleHint}>{tx('Plan staffing & stock')}</span>
               </header>
               <div className={styles.dayBars}>
                 {insights.dayPattern.map((d) => (
@@ -993,13 +987,12 @@ export function ReportsPage() {
             {/* Expenses */}
             <article className={styles.module}>
               <header className={styles.moduleHead}>
-                <h2 className={styles.moduleTitle}>Expense pressure</h2>
+                <h2 className={styles.moduleTitle}>{tx('Expense pressure')}</h2>
                 <span className={styles.moduleHint}>
-                  {formatMoney(insights.expenses)} total
-                </span>
+                  {formatMoney(insights.expenses)} {tx('total')}</span>
               </header>
               {insights.expenseCats.length === 0 ? (
-                <p className={styles.emptyModule}>No expenses recorded in this period.</p>
+                <p className={styles.emptyModule}>{tx('No expenses recorded in this period.')}</p>
               ) : (
                 <ul className={styles.rankList}>
                   {insights.expenseCats.map((e) => (
@@ -1026,13 +1019,12 @@ export function ReportsPage() {
               <>
                 <article className={styles.module}>
                   <header className={styles.moduleHead}>
-                    <h2 className={styles.moduleTitle}>Idle stock</h2>
-                    <span className={styles.moduleHint}>In stock, no sales in period</span>
+                    <h2 className={styles.moduleTitle}>{tx('Idle stock')}</h2>
+                    <span className={styles.moduleHint}>{tx('In stock, no sales in period')}</span>
                   </header>
                   {insights.slowProducts.length === 0 ? (
                     <p className={styles.emptyModule}>
-                      Everything with stock moved, or inventory is empty.
-                    </p>
+                      {tx('Everything with stock moved, or inventory is empty.')}</p>
                   ) : (
                     <ul className={styles.rankList}>
                       {insights.slowProducts.map((p) => (
@@ -1041,7 +1033,7 @@ export function ReportsPage() {
                             <span className={styles.rankName}>{p.name}</span>
                             <span className={styles.rankMeta}>{p.daysIdle}</span>
                           </div>
-                          <span className={styles.rankAmount}>{p.stock} units</span>
+                          <span className={styles.rankAmount}>{p.stock} {tx('units')}</span>
                         </li>
                       ))}
                     </ul>
@@ -1050,13 +1042,12 @@ export function ReportsPage() {
 
                 <article className={styles.module}>
                   <header className={styles.moduleHead}>
-                    <h2 className={styles.moduleTitle}>Stock risk</h2>
-                    <span className={styles.moduleHint}>At or below reorder level</span>
+                    <h2 className={styles.moduleTitle}>{tx('Stock risk')}</h2>
+                    <span className={styles.moduleHint}>{tx('At or below reorder level')}</span>
                   </header>
                   {insights.lowStock.length === 0 ? (
                     <p className={styles.emptyModule}>
-                      No products are below their reorder level.
-                    </p>
+                      {tx('No products are below their reorder level.')}</p>
                   ) : (
                     <ul className={styles.rankList}>
                       {insights.lowStock.map((p) => (
@@ -1064,12 +1055,11 @@ export function ReportsPage() {
                           <div className={styles.rankBody}>
                             <span className={styles.rankName}>{p.name}</span>
                             <span className={styles.rankMeta}>
-                              Reorder at {p.reorderLevel}
+                              {tx('Reorder at')}{p.reorderLevel}
                             </span>
                           </div>
                           <span className={`${styles.rankAmount} ${styles.warning}`}>
-                            {p.stock} left
-                          </span>
+                            {p.stock} {tx('left')}</span>
                         </li>
                       ))}
                     </ul>
@@ -1081,11 +1071,11 @@ export function ReportsPage() {
             {/* Payment mix — compact */}
             <article className={styles.module}>
               <header className={styles.moduleHead}>
-                <h2 className={styles.moduleTitle}>Payment mix</h2>
-                <span className={styles.moduleHint}>How money came in</span>
+                <h2 className={styles.moduleTitle}>{tx('Payment mix')}</h2>
+                <span className={styles.moduleHint}>{tx('How money came in')}</span>
               </header>
               {insights.paymentMix.length === 0 ? (
-                <p className={styles.emptyModule}>No sales in this period.</p>
+                <p className={styles.emptyModule}>{tx('No sales in this period.')}</p>
               ) : (
                 <ul className={styles.rankList}>
                   {insights.paymentMix.map((p) => (
@@ -1104,10 +1094,9 @@ export function ReportsPage() {
         </>
       ) : (
         <div className={styles.empty}>
-          <p>No data yet for this period. Record a few sales and expenses to unlock insights.</p>
+          <p>{tx('No data yet for this period. Record a few sales and expenses to unlock insights.')}</p>
           <button type="button" className={styles.btnPrimary} onClick={openStatement}>
-            Go to Statement
-          </button>
+            {tx('Go to Statement')}</button>
         </div>
       )}
     </div>

@@ -3,6 +3,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { useApp } from './AppContext';
 import { useTranslation } from './LangContext';
+import { translateServerError } from '@/lib/i18n/serverErrors';
 import { Card, CardHeader, CardIcon } from './Card';
 import { Button } from './Button';
 import { Pill } from './Badge';
@@ -187,7 +188,7 @@ export default function StaffPage() {
     return { ownerUserId, businessId, businessName, ownerName, ownerEmail };
   };
 
-  const { t } = useTranslation();
+  const { t, tx } = useTranslation();
   const [staffMembers, setStaffMembers] = useState<StaffMember[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [searchQuery, setSearchQuery] = useState('');
@@ -510,7 +511,7 @@ export default function StaffPage() {
       'team': {
         id: 'team',
         messages: [
-          { id: '1', senderId: 'system', senderName: 'System', senderType: 'staff', text: 'Welcome to the Team Chat! 👋', timestamp: Date.now() - 86400000 },
+          { id: '1', senderId: 'system', senderName: 'System', senderType: 'staff', text: tx('Welcome to the Team Chat! 👋'), timestamp: Date.now() - 86400000 },
         ],
       },
     };
@@ -631,7 +632,7 @@ export default function StaffPage() {
         console.log('Staff invitation email sent successfully');
       } else if (inviteEmailError) {
         console.error('Failed to send staff invitation email:', inviteEmailError);
-        showToast('Staff created, but invitation email failed. Share the temp password manually.');
+        showToast(tx('Staff created, but invitation email failed. Share the temp password manually.'));
       }
       
       // Create conversation for new staff
@@ -930,11 +931,7 @@ export default function StaffPage() {
       showToast(t('toast.permissionsUpdated') || 'Permissions updated');
     } catch (error: any) {
       console.error('Error updating permissions:', error);
-      showToast(
-        error?.message ||
-          t('toast.permissionsUpdateFailed') ||
-          'Failed to update permissions'
-      );
+      showToast(translateServerError(tx, error?.message, 'Failed to update permissions'));
     } finally {
       setIsSavingPermissions(false);
     }
@@ -1050,20 +1047,20 @@ export default function StaffPage() {
     <div className={styles.wrapper}>
       <div className={`${styles.pageHeader} ${styles.pageHeaderV2}`}>
         <div className={styles.titleBlock}>
-          <div className={styles.eyebrow}>Team & people</div>
+          <div className={styles.eyebrow}>{tx('Team & people')}</div>
           <h2 className={styles.pageTitle}>{t('staff.title')}</h2>
           <p className={styles.pageDesc}>{t('staff.subtitle')}</p>
           {teamStats.total > 0 && (
-            <div className={styles.healthRow} aria-label="Team status">
+            <div className={styles.healthRow} aria-label={tx('Team status')}>
               <div className={styles.healthBar}>
                 <div className={styles.healthFill} style={{ width: `${onlinePct}%` }} />
               </div>
-              <span className={styles.healthLabel}>{onlinePct}% online now</span>
-              <span className={styles.chipNeutral}>{teamStats.total} staff</span>
+              <span className={styles.healthLabel}>{onlinePct}{tx('% online now')}</span>
+              <span className={styles.chipNeutral}>{teamStats.total} {tx('staff')}</span>
               {teamStats.online > 0 && (
-                <span className={styles.chipOk}>{teamStats.online} active</span>
+                <span className={styles.chipOk}>{teamStats.online} {tx('active')}</span>
               )}
-              <span className={styles.chipSoft}>₦{teamStats.revenue.toLocaleString()} sales</span>
+              <span className={styles.chipSoft}>₦{teamStats.revenue.toLocaleString()} {tx('sales')}</span>
             </div>
           )}
         </div>
@@ -1090,7 +1087,7 @@ export default function StaffPage() {
           onClick={() => setActiveTab('attendance')}
         >
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} width={16} height={16}><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
-          <span>Attendance</span>
+          <span>{tx('Attendance')}</span>
         </button>
         <button
           type="button"
@@ -1100,7 +1097,7 @@ export default function StaffPage() {
           onClick={() => setActiveTab('payroll')}
         >
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} width={16} height={16}><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 000 7h5a3.5 3.5 0 010 7H6"/></svg>
-          <span>Payroll</span>
+          <span>{tx('Payroll')}</span>
         </button>
         <button
           type="button"
@@ -1119,7 +1116,7 @@ export default function StaffPage() {
         isLoading ? (
           <div className={styles.loadingState}>
             <div className={styles.spinner} aria-hidden />
-            <p>Loading team…</p>
+            <p>{tx('Loading team…')}</p>
           </div>
         ) : staffMembers.length === 0 ? (
           <div className={styles.emptyState}>
@@ -1149,37 +1146,36 @@ export default function StaffPage() {
               <rect x="50" y="57" width="20" height="13" rx="5" fill="#F5C9A0" />
               <ellipse cx="60" cy="74" rx="15" ry="6" fill="#1A8F8F" opacity=".8" />
             </svg>
-            <h3 className={styles.emptyTitle}>No staff members yet</h3>
+            <h3 className={styles.emptyTitle}>{tx('No staff members yet')}</h3>
             <p className={styles.emptyDesc}>
-              Add your first team member to start managing staff and tracking performance.
-            </p>
-            <Button variant="primary" onClick={() => setShowAddModal(true)}>+ Add Your First Staff</Button>
+              {tx('Add your first team member to start managing staff and tracking performance.')}</p>
+            <Button variant="primary" onClick={() => setShowAddModal(true)}>{tx('+ Add Your First Staff')}</Button>
           </div>
         ) : (
           <>
             <div className={styles.summaryBar}>
               <div className={styles.summaryItem}>
-                <span className={styles.summaryKicker}>Headcount</span>
+                <span className={styles.summaryKicker}>{tx('Headcount')}</span>
                 <span className={styles.summaryValue}>{teamStats.total}</span>
-                <span className={styles.summaryLabel}>People on roster</span>
+                <span className={styles.summaryLabel}>{tx('People on roster')}</span>
               </div>
               <div className={styles.summaryItem}>
-                <span className={styles.summaryKicker}>Presence</span>
+                <span className={styles.summaryKicker}>{tx('Presence')}</span>
                 <span className={styles.summaryValue}>
                   <span className={styles.onlineDot} />
                   {teamStats.online}
                 </span>
-                <span className={styles.summaryLabel}>Online right now</span>
+                <span className={styles.summaryLabel}>{tx('Online right now')}</span>
               </div>
               <div className={styles.summaryItem}>
-                <span className={styles.summaryKicker}>Attributed sales</span>
+                <span className={styles.summaryKicker}>{tx('Attributed sales')}</span>
                 <span className={styles.summaryValue}>₦{teamStats.revenue.toLocaleString()}</span>
-                <span className={styles.summaryLabel}>Team revenue</span>
+                <span className={styles.summaryLabel}>{tx('Team revenue')}</span>
               </div>
               <div className={styles.summaryItem}>
-                <span className={styles.summaryKicker}>Activity</span>
+                <span className={styles.summaryKicker}>{tx('Activity')}</span>
                 <span className={styles.summaryValue}>{teamStats.transactions}</span>
-                <span className={styles.summaryLabel}>Transactions</span>
+                <span className={styles.summaryLabel}>{tx('Transactions')}</span>
               </div>
             </div>
 
@@ -1192,13 +1188,13 @@ export default function StaffPage() {
                 <input
                   type="search"
                   className={styles.searchInput}
-                  placeholder="Search by name, role, or ID…"
+                  placeholder={tx('Search by name, role, or ID…')}
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
-                  aria-label="Search staff"
+                  aria-label={tx('Search staff')}
                 />
                 {searchQuery && (
-                  <button type="button" className={styles.searchClear} onClick={() => setSearchQuery('')} aria-label="Clear search">
+                  <button type="button" className={styles.searchClear} onClick={() => setSearchQuery('')} aria-label={tx('Clear search')}>
                     ×
                   </button>
                 )}
@@ -1212,8 +1208,8 @@ export default function StaffPage() {
 
             {filteredStaff.length === 0 ? (
               <div className={styles.emptyStateCompact}>
-                <p>No staff match “{searchQuery}”.</p>
-                <button type="button" className={styles.linkBtn} onClick={() => setSearchQuery('')}>Clear search</button>
+                <p>{tx('No staff match “')}{searchQuery}”.</p>
+                <button type="button" className={styles.linkBtn} onClick={() => setSearchQuery('')}>{tx('Clear search')}</button>
               </div>
             ) : (
           <div className={styles.staffGrid}>
@@ -1228,25 +1224,25 @@ export default function StaffPage() {
                   </div>
                   <span
                     className={`${styles.statusDot} ${member.online ? styles.statusOnline : styles.statusOffline}`}
-                    title={member.online ? 'Online' : 'Offline'}
+                    title={member.online ? tx('Online') : tx('Offline')}
                   />
                 </div>
                 <div className={styles.staffName}>{member.name}</div>
                 <div className={styles.staffRole}>
-                  <Pill color="purple">{member.role || 'Staff'}</Pill>
+                  <Pill color="purple">{member.role || tx('Staff')}</Pill>
                 </div>
                 <div className={styles.staffId}>
-                  ID: {member.staffId || '—'}
+                  {tx('ID:')}{member.staffId || '—'}
                 </div>
                 <div className={styles.staffStats}>
                   <div className={styles.statItem}>
                     <div className={styles.statValue}>₦{(Number(member.revenue) || 0).toLocaleString()}</div>
-                    <div className={styles.statLabel}>Revenue</div>
+                    <div className={styles.statLabel}>{tx('Revenue')}</div>
                   </div>
                   <div className={styles.statDivider} />
                   <div className={styles.statItem}>
                     <div className={styles.statValue}>{Number(member.transactions) || 0}</div>
-                    <div className={styles.statLabel}>Sales</div>
+                    <div className={styles.statLabel}>{tx('Sales')}</div>
                   </div>
                 </div>
                 <div className={styles.staffActions}>
@@ -1254,7 +1250,7 @@ export default function StaffPage() {
                     <button
                       type="button"
                       className={styles.menuButton}
-                      aria-label="Staff actions"
+                      aria-label={tx('Staff actions')}
                       onClick={() => setActiveMenu(activeMenu === member.id ? null : member.id)}
                     >
                       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} width={18} height={18}>
@@ -1275,7 +1271,7 @@ export default function StaffPage() {
               onClick={() => setShowAddModal(true)}
             >
               <div className={styles.addIcon}>+</div>
-              <div className={styles.addLabel}>Add Team Member</div>
+              <div className={styles.addLabel}>{tx('Add Team Member')}</div>
             </button>
           </div>
             )}
@@ -1317,8 +1313,7 @@ export default function StaffPage() {
                 <path d="M16 21V5a2 2 0 00-2-2h-4a2 2 0 00-2 2v16"/>
               </svg>
             </CardIcon>
-            Payroll & Salary Management
-          </CardHeader>
+            {tx('Payroll & Salary Management')}</CardHeader>
           <StaffPayrollSection
             staffMembers={staffMembers}
             businessId={user?.businessId || user?.id || undefined}
@@ -1349,8 +1344,7 @@ export default function StaffPage() {
                 <path d="M6 20v-4"/>
               </svg>
             </CardIcon>
-            {selectedPerformanceStaff.name} Performance
-          </CardHeader>
+            {selectedPerformanceStaff.name} {tx('Performance')}</CardHeader>
           <div style={{ padding: '20px' }}>
             <div style={{
               marginBottom: '20px',
@@ -1365,31 +1359,31 @@ export default function StaffPage() {
                 justifyContent: 'space-between',
                 marginBottom: '12px',
               }}>
-                <span style={{ fontSize: '0.7rem', fontWeight: 600, color: 'var(--text-3)', textTransform: 'uppercase', letterSpacing: '0.03em' }}>Current Performance</span>
+                <span style={{ fontSize: '0.7rem', fontWeight: 600, color: 'var(--text-3)', textTransform: 'uppercase', letterSpacing: '0.03em' }}>{tx('Current Performance')}</span>
               </div>
               <div style={{ display: 'flex', gap: '20px' }}>
                 <div>
                   <div style={{ fontSize: '1.2rem', fontWeight: 700, color: 'var(--text-1)' }}>₦{selectedPerformanceStaff.revenue.toLocaleString()}</div>
-                  <div style={{ fontSize: '0.7rem', color: 'var(--text-3)' }}>Revenue</div>
+                  <div style={{ fontSize: '0.7rem', color: 'var(--text-3)' }}>{tx('Revenue')}</div>
                 </div>
                 <div>
                   <div style={{ fontSize: '1.2rem', fontWeight: 700, color: 'var(--text-1)' }}>{selectedPerformanceStaff.transactions}</div>
-                  <div style={{ fontSize: '0.7rem', color: 'var(--text-3)' }}>Transactions</div>
+                  <div style={{ fontSize: '0.7rem', color: 'var(--text-3)' }}>{tx('Transactions')}</div>
                 </div>
               </div>
               {selectedPerformanceStaff.targets && (
                 <div style={{ marginTop: '12px', paddingTop: '12px', borderTop: '1px solid var(--border)' }}>
                   <div style={{ fontSize: '0.7rem', fontWeight: 600, color: 'var(--text-3)', marginBottom: '8px' }}>
-                    Targets ({selectedPerformanceStaff.targets.period})
+                    {tx('Targets (')}{selectedPerformanceStaff.targets.period})
                   </div>
                   <div style={{ display: 'flex', gap: '20px' }}>
                     <div>
                       <div style={{ fontSize: '0.9rem', fontWeight: 600, color: 'var(--text-1)' }}>₦{selectedPerformanceStaff.targets.revenue.toLocaleString()}</div>
-                      <div style={{ fontSize: '0.7rem', color: 'var(--text-3)' }}>Revenue Target</div>
+                      <div style={{ fontSize: '0.7rem', color: 'var(--text-3)' }}>{tx('Revenue Target')}</div>
                     </div>
                     <div>
                       <div style={{ fontSize: '0.9rem', fontWeight: 600, color: 'var(--text-1)' }}>{selectedPerformanceStaff.targets.transactions}</div>
-                      <div style={{ fontSize: '0.7rem', color: 'var(--text-3)' }}>Transaction Target</div>
+                      <div style={{ fontSize: '0.7rem', color: 'var(--text-3)' }}>{tx('Transaction Target')}</div>
                     </div>
                   </div>
                 </div>
@@ -1408,7 +1402,7 @@ export default function StaffPage() {
                 justifyContent: 'space-between',
                 marginBottom: '12px',
               }}>
-                <span style={{ fontSize: '0.7rem', fontWeight: 600, color: 'var(--text-3)', textTransform: 'uppercase', letterSpacing: '0.03em' }}>Recent Activities</span>
+                <span style={{ fontSize: '0.7rem', fontWeight: 600, color: 'var(--text-3)', textTransform: 'uppercase', letterSpacing: '0.03em' }}>{tx('Recent Activities')}</span>
               </div>
               {selectedPerformanceStaff.activities && selectedPerformanceStaff.activities.length > 0 ? (
                 <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
@@ -1428,8 +1422,8 @@ export default function StaffPage() {
                       <div style={{ fontSize: '0.8rem', color: 'var(--text-2)' }}>{activity.description}</div>
                       {activity.metadata && (
                         <div style={{ marginTop: '8px', fontSize: '0.75rem', color: 'var(--text-3)' }}>
-                          {activity.metadata.amount && <span>Amount: ₦{activity.metadata.amount.toLocaleString()} </span>}
-                          {activity.metadata.items && <span>Items: {activity.metadata.items.join(', ')}</span>}
+                          {activity.metadata.amount && <span>{tx('Amount: ₦')}{activity.metadata.amount.toLocaleString()} </span>}
+                          {activity.metadata.items && <span>{tx('Items:')}{activity.metadata.items.join(', ')}</span>}
                         </div>
                       )}
                     </div>
@@ -1438,7 +1432,7 @@ export default function StaffPage() {
               ) : (
                 <div style={{ textAlign: 'center', padding: '20px', color: 'var(--text-3)' }}>
                   <div style={{ fontSize: '2rem', marginBottom: '8px' }}>📭</div>
-                  <div style={{ fontSize: '0.85rem' }}>No activities recorded yet</div>
+                  <div style={{ fontSize: '0.85rem' }}>{tx('No activities recorded yet')}</div>
                 </div>
               )}
             </div>
@@ -1486,12 +1480,12 @@ export default function StaffPage() {
                   fontWeight: 700,
                   color: 'var(--text-1)',
                   margin: 0,
-                }}>Add Staff Member</h3>
+                }}>{tx('Add Staff Member')}</h3>
                 <p style={{
                   fontSize: '0.75rem',
                   color: 'var(--text-3)',
                   margin: '4px 0 0 0',
-                }}>Fill in the details to add a new team member</p>
+                }}>{tx('Fill in the details to add a new team member')}</p>
               </div>
               <button
                 onClick={() => setShowAddModal(false)}
@@ -1526,13 +1520,13 @@ export default function StaffPage() {
                   textTransform: 'uppercase',
                   letterSpacing: '0.03em',
                 }}>
-                  Full Name <span style={{ color: 'var(--red)' }}>*</span>
+                  {tx('Full Name')}<span style={{ color: 'var(--red)' }}>*</span>
                 </label>
                 <input
                   type="text"
                   value={newStaffName}
                   onChange={(e) => setNewStaffName(e.target.value)}
-                  placeholder="Enter full name"
+                  placeholder={tx('Enter full name')}
                   style={{
                     width: '100%',
                     padding: '12px 14px',
@@ -1566,13 +1560,13 @@ export default function StaffPage() {
                   textTransform: 'uppercase',
                   letterSpacing: '0.03em',
                 }}>
-                  Role <span style={{ color: 'var(--red)' }}>*</span>
+                  {tx('Role')}<span style={{ color: 'var(--red)' }}>*</span>
                 </label>
                 <input
                   type="text"
                   value={newStaffRole}
                   onChange={(e) => setNewStaffRole(e.target.value)}
-                  placeholder="e.g., Cashier, Sales Attendant, Store Manager"
+                  placeholder={tx('e.g., Cashier, Sales Attendant, Store Manager')}
                   style={{
                     width: '100%',
                     padding: '12px 14px',
@@ -1606,13 +1600,13 @@ export default function StaffPage() {
                   textTransform: 'uppercase',
                   letterSpacing: '0.03em',
                 }}>
-                  Email Address <span style={{ color: 'var(--red)' }}>*</span>
+                  {tx('Email Address')}<span style={{ color: 'var(--red)' }}>*</span>
                 </label>
                 <input
                   type="email"
                   value={newStaffEmail}
                   onChange={(e) => setNewStaffEmail(e.target.value)}
-                  placeholder="Enter email address"
+                  placeholder={tx('Enter email address')}
                   style={{
                     width: '100%',
                     padding: '12px 14px',
@@ -1646,10 +1640,8 @@ export default function StaffPage() {
                   textTransform: 'uppercase',
                   letterSpacing: '0.03em',
                 }}>
-                  Permissions
-                  <span style={{ marginLeft: 8, fontSize: '0.72rem', fontWeight: 600, color: 'var(--purple)' }}>
-                    ({businessCategory || 'all'} relevant)
-                  </span>
+                  {tx('Permissions')}<span style={{ marginLeft: 8, fontSize: '0.72rem', fontWeight: 600, color: 'var(--purple)' }}>
+                    ({businessCategory || tx('all')} {tx('relevant)')}</span>
                 </label>
                 <div style={{
                   display: 'grid',
@@ -1712,15 +1704,13 @@ export default function StaffPage() {
                       color: 'var(--text-2)',
                       marginBottom: '4px',
                     }}>
-                      Staff Account Created
-                    </div>
+                      {tx('Staff Account Created')}</div>
                     <div style={{
                       fontSize: '0.75rem',
                       color: 'var(--text-3)',
                       lineHeight: 1.5,
                     }}>
-                      A staff account has been created with the provided email. Share the credentials below with the staff member.
-                    </div>
+                      {tx('A staff account has been created with the provided email. Share the credentials below with the staff member.')}</div>
                   </div>
                 </div>
               </div>
@@ -1758,8 +1748,7 @@ export default function StaffPage() {
                   e.currentTarget.style.borderColor = 'var(--border)';
                 }}
               >
-                Cancel
-              </button>
+                {tx('Cancel')}</button>
               <button
                 onClick={handleAddStaff}
                 disabled={isAddingStaff}
@@ -1792,7 +1781,7 @@ export default function StaffPage() {
                   }
                 }}
               >
-                {isAddingStaff ? 'Adding...' : 'Add Staff Member'}
+                {isAddingStaff ? tx('Adding...') : tx('Add Staff Member')}
               </button>
             </div>
           </div>
@@ -1810,35 +1799,27 @@ export default function StaffPage() {
             <div className={styles.actionSheet} onClick={(e) => e.stopPropagation()}>
               <div className={styles.actionSheetHead}>
                 <p className={styles.actionSheetTitle}>{member.name}</p>
-                <p className={styles.actionSheetSub}>{member.role || 'Staff'} · Choose an action</p>
+                <p className={styles.actionSheetSub}>{member.role || tx('Staff')} {tx('· Choose an action')}</p>
               </div>
               <div className={styles.actionSheetBody}>
                 <button type="button" className={styles.menuItem} onClick={() => { handleEditStaff(member); close(); }}>
-                  Edit Permissions
-                </button>
+                  {tx('Edit Permissions')}</button>
                 <button type="button" className={styles.menuItem} onClick={() => { handleViewCredentials(member); close(); }}>
-                  View Credentials
-                </button>
+                  {tx('View Credentials')}</button>
                 <button type="button" className={styles.menuItem} onClick={() => { handleSetTargets(member); close(); }}>
-                  Set Targets
-                </button>
+                  {tx('Set Targets')}</button>
                 <button type="button" className={styles.menuItem} onClick={() => { handleViewActivities(member); close(); }}>
-                  View Activities
-                </button>
+                  {tx('View Activities')}</button>
                 <button type="button" className={styles.menuItem} onClick={() => { handleStartChat(member.staffId || member.id); close(); }}>
-                  Send Message
-                </button>
+                  {tx('Send Message')}</button>
                 <div className={styles.menuDivider} />
                 <button type="button" className={styles.menuItem} onClick={() => { handleBanStaff(member.id, member.name); close(); }}>
-                  Ban Staff
-                </button>
+                  {tx('Ban Staff')}</button>
                 <button type="button" className={`${styles.menuItem} ${styles.dangerItem}`} onClick={() => { handleRemoveStaff(member); close(); }}>
-                  Remove Staff
-                </button>
+                  {tx('Remove Staff')}</button>
               </div>
               <button type="button" className={styles.actionSheetCancel} onClick={close}>
-                Cancel
-              </button>
+                {tx('Cancel')}</button>
             </div>
           </div>
         );
@@ -1850,21 +1831,21 @@ export default function StaffPage() {
           <div className={styles.editSheet} onClick={(e) => e.stopPropagation()}>
             <div className={styles.editHeader}>
               <div style={{ minWidth: 0, flex: 1 }}>
-                <h3 className={styles.editTitle}>Edit permissions</h3>
+                <h3 className={styles.editTitle}>{tx('Edit permissions')}</h3>
                 <p className={styles.editSub}>{editingStaff.name}</p>
               </div>
               <button
                 type="button"
                 className={styles.editClose}
                 onClick={() => setShowEditModal(false)}
-                aria-label="Close"
+                aria-label={tx('Close')}
               >
                 ✕
               </button>
             </div>
 
             <div className={styles.editBody}>
-              <span className={styles.editSectionLabel}>Access</span>
+              <span className={styles.editSectionLabel}>{tx('Access')}</span>
               <div className={styles.editPermGrid}>
                 {availablePermissions.map((perm) => (
                   <label key={perm.key} className={styles.editPermItem}>
@@ -1895,8 +1876,7 @@ export default function StaffPage() {
                 className={styles.editBtn}
                 onClick={() => setShowEditModal(false)}
               >
-                Cancel
-              </button>
+                {tx('Cancel')}</button>
               <button
                 type="button"
                 className={`${styles.editBtn} ${styles.editBtnPrimary}`}
@@ -1904,7 +1884,7 @@ export default function StaffPage() {
                 disabled={isSavingPermissions}
                 style={{ opacity: isSavingPermissions ? 0.7 : 1 }}
               >
-                {isSavingPermissions ? 'Saving…' : 'Save'}
+                {isSavingPermissions ? tx('Saving…') : tx('Save')}
               </button>
             </div>
           </div>
@@ -1959,12 +1939,12 @@ export default function StaffPage() {
                 fontWeight: 700,
                 color: 'var(--text-1)',
                 margin: '0 0 4px 0',
-              }}>Staff Added Successfully!</h3>
+              }}>{tx('Staff Added Successfully!')}</h3>
               <p style={{
                 fontSize: '0.75rem',
                 color: 'var(--text-3)',
                 margin: 0,
-              }}>Share these credentials with <strong style={{ color: 'var(--text-2)' }}>{newStaffCredentials.name}</strong></p>
+              }}>{tx('Share these credentials with')}<strong style={{ color: 'var(--text-2)' }}>{newStaffCredentials.name}</strong></p>
             </div>
 
             {/* Modal Body */}
@@ -1982,8 +1962,8 @@ export default function StaffPage() {
                   justifyContent: 'space-between',
                   marginBottom: '6px',
                 }}>
-                  <span style={{ fontSize: '0.7rem', fontWeight: 600, color: 'var(--text-3)', textTransform: 'uppercase', letterSpacing: '0.03em' }}>Email</span>
-                  <span style={{ fontSize: '0.65rem', color: 'var(--text-3)' }}>Login email</span>
+                  <span style={{ fontSize: '0.7rem', fontWeight: 600, color: 'var(--text-3)', textTransform: 'uppercase', letterSpacing: '0.03em' }}>{tx('Email')}</span>
+                  <span style={{ fontSize: '0.65rem', color: 'var(--text-3)' }}>{tx('Login email')}</span>
                 </div>
                 <div style={{
                   fontFamily: 'monospace',
@@ -2009,8 +1989,8 @@ export default function StaffPage() {
                   justifyContent: 'space-between',
                   marginBottom: '6px',
                 }}>
-                  <span style={{ fontSize: '0.7rem', fontWeight: 600, color: 'var(--text-3)', textTransform: 'uppercase', letterSpacing: '0.03em' }}>Staff ID</span>
-                  <span style={{ fontSize: '0.65rem', color: 'var(--text-3)' }}>Auto-generated</span>
+                  <span style={{ fontSize: '0.7rem', fontWeight: 600, color: 'var(--text-3)', textTransform: 'uppercase', letterSpacing: '0.03em' }}>{tx('Staff ID')}</span>
+                  <span style={{ fontSize: '0.65rem', color: 'var(--text-3)' }}>{tx('Auto-generated')}</span>
                 </div>
                 <div style={{
                   fontFamily: 'monospace',
@@ -2036,8 +2016,8 @@ export default function StaffPage() {
                   justifyContent: 'space-between',
                   marginBottom: '6px',
                 }}>
-                  <span style={{ fontSize: '0.7rem', fontWeight: 600, color: 'var(--text-3)', textTransform: 'uppercase', letterSpacing: '0.03em' }}>Temporary Password</span>
-                  <span style={{ fontSize: '0.65rem', color: 'var(--text-3)' }}>One-time use</span>
+                  <span style={{ fontSize: '0.7rem', fontWeight: 600, color: 'var(--text-3)', textTransform: 'uppercase', letterSpacing: '0.03em' }}>{tx('Temporary Password')}</span>
+                  <span style={{ fontSize: '0.65rem', color: 'var(--text-3)' }}>{tx('One-time use')}</span>
                 </div>
                 <div style={{
                   fontFamily: 'monospace',
@@ -2065,15 +2045,13 @@ export default function StaffPage() {
                       color: 'var(--amber)',
                       marginBottom: '3px',
                     }}>
-                      Important Security Note
-                    </div>
+                      {tx('Important Security Note')}</div>
                     <div style={{
                       fontSize: '0.72rem',
                       color: 'var(--text-3)',
                       lineHeight: 1.5,
                     }}>
-                      The staff member should change their password after first login. The Staff ID is permanent and cannot be changed.
-                    </div>
+                      {tx('The staff member should change their password after first login. The Staff ID is permanent and cannot be changed.')}</div>
                   </div>
                 </div>
               </div>
@@ -2111,8 +2089,7 @@ export default function StaffPage() {
                   }}
                 >
                   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} width={16} height={16}><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg>
-                  Copy
-                </button>
+                  {tx('Copy')}</button>
                 <button
                   onClick={downloadCredentialsAsImage}
                   style={{
@@ -2133,8 +2110,7 @@ export default function StaffPage() {
                   }}
                 >
                   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} width={16} height={16}><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-                  Download Image
-                </button>
+                  {tx('Download Image')}</button>
               </div>
               <button
                 onClick={() => { setShowCredentialsModal(false); setNewStaffCredentials(null); }}
@@ -2162,8 +2138,7 @@ export default function StaffPage() {
                   e.currentTarget.style.boxShadow = '0 2px 8px rgba(124, 58, 237, 0.25)';
                 }}
               >
-                Done
-              </button>
+                {tx('Done')}</button>
             </div>
           </div>
         </div>
@@ -2215,12 +2190,12 @@ export default function StaffPage() {
                 fontWeight: 700,
                 color: 'var(--text-1)',
                 margin: '0 0 4px 0',
-              }}>{viewingStaff.name} Credentials</h3>
+              }}>{viewingStaff.name} {tx('Credentials')}</h3>
               <p style={{
                 fontSize: '0.75rem',
                 color: 'var(--text-3)',
                 margin: 0,
-              }}>Login credentials for <strong style={{ color: 'var(--text-2)' }}>{viewingStaff.name}</strong></p>
+              }}>{tx('Login credentials for')}<strong style={{ color: 'var(--text-2)' }}>{viewingStaff.name}</strong></p>
             </div>
 
             {/* Modal Body */}
@@ -2238,8 +2213,8 @@ export default function StaffPage() {
                   justifyContent: 'space-between',
                   marginBottom: '6px',
                 }}>
-                  <span style={{ fontSize: '0.7rem', fontWeight: 600, color: 'var(--text-3)', textTransform: 'uppercase', letterSpacing: '0.03em' }}>Email</span>
-                  <span style={{ fontSize: '0.65rem', color: 'var(--text-3)' }}>Login email</span>
+                  <span style={{ fontSize: '0.7rem', fontWeight: 600, color: 'var(--text-3)', textTransform: 'uppercase', letterSpacing: '0.03em' }}>{tx('Email')}</span>
+                  <span style={{ fontSize: '0.65rem', color: 'var(--text-3)' }}>{tx('Login email')}</span>
                 </div>
                 <div style={{
                   fontFamily: 'monospace',
@@ -2265,8 +2240,8 @@ export default function StaffPage() {
                   justifyContent: 'space-between',
                   marginBottom: '6px',
                 }}>
-                  <span style={{ fontSize: '0.7rem', fontWeight: 600, color: 'var(--text-3)', textTransform: 'uppercase', letterSpacing: '0.03em' }}>Staff ID</span>
-                  <span style={{ fontSize: '0.65rem', color: 'var(--text-3)' }}>Auto-generated</span>
+                  <span style={{ fontSize: '0.7rem', fontWeight: 600, color: 'var(--text-3)', textTransform: 'uppercase', letterSpacing: '0.03em' }}>{tx('Staff ID')}</span>
+                  <span style={{ fontSize: '0.65rem', color: 'var(--text-3)' }}>{tx('Auto-generated')}</span>
                 </div>
                 <div style={{
                   fontFamily: 'monospace',
@@ -2292,8 +2267,8 @@ export default function StaffPage() {
                   justifyContent: 'space-between',
                   marginBottom: '6px',
                 }}>
-                  <span style={{ fontSize: '0.7rem', fontWeight: 600, color: 'var(--text-3)', textTransform: 'uppercase', letterSpacing: '0.03em' }}>Password</span>
-                  <span style={{ fontSize: '0.65rem', color: 'var(--text-3)' }}>Staff password</span>
+                  <span style={{ fontSize: '0.7rem', fontWeight: 600, color: 'var(--text-3)', textTransform: 'uppercase', letterSpacing: '0.03em' }}>{tx('Password')}</span>
+                  <span style={{ fontSize: '0.65rem', color: 'var(--text-3)' }}>{tx('Staff password')}</span>
                 </div>
                 <div style={{
                   fontFamily: 'monospace',
@@ -2302,7 +2277,7 @@ export default function StaffPage() {
                   color: 'var(--text-1)',
                   letterSpacing: '0.05em',
                 }}>
-                  {viewingStaff.password || 'Not set'}
+                  {viewingStaff.password || tx('Not set')}
                 </div>
               </div>
 
@@ -2321,15 +2296,13 @@ export default function StaffPage() {
                       color: 'var(--amber)',
                       marginBottom: '3px',
                     }}>
-                      Important Security Note
-                    </div>
+                      {tx('Important Security Note')}</div>
                     <div style={{
                       fontSize: '0.72rem',
                       color: 'var(--text-3)',
                       lineHeight: 1.5,
                     }}>
-                      The staff member should change their password after first login. The Staff ID is permanent and cannot be changed.
-                    </div>
+                      {tx('The staff member should change their password after first login. The Staff ID is permanent and cannot be changed.')}</div>
                   </div>
                 </div>
               </div>
@@ -2368,8 +2341,7 @@ export default function StaffPage() {
                   e.currentTarget.style.boxShadow = '0 2px 8px rgba(124, 58, 237, 0.25)';
                 }}
               >
-                Close
-              </button>
+                {tx('Close')}</button>
             </div>
           </div>
         </div>
@@ -2420,12 +2392,12 @@ export default function StaffPage() {
                 fontWeight: 700,
                 color: 'var(--text-1)',
                 margin: '0 0 4px 0',
-              }}>Set Targets for {targetStaff.name}</h3>
+              }}>{tx('Set Targets for')}{targetStaff.name}</h3>
               <p style={{
                 fontSize: '0.75rem',
                 color: 'var(--text-3)',
                 margin: 0,
-              }}>Define performance targets for <strong style={{ color: 'var(--text-2)' }}>{targetStaff.name}</strong></p>
+              }}>{tx('Define performance targets for')}<strong style={{ color: 'var(--text-2)' }}>{targetStaff.name}</strong></p>
             </div>
 
             <div style={{ padding: '16px 24px 20px' }}>
@@ -2442,7 +2414,7 @@ export default function StaffPage() {
                   justifyContent: 'space-between',
                   marginBottom: '6px',
                 }}>
-                  <span style={{ fontSize: '0.7rem', fontWeight: 600, color: 'var(--text-3)', textTransform: 'uppercase', letterSpacing: '0.03em' }}>Target Period</span>
+                  <span style={{ fontSize: '0.7rem', fontWeight: 600, color: 'var(--text-3)', textTransform: 'uppercase', letterSpacing: '0.03em' }}>{tx('Target Period')}</span>
                 </div>
                 <select
                   value={targetPeriod}
@@ -2457,9 +2429,9 @@ export default function StaffPage() {
                     fontSize: '0.9rem',
                   }}
                 >
-                  <option value="daily">Daily</option>
-                  <option value="weekly">Weekly</option>
-                  <option value="monthly">Monthly</option>
+                  <option value="daily">{tx('Daily')}</option>
+                  <option value="weekly">{tx('Weekly')}</option>
+                  <option value="monthly">{tx('Monthly')}</option>
                 </select>
               </div>
 
@@ -2476,7 +2448,7 @@ export default function StaffPage() {
                   justifyContent: 'space-between',
                   marginBottom: '6px',
                 }}>
-                  <span style={{ fontSize: '0.7rem', fontWeight: 600, color: 'var(--text-3)', textTransform: 'uppercase', letterSpacing: '0.03em' }}>Revenue Target (₦)</span>
+                  <span style={{ fontSize: '0.7rem', fontWeight: 600, color: 'var(--text-3)', textTransform: 'uppercase', letterSpacing: '0.03em' }}>{tx('Revenue Target (₦)')}</span>
                 </div>
                 <input
                   type="number"
@@ -2508,7 +2480,7 @@ export default function StaffPage() {
                   justifyContent: 'space-between',
                   marginBottom: '6px',
                 }}>
-                  <span style={{ fontSize: '0.7rem', fontWeight: 600, color: 'var(--text-3)', textTransform: 'uppercase', letterSpacing: '0.03em' }}>Transaction Target</span>
+                  <span style={{ fontSize: '0.7rem', fontWeight: 600, color: 'var(--text-3)', textTransform: 'uppercase', letterSpacing: '0.03em' }}>{tx('Transaction Target')}</span>
                 </div>
                 <input
                   type="number"
@@ -2542,15 +2514,13 @@ export default function StaffPage() {
                       color: 'var(--blue)',
                       marginBottom: '3px',
                     }}>
-                      Performance Tracking
-                    </div>
+                      {tx('Performance Tracking')}</div>
                     <div style={{
                       fontSize: '0.72rem',
                       color: 'var(--text-3)',
                       lineHeight: 1.5,
                     }}>
-                      Staff performance will be tracked against these targets. Progress will be visible in the activities dashboard.
-                    </div>
+                      {tx('Staff performance will be tracked against these targets. Progress will be visible in the activities dashboard.')}</div>
                   </div>
                 </div>
               </div>
@@ -2579,8 +2549,7 @@ export default function StaffPage() {
                   transition: 'all 0.2s',
                 }}
               >
-                Cancel
-              </button>
+                {tx('Cancel')}</button>
               <button
                 onClick={handleSaveTargets}
                 disabled={isSavingTargets}
@@ -2599,7 +2568,7 @@ export default function StaffPage() {
                   opacity: isSavingTargets ? 0.7 : 1,
                 }}
               >
-                {isSavingTargets ? 'Saving...' : 'Save Targets'}
+                {isSavingTargets ? tx('Saving...') : tx('Save Targets')}
               </button>
             </div>
           </div>
@@ -2611,12 +2580,11 @@ export default function StaffPage() {
         <div className={styles.modalOverlay} onClick={() => setShowRemoveConfirmationModal(false)}>
           <div className={styles.modal} onClick={e => e.stopPropagation()}>
             <button className={styles.modalClose} onClick={() => setShowRemoveConfirmationModal(false)}>✕</button>
-            <h2 className={styles.modalTitle}>Remove Staff Member</h2>
+            <h2 className={styles.modalTitle}>{tx('Remove Staff Member')}</h2>
             <div className={styles.modalContent}>
               <div style={{ marginBottom: '20px' }}>
                 <p style={{ fontSize: '0.9rem', color: 'var(--text-2)', marginBottom: '12px' }}>
-                  Are you sure you want to remove <strong>{staffToRemove.name}</strong>? This will permanently delete their account and they will lose access to the dashboard.
-                </p>
+                  {tx('Are you sure you want to remove')}<strong>{staffToRemove.name}</strong>{tx('? This will permanently delete their account and they will lose access to the dashboard.')}</p>
                 <div style={{
                   padding: '12px',
                   background: 'var(--red-bg)',
@@ -2625,8 +2593,7 @@ export default function StaffPage() {
                   fontSize: '0.85rem',
                   color: 'var(--red)',
                 }}>
-                  ⚠️ This action cannot be undone. The staff member will be permanently removed from your business.
-                </div>
+                  {tx('⚠️ This action cannot be undone. The staff member will be permanently removed from your business.')}</div>
               </div>
               <div style={{
                 display: 'flex',
@@ -2648,8 +2615,7 @@ export default function StaffPage() {
                     transition: 'all 0.2s',
                   }}
                 >
-                  Cancel
-                </button>
+                  {tx('Cancel')}</button>
                 <button
                   onClick={confirmRemoveStaff}
                   disabled={isRemovingStaff}
@@ -2668,7 +2634,7 @@ export default function StaffPage() {
                     opacity: isRemovingStaff ? 0.7 : 1,
                   }}
                 >
-                  {isRemovingStaff ? 'Removing...' : 'Remove Staff'}
+                  {isRemovingStaff ? tx('Removing...') : tx('Remove Staff')}
                 </button>
               </div>
             </div>

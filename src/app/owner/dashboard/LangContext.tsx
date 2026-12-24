@@ -172,11 +172,14 @@ export function LangProvider({ children }: { children: ReactNode }) {
   const langMeta = LANGUAGES.find(l => l.code === lang) ?? LANGUAGES[0];
   const isRTL = langMeta.rtl;
 
-  // Apply lang attribute to <html> (but NOT dir to prevent layout issues)
+  // Apply lang + dir to <html> so Arabic renders RTL across the
+  // dashboard (shell also carries dir for scoped CSS). Layout uses
+  // logical properties (inset-inline-*, margin-inline-*) in tokens.
   useEffect(() => {
     document.documentElement.setAttribute('lang', lang);
+    document.documentElement.setAttribute('dir', isRTL ? 'rtl' : 'ltr');
     try { localStorage.setItem('busmo-lang', lang); } catch {}
-  }, [lang]);
+  }, [lang, isRTL]);
 
   const setLang = useCallback((code: LangCode) => {
     setLangState(code);

@@ -1,5 +1,7 @@
 'use client';
 
+import { useTranslation } from './LangContext';
+import { translateServerError } from '@/lib/i18n/serverErrors';
 import React, { useCallback, useEffect, useState } from 'react';
 import {
   launchWhatsAppEmbeddedSignup,
@@ -129,14 +131,14 @@ function formatPhone(phone: string) {
   return `+${d}`;
 }
 
-function timeAgo(iso: string | null) {
+function timeAgo(iso: string | null, tx: (source: string, params?: Record<string, string | number>) => string) {
   if (!iso) return '';
   const t = new Date(iso).getTime();
   if (!Number.isFinite(t)) return '';
   const s = Math.floor((Date.now() - t) / 1000);
-  if (s < 60) return 'Just now';
-  if (s < 3600) return `${Math.floor(s / 60)} min ago`;
-  if (s < 86400) return `${Math.floor(s / 3600)}h ago`;
+  if (s < 60) return tx('Just now');
+  if (s < 3600) return tx('{count} min ago', { count: Math.floor(s / 60) });
+  if (s < 86400) return tx('{count}h ago', { count: Math.floor(s / 3600) });
   return new Date(iso).toLocaleDateString();
 }
 
@@ -163,6 +165,7 @@ function WhatsAppIcon({ className }: { className?: string }) {
 }
 
 export default function MoSalesPage() {
+  const { tx } = useTranslation();
   const { user, showToast, navigateTo } = useApp();
   const { formatMoney } = useCurrency();
   const businessId = user?.businessId;
@@ -316,7 +319,7 @@ export default function MoSalesPage() {
         /* non-fatal */
       }
     } catch (e: any) {
-      setError(e?.message || 'Could not load MO Sales');
+      setError(translateServerError(tx, e?.message, 'Could not load MO Sales'));
     } finally {
       setLoading(false);
     }
@@ -393,7 +396,7 @@ export default function MoSalesPage() {
         url.searchParams.delete('trxref');
         window.history.replaceState({}, '', url.pathname + url.search);
       } catch {
-        showToast('Could not verify payment. Please try again.');
+        showToast(tx('Could not verify payment. Please try again.'));
       }
     })();
   }, [businessId, loadCredits]);
@@ -409,7 +412,7 @@ export default function MoSalesPage() {
       if (!res.ok) throw new Error(json.error || 'Failed');
       setInbox(json.conversations || []);
     } catch (e: any) {
-      showToast(e?.message || 'Could not load conversations');
+      showToast(translateServerError(tx, e?.message, 'Could not load conversations'));
     } finally {
       setInboxLoading(false);
     }
@@ -440,7 +443,7 @@ export default function MoSalesPage() {
         });
       }
     } catch (e: any) {
-      showToast(e?.message || 'Could not open conversation');
+      showToast(translateServerError(tx, e?.message, 'Could not open conversation'));
     } finally {
       setThreadLoading(false);
     }
@@ -463,7 +466,7 @@ export default function MoSalesPage() {
       showToast(status === 'human_active' ? 'You are handling this chat' : 'MO is handling again');
       loadOverview();
     } catch (e: any) {
-      showToast(e?.message || 'Could not update');
+      showToast(translateServerError(tx, e?.message, 'Could not update'));
     } finally {
       setSaving(false);
     }
@@ -481,10 +484,10 @@ export default function MoSalesPage() {
       });
       const json = await res.json();
       if (!res.ok) throw new Error(json.error || 'Save failed');
-      showToast('Saved');
+      showToast(tx('Saved'));
       await loadOverview();
     } catch (e: any) {
-      showToast(e?.message || 'Could not save');
+      showToast(translateServerError(tx, e?.message, 'Could not save'));
     } finally {
       setSaving(false);
     }
@@ -507,7 +510,7 @@ export default function MoSalesPage() {
       setWaNumber('');
       await loadOverview();
     } catch (e: any) {
-      showToast(e?.message || 'Could not connect');
+      showToast(translateServerError(tx, e?.message, 'Could not connect'));
     } finally {
       setSaving(false);
     }
@@ -530,7 +533,7 @@ export default function MoSalesPage() {
       setTestReply(json.reply || 'No response');
     } catch (e: any) {
       setTestReply(null);
-      showToast(e?.message || 'Could not test MO');
+      showToast(translateServerError(tx, e?.message, 'Could not test MO'));
     } finally {
       setTestLoading(false);
     }
@@ -548,8 +551,8 @@ export default function MoSalesPage() {
       return (
         <div className={styles.wrap} role="status" aria-live="polite" aria-busy="true">
           <div className={styles.header}>
-            <h1 className={styles.title}>MO Sales</h1>
-            <p className={styles.subtitle}>Loading your business…</p>
+            <h1 className={styles.title}>{tx('MO Sales')}</h1>
+            <p className={styles.subtitle}>{tx('Loading your business…')}</p>
           </div>
           <div className={styles.moLoadingCenter}>
             <MOLoadingSpinner size={120} />
@@ -560,11 +563,10 @@ export default function MoSalesPage() {
     return (
       <div className={styles.wrap}>
         <div className={styles.errorBox}>
-          <p>Finish setting up your business to use MO Sales.</p>
-          <p className={styles.muted}>MO needs a business account before it can sell on WhatsApp.</p>
+          <p>{tx('Finish setting up your business to use MO Sales.')}</p>
+          <p className={styles.muted}>{tx('MO needs a business account before it can sell on WhatsApp.')}</p>
           <button type="button" className={styles.btnPrimary} onClick={() => navigateTo('settings' as any)}>
-            Go to settings
-          </button>
+            {tx('Go to settings')}</button>
         </div>
       </div>
     );
@@ -574,8 +576,8 @@ export default function MoSalesPage() {
     return (
       <div className={styles.wrap} role="status" aria-live="polite" aria-busy="true">
         <div className={styles.header}>
-          <h1 className={styles.title}>MO Sales</h1>
-          <p className={styles.subtitle}>Loading your WhatsApp sales agent…</p>
+          <h1 className={styles.title}>{tx('MO Sales')}</h1>
+          <p className={styles.subtitle}>{tx('Loading your WhatsApp sales agent…')}</p>
         </div>
         <div className={styles.moLoadingCenter}>
           <MOLoadingSpinner size={120} />
@@ -588,9 +590,9 @@ export default function MoSalesPage() {
     return (
       <div className={styles.wrap}>
         <div className={styles.errorBox}>
-          <p>We could not load MO Sales.</p>
+          <p>{tx('We could not load MO Sales.')}</p>
           <p className={styles.muted}>{error}</p>
-          <button type="button" className={styles.btnPrimary} onClick={loadOverview}>Retry</button>
+          <button type="button" className={styles.btnPrimary} onClick={loadOverview}>{tx('Retry')}</button>
         </div>
       </div>
     );
@@ -600,26 +602,22 @@ export default function MoSalesPage() {
     <div className={styles.wrap}>
       <header className={styles.header}>
         <div>
-          <h1 className={styles.title}>MO Sales Agent</h1>
+          <h1 className={styles.title}>{tx('MO Sales Agent')}</h1>
           <p className={styles.subtitle}>
-            Your AI salesperson for WhatsApp. MO talks to customers, recommends your products
-            and helps turn chats into sales — even when you are busy.
-          </p>
+            {tx('Your AI salesperson for WhatsApp. MO talks to customers, recommends your products and helps turn chats into sales — even when you are busy.')}</p>
         </div>
         <div className={styles.headerActions}>
-          {connected && moOn && <span className={styles.pillLive}>MO is selling</span>}
+          {connected && moOn && <span className={styles.pillLive}>{tx('MO is selling')}</span>}
           {!connected && (
             <button type="button" className={`${styles.btnPrimary} ${styles.btnWhatsApp}`} onClick={() => setConnectOpen(true)}>
               <WhatsAppIcon className={styles.waIcon} />
-              Connect WhatsApp
-            </button>
+              {tx('Connect WhatsApp')}</button>
           )}
           {connected && !moOn && (
             <>
-              <span className={styles.pillPaused}>MO is paused</span>
+              <span className={styles.pillPaused}>{tx('MO is paused')}</span>
               <button type="button" className={styles.btnPrimary} disabled={saving} onClick={() => patchSettings({ moEnabled: true })}>
-                Turn MO on
-              </button>
+                {tx('Turn MO on')}</button>
             </>
           )}
           {connected && moOn && (
@@ -628,13 +626,12 @@ export default function MoSalesPage() {
               className={styles.btnGhost}
               disabled={saving}
               onClick={() => {
-                if (confirm('Pause MO? Customers will not get automatic replies until you turn MO back on.')) {
+                if (confirm(tx('Pause MO? Customers will not get automatic replies until you turn MO back on.'))) {
                   patchSettings({ moEnabled: false });
                 }
               }}
             >
-              Pause MO
-            </button>
+              {tx('Pause MO')}</button>
           )}
         </div>
       </header>
@@ -642,14 +639,14 @@ export default function MoSalesPage() {
       {!betaDismissed && (
         <div className={styles.betaBanner} role="note">
           <div>
-            <strong>MO Sales is currently in beta.</strong>
-            <span className={styles.muted}> We&apos;re working closely with a small number of businesses to make MO even better.</span>
+            <strong>{tx('MO Sales is currently in beta.')}</strong>
+            <span className={styles.muted}> {tx('We\'re working closely with a small number of businesses to make MO even better.')}</span>
           </div>
-          <button type="button" className={styles.btnGhost} onClick={() => setBetaDismissed(true)}>Dismiss</button>
+          <button type="button" className={styles.btnGhost} onClick={() => setBetaDismissed(true)}>{tx('Dismiss')}</button>
         </div>
       )}
 
-      <nav className={styles.tabs} aria-label="MO Sales sections">
+      <nav className={styles.tabs} aria-label={tx('MO Sales sections')}>
         {([
           { id: 'home' as View, full: 'Overview', short: 'Overview' },
           { id: 'inbox' as View, full: 'Conversations', short: 'Chats' },
@@ -675,10 +672,10 @@ export default function MoSalesPage() {
       {view === 'home' && (
         <>
           {(!connected || (overview?.metrics.conversationsTotal || 0) === 0) && (
-            <section className={styles.heroCard} aria-label="How MO Sales works">
+            <section className={styles.heroCard} aria-label={tx('How MO Sales works')}>
               <img
                 src="/mo-sales-hero.jpg"
-                alt="MO Sales: MO chats with your customers on WhatsApp, answers questions, shares info and collects orders — just like a real human."
+                alt={tx('MO Sales: MO chats with your customers on WhatsApp, answers questions, shares info and collects orders — just like a real human.')}
                 className={styles.heroImage}
                 width={1200}
                 height={675}
@@ -688,58 +685,52 @@ export default function MoSalesPage() {
           <section className={styles.card}>
             {!connected && !pending && (
               <>
-                <h2 className={styles.cardTitle}>Connect your WhatsApp</h2>
+                <h2 className={styles.cardTitle}>{tx('Connect your WhatsApp')}</h2>
                 <p className={styles.muted}>
-                  Let MO respond to customers on WhatsApp and help you close more sales.
-                </p>
+                  {tx('Let MO respond to customers on WhatsApp and help you close more sales.')}</p>
                 <ul className={styles.bullets}>
-                  <li>Customers message your business number normally</li>
-                  <li>MO answers with your real products and prices</li>
-                  <li>You can take over any conversation instantly</li>
+                  <li>{tx('Customers message your business number normally')}</li>
+                  <li>{tx('MO answers with your real products and prices')}</li>
+                  <li>{tx('You can take over any conversation instantly')}</li>
                 </ul>
                 <button type="button" className={`${styles.btnPrimary} ${styles.btnWhatsApp}`} onClick={() => setConnectOpen(true)}>
                   <WhatsAppIcon className={styles.waIcon} />
-                  Connect WhatsApp
-                </button>
+                  {tx('Connect WhatsApp')}</button>
               </>
             )}
             {pending && (
               <>
-                <h2 className={styles.cardTitle}>Setup in progress</h2>
-                <p className={styles.statusLine}><span className={styles.dotAmber} /> Pending</p>
-                <p className={styles.muted}>We&apos;re connecting your WhatsApp to MO.</p>
+                <h2 className={styles.cardTitle}>{tx('Setup in progress')}</h2>
+                <p className={styles.statusLine}><span className={styles.dotAmber} /> {tx('Pending')}</p>
+                <p className={styles.muted}>{tx('We\'re connecting your WhatsApp to MO.')}</p>
                 <p className={styles.muted}>
-                  Number: <strong>{formatPhone(overview?.connection?.sender || '')}</strong>
+                  {tx('Number:')}<strong>{formatPhone(overview?.connection?.sender || '')}</strong>
                 </p>
                 <p className={styles.muted}>
-                  This usually requires a quick setup on our side. We&apos;ll let you know when MO is ready.
-                  WhatsApp is not connected until status is Active.
-                </p>
+                  {tx('This usually requires a quick setup on our side. We\'ll let you know when MO is ready. WhatsApp is not connected until status is Active.')}</p>
               </>
             )}
             {failed && (
               <>
-                <h2 className={styles.cardTitle}>We couldn&apos;t complete your WhatsApp setup</h2>
-                <p className={styles.statusLine}><span className={styles.dotAmber} /> Failed</p>
+                <h2 className={styles.cardTitle}>{tx('We couldn\'t complete your WhatsApp setup')}</h2>
+                <p className={styles.statusLine}><span className={styles.dotAmber} /> {tx('Failed')}</p>
                 <p className={styles.muted}>
-                  Please try connecting again or contact support so we can finish setup for you.
-                </p>
+                  {tx('Please try connecting again or contact support so we can finish setup for you.')}</p>
                 <button type="button" className={`${styles.btnPrimary} ${styles.btnWhatsApp}`} onClick={() => setConnectOpen(true)}>
                   <WhatsAppIcon className={styles.waIcon} />
-                  Try again
-                </button>
+                  {tx('Try again')}</button>
               </>
             )}
             {connected && (
               <div className={styles.rowBetween}>
                 <div>
-                  <h2 className={styles.cardTitle}>WhatsApp connected</h2>
+                  <h2 className={styles.cardTitle}>{tx('WhatsApp connected')}</h2>
                   <p className={styles.statusLine}>
-                    <span className={styles.dotGreen} /> Connected · {formatPhone(overview?.connection?.sender || '')}
+                    <span className={styles.dotGreen} /> {tx('Connected ·')}{formatPhone(overview?.connection?.sender || '')}
                   </p>
                 </div>
                 <p className={styles.statusLine}>
-                  {moOn ? (<><span className={styles.dotGreen} /> MO is active</>) : (<><span className={styles.dotAmber} /> MO is paused</>)}
+                  {moOn ? (<><span className={styles.dotGreen} /> {tx('MO is active')}</>) : (<><span className={styles.dotAmber} /> {tx('MO is paused')}</>)}
                 </p>
               </div>
             )}
@@ -747,115 +738,109 @@ export default function MoSalesPage() {
 
           <section className={styles.grid2}>
             <div className={styles.card}>
-              <h3 className={styles.cardTitleSm}>Status</h3>
+              <h3 className={styles.cardTitleSm}>{tx('Status')}</h3>
               {overview?.health === 'healthy' && (
-                <p className={styles.statusLine}><span className={styles.dotGreen} /> MO is ready · WhatsApp connected · Product data available</p>
+                <p className={styles.statusLine}><span className={styles.dotGreen} /> {tx('MO is ready · WhatsApp connected · Product data available')}</p>
               )}
               {overview?.health === 'not_connected' && (
-                <p className={styles.statusLine}><span className={styles.dotGray} /> MO is not connected yet</p>
+                <p className={styles.statusLine}><span className={styles.dotGray} /> {tx('MO is not connected yet')}</p>
               )}
               {overview?.health === 'needs_attention' && (
                 <p className={styles.statusLine}>
-                  <span className={styles.dotAmber} /> MO needs attention
-                  {(overview?.productReadiness.missingPrice || 0) > 0
+                  <span className={styles.dotAmber} /> {tx('MO needs attention')}{(overview?.productReadiness.missingPrice || 0) > 0
                     ? ` · ${overview?.productReadiness.missingPrice} products missing prices`
-                    : !moOn ? ' · MO is paused' : ''}
+                    : !moOn ? tx(' · MO is paused') : ''}
                 </p>
               )}
             </div>
             <div className={styles.card}>
-              <h3 className={styles.cardTitleSm}>MO product knowledge</h3>
+              <h3 className={styles.cardTitleSm}>{tx('MO product knowledge')}</h3>
               <ul className={styles.checkList}>
-                <li>{(overview?.productReadiness.activeProducts || 0) > 0 ? '✓' : '⚠'} {overview?.productReadiness.activeProducts || 0} active products</li>
+                <li>{(overview?.productReadiness.activeProducts || 0) > 0 ? '✓' : '⚠'} {overview?.productReadiness.activeProducts || 0} {tx('active products')}</li>
                 <li>
                   {(overview?.productReadiness.missingPrice || 0) === 0 ? '✓' : '⚠'}{' '}
                   {(overview?.productReadiness.missingPrice || 0) === 0
-                    ? 'Prices available'
+                    ? tx('Prices available')
                     : `${overview?.productReadiness.missingPrice} products without prices`}
                 </li>
-                <li>✓ Inventory connected</li>
+                <li>{tx('✓ Inventory connected')}</li>
               </ul>
               {(overview?.productReadiness.missingPrice || 0) > 0 && (
                 <button type="button" className={styles.btnLink} onClick={() => navigateTo('inventory' as any)}>
-                  Fix product information
-                </button>
+                  {tx('Fix product information')}</button>
               )}
             </div>
           </section>
 
           {overview?.credits && (
             <section className={styles.card}>
-              <div className={styles.creditLabel}>MO Credits</div>
+              <div className={styles.creditLabel}>{tx('MO Credits')}</div>
               <div style={{ display: 'flex', justifyContent: 'space-between', gap: 12, flexWrap: 'wrap', alignItems: 'center' }}>
                 <div>
                   <strong style={{ fontSize: '1.25rem' }}>{overview.credits.available.toLocaleString()}</strong>
-                  <span className={styles.muted}> available</span>
+                  <span className={styles.muted}> {tx('available')}</span>
                   {overview.credits.status === 'trial' && (
-                    <span className={styles.muted}> · FREE TRIAL ({overview.credits.trialRemaining} left)</span>
+                    <span className={styles.muted}> {tx('· FREE TRIAL (')}{overview.credits.trialRemaining} {tx('left)')}</span>
                   )}
                   {overview.credits.status === 'empty' && (
                     <div className={styles.creditWarn} style={{ marginTop: 8 }}>
-                      MO is paused — your MO credits have finished. Top up to continue.
-                    </div>
+                      {tx('MO is paused — your MO credits have finished. Top up to continue.')}</div>
                   )}
                   {(overview.credits.status === 'low' || overview.credits.status === 'critical') && (
                     <div className={styles.creditWarn} style={{ marginTop: 8 }}>
-                      You’re running low on MO credits.
-                    </div>
+                      {tx('You’re running low on MO credits.')}</div>
                   )}
                 </div>
                 <button type="button" className={styles.btnPrimary} onClick={() => setView('credits')}>
-                  Credits & Usage
-                </button>
+                  {tx('Credits & Usage')}</button>
               </div>
             </section>
           )}
 
           <section className={styles.metrics}>
             <div className={styles.metric}>
-              <div className={styles.metricLabel}>Customers handled</div>
+              <div className={styles.metricLabel}>{tx('Customers handled')}</div>
               <div className={styles.metricValue}>{overview?.metrics.customersHandled ?? 0}</div>
-              <div className={styles.metricSub}>Conversations on WhatsApp</div>
+              <div className={styles.metricSub}>{tx('Conversations on WhatsApp')}</div>
             </div>
             <div className={styles.metric}>
-              <div className={styles.metricLabel}>Messages</div>
+              <div className={styles.metricLabel}>{tx('Messages')}</div>
               <div className={styles.metricValue}>{overview?.metrics.messagesTotal ?? 0}</div>
-              <div className={styles.metricSub}>In and out</div>
+              <div className={styles.metricSub}>{tx('In and out')}</div>
             </div>
             <div className={styles.metric}>
-              <div className={styles.metricLabel}>Needs you</div>
+              <div className={styles.metricLabel}>{tx('Needs you')}</div>
               <div className={styles.metricValue}>{overview?.metrics.needsYou ?? 0}</div>
-              <div className={styles.metricSub}>Chats waiting for you</div>
+              <div className={styles.metricSub}>{tx('Chats waiting for you')}</div>
             </div>
             <div className={styles.metric}>
-              <div className={styles.metricLabel}>Sales generated by MO</div>
+              <div className={styles.metricLabel}>{tx('Sales generated by MO')}</div>
               <div className={styles.metricValue}>
                 {overview?.metrics.salesGenerated == null ? '—' : formatMoney(overview.metrics.salesGenerated)}
               </div>
               <div className={styles.metricSub}>
-                {overview?.metrics.salesGenerated == null ? 'Not enough data yet' : ''}
+                {overview?.metrics.salesGenerated == null ? tx('Not enough data yet') : ''}
               </div>
             </div>
           </section>
 
           {(overview?.metrics.conversationsTotal || 0) === 0 ? (
             <section className={styles.empty}>
-              <h3>MO has not made its first sale yet</h3>
-              <p className={styles.muted}>Once customers start chatting with MO, you will see conversations and activity here.</p>
+              <h3>{tx('MO has not made its first sale yet')}</h3>
+              <p className={styles.muted}>{tx('Once customers start chatting with MO, you will see conversations and activity here.')}</p>
               {!connected ? (
                 <button type="button" className={`${styles.btnPrimary} ${styles.btnWhatsApp}`} onClick={() => setConnectOpen(true)}>
                   <WhatsAppIcon className={styles.waIcon} />
-                  Connect WhatsApp
-                </button>
+                  {tx('Connect WhatsApp')}</button>
               ) : (
-                <button type="button" className={styles.btnPrimary} onClick={() => setView('inbox')}>View conversations</button>
+                <button type="button" className={styles.btnPrimary} onClick={() => setView('inbox')}>{tx('View conversations')}</button>
               )}
             </section>
           ) : (
             <section className={styles.card}>
               <div className={styles.rowBetween}>
-                <h2 className={styles.cardTitle}>Recent conversations</h2>
-                <button type="button" className={styles.btnLink} onClick={() => setView('inbox')}>See all</button>
+                <h2 className={styles.cardTitle}>{tx('Recent conversations')}</h2>
+                <button type="button" className={styles.btnLink} onClick={() => setView('inbox')}>{tx('See all')}</button>
               </div>
               <ul className={styles.convoList}>
                 {(overview?.recentConversations || []).map((c) => {
@@ -865,11 +850,11 @@ export default function MoSalesPage() {
                       <button type="button" className={styles.convoRow} onClick={() => { setView('inbox'); openThread(c); }}>
                         <div className={styles.convoMain}>
                           <strong>{c.customerName || formatPhone(c.customerPhone)}</strong>
-                          <span className={styles.muted}>{c.lastMessage ? `"${c.lastMessage}"` : 'No messages yet'}</span>
+                          <span className={styles.muted}>{c.lastMessage ? `"${c.lastMessage}"` : tx('No messages yet')}</span>
                         </div>
                         <div className={styles.convoMeta}>
-                          <span className={styles.time}>{timeAgo(c.lastMessageAt)}</span>
-                          <span className={st.cls}>{st.text}</span>
+                          <span className={styles.time}>{timeAgo(c.lastMessageAt, tx)}</span>
+                          <span className={st.cls}>{tx(st.text)}</span>
                         </div>
                       </button>
                     </li>
@@ -880,53 +865,48 @@ export default function MoSalesPage() {
           )}
 
           <section className={styles.card}>
-            <h3 className={styles.cardTitleSm}>MO readiness</h3>
+            <h3 className={styles.cardTitleSm}>{tx('MO readiness')}</h3>
             <ul className={styles.checkList}>
-              <li>{connected ? '✓' : '○'} WhatsApp connection {connected ? 'active' : pending ? 'pending' : 'not connected'}</li>
-              <li>{(overview?.productReadiness.activeProducts || 0) > 0 ? '✓' : '○'} Products available ({overview?.productReadiness.activeProducts || 0})</li>
+              <li>{connected ? '✓' : '○'} {tx('WhatsApp connection')}{connected ? tx('active') : pending ? tx('pending') : tx('not connected')}</li>
+              <li>{(overview?.productReadiness.activeProducts || 0) > 0 ? '✓' : '○'} {tx('Products available (')}{overview?.productReadiness.activeProducts || 0})</li>
               <li>
                 {(overview?.productReadiness.missingPrice || 0) === 0 && (overview?.productReadiness.activeProducts || 0) > 0 ? '✓' : '○'}{' '}
                 {(overview?.productReadiness.missingPrice || 0) === 0
-                  ? 'Products have prices'
+                  ? tx('Products have prices')
                   : `${overview?.productReadiness.missingPrice} products need prices`}
               </li>
-              <li>✓ Inventory information available where set on products</li>
+              <li>{tx('✓ Inventory information available where set on products')}</li>
             </ul>
             {connected && (overview?.productReadiness.missingPrice || 0) > 0 && (
               <>
                 <p className={styles.muted} style={{ marginTop: 8 }}>
-                  MO isn&apos;t fully ready yet — fix product prices so MO can answer accurately.
-                </p>
+                  {tx('MO isn\'t fully ready yet — fix product prices so MO can answer accurately.')}</p>
                 <button type="button" className={styles.btnLink} onClick={() => navigateTo('inventory' as any)}>
-                  Fix products
-                </button>
+                  {tx('Fix products')}</button>
               </>
             )}
           </section>
 
           <section className={styles.card}>
-            <h3 className={styles.cardTitleSm}>MO can</h3>
+            <h3 className={styles.cardTitleSm}>{tx('MO can')}</h3>
             <ul className={styles.checkList}>
-              <li>✓ Answer product questions</li>
-              <li>✓ Check available products</li>
-              <li>✓ Explain prices (when set)</li>
-              <li>✓ Handle common objections</li>
-              <li>✓ Recommend products from your catalog</li>
-              <li>✓ Continue conversations naturally</li>
-              <li>✓ Hand conversations back to you</li>
+              <li>{tx('✓ Answer product questions')}</li>
+              <li>{tx('✓ Check available products')}</li>
+              <li>{tx('✓ Explain prices (when set)')}</li>
+              <li>{tx('✓ Handle common objections')}</li>
+              <li>{tx('✓ Recommend products from your catalog')}</li>
+              <li>{tx('✓ Continue conversations naturally')}</li>
+              <li>{tx('✓ Hand conversations back to you')}</li>
             </ul>
             <p className={styles.muted} style={{ marginTop: 8 }}>
-              MO cannot take payments, create orders, or arrange delivery yet.
-            </p>
+              {tx('MO cannot take payments, create orders, or arrange delivery yet.')}</p>
           </section>
 
           <section className={styles.card}>
-            <h3 className={styles.cardTitleSm}>Test MO</h3>
+            <h3 className={styles.cardTitleSm}>{tx('Test MO')}</h3>
             <p className={styles.muted}>
-              Sample questions for your{' '}
-              <strong style={{ textTransform: 'capitalize' }}>{businessCategory}</strong> business.
-              MO uses your real catalog — this preview is not sent to customers.
-            </p>
+              {tx('Sample questions for your')}{' '}
+              <strong style={{ textTransform: 'capitalize' }}>{businessCategory}</strong> {tx('business. MO uses your real catalog — this preview is not sent to customers.')}</p>
             <div className={styles.chipRow} style={{ marginBottom: 10, flexWrap: 'wrap', gap: 8, display: 'flex' }}>
               {testSuggestions.map((q) => (
                 <button
@@ -946,7 +926,7 @@ export default function MoSalesPage() {
               className={styles.search}
               value={testQuestion}
               onChange={(e) => setTestQuestion(e.target.value)}
-              placeholder={testSuggestions[0] || 'Ask a customer-style question…'}
+              placeholder={testSuggestions[0] || tx('Ask a customer-style question…')}
             />
             <button
               type="button"
@@ -954,11 +934,11 @@ export default function MoSalesPage() {
               disabled={testLoading || !testQuestion.trim()}
               onClick={runTestMo}
             >
-              {testLoading ? 'Asking MO…' : 'Run test'}
+              {testLoading ? tx('Asking MO…') : tx('Run test')}
             </button>
             {testReply && (
               <div className={styles.testReply}>
-                <strong>MO says</strong>
+                <strong>{tx('MO says')}</strong>
                 <p>{testReply}</p>
               </div>
             )}
@@ -972,11 +952,11 @@ export default function MoSalesPage() {
           <div className={styles.inboxList}>
             <input
               className={styles.search}
-              placeholder="Search customers..."
+              placeholder={tx('Search customers...')}
               value={inboxQ}
               onChange={(e) => setInboxQ(e.target.value)}
               onKeyDown={(e) => e.key === 'Enter' && loadInbox()}
-              aria-label="Search conversations"
+              aria-label={tx('Search conversations')}
             />
             <div className={styles.filterRow}>
               {([['all', 'All'], ['needs_you', 'Needs you'], ['mo_handling', 'MO handling']] as const).map(([k, label]) => (
@@ -991,10 +971,10 @@ export default function MoSalesPage() {
                 <div className={styles.skeletonRow} />
                 <div className={styles.skeletonRow} />
                 <div className={styles.skeletonRow} />
-                <p className={styles.loadingTextSm}>Loading conversations…</p>
+                <p className={styles.loadingTextSm}>{tx('Loading conversations…')}</p>
               </div>
             ) : inbox.length === 0 ? (
-              <p className={styles.muted}>No conversations yet.</p>
+              <p className={styles.muted}>{tx('No conversations yet.')}</p>
             ) : (
               <ul className={styles.convoList}>
                 {inbox.map((c) => {
@@ -1007,8 +987,8 @@ export default function MoSalesPage() {
                           <span className={styles.muted}>{c.lastMessage ? `"${c.lastMessage}"` : ''}</span>
                         </div>
                         <div className={styles.convoMeta}>
-                          <span className={styles.time}>{timeAgo(c.lastMessageAt)}</span>
-                          <span className={st.cls}>{st.text}</span>
+                          <span className={styles.time}>{timeAgo(c.lastMessageAt, tx)}</span>
+                          <span className={st.cls}>{tx(st.text)}</span>
                         </div>
                       </button>
                     </li>
@@ -1020,7 +1000,7 @@ export default function MoSalesPage() {
 
           <div className={styles.inboxThread}>
             {!selectedId && (
-              <div className={styles.threadEmpty}><p className={styles.muted}>Select a conversation</p></div>
+              <div className={styles.threadEmpty}><p className={styles.muted}>{tx('Select a conversation')}</p></div>
             )}
             {selectedId && selectedMeta && (
               <>
@@ -1029,23 +1009,21 @@ export default function MoSalesPage() {
                     <strong>{selectedMeta.customerName || formatPhone(selectedMeta.customerPhone)}</strong>
                     <div className={styles.muted}>{formatPhone(selectedMeta.customerPhone)}</div>
                     <span className={statusLabel(selectedMeta.agentStatus, styles).cls}>
-                      {statusLabel(selectedMeta.agentStatus, styles).text}
+                      {tx(statusLabel(selectedMeta.agentStatus, styles).text)}
                     </span>
                   </div>
                   <div className={styles.threadActions}>
                     {selectedMeta.agentStatus === 'ai_active' ? (
                       <button type="button" className={styles.btnPrimary} disabled={saving} onClick={() => setAgentStatus('human_active')}>
-                        Take over conversation
-                      </button>
+                        {tx('Take over conversation')}</button>
                     ) : (
                       <button type="button" className={styles.btnGhost} disabled={saving} onClick={() => setAgentStatus('ai_active')}>
-                        Return to MO
-                      </button>
+                        {tx('Return to MO')}</button>
                     )}
                   </div>
                 </div>
                 {selectedMeta.agentStatus === 'human_active' && (
-                  <div className={styles.bannerYou}>You are now handling this conversation.</div>
+                  <div className={styles.bannerYou}>{tx('You are now handling this conversation.')}</div>
                 )}
                 <div className={styles.messages}>
                   {threadLoading ? (
@@ -1053,12 +1031,12 @@ export default function MoSalesPage() {
                       <div className={styles.skeletonBubble} />
                       <div className={`${styles.skeletonBubble} ${styles.skeletonBubbleOut}`} />
                       <div className={styles.skeletonBubble} />
-                      <p className={styles.loadingTextSm}>Loading messages…</p>
+                      <p className={styles.loadingTextSm}>{tx('Loading messages…')}</p>
                     </div>
                   ) : (
                     messages.map((m) => (
                       <div key={m.id} className={m.direction === 'inbound' ? styles.bubbleIn : styles.bubbleOut}>
-                        <div className={styles.bubbleLabel}>{m.direction === 'inbound' ? 'Customer' : 'MO'}</div>
+                        <div className={styles.bubbleLabel}>{m.direction === 'inbound' ? tx('Customer') : tx('MO')}</div>
                         <div>{m.text}</div>
                         <div className={styles.bubbleTime}>{new Date(m.createdAt).toLocaleString()}</div>
                       </div>
@@ -1075,7 +1053,7 @@ export default function MoSalesPage() {
       {view === 'credits' && (
         <section className={styles.creditsSection}>
           <div className={styles.card} style={{ marginBottom: 16 }}>
-            <div className={styles.creditLabel}>Your MO credits</div>
+            <div className={styles.creditLabel}>{tx('Your MO credits')}</div>
             <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'flex-start', justifyContent: 'space-between', gap: 16 }}>
               <div>
                 <div className={styles.creditBalance} style={{ fontSize: '1.85rem', lineHeight: 1.2 }}>
@@ -1084,24 +1062,21 @@ export default function MoSalesPage() {
                     : accountCredits === null
                       ? '—'
                       : accountCredits === -1
-                        ? 'Unlimited'
+                        ? tx('Unlimited')
                         : Math.max(0, accountCredits).toLocaleString()}
                 </div>
                 <p className={styles.muted} style={{ marginTop: 6, maxWidth: 420 }}>
-                  Same credits as Ask MO. MO uses them for WhatsApp sales replies and in-app AI.
-                  {accountCredits !== null && accountCredits !== -1 ? (
-                    <> · Lifetime used: {accountCreditsConsumed.toLocaleString()}</>
+                  {tx('Same credits as Ask MO. MO uses them for WhatsApp sales replies and in-app AI.')}{accountCredits !== null && accountCredits !== -1 ? (
+                    <> {tx('· Lifetime used:')}{accountCreditsConsumed.toLocaleString()}</>
                   ) : null}
                 </p>
                 {accountCredits !== null && accountCredits !== -1 && accountCredits <= 0 && (
                   <div className={styles.creditWarn} style={{ marginTop: 10 }}>
-                    Credits finished. Top up to continue MO Sales, Ask MO, and other MO features.
-                  </div>
+                    {tx('Credits finished. Top up to continue MO Sales, Ask MO, and other MO features.')}</div>
                 )}
                 {accountCredits !== null && accountCredits !== -1 && accountCredits > 0 && accountCredits <= 100 && (
                   <div className={styles.creditWarn} style={{ marginTop: 10 }}>
-                    Running low — top up before MO pauses.
-                  </div>
+                    {tx('Running low — top up before MO pauses.')}</div>
                 )}
               </div>
               {accountCredits !== -1 && (
@@ -1110,7 +1085,7 @@ export default function MoSalesPage() {
                   className={styles.btnPrimary}
                   onClick={() => setShowCreditPurchase(true)}
                 >
-                  {accountCredits !== null && accountCredits <= 0 ? 'Top up credits' : 'Buy MO credits'}
+                  {accountCredits !== null && accountCredits <= 0 ? tx('Top up credits') : tx('Buy MO credits')}
                 </button>
               )}
             </div>
@@ -1120,23 +1095,21 @@ export default function MoSalesPage() {
               style={{ marginTop: 12 }}
               onClick={() => loadCredits()}
             >
-              Refresh balance
-            </button>
+              {tx('Refresh balance')}</button>
           </div>
 
           {creditsLoading && !credits ? (
-            <div className={styles.muted}>Loading usage…</div>
+            <div className={styles.muted}>{tx('Loading usage…')}</div>
           ) : !credits ? (
-            <div className={styles.muted}>Could not load WhatsApp usage details. Your account credit balance is shown above.</div>
+            <div className={styles.muted}>{tx('Could not load WhatsApp usage details. Your account credit balance is shown above.')}</div>
           ) : (
             <>
               <div className={styles.creditHero}>
                 <div>
-                  <div className={styles.creditLabel}>MO Sales activity balance</div>
+                  <div className={styles.creditLabel}>{tx('MO Sales activity balance')}</div>
                   <div className={styles.creditBalance}>{credits.availableCredits.toLocaleString()}</div>
                   <div className={styles.muted}>
-                    WhatsApp-side pool (synced with MO Sales replies)
-                    {credits.status === 'trial' ? ' · FREE TRIAL' : ''}
+                    {tx('WhatsApp-side pool (synced with MO Sales replies)')}{credits.status === 'trial' ? tx(' · FREE TRIAL') : ''}
                     {credits.estimatedResponsesRemaining != null
                       ? ` · ≈ ${credits.estimatedResponsesRemaining.toLocaleString()} replies`
                       : ''}
@@ -1144,74 +1117,68 @@ export default function MoSalesPage() {
                 </div>
                 <div className={styles.headerActions}>
                   <button type="button" className={styles.btnPrimary} onClick={() => setShowCreditPurchase(true)}>
-                    Top up
-                  </button>
+                    {tx('Top up')}</button>
                 </div>
               </div>
 
               {(credits.status === 'low' || credits.status === 'critical') && (
                 <div className={styles.creditWarn}>
                   {credits.status === 'critical'
-                    ? 'MO Sales is almost out of credits.'
-                    : 'You’re running low on MO credits.'}
+                    ? tx('MO Sales is almost out of credits.')
+                    : tx('You’re running low on MO credits.')}
                   {' '}
-                  <button type="button" className={styles.linkBtn} onClick={() => setShowCreditPurchase(true)}>Buy Credits</button>
+                  <button type="button" className={styles.linkBtn} onClick={() => setShowCreditPurchase(true)}>{tx('Buy Credits')}</button>
                 </div>
               )}
               {credits.status === 'empty' && (
                 <div className={styles.creditWarn}>
-                  MO Sales has stopped responding automatically because your credits are finished.
-                  {' '}
-                  <button type="button" className={styles.linkBtn} onClick={() => setShowCreditPurchase(true)}>Buy Credits</button>
+                  {tx('MO Sales has stopped responding automatically because your credits are finished.')}{' '}
+                  <button type="button" className={styles.linkBtn} onClick={() => setShowCreditPurchase(true)}>{tx('Buy Credits')}</button>
                 </div>
               )}
 
               <div className={styles.metrics}>
                 <div className={styles.metric}>
                   <div className={styles.metricValue}>{credits.availableCredits.toLocaleString()}</div>
-                  <div className={styles.metricSub}>Available</div>
+                  <div className={styles.metricSub}>{tx('Available')}</div>
                 </div>
                 <div className={styles.metric}>
                   <div className={styles.metricValue}>{credits.usageThisMonth.toLocaleString()}</div>
-                  <div className={styles.metricSub}>Used this month</div>
+                  <div className={styles.metricSub}>{tx('Used this month')}</div>
                 </div>
                 <div className={styles.metric}>
                   <div className={styles.metricValue}>{credits.trialCreditsUsed.toLocaleString()}</div>
-                  <div className={styles.metricSub}>Trial used</div>
+                  <div className={styles.metricSub}>{tx('Trial used')}</div>
                 </div>
                 <div className={styles.metric}>
                   <div className={styles.metricValue}>{credits.purchasedCredits.toLocaleString()}</div>
-                  <div className={styles.metricSub}>Purchased</div>
+                  <div className={styles.metricSub}>{tx('Purchased')}</div>
                 </div>
               </div>
 
               <div className={styles.card}>
-                <h3 className={styles.cardTitle}>How credits work</h3>
+                <h3 className={styles.cardTitle}>{tx('How credits work')}</h3>
                 <p className={styles.muted}>
-                  MO Credits are used when MO handles customer conversations automatically.
-                  Your actual usage depends on how many customers message your business and how often MO responds.
-                  One customer may send several messages.
-                </p>
+                  {tx('MO Credits are used when MO handles customer conversations automatically. Your actual usage depends on how many customers message your business and how often MO responds. One customer may send several messages.')}</p>
                 {credits.trialCredits > 0 && (
                   <p className={styles.muted}>
-                    FREE TRIAL: {credits.trialCreditsRemaining} / {credits.trialCredits} trial credits remaining
-                  </p>
+                    {tx('FREE TRIAL:')}{credits.trialCreditsRemaining} / {credits.trialCredits} {tx('trial credits remaining')}</p>
                 )}
               </div>
 
               <div className={styles.card}>
-                <h3 className={styles.cardTitle}>Recent usage</h3>
+                <h3 className={styles.cardTitle}>{tx('Recent usage')}</h3>
                 {usageItems.length === 0 ? (
-                  <p className={styles.muted}>No usage yet. When MO replies to a customer, it will show up here.</p>
+                  <p className={styles.muted}>{tx('No usage yet. When MO replies to a customer, it will show up here.')}</p>
                 ) : (
                   <div className={styles.usageTable}>
                     <div className={styles.usageHead}>
-                      <span>Date</span><span>Activity</span><span>Customer</span><span>Credits</span>
+                      <span>{tx('Date')}</span><span>{tx('Activity')}</span><span>{tx('Customer')}</span><span>{tx('Credits')}</span>
                     </div>
                     {usageItems.map((u) => (
                       <div key={u.id} className={styles.usageRow}>
                         <span>{new Date(u.createdAt).toLocaleDateString()}</span>
-                        <span>{u.type === 'message_usage' ? 'MO response' : u.type === 'trial_grant' ? 'Trial grant' : u.type === 'purchase' ? 'Purchase' : u.type}</span>
+                        <span>{u.type === 'message_usage' ? tx('MO response') : u.type === 'trial_grant' ? tx('Trial grant') : u.type === 'purchase' ? tx('Purchase') : u.type}</span>
                         <span>{u.customerMasked || '—'}</span>
                         <span>{u.amount > 0 ? `+${u.amount}` : u.amount}</span>
                       </div>
@@ -1225,8 +1192,8 @@ export default function MoSalesPage() {
           {buyOpen && (
             <div className={styles.modalBackdrop} role="dialog" aria-modal="true">
               <div className={styles.modal}>
-                <h3>Buy MO Credits</h3>
-                <p className={styles.muted}>Pay Busmo — credits are added after payment is verified.</p>
+                <h3>{tx('Buy MO Credits')}</h3>
+                <p className={styles.muted}>{tx('Pay Busmo — credits are added after payment is verified.')}</p>
                 <div className={styles.packageList}>
                   {(credits?.packages || []).map((p) => (
                     <button
@@ -1257,13 +1224,13 @@ export default function MoSalesPage() {
                       }}
                     >
                       <strong>{p.name}</strong>
-                      <div>{p.credits.toLocaleString()} credits</div>
+                      <div>{p.credits.toLocaleString()} {tx('credits')}</div>
                       <div className={styles.muted}>{p.priceDisplay}</div>
                       {p.description && <div className={styles.muted}>{p.description}</div>}
                     </button>
                   ))}
                 </div>
-                <button type="button" className={styles.btnGhost} onClick={() => setBuyOpen(false)}>Close</button>
+                <button type="button" className={styles.btnGhost} onClick={() => setBuyOpen(false)}>{tx('Close')}</button>
               </div>
             </div>
           )}
@@ -1274,31 +1241,27 @@ export default function MoSalesPage() {
         <section className={styles.settings}>
           <div className={styles.card}>
             <p className={styles.muted}>
-              MO Sales uses WhatsApp to automatically answer your customers, recommend products and help turn conversations into sales.
-              You do not need an Infobip account — Busmo operates the messaging infrastructure.
-            </p>
+              {tx('MO Sales uses WhatsApp to automatically answer your customers, recommend products and help turn conversations into sales. You do not need an Infobip account — Busmo operates the messaging infrastructure.')}</p>
             <p className={styles.muted}>
-              If you are testing with the shared Busmo demo number, you are in the <strong>Busmo MO Sales Demo / Trial</strong> environment — this is not a permanent number for your business.
-            </p>
+              {tx('If you are testing with the shared Busmo demo number, you are in the')}<strong>{tx('Busmo MO Sales Demo / Trial')}</strong> {tx('environment — this is not a permanent number for your business.')}</p>
           </div>
 
           <div className={styles.card}>
-            <h2 className={styles.cardTitle}>WhatsApp</h2>
+            <h2 className={styles.cardTitle}>{tx('WhatsApp')}</h2>
             {connected ? (
               <p className={styles.statusLine}>
-                <span className={styles.dotGreen} /> Connected · {formatPhone(overview?.connection?.sender || '')}
+                <span className={styles.dotGreen} /> {tx('Connected ·')}{formatPhone(overview?.connection?.sender || '')}
               </p>
             ) : (
               <button type="button" className={`${styles.btnPrimary} ${styles.btnWhatsApp}`} onClick={() => setConnectOpen(true)}>
                 <WhatsAppIcon className={styles.waIcon} />
-                Connect WhatsApp
-              </button>
+                {tx('Connect WhatsApp')}</button>
             )}
           </div>
 
           <div className={styles.card}>
-            <h2 className={styles.cardTitle}>How MO should sound</h2>
-            <p className={styles.muted}>Choose how MO talks to your customers.</p>
+            <h2 className={styles.cardTitle}>{tx('How MO should sound')}</h2>
+            <p className={styles.muted}>{tx('Choose how MO talks to your customers.')}</p>
             <div className={styles.personalityGrid}>
               {(['friendly', 'professional', 'casual', 'persuasive'] as const).map((p) => (
                 <button key={p} type="button" className={personality === p ? styles.persActive : styles.pers} onClick={() => setPersonality(p)}>
@@ -1309,19 +1272,19 @@ export default function MoSalesPage() {
           </div>
 
           <div className={styles.card}>
-            <h2 className={styles.cardTitle}>Sales behaviour</h2>
+            <h2 className={styles.cardTitle}>{tx('Sales behaviour')}</h2>
             <label className={styles.field}>
-              <span>Maximum discount MO can offer (%)</span>
+              <span>{tx('Maximum discount MO can offer (%)')}</span>
               <input type="number" min={0} max={100} value={maxDiscount} onChange={(e) => setMaxDiscount(Number(e.target.value))} />
-              <span className={styles.muted}>MO will never offer more than this without asking you.</span>
+              <span className={styles.muted}>{tx('MO will never offer more than this without asking you.')}</span>
             </label>
             <label className={styles.toggle}>
               <input type="checkbox" checked={allowNegotiate} onChange={(e) => setAllowNegotiate(e.target.checked)} />
-              <span>Allow MO to negotiate within your discount limit</span>
+              <span>{tx('Allow MO to negotiate within your discount limit')}</span>
             </label>
             <label className={styles.toggle}>
               <input type="checkbox" checked={humanHandoff} onChange={(e) => setHumanHandoff(e.target.checked)} />
-              <span>Hand over difficult conversations to you</span>
+              <span>{tx('Hand over difficult conversations to you')}</span>
             </label>
             <button
               type="button"
@@ -1329,17 +1292,16 @@ export default function MoSalesPage() {
               disabled={saving}
               onClick={() => patchSettings({ personality, maxDiscountPct: maxDiscount, allowNegotiate, humanHandoff })}
             >
-              Save settings
-            </button>
+              {tx('Save settings')}</button>
           </div>
 
           {connected && (
             <div className={styles.card}>
-              <h2 className={styles.cardTitle}>MO power</h2>
+              <h2 className={styles.cardTitle}>{tx('MO power')}</h2>
               {moOn ? (
-                <button type="button" className={styles.btnGhost} disabled={saving} onClick={() => patchSettings({ moEnabled: false })}>Pause MO</button>
+                <button type="button" className={styles.btnGhost} disabled={saving} onClick={() => patchSettings({ moEnabled: false })}>{tx('Pause MO')}</button>
               ) : (
-                <button type="button" className={styles.btnPrimary} disabled={saving} onClick={() => patchSettings({ moEnabled: true })}>Turn MO On</button>
+                <button type="button" className={styles.btnPrimary} disabled={saving} onClick={() => patchSettings({ moEnabled: true })}>{tx('Turn MO On')}</button>
               )}
             </div>
           )}
@@ -1349,16 +1311,14 @@ export default function MoSalesPage() {
       {connectOpen && (
         <div className={styles.modalBackdrop} role="dialog" aria-modal="true">
           <div className={styles.modal}>
-            <h2>Connect your WhatsApp</h2>
+            <h2>{tx('Connect your WhatsApp')}</h2>
             <p className={styles.muted}>
-              Connect securely through Meta. You will connect your WhatsApp Business account,
-              choose your business, verify your phone number, and give Busmo permission to manage messaging.
-            </p>
+              {tx('Connect securely through Meta. You will connect your WhatsApp Business account, choose your business, verify your phone number, and give Busmo permission to manage messaging.')}</p>
             <ul className={styles.bullets}>
-              <li>Connect your WhatsApp Business account</li>
-              <li>Choose your business</li>
-              <li>Verify your phone number</li>
-              <li>Give Busmo permission to manage messaging</li>
+              <li>{tx('Connect your WhatsApp Business account')}</li>
+              <li>{tx('Choose your business')}</li>
+              <li>{tx('Verify your phone number')}</li>
+              <li>{tx('Give Busmo permission to manage messaging')}</li>
             </ul>
             {onboardingPhase && (
               <p className={styles.muted} role="status" aria-live="polite">
@@ -1368,8 +1328,7 @@ export default function MoSalesPage() {
             {onboardingHint && <p className={styles.muted}>{onboardingHint}</p>}
             <div className={styles.modalActions}>
               <button type="button" className={styles.btnGhost} onClick={() => setConnectOpen(false)} disabled={onboardingBusy}>
-                Cancel
-              </button>
+                {tx('Cancel')}</button>
               <button
                 type="button"
                 className={`${styles.btnPrimary} ${styles.btnWhatsApp}`}
@@ -1492,7 +1451,7 @@ export default function MoSalesPage() {
                       if (os === 'active') {
                         setOnboardingPhase('WhatsApp connected');
                         setOnboardingHint(null);
-                        showToast('WhatsApp connected. You can turn MO on.');
+                        showToast(tx('WhatsApp connected. You can turn MO on.'));
                         setConnectOpen(false);
                         break;
                       }
@@ -1510,20 +1469,19 @@ export default function MoSalesPage() {
                     await loadOverview();
                   } catch (e: any) {
                     setOnboardingPhase(null);
-                    setOnboardingHint(e?.message || 'Could not connect WhatsApp');
+                    setOnboardingHint(translateServerError(tx, e?.message, 'Could not connect WhatsApp'));
                   } finally {
                     setOnboardingBusy(false);
                   }
                 }}
               >
                 <WhatsAppIcon className={styles.waIcon} />
-                {onboardingBusy ? 'Working…' : 'Continue with Facebook'}
+                {onboardingBusy ? tx('Working…') : tx('Continue with Facebook')}
               </button>
             </div>
             <hr style={{ border: 'none', borderTop: '1px solid var(--border, #e5e7eb)', margin: '16px 0' }} />
             <p className={styles.muted}>
-              Manual beta setup (operator-assisted trial numbers only, including the Infobip trial sender):
-            </p>
+              {tx('Manual beta setup (operator-assisted trial numbers only, including the Infobip trial sender):')}</p>
             <input
               className={styles.search}
               placeholder="e.g. 2348012345678"
@@ -1533,8 +1491,7 @@ export default function MoSalesPage() {
             />
             <div className={styles.modalActions}>
               <button type="button" className={styles.btnGhost} disabled={saving || !waNumber.trim()} onClick={requestConnect}>
-                Request manual setup
-              </button>
+                {tx('Request manual setup')}</button>
             </div>
           </div>
         </div>
@@ -1546,7 +1503,7 @@ export default function MoSalesPage() {
           setShowCreditPurchase(false);
           await loadAccountCredits();
           await loadCredits();
-          showToast?.('Credits updated');
+          showToast?.(tx('Credits updated'));
         }}
       />
     </div>
