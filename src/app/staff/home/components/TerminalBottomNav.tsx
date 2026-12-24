@@ -1,13 +1,9 @@
 'use client';
 
 import React from 'react';
-import {
-  ShoppingCart,
-  Home,
-  Package,
-  UserCheck,
-  MoreHorizontal,
-} from 'lucide-react';
+import { ShoppingCart, Home, Package, Settings } from 'lucide-react';
+import { MoAvatar } from '@/components/MoAvatar';
+import { usePublicLang } from '@/lib/i18n/PublicLang';
 import type { PageId, Permissions } from '../types';
 
 interface TerminalBottomNavProps {
@@ -16,85 +12,80 @@ interface TerminalBottomNavProps {
   onChange: (p: PageId) => void;
   cartCount?: number;
   onLocked?: (msg: string) => void;
+  onAskMo?: () => void;
 }
 
-const ITEMS: {
-  id: PageId;
-  label: string;
-  need?: keyof Permissions;
-  icon: React.ReactNode;
-}[] = [
-  {
-    id: 'terminal',
-    label: 'Sale',
-    need: 'sale',
-    icon: <ShoppingCart size={22} strokeWidth={2.25} aria-hidden />,
-  },
-  {
-    id: 'home',
-    label: 'Home',
-    icon: <Home size={22} strokeWidth={2.25} aria-hidden />,
-  },
-  {
-    id: 'inv',
-    label: 'Stock',
-    need: 'inv',
-    icon: <Package size={22} strokeWidth={2.25} aria-hidden />,
-  },
-  {
-    id: 'atd',
-    label: 'Check-in',
-    need: 'atd',
-    icon: <UserCheck size={22} strokeWidth={2.25} aria-hidden />,
-  },
-  {
-    id: 'settings',
-    label: 'More',
-    icon: <MoreHorizontal size={22} strokeWidth={2.25} aria-hidden />,
-  },
-];
-
+/* Terminal nav mirrors the phone Smart Counter: Sale · Home · [MO] · Stock · More. */
 export function TerminalBottomNav({
   page,
   permissions,
   onChange,
   cartCount = 0,
   onLocked,
+  onAskMo,
 }: TerminalBottomNavProps) {
+  const { t } = usePublicLang();
+
+  const item = (
+    id: PageId,
+    labelKey: string,
+    icon: React.ReactNode,
+    locked: boolean
+  ) => {
+    const active = page === id || (id === 'terminal' && page === 'sale');
+    return (
+      <button
+        key={id}
+        type="button"
+        className={`${active ? 'active' : ''}${locked ? ' locked' : ''}`}
+        onClick={() => {
+          if (locked) {
+            onLocked?.(t('Access blocked by owner'));
+            return;
+          }
+          onChange(id);
+        }}
+        aria-label={t(labelKey)}
+        aria-current={active ? 'page' : undefined}
+        aria-disabled={locked}
+        style={locked ? { opacity: 0.4 } : undefined}
+      >
+        {icon}
+        <span>
+          {t(labelKey)}
+          {id === 'terminal' && cartCount > 0 ? ` (${cartCount})` : ''}
+        </span>
+      </button>
+    );
+  };
+
   return (
-    <nav className="b1-nav" aria-label="Terminal">
-      {ITEMS.map((it) => {
-        const locked =
-          !!it.need &&
-          !(it.id === 'terminal'
-            ? permissions.sale || permissions.terminal
-            : permissions[it.need]);
-        const active =
-          page === it.id || (it.id === 'terminal' && page === 'sale');
-        return (
-          <button
-            key={it.id}
-            type="button"
-            className={`${active ? 'active' : ''}${locked ? ' locked' : ''}`}
-            onClick={() => {
-              if (locked) {
-                onLocked?.('🔒 Access blocked by owner');
-                return;
-              }
-              onChange(it.id);
-            }}
-            aria-label={it.label}
-            aria-disabled={locked}
-            style={locked ? { opacity: 0.35 } : undefined}
-          >
-            {it.icon}
-            <span>
-              {it.label}
-              {it.id === 'terminal' && cartCount > 0 ? ` (${cartCount})` : ''}
-            </span>
-          </button>
-        );
-      })}
+    <nav className="b1-nav" aria-label={t('Smart Counter')}>
+      {item(
+        'terminal',
+        'Sale',
+        <ShoppingCart size={24} strokeWidth={2.1} aria-hidden />,
+        !(permissions.sale || permissions.terminal)
+      )}
+      {item('home', 'Home', <Home size={24} strokeWidth={2.1} aria-hidden />, false)}
+      <button
+        type="button"
+        className="bn-mo"
+        onClick={onAskMo}
+        aria-label={t('Ask MO')}
+      >
+        <span className="bn-mo-disc">
+          <MoAvatar state="idle" size={48} loop />
+        </span>
+        <span>{t('Ask MO')}</span>
+      </button>
+      {item(
+        'inv',
+        'Stock',
+        <Package size={24} strokeWidth={2.1} aria-hidden />,
+        !permissions.inv
+      )}
+      {item('settings', 'More', <Settings size={24} strokeWidth={2.1} aria-hidden />, false)}
     </nav>
   );
 }

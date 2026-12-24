@@ -1,4 +1,9 @@
-import React from 'react';
+'use client';
+
+import React, { useEffect, useState } from 'react';
+import { Menu, LogOut } from 'lucide-react';
+import { MoAvatar } from '@/components/MoAvatar';
+import { usePublicLang } from '@/lib/i18n/PublicLang';
 import type { StaffUser } from '../types';
 
 interface TopbarProps {
@@ -9,75 +14,54 @@ interface TopbarProps {
   businessName?: string;
 }
 
-export function Topbar({
-  staff,
-  onLogout,
-  onToggleSidebar,
-  businessName,
-}: TopbarProps) {
+export function Topbar({ staff, onLogout, onToggleSidebar, businessName }: TopbarProps) {
+  const { t } = usePublicLang();
+  const [online, setOnline] = useState(true);
+
+  useEffect(() => {
+    const sync = () => setOnline(navigator.onLine);
+    sync();
+    window.addEventListener('online', sync);
+    window.addEventListener('offline', sync);
+    return () => {
+      window.removeEventListener('online', sync);
+      window.removeEventListener('offline', sync);
+    };
+  }, []);
+
   return (
     <header className="topbar">
       <button
         type="button"
         className="ham"
-        aria-label="Toggle menu"
+        aria-label={t('Toggle menu')}
         onClick={onToggleSidebar}
       >
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-          <line x1="3" y1="12" x2="21" y2="12" />
-          <line x1="3" y1="6" x2="21" y2="6" />
-          <line x1="3" y1="18" x2="21" y2="18" />
-        </svg>
+        <Menu size={22} aria-hidden />
       </button>
+      <MoAvatar state="idle" size={40} loop />
       <div className="tb-ttl" style={{ minWidth: 0, flex: 1 }}>
-        <h1
-          style={{
-            overflow: 'hidden',
-            textOverflow: 'ellipsis',
-            whiteSpace: 'nowrap',
-          }}
-        >
+        <h1 style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
           {staff.firstName || staff.name}
         </h1>
-        <p
-          style={{
-            overflow: 'hidden',
-            textOverflow: 'ellipsis',
-            whiteSpace: 'nowrap',
-          }}
-        >
+        <p style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
           {staff.role}
           {businessName ? ` · ${businessName}` : ''}
         </p>
       </div>
       <div className="tb-acts" style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+        <span className={`sc-net${online ? '' : ' off'}`} role="status">
+          <i aria-hidden />
+          <span>{online ? t('Online') : t('Offline')}</span>
+        </span>
         {businessName ? (
-          <span
-            title={`All data is scoped to ${businessName}`}
-            style={{
-              maxWidth: 160,
-              overflow: 'hidden',
-              textOverflow: 'ellipsis',
-              whiteSpace: 'nowrap',
-              fontSize: '0.65rem',
-              fontWeight: 700,
-              padding: '4px 10px',
-              borderRadius: 999,
-              background: 'var(--brand-lt, #dcfce7)',
-              color: 'var(--brand, #16A34A)',
-              border: '1px solid var(--brand, #16A34A)',
-            }}
-          >
+          <span className="sc-biz-pill" title={businessName}>
             {businessName}
           </span>
         ) : null}
         {onLogout && (
-          <button type="button" className="ib" onClick={onLogout} aria-label="Logout">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-              <path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4" />
-              <polyline points="16 17 21 12 16 7" />
-              <line x1="21" y1="12" x2="9" y2="12" />
-            </svg>
+          <button type="button" className="ib" onClick={onLogout} aria-label={t('Log Out')}>
+            <LogOut size={21} aria-hidden />
           </button>
         )}
       </div>

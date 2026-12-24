@@ -9,6 +9,9 @@ import type { Permissions, StaffUser } from './types';
 import { getSupabase } from '@/lib/supabase';
 
 import './busmo.css';
+import './smart-counter.css';
+import { PublicLangProvider, usePublicLang } from '@/lib/i18n/PublicLang';
+import { CounterLoading } from './components/SmartCounter';
 
 const DEFAULT_PERMISSIONS: Permissions = {
   sale: true,
@@ -270,6 +273,15 @@ async function resolveStaffBusinessId(
 }
 
 export default function StaffHomePage() {
+  return (
+    <PublicLangProvider>
+      <StaffHomePageInner />
+    </PublicLangProvider>
+  );
+}
+
+function StaffHomePageInner() {
+  const { t } = usePublicLang();
   const router = useRouter();
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState('');
@@ -352,7 +364,7 @@ export default function StaffHomePage() {
         if (!resolved.businessId) {
           if (!cancelled) {
             setError(
-              'Your staff account is not linked to a business. Ask the owner to re-invite you.'
+              t('No business linked to this staff account. Ask the owner to re-invite you.')
             );
             setIsLoading(false);
           }
@@ -385,7 +397,7 @@ export default function StaffHomePage() {
       } catch (err: any) {
         console.error('[staff/home] bootstrap failed', err);
         if (!cancelled) {
-          setError(err?.message || 'Could not load your workspace.');
+          setError(err?.message || t('Could not load your counter. Check your connection and try again.'));
           setIsLoading(false);
         }
       }
@@ -399,10 +411,9 @@ export default function StaffHomePage() {
 
   if (isLoading) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-gray-50 px-4">
-        <div className="text-center">
-          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-green-600 mx-auto mb-4" />
-          <p className="text-gray-600 text-sm sm:text-base">Loading staff dashboard...</p>
+      <div className="sc-auth-shell">
+        <div className="sc-auth-card">
+          <CounterLoading />
         </div>
       </div>
     );
@@ -410,17 +421,17 @@ export default function StaffHomePage() {
 
   if (error) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-gray-50 p-6">
-        <div className="text-center max-w-sm">
-          <p className="text-red-600 mb-4 text-sm sm:text-base">{error}</p>
+      <div className="sc-auth-shell">
+        <div className="sc-auth-card">
+          <p style={{ color: 'var(--sc-red)', fontWeight: 600 }}>{error}</p>
           <button
             type="button"
-            className="px-4 py-2 rounded-lg bg-green-600 text-white font-semibold text-sm"
+            className="btn bpr"
             onClick={() => {
               window.location.href = '/login/staff';
             }}
           >
-            Back to login
+            {t('Back to login')}
           </button>
         </div>
       </div>
@@ -429,19 +440,19 @@ export default function StaffHomePage() {
 
   if (!workspace) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-gray-50 p-6">
-        <div className="text-center max-w-sm">
-          <p className="text-gray-600 mb-4 text-sm">
-            Session expired or incomplete. Please sign in again.
+      <div className="sc-auth-shell">
+        <div className="sc-auth-card">
+          <p style={{ color: 'var(--t2)', fontWeight: 600 }}>
+            {t('Session expired or incomplete. Please sign in again.')}
           </p>
           <button
             type="button"
-            className="px-4 py-2 rounded-lg bg-green-600 text-white font-semibold text-sm"
+            className="btn bpr"
             onClick={() => {
               window.location.href = '/login/staff';
             }}
           >
-            Staff login
+            {t('Staff login')}
           </button>
         </div>
       </div>
