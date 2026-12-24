@@ -1,5 +1,6 @@
 'use client';
 
+import { usePublicLang } from '@/lib/i18n/PublicLang';
 import React, { useMemo, useState } from 'react';
 import { ChevronLeft, ChevronRight, Plus } from 'lucide-react';
 import {
@@ -46,6 +47,7 @@ function monthLabel(cursor: Date) {
 }
 
 export function ProfessionalCalendar() {
+  const { t: tx } = usePublicLang();
   const { toast } = useToast();
   const { mutate } = useSolutionsLive();
   const today = todayISO();
@@ -127,7 +129,7 @@ export function ProfessionalCalendar() {
 
   const create = async () => {
     if (!form.title.trim()) {
-      toast('Give the event a title to continue.');
+      toast(tx('Give the event a title to continue.'));
       return;
     }
     const res = await mutate({
@@ -150,7 +152,7 @@ export function ProfessionalCalendar() {
       toast(res.error || 'Could not add the event.');
       return;
     }
-    toast(`${form.title.trim()} added to ${fmtDate(form.date)}.`);
+    toast(tx('{p1} added to {p2}.', { p1: form.title.trim(), p2: fmtDate(form.date) }));
     setCreateOpen(false);
     setForm({ ...form, title: '', attendees: '' });
   };
@@ -160,7 +162,7 @@ export function ProfessionalCalendar() {
       key={e.id}
       type="button"
       className="sol-list-row"
-      style={{ width: '100%', background: 'none', border: 'none', font: 'inherit', textAlign: 'left', cursor: 'pointer' }}
+      style={{ width: '100%', background: 'none', border: 'none', font: 'inherit', textAlign: 'start', cursor: 'pointer' }}
       onClick={() => setSelected(e)}
     >
       <span
@@ -171,10 +173,10 @@ export function ProfessionalCalendar() {
         <Icon name={e.type === 'deadline' ? 'clock' : e.type === 'review' ? 'checkCircle' : 'calendar'} size={14} />
       </span>
       <div className="sol-list-main">
-        <div className="sol-list-title">{e.title}</div>
+        <div className="sol-list-title">{tx(e.title)}</div>
         <div className="sol-list-sub">
           {showDate ? `${fmtDate(e.date)} · ` : ''}
-          {e.start} – {e.end} · {e.location}
+          {e.start} – {e.end} · {tx(e.location)}
         </div>
       </div>
       <div className="sol-list-side">
@@ -188,19 +190,16 @@ export function ProfessionalCalendar() {
       <PageHeader
         eyebrow={
           <>
-            <Icon name="calendar" size={13} /> Schedule
-          </>
+            <Icon name="calendar" size={13} /> {' '}{tx('Schedule')}{' '}</>
         }
-        title="Calendar"
-        subtitle="Studio meetings, client calls, focus blocks and delivery deadlines in one view."
+        title={tx('Calendar')}
+        subtitle={tx('Studio meetings, client calls, focus blocks and delivery deadlines in one view.')}
         meta={
           <>
             <Badge tone="accent" dot>
-              {todayEvents.length} events today
-            </Badge>
+              {todayEvents.length} {' '}{tx('events today')}{' '}</Badge>
             <span className="sol-small sol-muted">
-              {upcoming.length} in the next seven days
-            </span>
+              {upcoming.length} {' '}{tx('in the next seven days')}{' '}</span>
           </>
         }
         actions={
@@ -209,25 +208,24 @@ export function ProfessionalCalendar() {
             className="sol-btn sol-btn-primary"
             onClick={() => setCreateOpen(true)}
           >
-            <Plus size={15} aria-hidden /> New event
-          </button>
+            <Plus size={15} aria-hidden /> {' '}{tx('New event')}{' '}</button>
         }
       />
 
       <div className="sol-kpis">
-        <Kpi label="Events today" value={todayEvents.length} icon="calendar" foot="Studio hours 09:00 – 18:00" accent />
-        <Kpi label="Next seven days" value={upcoming.length} icon="clock" foot={`${events.filter((e) => e.type === 'meeting').length} meetings this week`} />
+        <Kpi label={tx('Events today')} value={todayEvents.length} icon="calendar" foot={tx('Studio hours 09:00 – 18:00')} accent />
+        <Kpi label={tx('Next seven days')} value={upcoming.length} icon="clock" foot={tx('{p1} meetings this week', { p1: events.filter((e) => e.type === 'meeting').length })} />
         <Kpi
-          label="Deadlines"
+          label={tx('Deadlines')}
           value={events.filter((e) => e.type === 'deadline').length}
           icon="trend"
-          foot="Client and billing deadlines"
+          foot={tx('Client and billing deadlines')}
         />
         <Kpi
-          label="Focus blocks"
+          label={tx('Focus blocks')}
           value={events.filter((e) => e.type === 'focus').length}
           icon="sparkles"
-          foot="Protected deep-work time"
+          foot={tx('Protected deep-work time')}
         />
       </div>
 
@@ -244,8 +242,8 @@ export function ProfessionalCalendar() {
             <div className="sol-row sol-gap-2">
               <Tabs
                 items={[
-                  { id: 'month', label: 'Month' },
-                  { id: 'agenda', label: 'Agenda' },
+                  { id: 'month', label: tx('Month') },
+                  { id: 'agenda', label: tx('Agenda') },
                 ]}
                 value={view}
                 onChange={setView}
@@ -263,7 +261,7 @@ export function ProfessionalCalendar() {
                       type="button"
                       className="sol-icon-btn"
                       onClick={() => shiftMonth(-1)}
-                      aria-label="Previous month"
+                      aria-label={tx('Previous month')}
                     >
                       <ChevronLeft size={16} aria-hidden />
                     </button>
@@ -271,7 +269,7 @@ export function ProfessionalCalendar() {
                       type="button"
                       className="sol-icon-btn"
                       onClick={() => shiftMonth(1)}
-                      aria-label="Next month"
+                      aria-label={tx('Next month')}
                     >
                       <ChevronRight size={16} aria-hidden />
                     </button>
@@ -283,13 +281,11 @@ export function ProfessionalCalendar() {
                         setCursor(new Date(now.getFullYear(), now.getMonth(), 1));
                       }}
                     >
-                      Today
-                    </button>
+                      {tx('Today')}{' '}</button>
                   </div>
                   <div className="sol-toolbar-spacer" />
                   <span className="sol-small sol-muted">
-                    {events.length} events this month · {todayEvents.length} today
-                  </span>
+                    {events.length} {' '}{tx('events this month ·')}{' '}{todayEvents.length} {' '}{tx('today')}{' '}</span>
                 </div>
 
                 <div className="sol-month-wrap">
@@ -324,11 +320,11 @@ export function ProfessionalCalendar() {
                                 onClick={() => setSelected(e)}
                                 title={`${e.start} ${e.title}`}
                               >
-                                {e.start} {e.title}
+                                {e.start} {tx(e.title)}
                               </button>
                             ))}
                             {dayEvents.length > 2 ? (
-                              <span className="sol-month-more">+{dayEvents.length - 2} more</span>
+                              <span className="sol-month-more">+{dayEvents.length - 2} {' '}{tx('more')}</span>
                             ) : null}
                           </div>
                         );
@@ -344,9 +340,9 @@ export function ProfessionalCalendar() {
                     <div className="sol-between">
                       <div className="sol-label">
                         {fmtDate(group.date, { weekday: true })}
-                        {group.date === today ? ' · Today' : ''}
+                        {group.date === today ? tx(' · Today') : ''}
                       </div>
-                      <span className="sol-small sol-muted">{group.items.length} events</span>
+                      <span className="sol-small sol-muted">{group.items.length} {' '}{tx('events')}</span>
                     </div>
                     <div className="sol-list sol-mt-2">
                       {group.items.map((e) => eventRow(e))}
@@ -358,8 +354,8 @@ export function ProfessionalCalendar() {
                     <span className="sol-empty-icon">
                       <Icon name="calendar" size={20} />
                     </span>
-                    <h4>Nothing scheduled this week</h4>
-                    <p>Create an event to start filling the studio calendar.</p>
+                    <h4>{tx('Nothing scheduled this week')}</h4>
+                    <p>{tx('Create an event to start filling the studio calendar.')}</p>
                   </div>
                 ) : null}
               </div>
@@ -368,41 +364,41 @@ export function ProfessionalCalendar() {
         </Card>
 
         <div className="sol-aside-stack">
-          <Card title="Today" subtitle={`${todayEvents.length} events · ${fmtDate(today, { weekday: true })}`}>
+          <Card title={tx('Today')} subtitle={tx('{p1} events · {p2}', { p1: todayEvents.length, p2: fmtDate(today, { weekday: true }) })}>
             <div className="sol-timeline">
               {todayEvents.map((e) => (
                 <button
                   key={e.id}
                   type="button"
                   className="sol-timeline-item"
-                  style={{ width: '100%', background: 'none', border: 'none', font: 'inherit', textAlign: 'left', cursor: 'pointer' }}
+                  style={{ width: '100%', background: 'none', border: 'none', font: 'inherit', textAlign: 'start', cursor: 'pointer' }}
                   onClick={() => setSelected(e)}
                 >
                   <span className="sol-timeline-dot">
                     <Icon name={e.type === 'deadline' ? 'clock' : 'calendar'} size={14} />
                   </span>
                   <div className="sol-timeline-body">
-                    <strong>{e.title}</strong>
+                    <strong>{tx(e.title)}</strong>
                     <small>
-                      {e.start} – {e.end} · {e.location}
+                      {e.start} – {e.end} · {tx(e.location)}
                     </small>
                   </div>
                   <span className="sol-timeline-time">{e.start}</span>
                 </button>
               ))}
               {!todayEvents.length ? (
-                <div className="sol-small sol-muted">No events today — a clear focus day.</div>
+                <div className="sol-small sol-muted">{tx('No events today — a clear focus day.')}</div>
               ) : null}
             </div>
           </Card>
 
-          <Card title="Due this week" subtitle={`${deadlines.length} tasks with upcoming dates`} flush>
+          <Card title={tx('Due this week')} subtitle={tx('{p1} tasks with upcoming dates', { p1: deadlines.length })} flush>
             <div className="sol-list">
               {deadlines.map((t) => (
                 <div key={t.id} className="sol-list-row">
                   <Avatar name={t.assignee} size="sm" />
                   <div className="sol-list-main">
-                    <div className="sol-list-title">{t.title}</div>
+                    <div className="sol-list-title">{tx(t.title)}</div>
                     <div className="sol-list-sub">{t.project_name}</div>
                   </div>
                   <div className="sol-list-side">
@@ -413,8 +409,7 @@ export function ProfessionalCalendar() {
               ))}
               {!deadlines.length ? (
                 <div className="sol-list-row sol-small sol-muted">
-                  <Icon name="checkCircle" size={15} /> Nothing due this week.
-                </div>
+                  <Icon name="checkCircle" size={15} /> {' '}{tx('Nothing due this week.')}{' '}</div>
               ) : null}
             </div>
           </Card>
@@ -430,18 +425,16 @@ export function ProfessionalCalendar() {
         footer={
           <>
             <button type="button" className="sol-btn sol-btn-subtle" onClick={() => setSelected(null)}>
-              Close
-            </button>
+              {tx('Close')}{' '}</button>
             <button
               type="button"
               className="sol-btn sol-btn-primary"
               onClick={() => {
-                toast(`Joining ${selected?.title}.`);
+                toast(tx('Joining {p1}.', { p1: selected?.title ?? '' }));
                 setSelected(null);
               }}
             >
-              <Icon name="calendar" size={15} /> Add to calendar
-            </button>
+              <Icon name="calendar" size={15} /> {' '}{tx('Add to calendar')}{' '}</button>
           </>
         }
       >
@@ -451,34 +444,34 @@ export function ProfessionalCalendar() {
               <Badge tone={TYPE_TONE[selected.type]} dot>
                 {TYPE_LABEL[selected.type]}
               </Badge>
-              <span className="sol-small sol-muted">{selected.attendees.length} attendees</span>
+              <span className="sol-small sol-muted">{selected.attendees.length} {' '}{tx('attendees')}</span>
             </div>
 
             <div className="sol-kv">
               <div className="sol-kv-row">
-                <span>Date</span>
+                <span>{tx('Date')}</span>
                 <strong>{fmtDate(selected.date, { weekday: true, year: true })}</strong>
               </div>
               <div className="sol-kv-row">
-                <span>Time</span>
+                <span>{tx('Time')}</span>
                 <strong>
                   {selected.start} – {selected.end}
                 </strong>
               </div>
               <div className="sol-kv-row">
-                <span>Location</span>
-                <strong>{selected.location}</strong>
+                <span>{tx('Location')}</span>
+                <strong>{tx(selected.location)}</strong>
               </div>
               {selected.project_name ? (
                 <div className="sol-kv-row">
-                  <span>Project</span>
+                  <span>{tx('Project')}</span>
                   <strong>{selected.project_name}</strong>
                 </div>
               ) : null}
             </div>
 
             <div>
-              <div className="sol-label">Attendees</div>
+              <div className="sol-label">{tx('Attendees')}</div>
               <div className="sol-row sol-gap-2 sol-wrap sol-mt-2">
                 <AvatarStack names={selected.attendees} max={6} />
                 <span className="sol-small sol-muted">{selected.attendees.join(', ')}</span>
@@ -489,18 +482,17 @@ export function ProfessionalCalendar() {
               <button
                 type="button"
                 className="sol-btn sol-btn-subtle sol-btn-sm"
-                onClick={() => toast(`Event notes opened for ${selected.title}.`)}
+                onClick={() => toast(tx('Event notes opened for {p1}.', { p1: selected.title }))}
               >
-                <Icon name="clipboard" size={14} /> Add notes
-              </button>
+                <Icon name="clipboard" size={14} /> {' '}{tx('Add notes')}{' '}</button>
               <button
                 type="button"
                 className="sol-btn sol-btn-ghost sol-btn-sm"
                 onClick={async () => {
-                  const date = window.prompt('New date (YYYY-MM-DD)', selected.date);
+                  const date = window.prompt(tx('New date (YYYY-MM-DD)'), selected.date);
                   if (!date || !/^\d{4}-\d{2}-\d{2}$/.test(date.trim())) return;
-                  const start = window.prompt('Start time (HH:MM)', selected.start) || selected.start;
-                  const end = window.prompt('End time (HH:MM)', selected.end) || selected.end;
+                  const start = window.prompt(tx('Start time (HH:MM)'), selected.start) || selected.start;
+                  const end = window.prompt(tx('End time (HH:MM)'), selected.end) || selected.end;
                   const res = await mutate({
                     action: 'record_update',
                     id: selected.id,
@@ -511,12 +503,11 @@ export function ProfessionalCalendar() {
                     toast(res.error || 'Could not reschedule the event.');
                     return;
                   }
-                  toast(`${selected.title} rescheduled.`);
+                  toast(tx('{p1} rescheduled.', { p1: selected.title }));
                   setSelected(null);
                 }}
               >
-                Reschedule
-              </button>
+                {tx('Reschedule')}{' '}</button>
             </div>
           </div>
         ) : null}
@@ -525,43 +516,41 @@ export function ProfessionalCalendar() {
       <Sheet
         open={createOpen}
         onClose={() => setCreateOpen(false)}
-        title="New event"
-        subtitle="Book studio time, a client call or a delivery deadline."
+        title={tx('New event')}
+        subtitle={tx('Book studio time, a client call or a delivery deadline.')}
         width={500}
         footer={
           <>
             <button type="button" className="sol-btn sol-btn-subtle" onClick={() => setCreateOpen(false)}>
-              Cancel
-            </button>
+              {tx('Cancel')}{' '}</button>
             <button type="button" className="sol-btn sol-btn-primary" onClick={create}>
-              <Icon name="plus" size={15} /> Create event
-            </button>
+              <Icon name="plus" size={15} /> {' '}{tx('Create event')}{' '}</button>
           </>
         }
       >
         <div className="sol-form-grid">
-          <Field label="Event title" className="full">
+          <Field label={tx('Event title')} className="full">
             <input
               className="sol-input"
               value={form.title}
               onChange={(e) => setForm({ ...form, title: e.target.value })}
-              placeholder="e.g. Aura stakeholder sync"
+              placeholder={tx('e.g. Aura stakeholder sync')}
             />
           </Field>
-          <Field label="Type">
+          <Field label={tx('Type')}>
             <select
               className="sol-select"
               value={form.type}
               onChange={(e) => setForm({ ...form, type: e.target.value as ProEventType })}
             >
-              <option value="meeting">Meeting</option>
-              <option value="call">Call</option>
-              <option value="review">Review</option>
-              <option value="deadline">Deadline</option>
-              <option value="focus">Focus block</option>
+              <option value="meeting">{tx('Meeting')}</option>
+              <option value="call">{tx('Call')}</option>
+              <option value="review">{tx('Review')}</option>
+              <option value="deadline">{tx('Deadline')}</option>
+              <option value="focus">{tx('Focus block')}</option>
             </select>
           </Field>
-          <Field label="Date">
+          <Field label={tx('Date')}>
             <input
               type="date"
               className="sol-input"
@@ -569,7 +558,7 @@ export function ProfessionalCalendar() {
               onChange={(e) => setForm({ ...form, date: e.target.value })}
             />
           </Field>
-          <Field label="Starts">
+          <Field label={tx('Starts')}>
             <input
               type="time"
               className="sol-input"
@@ -577,7 +566,7 @@ export function ProfessionalCalendar() {
               onChange={(e) => setForm({ ...form, start: e.target.value })}
             />
           </Field>
-          <Field label="Ends">
+          <Field label={tx('Ends')}>
             <input
               type="time"
               className="sol-input"
@@ -585,20 +574,20 @@ export function ProfessionalCalendar() {
               onChange={(e) => setForm({ ...form, end: e.target.value })}
             />
           </Field>
-          <Field label="Location" className="full">
+          <Field label={tx('Location')} className="full">
             <input
               className="sol-input"
               value={form.location}
               onChange={(e) => setForm({ ...form, location: e.target.value })}
-              placeholder="Studio, Google Meet or client office"
+              placeholder={tx('Studio, Google Meet or client office')}
             />
           </Field>
-          <Field label="Attendees" className="full" hint="Separate names with commas.">
+          <Field label={tx('Attendees')} className="full" hint={tx('Separate names with commas.')}>
             <input
               className="sol-input"
               value={form.attendees}
               onChange={(e) => setForm({ ...form, attendees: e.target.value })}
-              placeholder="e.g. Zainab Bello, Tobi Adeyemi"
+              placeholder={tx('e.g. Zainab Bello, Tobi Adeyemi')}
             />
           </Field>
         </div>

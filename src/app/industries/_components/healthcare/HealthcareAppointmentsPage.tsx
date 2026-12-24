@@ -1,5 +1,6 @@
 'use client';
 
+import { usePublicLang } from '@/lib/i18n/PublicLang';
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import { getSupabase } from '@/lib/supabase';
@@ -40,6 +41,7 @@ function StatusPill({ status }: { status: string }) {
 const STATUSES = ['scheduled', 'checked_in', 'completed', 'cancelled'] as const;
 
 export function HealthcareAppointmentsPage({ config }: { config: IndustryConfig }) {
+  const { t: tx } = usePublicLang();
   const [date, setDate] = useState(() => new Date().toISOString().slice(0, 10));
   const [filter, setFilter] = useState('all');
   const [rows, setRows] = useState<any[]>([]);
@@ -181,37 +183,34 @@ export function HealthcareAppointmentsPage({ config }: { config: IndustryConfig 
     <div className={styles.wrap}>
       <div className={styles.hero}>
         <div>
-          <p className={styles.eyebrow}>Busmo Healthcare</p>
-          <h1 className={styles.title}>Appointments</h1>
+          <p className={styles.eyebrow}>{tx('Busmo Healthcare')}</p>
+          <h1 className={styles.title}>{tx('Appointments')}</h1>
           <p className={styles.sub}>
-            Book and manage the clinic queue — linked to your patient registry.
-          </p>
+            {tx('Book and manage the clinic queue — linked to your patient registry.')}{' '}</p>
         </div>
         <div className={styles.row}>
           <Link href="/industries/healthcare/front-desk" className={styles.btnGhost}>
-            Reception
-          </Link>
+            {tx('Reception')}{' '}</Link>
           <Link href={`${config.dashboardPath}/patients`} className={styles.btnGhost}>
-            Patients
-          </Link>
+            {tx('Patients')}{' '}</Link>
         </div>
       </div>
 
       <div className={styles.metrics}>
         <div className={styles.metric}>
-          <div className={styles.metricLabel}>Today total</div>
+          <div className={styles.metricLabel}>{tx('Today total')}</div>
           <div className={styles.metricValue}>{loading ? '—' : metrics.total ?? 0}</div>
         </div>
         <div className={styles.metric}>
-          <div className={styles.metricLabel}>Scheduled</div>
+          <div className={styles.metricLabel}>{tx('Scheduled')}</div>
           <div className={styles.metricValue}>{loading ? '—' : metrics.scheduled ?? 0}</div>
         </div>
         <div className={styles.metric}>
-          <div className={styles.metricLabel}>Waiting</div>
+          <div className={styles.metricLabel}>{tx('Waiting')}</div>
           <div className={styles.metricValue}>{loading ? '—' : metrics.checked_in ?? 0}</div>
         </div>
         <div className={styles.metric}>
-          <div className={styles.metricLabel}>Completed</div>
+          <div className={styles.metricLabel}>{tx('Completed')}</div>
           <div className={styles.metricValue}>{loading ? '—' : metrics.completed ?? 0}</div>
         </div>
       </div>
@@ -222,11 +221,11 @@ export function HealthcareAppointmentsPage({ config }: { config: IndustryConfig 
       <div className={styles.grid}>
         <div className={styles.panel}>
           <div className={styles.panelHead}>
-            <h3 className={styles.panelTitle}>Book appointment</h3>
+            <h3 className={styles.panelTitle}>{tx('Book appointment')}</h3>
           </div>
           <form className={styles.form} onSubmit={create}>
             <div style={{ position: 'relative' }}>
-              <label className={styles.label}>Patient</label>
+              <label className={styles.label}>{tx('Patient')}</label>
               <input
                 className={styles.input}
                 value={patientQuery}
@@ -235,7 +234,7 @@ export function HealthcareAppointmentsPage({ config }: { config: IndustryConfig 
                   setPatientName(e.target.value);
                   setPatientId('');
                 }}
-                placeholder="Search registry or type new name"
+                placeholder={tx('Search registry or type new name')}
                 required
               />
               {suggestions.length ? (
@@ -262,15 +261,15 @@ export function HealthcareAppointmentsPage({ config }: { config: IndustryConfig 
                         onClick={() => pickPatient(p)}
                         style={{
                           width: '100%',
-                          textAlign: 'left',
+                          textAlign: 'start',
                           padding: '10px 12px',
                           border: 'none',
                           background: 'transparent',
                           cursor: 'pointer',
                         }}
                       >
-                        <strong>{p.full_name || p.name}</strong>
-                        <div className={styles.itemMeta}>{p.phone || 'No phone'}</div>
+                        <strong>{p.full_name || tx(p.name)}</strong>
+                        <div className={styles.itemMeta}>{p.phone || tx('No phone')}</div>
                       </button>
                     </li>
                   ))}
@@ -278,15 +277,14 @@ export function HealthcareAppointmentsPage({ config }: { config: IndustryConfig 
               ) : null}
               {patientId ? (
                 <p className={styles.itemMeta} style={{ marginTop: 6 }}>
-                  Linked to registry ·{' '}
+                  {tx('Linked to registry ·')}{' '}
                   <button type="button" className={styles.btnGhost} onClick={clearPatient}>
-                    Clear
-                  </button>
+                    {tx('Clear')}{' '}</button>
                 </p>
               ) : null}
             </div>
             <div>
-              <label className={styles.label}>Phone (new patients)</label>
+              <label className={styles.label}>{tx('Phone (new patients)')}</label>
               <input
                 className={styles.input}
                 value={phone}
@@ -297,7 +295,7 @@ export function HealthcareAppointmentsPage({ config }: { config: IndustryConfig 
             </div>
             <div className={styles.row}>
               <div style={{ flex: 1, minWidth: 120 }}>
-                <label className={styles.label}>Date</label>
+                <label className={styles.label}>{tx('Date')}</label>
                 <input
                   className={styles.input}
                   type="date"
@@ -307,7 +305,7 @@ export function HealthcareAppointmentsPage({ config }: { config: IndustryConfig 
                 />
               </div>
               <div style={{ flex: 1, minWidth: 100 }}>
-                <label className={styles.label}>Time</label>
+                <label className={styles.label}>{tx('Time')}</label>
                 <input
                   className={styles.input}
                   type="time"
@@ -318,23 +316,23 @@ export function HealthcareAppointmentsPage({ config }: { config: IndustryConfig 
               </div>
             </div>
             <div>
-              <label className={styles.label}>Reason</label>
+              <label className={styles.label}>{tx('Reason')}</label>
               <input
                 className={styles.input}
                 value={reason}
                 onChange={(e) => setReason(e.target.value)}
-                placeholder="Consultation, follow-up…"
+                placeholder={tx('Consultation, follow-up…')}
               />
             </div>
             <button type="submit" className={styles.btnPrimary} disabled={busy}>
-              {busy ? 'Saving…' : 'Book appointment'}
+              {busy ? tx('Saving…') : tx('Book appointment')}
             </button>
           </form>
         </div>
 
         <div className={styles.panel}>
           <div className={styles.panelHead}>
-            <h3 className={styles.panelTitle}>Day queue</h3>
+            <h3 className={styles.panelTitle}>{tx('Day queue')}</h3>
             <span className={styles.panelMeta}>{rows.length}</span>
           </div>
           <div className={styles.chips}>
@@ -357,9 +355,9 @@ export function HealthcareAppointmentsPage({ config }: { config: IndustryConfig 
             ))}
           </div>
           {loading ? (
-            <p className={styles.empty}>Loading…</p>
+            <p className={styles.empty}>{tx('Loading…')}</p>
           ) : !rows.length ? (
-            <p className={styles.empty}>No appointments for this day.</p>
+            <p className={styles.empty}>{tx('No appointments for this day.')}</p>
           ) : (
             <ul className={styles.list}>
               {rows.map((a) => (
@@ -374,7 +372,7 @@ export function HealthcareAppointmentsPage({ config }: { config: IndustryConfig 
                           })
                         : '—'}
                       {a.reason ? ` · ${a.reason}` : ''}
-                      {a.patient_id ? ' · linked' : ''}
+                      {a.patient_id ? tx(' · linked') : ''}
                     </div>
                   </div>
                   <div className={styles.row}>

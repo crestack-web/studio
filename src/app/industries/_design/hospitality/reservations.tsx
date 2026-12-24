@@ -1,5 +1,6 @@
 'use client';
 
+import { usePublicLang } from '@/lib/i18n/PublicLang';
 import React, { useMemo, useState } from 'react';
 import Link from 'next/link';
 import { ArrowRight, Download, Filter, Plus } from 'lucide-react';
@@ -51,6 +52,7 @@ const SOURCE_TONE: Record<string, 'green' | 'blue' | 'violet' | 'amber' | 'gray'
 };
 
 export function HospitalityReservations({ hrefFor }: { hrefFor: (s: string) => string }) {
+  const { t: tx } = usePublicLang();
   const { toast } = useToast();
   const { mutate } = useSolutionsLive();
   const today = todayISO();
@@ -113,32 +115,26 @@ export function HospitalityReservations({ hrefFor }: { hrefFor: (s: string) => s
       <PageHeader
         eyebrow={
           <>
-            <Icon name="calendar" size={13} /> Reservations
-          </>
+            <Icon name="calendar" size={13} /> {' '}{tx('Reservations')}{' '}</>
         }
-        title="Reservations"
-        subtitle="Every booking, arrival and departure in one place. Changes sync to the front desk and housekeeping instantly."
+        title={tx('Reservations')}
+        subtitle={tx('Every booking, arrival and departure in one place. Changes sync to the front desk and housekeeping instantly.')}
         actions={
           <>
-            <button type="button" className="sol-btn sol-btn-subtle" onClick={() => { downloadCsv('reservations.csv', filtered.map((r) => ({ confirmation: r.id, guest: r.guest_name, room: r.room_number, check_in: r.check_in_date, check_out: r.check_out_date, status: r.status, amount: r.amount }))); toast('Reservation list exported as CSV.'); }}>
-              <Download size={15} aria-hidden /> Export
-            </button>
+            <button type="button" className="sol-btn sol-btn-subtle" onClick={() => { downloadCsv('reservations.csv', filtered.map((r) => ({ confirmation: r.id, guest: r.guest_name, room: r.room_number, check_in: r.check_in_date, check_out: r.check_out_date, status: r.status, amount: r.amount }))); toast(tx('Reservation list exported as CSV.')); }}>
+              <Download size={15} aria-hidden /> {' '}{tx('Export')}{' '}</button>
             <button type="button" className="sol-btn sol-btn-primary" onClick={() => setNewOpen(true)}>
-              <Plus size={15} aria-hidden /> New reservation
-            </button>
+              <Plus size={15} aria-hidden /> {' '}{tx('New reservation')}{' '}</button>
           </>
         }
         meta={
           <>
             <span className="sol-stat-line">
-              <span className="sol-dot blue" /> {counts.in_house} in-house
-            </span>
+              <span className="sol-dot blue" /> {counts.in_house} {' '}{tx('in-house')}{' '}</span>
             <span className="sol-stat-line">
-              <span className="sol-dot green" /> {counts.arriving} arriving
-            </span>
+              <span className="sol-dot green" /> {counts.arriving} {' '}{tx('arriving')}{' '}</span>
             <span className="sol-stat-line">
-              <span className="sol-dot amber" /> {counts.departing} departing
-            </span>
+              <span className="sol-dot amber" /> {counts.departing} {' '}{tx('departing')}{' '}</span>
           </>
         }
       />
@@ -150,22 +146,20 @@ export function HospitalityReservations({ hrefFor }: { hrefFor: (s: string) => s
             onChange={setTab}
             ariaLabel="Filter reservations"
             items={[
-              { id: 'all', label: 'All', count: counts.all },
-              { id: 'arriving', label: 'Arriving', count: counts.arriving },
-              { id: 'in_house', label: 'In-house', count: counts.in_house },
-              { id: 'departing', label: 'Departing', count: counts.departing },
-              { id: 'cancelled', label: 'Cancelled', count: counts.cancelled },
+              { id: 'all', label: tx('All'), count: counts.all },
+              { id: 'arriving', label: tx('Arriving'), count: counts.arriving },
+              { id: 'in_house', label: tx('In-house'), count: counts.in_house },
+              { id: 'departing', label: tx('Departing'), count: counts.departing },
+              { id: 'cancelled', label: tx('Cancelled'), count: counts.cancelled },
             ]}
           />
           <div className="sol-toolbar-spacer" />
-          <SearchInput value={query} onChange={setQuery} placeholder="Search guest, room or email…" />
+          <SearchInput value={query} onChange={setQuery} placeholder={tx('Search guest, room or email…')} />
           <div className="sol-tabs">
             <button type="button" className="sol-tab" aria-selected={view === 'list'} onClick={() => setView('list')}>
-              List
-            </button>
+              {tx('List')}{' '}</button>
             <button type="button" className="sol-tab" aria-selected={view === 'calendar'} onClick={() => setView('calendar')}>
-              7-day view
-            </button>
+              {tx('7-day view')}{' '}</button>
           </div>
         </div>
 
@@ -174,7 +168,7 @@ export function HospitalityReservations({ hrefFor }: { hrefFor: (s: string) => s
             value={roomType}
             onChange={setRoomType}
             items={[
-              { id: 'all', label: 'All room types' },
+              { id: 'all', label: tx('All room types') },
               ...roomTypeStats.map((t) => ({ id: t.category, label: t.category })),
             ]}
           />
@@ -188,12 +182,12 @@ export function HospitalityReservations({ hrefFor }: { hrefFor: (s: string) => s
                   <table className="sol-table">
                     <thead>
                       <tr>
-                        <Th>Guest</Th>
-                        <Th>Room</Th>
-                        <Th>Stay</Th>
-                        <Th>Status</Th>
-                        <Th align="right">Balance</Th>
-                        <Th>Source</Th>
+                        <Th>{tx('Guest')}</Th>
+                        <Th>{tx('Room')}</Th>
+                        <Th>{tx('Stay')}</Th>
+                        <Th>{tx('Status')}</Th>
+                        <Th align="right">{tx('Balance')}</Th>
+                        <Th>{tx('Source')}</Th>
                         <Th align="right" width={44} />
                       </tr>
                     </thead>
@@ -210,16 +204,15 @@ export function HospitalityReservations({ hrefFor }: { hrefFor: (s: string) => s
                             </div>
                           </Td>
                           <Td>
-                            <div className="sol-person-name">Room {b.room_number}</div>
-                            <div className="sol-person-sub">{b.category}</div>
+                            <div className="sol-person-name">{tx('Room')}{' '}{b.room_number}</div>
+                            <div className="sol-person-sub">{tx(b.category)}</div>
                           </Td>
                           <Td>
                             <div className="sol-person-name">
                               {fmtDate(b.check_in_date)} → {fmtDate(b.check_out_date)}
                             </div>
                             <div className="sol-person-sub">
-                              {b.nights} night{b.nights > 1 ? 's' : ''} · {b.adults + b.children} guest
-                              {b.adults + b.children > 1 ? 's' : ''}
+                              {b.nights} {' '}{tx('night')}{b.nights > 1 ? tx('s') : ''} · {b.adults + b.children} {' '}{tx('guest')}{' '}{b.adults + b.children > 1 ? tx('s') : ''}
                             </div>
                           </Td>
                           <Td>
@@ -235,7 +228,7 @@ export function HospitalityReservations({ hrefFor }: { hrefFor: (s: string) => s
                           </Td>
                           <Td align="right">
                             <div onClick={(e) => e.stopPropagation()}>
-                              <Menu label="Reservation actions">
+                              <Menu label={tx('Reservation actions')}>
                                 {(close) => (
                                   <>
                                     <MenuItem
@@ -244,8 +237,7 @@ export function HospitalityReservations({ hrefFor }: { hrefFor: (s: string) => s
                                         setSelected(b);
                                       }}
                                     >
-                                      View reservation
-                                    </MenuItem>
+                                      {tx('View reservation')}{' '}</MenuItem>
                                     <MenuItem
                                       onClick={() => {
                                         close();
@@ -256,9 +248,8 @@ export function HospitalityReservations({ hrefFor }: { hrefFor: (s: string) => s
                                         );
                                       }}
                                     >
-                                      Check in guest
-                                    </MenuItem>
-                                    <MenuItem onClick={() => close()}>Copy confirmation</MenuItem>
+                                      {tx('Check in guest')}{' '}</MenuItem>
+                                    <MenuItem onClick={() => close()}>{tx('Copy confirmation')}</MenuItem>
                                     <div className="sol-menu-sep" />
                                     <MenuItem
                                       destructive
@@ -271,8 +262,7 @@ export function HospitalityReservations({ hrefFor }: { hrefFor: (s: string) => s
                                         );
                                       }}
                                     >
-                                      Cancel reservation
-                                    </MenuItem>
+                                      {tx('Cancel reservation')}{' '}</MenuItem>
                                   </>
                                 )}
                               </Menu>
@@ -287,12 +277,11 @@ export function HospitalityReservations({ hrefFor }: { hrefFor: (s: string) => s
             ) : (
               <EmptyState
                 icon="calendar"
-                title="No reservations match"
-                message="Try a different tab, room type or search term."
+                title={tx('No reservations match')}
+                message={tx('Try a different tab, room type or search term.')}
                 action={
                   <button type="button" className="sol-btn sol-btn-subtle sol-btn-sm" onClick={() => { setTab('all'); setRoomType('all'); setQuery(''); }}>
-                    Reset filters
-                  </button>
+                    {tx('Reset filters')}{' '}</button>
                 }
               />
             )}
@@ -302,7 +291,7 @@ export function HospitalityReservations({ hrefFor }: { hrefFor: (s: string) => s
             <div className="sol-cal-wrap sol-card" style={{ boxShadow: 'none' }}>
               <div className="sol-cal">
                 <div className="sol-cal-head">
-                  <div>Room</div>
+                  <div>{tx('Room')}</div>
                   {days.map((d) => (
                     <div key={d} className={d === today ? 'today' : ''}>
                       {fmtDate(d, { weekday: true })}
@@ -317,7 +306,7 @@ export function HospitalityReservations({ hrefFor }: { hrefFor: (s: string) => s
                     <div key={room.id} className="sol-cal-row">
                       <div className="sol-cal-room">
                         <strong>{room.room_number}</strong>
-                        <small>{room.category}</small>
+                        <small>{tx(room.category)}</small>
                       </div>
                       <div className="sol-cal-cells">
                         {days.map((day) => {
@@ -341,8 +330,7 @@ export function HospitalityReservations({ hrefFor }: { hrefFor: (s: string) => s
                                   <>
                                     {booking.guest_name.split(' ')[0]}
                                     <small>
-                                      {booking.nights}n · {booking.adults + booking.children} guest
-                                    </small>
+                                      {booking.nights}n · {booking.adults + booking.children} {' '}{tx('guest')}{' '}</small>
                                   </>
                                 ) : (
                                   <span aria-hidden>·</span>
@@ -358,10 +346,10 @@ export function HospitalityReservations({ hrefFor }: { hrefFor: (s: string) => s
               </div>
             </div>
             <div className="sol-legend sol-mt-3">
-              <span className="sol-legend-item"><span className="sol-dot green" /> Checked in</span>
-              <span className="sol-legend-item"><span className="sol-dot blue" /> Confirmed</span>
-              <span className="sol-legend-item"><span className="sol-dot amber" /> Pending</span>
-              <span className="sol-small sol-dim">Showing first 12 rooms · scroll for the rest</span>
+              <span className="sol-legend-item"><span className="sol-dot green" /> {' '}{tx('Checked in')}</span>
+              <span className="sol-legend-item"><span className="sol-dot blue" /> {' '}{tx('Confirmed')}</span>
+              <span className="sol-legend-item"><span className="sol-dot amber" /> {' '}{tx('Pending')}</span>
+              <span className="sol-small sol-dim">{tx('Showing first 12 rooms · scroll for the rest')}</span>
             </div>
           </div>
         )}
@@ -375,8 +363,7 @@ export function HospitalityReservations({ hrefFor }: { hrefFor: (s: string) => s
         footer={
           <>
             <button type="button" className="sol-btn sol-btn-ghost" onClick={() => setSelected(null)}>
-              Close
-            </button>
+              {tx('Close')}{' '}</button>
             <button
               type="button"
               className="sol-btn sol-btn-primary"
@@ -385,8 +372,7 @@ export function HospitalityReservations({ hrefFor }: { hrefFor: (s: string) => s
                 updateBooking(selected, 'checked_in', `Check-in started for ${selected.guest_name}.`)
               }
             >
-              <Icon name="login" size={15} /> Check in guest
-            </button>
+              <Icon name="login" size={15} /> {' '}{tx('Check in guest')}{' '}</button>
           </>
         }
       >
@@ -407,16 +393,16 @@ export function HospitalityReservations({ hrefFor }: { hrefFor: (s: string) => s
 
             <div className="sol-grid sol-grid-2">
               <div className="sol-kv">
-                <div className="sol-kv-row"><span>Check-in</span><strong>{fmtDate(selected.check_in_date, { weekday: true })} · {hotel.checkIn}</strong></div>
-                <div className="sol-kv-row"><span>Check-out</span><strong>{fmtDate(selected.check_out_date, { weekday: true })} · {hotel.checkOut}</strong></div>
-                <div className="sol-kv-row"><span>Nights</span><strong>{selected.nights}</strong></div>
-                <div className="sol-kv-row"><span>Guests</span><strong>{selected.adults} adult{selected.adults > 1 ? 's' : ''}{selected.children ? `, ${selected.children} child` : ''}</strong></div>
+                <div className="sol-kv-row"><span>{tx('Check-in')}</span><strong>{fmtDate(selected.check_in_date, { weekday: true })} · {hotel.checkIn}</strong></div>
+                <div className="sol-kv-row"><span>{tx('Check-out')}</span><strong>{fmtDate(selected.check_out_date, { weekday: true })} · {hotel.checkOut}</strong></div>
+                <div className="sol-kv-row"><span>{tx('Nights')}</span><strong>{selected.nights}</strong></div>
+                <div className="sol-kv-row"><span>{tx('Guests')}</span><strong>{selected.adults} {' '}{tx('adult')}{selected.adults > 1 ? tx('s') : ''}{selected.children ? tx(', {p1} child', { p1: selected.children }) : ''}</strong></div>
               </div>
               <div className="sol-kv">
-                <div className="sol-kv-row"><span>Room</span><strong>{selected.room_number}</strong></div>
-                <div className="sol-kv-row"><span>Rate</span><strong>{money(selected.rate_per_night)}/night</strong></div>
-                <div className="sol-kv-row"><span>Source</span><strong>{SOURCE_LABEL[selected.source]}</strong></div>
-                <div className="sol-kv-row"><span>Booked</span><strong>{fmtDate(selected.created_at.slice(0, 10))}</strong></div>
+                <div className="sol-kv-row"><span>{tx('Room')}</span><strong>{selected.room_number}</strong></div>
+                <div className="sol-kv-row"><span>{tx('Rate')}</span><strong>{money(selected.rate_per_night)}{tx('/night')}</strong></div>
+                <div className="sol-kv-row"><span>{tx('Source')}</span><strong>{SOURCE_LABEL[selected.source]}</strong></div>
+                <div className="sol-kv-row"><span>{tx('Booked')}</span><strong>{fmtDate(selected.created_at.slice(0, 10))}</strong></div>
               </div>
             </div>
 
@@ -424,7 +410,7 @@ export function HospitalityReservations({ hrefFor }: { hrefFor: (s: string) => s
               <div className="sol-banner">
                 <span className="sol-banner-icon"><Icon name="bell" size={16} /></span>
                 <div className="sol-banner-body">
-                  <strong>Special requests</strong>
+                  <strong>{tx('Special requests')}</strong>
                   <div>{selected.special_requests}</div>
                 </div>
               </div>
@@ -432,34 +418,31 @@ export function HospitalityReservations({ hrefFor }: { hrefFor: (s: string) => s
 
             <div>
               <div className="sol-section-title">
-                <h2>Folio</h2>
+                <h2>{tx('Folio')}</h2>
                 <Badge tone={selected.balance_amount > 0 ? 'amber' : 'green'}>
-                  {selected.balance_amount > 0 ? `${money(selected.balance_amount)} due` : 'Settled'}
+                  {selected.balance_amount > 0 ? tx('{p1} due', { p1: money(selected.balance_amount) }) : tx('Settled')}
                 </Badge>
               </div>
               <div className="sol-kv">
-                <div className="sol-kv-row"><span>Room charges · {selected.nights} nights</span><strong>{money(selected.amount)}</strong></div>
-                <div className="sol-kv-row"><span>Food & beverage</span><strong>{money(24_000)}</strong></div>
-                <div className="sol-kv-row"><span>Services</span><strong>{money(18_000)}</strong></div>
-                <div className="sol-kv-row"><span>VAT 7.5%</span><strong>{money(24_375)}</strong></div>
-                <div className="sol-kv-row"><span>Deposit paid</span><strong>−{money(selected.deposit_amount)}</strong></div>
-                <div className="sol-kv-row total"><span>Balance due</span><strong>{money(selected.balance_amount || 0)}</strong></div>
+                <div className="sol-kv-row"><span>{tx('Room charges ·')}{' '}{selected.nights} {' '}{tx('nights')}</span><strong>{money(selected.amount)}</strong></div>
+                <div className="sol-kv-row"><span>{tx('Food & beverage')}</span><strong>{money(24_000)}</strong></div>
+                <div className="sol-kv-row"><span>{tx('Services')}</span><strong>{money(18_000)}</strong></div>
+                <div className="sol-kv-row"><span>{tx('VAT 7.5%')}</span><strong>{money(24_375)}</strong></div>
+                <div className="sol-kv-row"><span>{tx('Deposit paid')}</span><strong>−{money(selected.deposit_amount)}</strong></div>
+                <div className="sol-kv-row total"><span>{tx('Balance due')}</span><strong>{money(selected.balance_amount || 0)}</strong></div>
               </div>
             </div>
 
             <div className="sol-row sol-gap-2 sol-wrap">
               <button type="button" className="sol-btn sol-btn-subtle sol-btn-sm" onClick={async () => { const ok = await copyText(selected.id); toast(ok ? 'Confirmation copied to clipboard.' : 'Could not copy confirmation.'); }}>
-                Copy confirmation
-              </button>
+                {tx('Copy confirmation')}{' '}</button>
               <button type="button" className="sol-btn sol-btn-subtle sol-btn-sm" onClick={() => mailtoGuest(selected.guest_email, selected.id)}>
-                Email folio
-              </button>
+                {tx('Email folio')}{' '}</button>
             </div>
 
             {selected.id === 'bk-1000' ? (
               <div className="sol-help">
-                {folioLines.length} folio lines synced from the front desk.
-              </div>
+                {folioLines.length} {' '}{tx('folio lines synced from the front desk.')}{' '}</div>
             ) : null}
           </>
         ) : null}
@@ -471,6 +454,7 @@ export function HospitalityReservations({ hrefFor }: { hrefFor: (s: string) => s
 }
 
 function NewReservationSheet({ open, onClose }: { open: boolean; onClose: () => void }) {
+  const { t: tx } = usePublicLang();
   const { toast } = useToast();
   const { mutate } = useSolutionsLive();
   const today = todayISO();
@@ -519,7 +503,7 @@ function NewReservationSheet({ open, onClose }: { open: boolean; onClose: () => 
       toast(res.error || 'Could not create the reservation.');
       return;
     }
-    toast(`Reservation created for ${form.guest.trim()} · ${nights} night${nights > 1 ? 's' : ''}.`);
+    toast(tx('Reservation created for {p1} · {p2} night{p3}.', { p1: form.guest.trim(), p2: nights, p3: nights > 1 ? 's' : '' }));
     onClose();
   };
 
@@ -528,81 +512,79 @@ function NewReservationSheet({ open, onClose }: { open: boolean; onClose: () => 
       open={open}
       onClose={onClose}
       width={520}
-      title="New reservation"
-      subtitle="Book a stay and hold the room instantly"
+      title={tx('New reservation')}
+      subtitle={tx('Book a stay and hold the room instantly')}
       footer={
         <>
           <button type="button" className="sol-btn sol-btn-ghost" onClick={onClose}>
-            Cancel
-          </button>
+            {tx('Cancel')}{' '}</button>
           <button
             type="button"
             className="sol-btn sol-btn-primary"
             disabled={!form.guest.trim() || nights < 1 || saving}
             onClick={createReservation}
           >
-            {saving ? 'Creating…' : 'Create reservation'}
+            {saving ? tx('Creating…') : tx('Create reservation')}
           </button>
         </>
       }
     >
       <div className="sol-form-grid">
-        <Field label="Guest name" className="full">
-          <input className="sol-input" value={form.guest} onChange={set('guest')} placeholder="e.g. Ada Nwosu" />
+        <Field label={tx('Guest name')} className="full">
+          <input className="sol-input" value={form.guest} onChange={set('guest')} placeholder={tx('e.g. Ada Nwosu')} />
         </Field>
-        <Field label="Phone">
+        <Field label={tx('Phone')}>
           <input className="sol-input" value={form.phone} onChange={set('phone')} placeholder="+234 …" />
         </Field>
-        <Field label="Email">
-          <input className="sol-input" value={form.email} onChange={set('email')} placeholder="guest@email.com" />
+        <Field label={tx('Email')}>
+          <input className="sol-input" value={form.email} onChange={set('email')} placeholder={tx('guest@email.com')} />
         </Field>
-        <Field label="Check-in">
+        <Field label={tx('Check-in')}>
           <input className="sol-input" type="date" value={form.checkIn} onChange={set('checkIn')} />
         </Field>
-        <Field label="Check-out">
+        <Field label={tx('Check-out')}>
           <input className="sol-input" type="date" value={form.checkOut} onChange={set('checkOut')} />
         </Field>
-        <Field label="Room type">
+        <Field label={tx('Room type')}>
           <select className="sol-select" value={form.category} onChange={set('category')}>
             {roomTypeStats.map((t) => (
               <option key={t.category} value={t.category}>
-                {t.category} · {money(t.rate_amount)}
+                {tx(t.category)} · {money(t.rate_amount)}
               </option>
             ))}
           </select>
         </Field>
-        <Field label="Room">
+        <Field label={tx('Room')}>
           <select className="sol-select" value={form.room} onChange={set('room')}>
-            <option value="">Assign on arrival</option>
+            <option value="">{tx('Assign on arrival')}</option>
             {available.map((r) => (
               <option key={r.id} value={r.room_number}>
-                Room {r.room_number} · {r.floor}
+                {tx('Room')}{' '}{r.room_number} · {r.floor}
               </option>
             ))}
           </select>
         </Field>
-        <Field label="Adults">
+        <Field label={tx('Adults')}>
           <select className="sol-select" value={form.adults} onChange={set('adults')}>
             {[1, 2, 3, 4].map((n) => <option key={n} value={String(n)}>{n}</option>)}
           </select>
         </Field>
-        <Field label="Children">
+        <Field label={tx('Children')}>
           <select className="sol-select" value={form.children} onChange={set('children')}>
             {[0, 1, 2, 3].map((n) => <option key={n} value={String(n)}>{n}</option>)}
           </select>
         </Field>
-        <Field label="Special requests" className="full" hint="Allergies, arrival time, transfers or anything the team should know.">
-          <textarea className="sol-textarea" value={form.requests} onChange={set('requests')} placeholder="Optional" />
+        <Field label={tx('Special requests')} className="full" hint={tx('Allergies, arrival time, transfers or anything the team should know.')}>
+          <textarea className="sol-textarea" value={form.requests} onChange={set('requests')} placeholder={tx('Optional')} />
         </Field>
       </div>
 
       <div className="sol-banner green">
         <span className="sol-banner-icon"><Icon name="calendar" size={16} /></span>
         <div className="sol-banner-body">
-          <strong>{nights || 0} night{nights === 1 ? '' : 's'} · {form.category}</strong>
+          <strong>{nights || 0} {' '}{tx('night')}{nights === 1 ? '' : tx('s')} · {tx(form.category)}</strong>
           <div>
-            {money(rate)} per night · estimated total {money(rate * nights)} · {available.length} rooms available
-          </div>
+            {money(rate)} {' '}{tx('per night · estimated total')}{' '}{money(rate * nights)} · {available.length} {' '}{tx('rooms available')}{' '}</div>
         </div>
       </div>
     </Sheet>

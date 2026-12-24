@@ -1,5 +1,6 @@
 'use client';
 
+import { usePublicLang } from '@/lib/i18n/PublicLang';
 import React, { useMemo, useState } from 'react';
 import { Download } from 'lucide-react';
 import { Avatar, Badge, Card, Field, Kpi, PageHeader, Progress, SearchInput, Sheet, StatusBadge, TableWrap, Td, Th, useToast } from '../primitives';
@@ -17,6 +18,7 @@ const METHOD_LABEL: Record<string, string> = {
 };
 
 export function EducationPayments() {
+  const { t: tx } = usePublicLang();
   const { toast } = useToast();
   const { mutate } = useSolutionsLive();
   const [query, setQuery] = useState('');
@@ -34,7 +36,7 @@ export function EducationPayments() {
   const recordPayment = async () => {
     const amount = Number(form.amount);
     if (!form.student || !amount || amount <= 0) {
-      toast('Choose a student and enter an amount.');
+      toast(tx('Choose a student and enter an amount.'));
       return;
     }
     const student = students.find((s) => s.full_name === form.student);
@@ -55,7 +57,7 @@ export function EducationPayments() {
       toast(res.error || 'Could not record the payment.');
       return;
     }
-    toast(`${money(amount)} recorded for ${form.student}.`);
+    toast(tx('{p1} recorded for {p2}.', { p1: money(amount), p2: form.student }));
     setForm({ ...form, amount: '', invoice: '', note: '' });
     setOpen(false);
   };
@@ -75,37 +77,34 @@ export function EducationPayments() {
       <PageHeader
         eyebrow={
           <>
-            <Icon name="card" size={13} /> Finance
-          </>
+            <Icon name="card" size={13} /> {' '}{tx('Finance')}{' '}</>
         }
-        title="Payments"
-        subtitle="Fee collections by channel, status and student."
+        title={tx('Payments')}
+        subtitle={tx('Fee collections by channel, status and student.')}
         actions={
           <>
-            <button type="button" className="sol-btn sol-btn-subtle" onClick={() => { downloadCsv('payments.csv', list); toast('Payment register exported as CSV.'); }}>
-              <Download size={15} aria-hidden /> Export
-            </button>
+            <button type="button" className="sol-btn sol-btn-subtle" onClick={() => { downloadCsv('payments.csv', list); toast(tx('Payment register exported as CSV.')); }}>
+              <Download size={15} aria-hidden /> {' '}{tx('Export')}{' '}</button>
             <button type="button" className="sol-btn sol-btn-primary" onClick={() => setOpen(true)}>
-              <Icon name="plus" size={15} aria-hidden /> Record payment
-            </button>
+              <Icon name="plus" size={15} aria-hidden /> {' '}{tx('Record payment')}{' '}</button>
           </>
         }
       />
 
       <div className="sol-kpis">
-        <Kpi label="Collected" value={compactMoney(settledTotal)} icon="cash" foot={`${payments.filter((p) => p.status === 'settled').length} payments settled`} accent />
-        <Kpi label="Pending" value={compactMoney(pendingTotal)} icon="clock" foot="Awaiting settlement confirmation" />
-        <Kpi label="Collected today" value={compactMoney(paymentSummary.today)} icon="checkCircle" foot={`${paymentSummary.count} records this term`} />
-        <Kpi label="Collection rate" value={`${Math.round((settledTotal / Math.max(1, settledTotal + pendingTotal)) * 100)}%`} icon="trend" foot="Settled over open" />
+        <Kpi label={tx('Collected')} value={compactMoney(settledTotal)} icon="cash" foot={tx('{p1} payments settled', { p1: payments.filter((p) => p.status === 'settled').length })} accent />
+        <Kpi label={tx('Pending')} value={compactMoney(pendingTotal)} icon="clock" foot={tx('Awaiting settlement confirmation')} />
+        <Kpi label={tx('Collected today')} value={compactMoney(paymentSummary.today)} icon="checkCircle" foot={tx('{p1} records this term', { p1: paymentSummary.count })} />
+        <Kpi label={tx('Collection rate')} value={`${Math.round((settledTotal / Math.max(1, settledTotal + pendingTotal)) * 100)}%`} icon="trend" foot={tx('Settled over open')} />
       </div>
 
       <Card flush className="sol-mt-3">
         <div className="sol-card-body" style={{ paddingBottom: 0 }}>
           <div className="sol-toolbar">
-            <SearchInput value={query} onChange={setQuery} placeholder="Search student, reference or invoice…" ariaLabel="Search payments" />
+            <SearchInput value={query} onChange={setQuery} placeholder={tx('Search student, reference or invoice…')} ariaLabel="Search payments" />
             <div className="sol-toolbar-spacer" />
             <Badge tone="green" dot>
-              {paymentSummary.settled > 0 ? 'Settlement engine healthy' : 'No settlements yet'}
+              {paymentSummary.settled > 0 ? tx('Settlement engine healthy') : tx('No settlements yet')}
             </Badge>
           </div>
         </div>
@@ -113,13 +112,13 @@ export function EducationPayments() {
           <table className="sol-table">
             <thead>
               <tr>
-                <Th>Student</Th>
-                <Th>Reference</Th>
-                <Th>Invoice</Th>
-                <Th align="right">Amount</Th>
-                <Th>Method</Th>
-                <Th>Status</Th>
-                <Th>Date</Th>
+                <Th>{tx('Student')}</Th>
+                <Th>{tx('Reference')}</Th>
+                <Th>{tx('Invoice')}</Th>
+                <Th align="right">{tx('Amount')}</Th>
+                <Th>{tx('Method')}</Th>
+                <Th>{tx('Status')}</Th>
+                <Th>{tx('Date')}</Th>
               </tr>
             </thead>
             <tbody>
@@ -134,7 +133,7 @@ export function EducationPayments() {
                   <Td className="muted">{p.reference}</Td>
                   <Td className="muted">{p.invoice_number}</Td>
                   <Td align="right" className="num strong">{money(p.amount)}</Td>
-                  <Td className="muted">{METHOD_LABEL[p.method] || p.method}</Td>
+                  <Td className="muted">{METHOD_LABEL[p.method] || tx(p.method)}</Td>
                   <Td>
                     <StatusBadge status={p.status} />
                   </Td>
@@ -147,7 +146,7 @@ export function EducationPayments() {
       </Card>
 
       <div className="sol-grid sol-grid-2 sol-mt-3">
-        <Card title="Collections by channel" subtitle="Settled payments this term">
+        <Card title={tx('Collections by channel')} subtitle={tx('Settled payments this term')}>
           <div className="sol-stack-2">
             {(['transfer', 'card', 'cash', 'pos'] as const).map((m) => {
               const total = payments.filter((p) => p.method === m && p.status === 'settled').reduce((s, p) => s + p.amount, 0);
@@ -158,7 +157,7 @@ export function EducationPayments() {
                     <div className="sol-list-title" style={{ fontSize: 13 }}>{METHOD_LABEL[m]}</div>
                   </div>
                   <div className="sol-list-side">
-                    <small className="sol-muted">{pct}% of settled</small>
+                    <small className="sol-muted">{pct}{tx('% of settled')}</small>
                     <strong className="sol-num">{compactMoney(total)}</strong>
                   </div>
                 </div>
@@ -182,22 +181,22 @@ export function EducationPayments() {
           </div>
         </Card>
 
-        <Card title="Payment summary" subtitle="Term to date">
+        <Card title={tx('Payment summary')} subtitle={tx('Term to date')}>
           <div className="sol-kv">
             <div className="sol-kv-row">
-              <span>Settled</span>
+              <span>{tx('Settled')}</span>
               <strong>{compactMoney(paymentSummary.settled)}</strong>
             </div>
             <div className="sol-kv-row">
-              <span>Pending</span>
+              <span>{tx('Pending')}</span>
               <strong>{compactMoney(paymentSummary.pending)}</strong>
             </div>
             <div className="sol-kv-row">
-              <span>Today</span>
+              <span>{tx('Today')}</span>
               <strong>{compactMoney(paymentSummary.today)}</strong>
             </div>
             <div className="sol-kv-row total">
-              <span>Records</span>
+              <span>{tx('Records')}</span>
               <strong>{paymentSummary.count}</strong>
             </div>
           </div>
@@ -207,22 +206,21 @@ export function EducationPayments() {
       <Sheet
         open={open}
         onClose={() => setOpen(false)}
-        title="Record a fee payment"
-        subtitle="Post a payment against a student’s fee account."
+        title={tx('Record a fee payment')}
+        subtitle={tx('Post a payment against a student’s fee account.')}
         width={480}
         footer={
           <>
             <button type="button" className="sol-btn sol-btn-subtle" onClick={() => setOpen(false)}>
-              Cancel
-            </button>
+              {tx('Cancel')}{' '}</button>
             <button type="button" className="sol-btn sol-btn-primary" onClick={recordPayment} disabled={saving}>
-              <Icon name="plus" size={15} aria-hidden /> {saving ? 'Saving…' : 'Record payment'}
+              <Icon name="plus" size={15} aria-hidden /> {saving ? tx('Saving…') : tx('Record payment')}
             </button>
           </>
         }
       >
         <div className="sol-form-grid">
-          <Field label="Student" className="full">
+          <Field label={tx('Student')} className="full">
             <select
               className="sol-select"
               value={form.student}
@@ -235,7 +233,7 @@ export function EducationPayments() {
               ))}
             </select>
           </Field>
-          <Field label="Amount (₦)">
+          <Field label={tx('Amount (₦)')}>
             <input
               className="sol-input"
               type="number"
@@ -245,7 +243,7 @@ export function EducationPayments() {
               placeholder="e.g. 75000"
             />
           </Field>
-          <Field label="Method">
+          <Field label={tx('Method')}>
             <select
               className="sol-select"
               value={form.method}
@@ -258,30 +256,30 @@ export function EducationPayments() {
               ))}
             </select>
           </Field>
-          <Field label="Status">
+          <Field label={tx('Status')}>
             <select
               className="sol-select"
               value={form.status}
               onChange={(e) => setForm({ ...form, status: e.target.value })}
             >
-              <option value="settled">Settled</option>
-              <option value="pending">Pending</option>
+              <option value="settled">{tx('Settled')}</option>
+              <option value="pending">{tx('Pending')}</option>
             </select>
           </Field>
-          <Field label="Invoice no">
+          <Field label={tx('Invoice no')}>
             <input
               className="sol-input"
               value={form.invoice}
               onChange={(e) => setForm({ ...form, invoice: e.target.value })}
-              placeholder="e.g. INV-2026-041"
+              placeholder={tx('e.g. INV-2026-041')}
             />
           </Field>
-          <Field label="Note" className="full">
+          <Field label={tx('Note')} className="full">
             <input
               className="sol-input"
               value={form.note}
               onChange={(e) => setForm({ ...form, note: e.target.value })}
-              placeholder="e.g. Second instalment"
+              placeholder={tx('e.g. Second instalment')}
             />
           </Field>
         </div>

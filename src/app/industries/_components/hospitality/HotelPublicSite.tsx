@@ -1,5 +1,6 @@
 'use client';
 
+import { PublicLangProvider, usePublicLang } from '@/lib/i18n/PublicLang';
 import React, { useCallback, useEffect, useState } from 'react';
 
 type Hotel = {
@@ -36,7 +37,8 @@ function money(n: number) {
   return `₦${Number(n || 0).toLocaleString()}`;
 }
 
-export function HotelPublicSite({ slug }: { slug: string }) {
+function HotelPublicSiteInner({ slug }: { slug: string }) {
+  const { t: tx } = usePublicLang();
   const [hotel, setHotel] = useState<Hotel | null>(null);
   const [rooms, setRooms] = useState<Room[]>([]);
   const [error, setError] = useState<string | null>(null);
@@ -116,16 +118,15 @@ export function HotelPublicSite({ slug }: { slug: string }) {
   if (loading && !hotel) {
     return (
       <div style={{ minHeight: '100vh', display: 'grid', placeItems: 'center', fontFamily: 'system-ui' }}>
-        Loading hotel…
-      </div>
+        {tx('Loading hotel…')}{' '}</div>
     );
   }
   if (error || !hotel) {
     return (
       <div style={{ minHeight: '100vh', display: 'grid', placeItems: 'center', fontFamily: 'system-ui', padding: 24 }}>
         <div style={{ textAlign: 'center' }}>
-          <h1 style={{ margin: '0 0 8px' }}>Site unavailable</h1>
-          <p style={{ color: '#6b7280' }}>{error || 'Not found'}</p>
+          <h1 style={{ margin: '0 0 8px' }}>{tx('Site unavailable')}</h1>
+          <p style={{ color: '#6b7280' }}>{error || tx('Not found')}</p>
         </div>
       </div>
     );
@@ -146,11 +147,11 @@ export function HotelPublicSite({ slug }: { slug: string }) {
         }}
       >
         <div style={{ maxWidth: 960, margin: '0 auto' }}>
-          <div style={{ fontSize: 13, opacity: 0.85, marginBottom: 8 }}>Powered by Busmo Hospitality</div>
+          <div style={{ fontSize: 13, opacity: 0.85, marginBottom: 8 }}>{tx('Powered by Busmo Hospitality')}</div>
           <h1 style={{ margin: 0, fontSize: '2rem', fontWeight: 800, letterSpacing: '-0.02em' }}>
-            {hotel.propertyName || 'Hotel'}
+            {hotel.propertyName || tx('Hotel')}
           </h1>
-          {hotel.tagline ? <p style={{ margin: '10px 0 0', fontSize: '1.05rem', opacity: 0.95 }}>{hotel.tagline}</p> : null}
+          {hotel.tagline ? <p style={{ margin: '10px 0 0', fontSize: '1.05rem', opacity: 0.95 }}>{tx(hotel.tagline)}</p> : null}
           {loc ? <p style={{ margin: '14px 0 0', fontSize: 14, opacity: 0.9 }}>{loc}</p> : null}
           <div style={{ display: 'flex', flexWrap: 'wrap', gap: 12, marginTop: 18, fontSize: 14 }}>
             {hotel.phone ? <a href={`tel:${hotel.phone}`} style={{ color: '#fff' }}>{hotel.phone}</a> : null}
@@ -172,14 +173,14 @@ export function HotelPublicSite({ slug }: { slug: string }) {
       <main style={{ maxWidth: 960, margin: '0 auto', padding: '24px 16px 64px' }}>
         {hotel.about ? (
           <section style={{ background: '#fff', borderRadius: 16, padding: 20, marginBottom: 16, border: '1px solid #eee' }}>
-            <h2 style={{ margin: '0 0 10px', fontSize: '1.1rem' }}>About</h2>
+            <h2 style={{ margin: '0 0 10px', fontSize: '1.1rem' }}>{tx('About')}</h2>
             <p style={{ margin: 0, lineHeight: 1.6, color: '#374151', whiteSpace: 'pre-wrap' }}>{hotel.about}</p>
           </section>
         ) : null}
 
         {(hotel.amenities || []).length > 0 ? (
           <section style={{ background: '#fff', borderRadius: 16, padding: 20, marginBottom: 16, border: '1px solid #eee' }}>
-            <h2 style={{ margin: '0 0 10px', fontSize: '1.1rem' }}>Amenities</h2>
+            <h2 style={{ margin: '0 0 10px', fontSize: '1.1rem' }}>{tx('Amenities')}</h2>
             <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
               {(hotel.amenities || []).map((a) => (
                 <span
@@ -202,7 +203,7 @@ export function HotelPublicSite({ slug }: { slug: string }) {
 
         {(hotel.gallery || []).length > 0 ? (
           <section style={{ marginBottom: 16 }}>
-            <h2 style={{ margin: '0 0 10px', fontSize: '1.1rem' }}>Gallery</h2>
+            <h2 style={{ margin: '0 0 10px', fontSize: '1.1rem' }}>{tx('Gallery')}</h2>
             <div
               style={{
                 display: 'grid',
@@ -224,18 +225,16 @@ export function HotelPublicSite({ slug }: { slug: string }) {
         ) : null}
 
         <section style={{ background: '#fff', borderRadius: 16, padding: 20, border: '1px solid #eee' }}>
-          <h2 style={{ margin: '0 0 6px', fontSize: '1.15rem' }}>Book a stay</h2>
+          <h2 style={{ margin: '0 0 6px', fontSize: '1.15rem' }}>{tx('Book a stay')}</h2>
           <p style={{ margin: '0 0 16px', color: '#6b7280', fontSize: 14 }}>
-            Check-in {hotel.checkInTime || '14:00'} · Check-out {hotel.checkOutTime || '12:00'}. Your request goes
-            straight to the hotel.
-          </p>
+            {tx('Check-in')}{' '}{hotel.checkInTime || '14:00'} {' '}{tx('· Check-out')}{' '}{hotel.checkOutTime || '12:00'}{tx('. Your request goes straight to the hotel.')}{' '}</p>
           {!hotel.bookingEnabled ? (
-            <p>Online booking is paused. Call {hotel.phone || 'the hotel'} to reserve.</p>
+            <p>{tx('Online booking is paused. Call')}{' '}{hotel.phone || tx('the hotel')} {' '}{tx('to reserve.')}</p>
           ) : (
             <form onSubmit={book}>
               <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10, marginBottom: 10 }}>
                 <div>
-                  <label style={lab}>Check-in *</label>
+                  <label style={lab}>{tx('Check-in *')}</label>
                   <input
                     style={inp}
                     type="date"
@@ -245,7 +244,7 @@ export function HotelPublicSite({ slug }: { slug: string }) {
                   />
                 </div>
                 <div>
-                  <label style={lab}>Check-out *</label>
+                  <label style={lab}>{tx('Check-out *')}</label>
                   <input
                     style={inp}
                     type="date"
@@ -255,20 +254,19 @@ export function HotelPublicSite({ slug }: { slug: string }) {
                   />
                 </div>
               </div>
-              <label style={lab}>Room (optional)</label>
+              <label style={lab}>{tx('Room (optional)')}</label>
               <select
                 style={inp}
                 value={form.roomId}
                 onChange={(e) => setForm({ ...form, roomId: e.target.value })}
               >
-                <option value="">Any available / assign later</option>
+                <option value="">{tx('Any available / assign later')}</option>
                 {rooms.map((r) => (
                   <option key={r.id} value={r.id}>
-                    {r.room_number} · {r.category} · {money(r.rate_amount)}/night
-                  </option>
+                    {r.room_number} · {tx(r.category)} · {money(r.rate_amount)}{tx('/night')}{' '}</option>
                 ))}
               </select>
-              <label style={lab}>Full name *</label>
+              <label style={lab}>{tx('Full name *')}</label>
               <input
                 style={inp}
                 required
@@ -277,7 +275,7 @@ export function HotelPublicSite({ slug }: { slug: string }) {
               />
               <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10 }}>
                 <div>
-                  <label style={lab}>Phone</label>
+                  <label style={lab}>{tx('Phone')}</label>
                   <input
                     style={inp}
                     value={form.guestPhone}
@@ -285,7 +283,7 @@ export function HotelPublicSite({ slug }: { slug: string }) {
                   />
                 </div>
                 <div>
-                  <label style={lab}>Email</label>
+                  <label style={lab}>{tx('Email')}</label>
                   <input
                     style={inp}
                     type="email"
@@ -294,7 +292,7 @@ export function HotelPublicSite({ slug }: { slug: string }) {
                   />
                 </div>
               </div>
-              <label style={lab}>Special requests</label>
+              <label style={lab}>{tx('Special requests')}</label>
               <textarea
                 style={{ ...inp, minHeight: 72 }}
                 value={form.specialRequests}
@@ -321,7 +319,7 @@ export function HotelPublicSite({ slug }: { slug: string }) {
                   cursor: 'pointer',
                 }}
               >
-                {busy ? 'Sending…' : 'Request booking'}
+                {busy ? tx('Sending…') : tx('Request booking')}
               </button>
             </form>
           )}
@@ -347,3 +345,12 @@ const inp: React.CSSProperties = {
   marginBottom: 10,
   boxSizing: 'border-box',
 };
+
+
+export function HotelPublicSite(props: React.ComponentProps<typeof HotelPublicSiteInner>) {
+  return (
+    <PublicLangProvider>
+      <HotelPublicSiteInner {...props} />
+    </PublicLangProvider>
+  );
+}

@@ -1,5 +1,6 @@
 'use client';
 
+import { usePublicLang } from '@/lib/i18n/PublicLang';
 import React, { useMemo, useState } from 'react';
 import { Download, Mail, Phone } from 'lucide-react';
 import {
@@ -35,6 +36,7 @@ const emptyEnroll = {
 };
 
 export function EducationStudents() {
+  const { t: tx } = usePublicLang();
   const { toast } = useToast();
   const { mutate, status: liveStatus } = useSolutionsLive();
   const [query, setQuery] = useState('');
@@ -77,7 +79,7 @@ export function EducationStudents() {
 
   const enrollStudent = async () => {
     if (!enroll.name.trim() || !enroll.className) {
-      toast('Enter the student’s name and choose a class.');
+      toast(tx('Enter the student’s name and choose a class.'));
       return;
     }
     setSaving(true);
@@ -98,7 +100,7 @@ export function EducationStudents() {
       toast(res.error || 'Could not enroll the student.');
       return;
     }
-    toast(`${enroll.name.trim()} enrolled in ${enroll.className}.`);
+    toast(tx('{p1} enrolled in {p2}.', { p1: enroll.name.trim(), p2: enroll.className }));
     setEnroll(emptyEnroll);
     setEnrollOpen(false);
   };
@@ -108,24 +110,20 @@ export function EducationStudents() {
       <PageHeader
         eyebrow={
           <>
-            <Icon name="graduation" size={13} /> Students
-          </>
+            <Icon name="graduation" size={13} /> {' '}{tx('Students')}{' '}</>
         }
-        title="Students"
-        subtitle="Admissions, enrolment status, guardians and fee balances per learner."
+        title={tx('Students')}
+        subtitle={tx('Admissions, enrolment status, guardians and fee balances per learner.')}
         meta={
           <>
             <Badge tone={active ? 'green' : 'red'} dot>
-              {active} active
-            </Badge>
+              {active} {' '}{tx('active')}{' '}</Badge>
             {onHold ? (
               <Badge tone="amber" dot>
-                {onHold} on hold
-              </Badge>
+                {onHold} {' '}{tx('on hold')}{' '}</Badge>
             ) : null}
             <span className="sol-small sol-muted">
-              {compactMoney(outstanding)} outstanding across the roll
-            </span>
+              {compactMoney(outstanding)} {' '}{tx('outstanding across the roll')}{' '}</span>
           </>
         }
         actions={
@@ -133,30 +131,28 @@ export function EducationStudents() {
             <button
               type="button"
               className="sol-btn sol-btn-subtle"
-              onClick={() => { downloadCsv('students.csv', list); toast('Student register exported as CSV.'); }}
+              onClick={() => { downloadCsv('students.csv', list); toast(tx('Student register exported as CSV.')); }}
             >
-              <Download size={15} aria-hidden /> Export
-            </button>
+              <Download size={15} aria-hidden /> {' '}{tx('Export')}{' '}</button>
             <button type="button" className="sol-btn sol-btn-primary" onClick={openEnroll}>
-              <Icon name="plus" size={15} aria-hidden /> Enroll student
-            </button>
+              <Icon name="plus" size={15} aria-hidden /> {' '}{tx('Enroll student')}{' '}</button>
           </>
         }
       />
 
       <div className="sol-kpis">
         <Kpi
-          label="Total students"
+          label={tx('Total students')}
           value={students.length}
           icon="graduation"
-          foot="Across all classes"
+          foot={tx('Across all classes')}
           accent
-          delta={`${new Set(students.map((s) => s.class_name)).size} classes`}
+          delta={tx('{p1} classes', { p1: new Set(students.map((s) => s.class_name)).size })}
           deltaDir="flat"
         />
-        <Kpi label="Fee balance" value={compactMoney(totals.billed - totals.paid)} icon="receipt" foot="Outstanding" />
-        <Kpi label="Avg attendance" value={`${Math.round(students.reduce((s, x) => s + x.attendance_rate, 0) / Math.max(1, students.length))}%`} icon="checklist" foot="Roll average" />
-        <Kpi label="Avg score" value={`${Math.round(students.reduce((s, x) => s + x.average_score, 0) / Math.max(1, students.length))}%`} icon="chart" foot="Learner average" />
+        <Kpi label={tx('Fee balance')} value={compactMoney(totals.billed - totals.paid)} icon="receipt" foot={tx('Outstanding')} />
+        <Kpi label={tx('Avg attendance')} value={`${Math.round(students.reduce((s, x) => s + x.attendance_rate, 0) / Math.max(1, students.length))}%`} icon="checklist" foot={tx('Roll average')} />
+        <Kpi label={tx('Avg score')} value={`${Math.round(students.reduce((s, x) => s + x.average_score, 0) / Math.max(1, students.length))}%`} icon="chart" foot={tx('Learner average')} />
       </div>
 
       <Card flush className="sol-mt-3">
@@ -165,7 +161,7 @@ export function EducationStudents() {
             <SearchInput
               value={query}
               onChange={setQuery}
-              placeholder="Search name, class, admission no or guardian…"
+              placeholder={tx('Search name, class, admission no or guardian…')}
               ariaLabel="Search students"
             />
             <div className="sol-toolbar-spacer" />
@@ -178,7 +174,7 @@ export function EducationStudents() {
                   aria-pressed={status === s}
                   onClick={() => setStatus(s)}
                 >
-                  {s === 'all' ? 'All' : s.replace(/_/g, ' ')}
+                  {s === 'all' ? tx('All') : s.replace(/_/g, ' ')}
                 </button>
               ))}
             </div>
@@ -189,13 +185,13 @@ export function EducationStudents() {
           <table className="sol-table">
             <thead>
               <tr>
-                <Th>Student</Th>
-                <Th>Class</Th>
-                <Th>Guardian</Th>
-                <Th>Attendance</Th>
-                <Th align="right">Avg score</Th>
-                <Th align="right">Fee balance</Th>
-                <Th>Status</Th>
+                <Th>{tx('Student')}</Th>
+                <Th>{tx('Class')}</Th>
+                <Th>{tx('Guardian')}</Th>
+                <Th>{tx('Attendance')}</Th>
+                <Th align="right">{tx('Avg score')}</Th>
+                <Th align="right">{tx('Fee balance')}</Th>
+                <Th>{tx('Status')}</Th>
               </tr>
             </thead>
             <tbody>
@@ -240,8 +236,8 @@ export function EducationStudents() {
                       <span className="sol-empty-icon">
                         <Icon name="users" size={20} />
                       </span>
-                      <h4>No students found</h4>
-                      <p>Try a different search or status.</p>
+                      <h4>{tx('No students found')}</h4>
+                      <p>{tx('Try a different search or status.')}</p>
                     </div>
                   </Td>
                 </tr>
@@ -260,18 +256,16 @@ export function EducationStudents() {
         footer={
           <>
             <button type="button" className="sol-btn sol-btn-subtle" onClick={() => setSelected(null)}>
-              Close
-            </button>
+              {tx('Close')}{' '}</button>
             <button
               type="button"
               className="sol-btn sol-btn-primary"
               onClick={() => {
                 setSelected(null);
-                toast('Guardian contacted via SMS.');
+                toast(tx('Guardian contacted via SMS.'));
               }}
             >
-              <Icon name="phone" size={15} aria-hidden /> Contact guardian
-            </button>
+              <Icon name="phone" size={15} aria-hidden /> {' '}{tx('Contact guardian')}{' '}</button>
           </>
         }
       >
@@ -283,7 +277,7 @@ export function EducationStudents() {
                 <div>
                   <div className="sol-person-name">{selected.full_name}</div>
                   <div className="sol-person-sub">
-                    {selected.gender} · age {selected.age}
+                    {selected.gender} {' '}{tx('· age')}{' '}{selected.age}
                   </div>
                 </div>
               </div>
@@ -292,54 +286,53 @@ export function EducationStudents() {
 
             <div className="sol-kv">
               <div className="sol-kv-row">
-                <span>Guardian</span>
+                <span>{tx('Guardian')}</span>
                 <strong>
                   {selected.guardian} · {selected.guardian_phone}
                 </strong>
               </div>
               {selected.email ? (
                 <div className="sol-kv-row">
-                  <span>Guardian email</span>
+                  <span>{tx('Guardian email')}</span>
                   <strong>{selected.email}</strong>
                 </div>
               ) : null}
               <div className="sol-kv-row">
-                <span>Enrolled</span>
+                <span>{tx('Enrolled')}</span>
                 <strong>{fmtDate(selected.enrolled_at)}</strong>
               </div>
               <div className="sol-kv-row">
-                <span>Attendance</span>
+                <span>{tx('Attendance')}</span>
                 <strong>{selected.attendance_rate}%</strong>
               </div>
               <div className="sol-kv-row">
-                <span>Average score</span>
+                <span>{tx('Average score')}</span>
                 <strong>{selected.average_score}%</strong>
               </div>
               <div className="sol-kv-row">
-                <span>Fees billed</span>
+                <span>{tx('Fees billed')}</span>
                 <strong>{money(selected.fees_billed)}</strong>
               </div>
               <div className="sol-kv-row">
-                <span>Fees paid</span>
+                <span>{tx('Fees paid')}</span>
                 <strong>{money(selected.fees_paid)}</strong>
               </div>
               <div className="sol-kv-row total">
-                <span>Balance due</span>
-                <strong>{selected.balance ? money(selected.balance) : 'Paid in full'}</strong>
+                <span>{tx('Balance due')}</span>
+                <strong>{selected.balance ? money(selected.balance) : tx('Paid in full')}</strong>
               </div>
             </div>
 
             {selected.notes ? (
               <div>
-                <div className="sol-label">Notes</div>
+                <div className="sol-label">{tx('Notes')}</div>
                 <p className="sol-small sol-muted sol-mt-2" style={{ lineHeight: 1.6 }}>{selected.notes}</p>
               </div>
             ) : null}
 
             <div className="sol-row sol-gap-2 sol-wrap">
               <button type="button" className="sol-btn sol-btn-subtle sol-btn-sm" onClick={() => { const { mailto } = require('../action-helpers'); const email = (selected as any).guardian_email || (selected as any).guardianEmail || ''; mailto(email, `Regarding ${selected.full_name}`); toast(email ? 'Email draft opened.' : 'No guardian email on file.'); }}>
-                <Mail size={14} aria-hidden /> Message guardian
-              </button>
+                <Mail size={14} aria-hidden /> {' '}{tx('Message guardian')}{' '}</button>
             </div>
           </div>
         ) : null}
@@ -348,30 +341,29 @@ export function EducationStudents() {
       <Sheet
         open={enrollOpen}
         onClose={() => setEnrollOpen(false)}
-        title="Enroll a student"
-        subtitle="Add a learner to the roll for this term."
+        title={tx('Enroll a student')}
+        subtitle={tx('Add a learner to the roll for this term.')}
         width={480}
         footer={
           <>
             <button type="button" className="sol-btn sol-btn-subtle" onClick={() => setEnrollOpen(false)}>
-              Cancel
-            </button>
+              {tx('Cancel')}{' '}</button>
             <button type="button" className="sol-btn sol-btn-primary" onClick={enrollStudent} disabled={saving}>
-              <Icon name="plus" size={15} aria-hidden /> {saving ? 'Saving…' : 'Enroll student'}
+              <Icon name="plus" size={15} aria-hidden /> {saving ? tx('Saving…') : tx('Enroll student')}
             </button>
           </>
         }
       >
         <div className="sol-form-grid">
-          <Field label="Full name" className="full">
+          <Field label={tx('Full name')} className="full">
             <input
               className="sol-input"
               value={enroll.name}
               onChange={(e) => setEnroll({ ...enroll, name: e.target.value })}
-              placeholder="e.g. Tobi Adeleke"
+              placeholder={tx('e.g. Tobi Adeleke')}
             />
           </Field>
-          <Field label="Class">
+          <Field label={tx('Class')}>
             <select
               className="sol-select"
               value={enroll.className}
@@ -379,30 +371,30 @@ export function EducationStudents() {
             >
               {classes.map((c) => (
                 <option key={c.id} value={c.name}>
-                  {c.name}
+                  {tx(c.name)}
                 </option>
               ))}
             </select>
           </Field>
-          <Field label="Admission no" hint="Leave blank to auto-generate.">
+          <Field label={tx('Admission no')} hint={tx('Leave blank to auto-generate.')}>
             <input
               className="sol-input"
               value={enroll.admissionNo}
               onChange={(e) => setEnroll({ ...enroll, admissionNo: e.target.value })}
-              placeholder="e.g. CA/2026/091"
+              placeholder={tx('e.g. CA/2026/091')}
             />
           </Field>
-          <Field label="Gender">
+          <Field label={tx('Gender')}>
             <select
               className="sol-select"
               value={enroll.gender}
               onChange={(e) => setEnroll({ ...enroll, gender: e.target.value })}
             >
-              <option>Female</option>
-              <option>Male</option>
+              <option>{tx('Female')}</option>
+              <option>{tx('Male')}</option>
             </select>
           </Field>
-          <Field label="Date of birth">
+          <Field label={tx('Date of birth')}>
             <input
               type="date"
               className="sol-input"
@@ -410,15 +402,15 @@ export function EducationStudents() {
               onChange={(e) => setEnroll({ ...enroll, dob: e.target.value })}
             />
           </Field>
-          <Field label="Guardian">
+          <Field label={tx('Guardian')}>
             <input
               className="sol-input"
               value={enroll.guardian}
               onChange={(e) => setEnroll({ ...enroll, guardian: e.target.value })}
-              placeholder="Parent or guardian name"
+              placeholder={tx('Parent or guardian name')}
             />
           </Field>
-          <Field label="Guardian phone">
+          <Field label={tx('Guardian phone')}>
             <input
               className="sol-input"
               value={enroll.guardianPhone}
@@ -426,19 +418,18 @@ export function EducationStudents() {
               placeholder="+234 800 000 0000"
             />
           </Field>
-          <Field label="Guardian email" className="full">
+          <Field label={tx('Guardian email')} className="full">
             <input
               className="sol-input"
               value={enroll.email}
               onChange={(e) => setEnroll({ ...enroll, email: e.target.value })}
-              placeholder="guardian@email.com"
+              placeholder={tx('guardian@email.com')}
             />
           </Field>
         </div>
         {liveStatus === 'live' ? (
           <p className="sol-small sol-muted" style={{ marginTop: 10 }}>
-            Saves straight to your live student register.
-          </p>
+            {tx('Saves straight to your live student register.')}{' '}</p>
         ) : null}
       </Sheet>
     </>

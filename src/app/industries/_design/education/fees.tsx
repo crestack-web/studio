@@ -1,5 +1,6 @@
 'use client';
 
+import { usePublicLang } from '@/lib/i18n/PublicLang';
 import React, { useMemo, useState } from 'react';
 import { Download } from 'lucide-react';
 import { Banner, Badge, Card, Kpi, PageHeader, Progress, SearchInput, StatusBadge, TableWrap, Td, Th, useToast } from '../primitives';
@@ -10,6 +11,7 @@ import { NewFeeInvoiceSheet } from './CreateSheets';
 import { downloadCsv } from '../action-helpers';
 
 export function EducationFees() {
+  const { t: tx } = usePublicLang();
   const { toast } = useToast();
   const [query, setQuery] = useState('');
   const [createOpen, setCreateOpen] = useState(false);
@@ -32,34 +34,31 @@ export function EducationFees() {
       <PageHeader
         eyebrow={
           <>
-            <Icon name="receipt" size={13} /> Finance
-          </>
+            <Icon name="receipt" size={13} /> {' '}{tx('Finance')}{' '}</>
         }
-        title="Fees"
-        subtitle="Tuition, books and transport invoices, balances and collection rate."
+        title={tx('Fees')}
+        subtitle={tx('Tuition, books and transport invoices, balances and collection rate.')}
         actions={
           <>
-            <button type="button" className="sol-btn sol-btn-subtle" onClick={() => { downloadCsv('fees.csv', list); toast('Fee register exported as CSV.'); }}>
-              <Download size={15} aria-hidden /> Export
-            </button>
+            <button type="button" className="sol-btn sol-btn-subtle" onClick={() => { downloadCsv('fees.csv', list); toast(tx('Fee register exported as CSV.')); }}>
+              <Download size={15} aria-hidden /> {' '}{tx('Export')}{' '}</button>
             <button type="button" className="sol-btn sol-btn-primary" onClick={() => setCreateOpen(true)}>
-              <Icon name="plus" size={15} aria-hidden /> New invoice
-            </button>
+              <Icon name="plus" size={15} aria-hidden /> {' '}{tx('New invoice')}{' '}</button>
           </>
         }
       />
 
       <div className="sol-kpis">
         <Kpi
-          label="Outstanding"
+          label={tx('Outstanding')}
           value={compactMoney(feeSummary.outstanding)}
           icon="receipt"
-          foot={`${feeSummary.overdueInvoices} invoices overdue`}
+          foot={tx('{p1} invoices overdue', { p1: feeSummary.overdueInvoices })}
           accent
         />
-        <Kpi label="Overdue" value={compactMoney(feeSummary.overdue)} icon="alert" delta="Chase now" deltaDir="down" foot="Past due balances" />
-        <Kpi label="Collected" value={compactMoney(feeSummary.collected)} icon="cash" foot={`${feeSummary.collectionRate}% of billed`} />
-        <Kpi label="Invoices settled" value={feeSummary.paidInvoices} icon="checkCircle" foot={`${feeSummary.partiallyPaid} partially paid`} />
+        <Kpi label={tx('Overdue')} value={compactMoney(feeSummary.overdue)} icon="alert" delta={tx('Chase now')} deltaDir="down" foot={tx('Past due balances')} />
+        <Kpi label={tx('Collected')} value={compactMoney(feeSummary.collected)} icon="cash" foot={tx('{p1}% of billed', { p1: feeSummary.collectionRate })} />
+        <Kpi label={tx('Invoices settled')} value={feeSummary.paidInvoices} icon="checkCircle" foot={tx('{p1} partially paid', { p1: feeSummary.partiallyPaid })} />
       </div>
 
       <Banner
@@ -68,28 +67,28 @@ export function EducationFees() {
         title={feeSummary.overdue > 0 ? `${feeSummary.overdueInvoices} fee accounts are overdue` : 'Fee pipeline is healthy'}
       >
         {feeSummary.overdue > 0
-          ? 'Outstanding balances have passed the 14-day guardian follow-up window. Escalate to the bursar before the term closes.'
-          : 'All outstanding balances are inside the follow-up window. Great work keeping collections ahead of term end.'}
+          ? tx('Outstanding balances have passed the 14-day guardian follow-up window. Escalate to the bursar before the term closes.')
+          : tx('All outstanding balances are inside the follow-up window. Great work keeping collections ahead of term end.')}
       </Banner>
 
       <div className="sol-grid sol-grid-main sol-mt-3">
-        <Card flush title="Fee register" subtitle="Invoices for the current term">
+        <Card flush title={tx('Fee register')} subtitle={tx('Invoices for the current term')}>
           <div className="sol-card-body" style={{ paddingBottom: 0 }}>
             <div className="sol-toolbar">
-              <SearchInput value={query} onChange={setQuery} placeholder="Search invoice, student or class…" ariaLabel="Search fees" />
+              <SearchInput value={query} onChange={setQuery} placeholder={tx('Search invoice, student or class…')} ariaLabel="Search fees" />
               <div className="sol-toolbar-spacer" />
-              <span className="sol-small sol-muted">{list.length} invoices</span>
+              <span className="sol-small sol-muted">{list.length} {' '}{tx('invoices')}</span>
             </div>
           </div>
           <TableWrap>
             <table className="sol-table">
               <thead>
                 <tr>
-                  <Th>Invoice</Th>
-                  <Th>Student</Th>
-                  <Th>Amount</Th>
-                  <Th>Paid</Th>
-                  <Th>Status</Th>
+                  <Th>{tx('Invoice')}</Th>
+                  <Th>{tx('Student')}</Th>
+                  <Th>{tx('Amount')}</Th>
+                  <Th>{tx('Paid')}</Th>
+                  <Th>{tx('Status')}</Th>
                 </tr>
               </thead>
               <tbody>
@@ -98,14 +97,14 @@ export function EducationFees() {
                     <Td>
                       <div className="sol-list-title">{f.number}</div>
                       <div className="sol-list-sub">
-                        {f.class_name} · due {f.due ? f.due.slice(0, 10) : ''}
+                        {f.class_name} {' '}{tx('· due')}{' '}{f.due ? f.due.slice(0, 10) : ''}
                       </div>
                     </Td>
                     <Td>
                       <div className="sol-list-title" style={{ fontSize: 12 }}>
                         {f.student_name}
                       </div>
-                      <div className="sol-list-sub">{f.term}</div>
+                      <div className="sol-list-sub">{tx(f.term)}</div>
                     </Td>
                     <Td align="right" className="num strong">
                       {money(f.amount)}
@@ -136,35 +135,35 @@ export function EducationFees() {
         </Card>
 
         <div className="sol-aside-stack">
-          <Card title="Billed this term" subtitle="Tuition, books and transport">
+          <Card title={tx('Billed this term')} subtitle={tx('Tuition, books and transport')}>
             <div className="sol-kv">
               <div className="sol-kv-row">
-                <span>Billed</span>
+                <span>{tx('Billed')}</span>
                 <strong>{compactMoney(feeSummary.billed)}</strong>
               </div>
               <div className="sol-kv-row">
-                <span>Collected</span>
+                <span>{tx('Collected')}</span>
                 <strong>{compactMoney(feeSummary.collected)}</strong>
               </div>
               <div className="sol-kv-row">
-                <span>Outstanding</span>
+                <span>{tx('Outstanding')}</span>
                 <strong>{compactMoney(feeSummary.outstanding)}</strong>
               </div>
               <div className="sol-kv-row">
-                <span>Overdue</span>
+                <span>{tx('Overdue')}</span>
                 <strong>{compactMoney(feeSummary.overdue)}</strong>
               </div>
               <div className="sol-kv-row total">
-                <span>Collection rate</span>
+                <span>{tx('Collection rate')}</span>
                 <strong>{feeSummary.collectionRate}%</strong>
               </div>
             </div>
             <div className="sol-mt-3">
-              <Progress value={feeSummary.collectionRate} label="Fee collection" />
+              <Progress value={feeSummary.collectionRate} label={tx('Fee collection')} />
             </div>
           </Card>
 
-          <Card title="Outstanding balances" subtitle={`${outstandingStudents} learners with open balances`}>
+          <Card title={tx('Outstanding balances')} subtitle={tx('{p1} learners with open balances', { p1: outstandingStudents })}>
             <div className="sol-list">
               {students
                 .filter((s) => s.balance > 0)
@@ -178,7 +177,7 @@ export function EducationFees() {
                     </div>
                     <div className="sol-list-side">
                       <strong className="sol-num">{compactMoney(s.balance)}</strong>
-                      <small className="sol-muted">balance</small>
+                      <small className="sol-muted">{tx('balance')}</small>
                     </div>
                   </div>
                 ))}

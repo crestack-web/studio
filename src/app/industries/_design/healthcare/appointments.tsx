@@ -1,5 +1,6 @@
 'use client';
 
+import { usePublicLang } from '@/lib/i18n/PublicLang';
 import React, { useMemo, useState } from 'react';
 import { CalendarDays, Plus } from 'lucide-react';
 import {
@@ -40,6 +41,7 @@ const HOURS = [
 ];
 
 export function HealthcareAppointments() {
+  const { t: tx } = usePublicLang();
   const { toast } = useToast();
   const { mutate } = useSolutionsLive();
   const today = todayISO();
@@ -75,7 +77,7 @@ export function HealthcareAppointments() {
 
   const book = async () => {
     if (!form.reason.trim()) {
-      toast('Add a reason for the visit to book the appointment.');
+      toast(tx('Add a reason for the visit to book the appointment.'));
       return;
     }
     const patient = patients.find((p) => p.full_name === form.patient);
@@ -94,7 +96,7 @@ export function HealthcareAppointments() {
       toast(res.error || 'Could not book the appointment.');
       return;
     }
-    toast(`Appointment booked for ${form.patient} on ${fmtDate(form.date)} at ${form.time}.`);
+    toast(tx('Appointment booked for {p1} on {p2} at {p3}.', { p1: form.patient, p2: fmtDate(form.date), p3: form.time }));
     setBookingOpen(false);
     setForm({ ...form, reason: '' });
   };
@@ -112,9 +114,9 @@ export function HealthcareAppointments() {
   return (
     <>
       <PageHeader
-        eyebrow="Scheduling"
-        title="Appointments"
-        subtitle="Today’s clinic schedule, upcoming bookings and teleconsults."
+        eyebrow={tx('Scheduling')}
+        title={tx('Appointments')}
+        subtitle={tx('Today’s clinic schedule, upcoming bookings and teleconsults.')}
         meta={
           <>
             <Badge tone="accent" dot>
@@ -129,45 +131,44 @@ export function HealthcareAppointments() {
             className="sol-btn sol-btn-primary"
             onClick={() => setBookingOpen(true)}
           >
-            <Plus size={15} aria-hidden /> Book appointment
-          </button>
+            <Plus size={15} aria-hidden /> {' '}{tx('Book appointment')}{' '}</button>
         }
       />
 
       <div className="sol-kpis">
-        <Kpi label="Booked today" value={appointmentStats.today} icon="calendar" foot={`${appointmentStats.upcoming} upcoming`} accent />
+        <Kpi label={tx('Booked today')} value={appointmentStats.today} icon="calendar" foot={tx('{p1} upcoming', { p1: appointmentStats.upcoming })} accent />
         <Kpi
-          label="In the queue"
+          label={tx('In the queue')}
           value={appointmentStats.waiting}
           icon="users"
-          foot="Checked in and waiting"
+          foot={tx('Checked in and waiting')}
         />
         <Kpi
-          label="In consultation"
+          label={tx('In consultation')}
           value={appointmentStats.inConsultation}
           icon="stethoscope"
-          foot="With a clinician now"
+          foot={tx('With a clinician now')}
         />
         <Kpi
-          label="Completed"
+          label={tx('Completed')}
           value={appointmentStats.completed}
           icon="checkCircle"
-          foot={`${appointmentStats.cancelled} cancelled today`}
+          foot={tx('{p1} cancelled today', { p1: appointmentStats.cancelled })}
         />
       </div>
 
       <Card
         flush
-        title="Schedule"
-        subtitle={`${list.length} appointments in view`}
+        title={tx('Schedule')}
+        subtitle={tx('{p1} appointments in view', { p1: list.length })}
         action={
           <Tabs
             ariaLabel="Appointment filters"
             items={[
-              { id: 'today', label: 'Today', count: todaysAppointments.length },
-              { id: 'upcoming', label: 'Upcoming', count: upcomingAppointments.length },
-              { id: 'cancelled', label: 'Cancelled', count: cancelled.length },
-              { id: 'all', label: 'All', count: appointments.length },
+              { id: 'today', label: tx('Today'), count: todaysAppointments.length },
+              { id: 'upcoming', label: tx('Upcoming'), count: upcomingAppointments.length },
+              { id: 'cancelled', label: tx('Cancelled'), count: cancelled.length },
+              { id: 'all', label: tx('All'), count: appointments.length },
             ]}
             value={tab}
             onChange={setTab}
@@ -178,19 +179,19 @@ export function HealthcareAppointments() {
           <table className="sol-table">
             <thead>
               <tr>
-                <Th>Date</Th>
-                <Th>Time</Th>
-                <Th>Patient</Th>
-                <Th>Clinician</Th>
-                <Th>Type</Th>
-                <Th>Status</Th>
+                <Th>{tx('Date')}</Th>
+                <Th>{tx('Time')}</Th>
+                <Th>{tx('Patient')}</Th>
+                <Th>{tx('Clinician')}</Th>
+                <Th>{tx('Type')}</Th>
+                <Th>{tx('Status')}</Th>
               </tr>
             </thead>
             <tbody>
               {list.map((a) => (
                 <tr key={a.id} data-clickable="true" onClick={() => setSelected(a)}>
                   <Td className="muted">
-                    {a.date === today ? 'Today' : fmtDate(a.date, { weekday: true })}
+                    {a.date === today ? tx('Today') : fmtDate(a.date, { weekday: true })}
                   </Td>
                   <Td>
                     <strong className="sol-num">{a.time}</strong>
@@ -200,7 +201,7 @@ export function HealthcareAppointments() {
                       <Avatar name={a.patient_name} size="sm" />
                       <div>
                         <div className="sol-list-title">{a.patient_name}</div>
-                        <div className="sol-list-sub">{a.reason}</div>
+                        <div className="sol-list-sub">{tx(a.reason)}</div>
                       </div>
                     </div>
                   </Td>
@@ -208,11 +209,11 @@ export function HealthcareAppointments() {
                     <div className="sol-list-title" style={{ fontSize: 12 }}>
                       {a.clinician}
                     </div>
-                    <div className="sol-list-sub">{a.department}</div>
+                    <div className="sol-list-sub">{tx(a.department)}</div>
                   </Td>
                   <Td>
                     <Badge tone={a.mode === 'teleconsult' ? 'violet' : 'gray'}>
-                      {a.mode === 'teleconsult' ? 'Teleconsult' : a.room || 'In person'}
+                      {a.mode === 'teleconsult' ? tx('Teleconsult') : a.room || tx('In person')}
                     </Badge>
                   </Td>
                   <Td>
@@ -227,8 +228,8 @@ export function HealthcareAppointments() {
                       <span className="sol-empty-icon">
                         <CalendarDays size={20} />
                       </span>
-                      <h4>Nothing scheduled here</h4>
-                      <p>Book an appointment to fill this view.</p>
+                      <h4>{tx('Nothing scheduled here')}</h4>
+                      <p>{tx('Book an appointment to fill this view.')}</p>
                     </div>
                   </Td>
                 </tr>
@@ -251,8 +252,7 @@ export function HealthcareAppointments() {
         footer={
           <>
             <button type="button" className="sol-btn sol-btn-subtle" onClick={() => setSelected(null)}>
-              Close
-            </button>
+              {tx('Close')}{' '}</button>
             <button
               type="button"
               className="sol-btn sol-btn-primary"
@@ -265,8 +265,7 @@ export function HealthcareAppointments() {
                 )
               }
             >
-              <Icon name="login" size={15} /> Check in patient
-            </button>
+              <Icon name="login" size={15} /> {' '}{tx('Check in patient')}{' '}</button>
           </>
         }
       >
@@ -277,7 +276,7 @@ export function HealthcareAppointments() {
                 <Avatar name={selected.patient_name} size="lg" />
                 <div>
                   <div className="sol-person-name">{selected.patient_name}</div>
-                  <div className="sol-person-sub">{selected.department}</div>
+                  <div className="sol-person-sub">{tx(selected.department)}</div>
                 </div>
               </div>
               <StatusBadge status={selected.status} />
@@ -285,24 +284,24 @@ export function HealthcareAppointments() {
 
             <div className="sol-kv">
               <div className="sol-kv-row">
-                <span>Clinician</span>
+                <span>{tx('Clinician')}</span>
                 <strong>{selected.clinician}</strong>
               </div>
               <div className="sol-kv-row">
-                <span>Reason</span>
-                <strong>{selected.reason}</strong>
+                <span>{tx('Reason')}</span>
+                <strong>{tx(selected.reason)}</strong>
               </div>
               <div className="sol-kv-row">
-                <span>Mode</span>
-                <strong>{selected.mode === 'teleconsult' ? 'Teleconsult' : 'In person'}</strong>
+                <span>{tx('Mode')}</span>
+                <strong>{selected.mode === 'teleconsult' ? tx('Teleconsult') : tx('In person')}</strong>
               </div>
               <div className="sol-kv-row">
-                <span>Room</span>
+                <span>{tx('Room')}</span>
                 <strong>{selected.room || '—'}</strong>
               </div>
               <div className="sol-kv-row">
-                <span>Duration</span>
-                <strong>{selected.duration} minutes</strong>
+                <span>{tx('Duration')}</span>
+                <strong>{selected.duration} {' '}{tx('minutes')}</strong>
               </div>
             </div>
 
@@ -318,8 +317,7 @@ export function HealthcareAppointments() {
                   )
                 }
               >
-                <Icon name="users" size={14} /> Move to queue
-              </button>
+                <Icon name="users" size={14} /> {' '}{tx('Move to queue')}{' '}</button>
               <button
                 type="button"
                 className="sol-btn sol-btn-subtle sol-btn-sm"
@@ -331,8 +329,7 @@ export function HealthcareAppointments() {
                   )
                 }
               >
-                <Icon name="stethoscope" size={14} /> Start consultation
-              </button>
+                <Icon name="stethoscope" size={14} /> {' '}{tx('Start consultation')}{' '}</button>
               <button
                 type="button"
                 className="sol-btn sol-btn-ghost sol-btn-sm"
@@ -344,8 +341,7 @@ export function HealthcareAppointments() {
                   )
                 }
               >
-                Cancel appointment
-              </button>
+                {tx('Cancel appointment')}{' '}</button>
             </div>
           </div>
         ) : null}
@@ -354,22 +350,20 @@ export function HealthcareAppointments() {
       <Sheet
         open={bookingOpen}
         onClose={() => setBookingOpen(false)}
-        title="Book an appointment"
-        subtitle="Reserve a slot with a clinician."
+        title={tx('Book an appointment')}
+        subtitle={tx('Reserve a slot with a clinician.')}
         width={480}
         footer={
           <>
             <button type="button" className="sol-btn sol-btn-subtle" onClick={() => setBookingOpen(false)}>
-              Cancel
-            </button>
+              {tx('Cancel')}{' '}</button>
             <button type="button" className="sol-btn sol-btn-primary" onClick={book}>
-              <Icon name="calendar" size={15} /> Book appointment
-            </button>
+              <Icon name="calendar" size={15} /> {' '}{tx('Book appointment')}{' '}</button>
           </>
         }
       >
         <div className="sol-form-grid">
-          <Field label="Patient" className="full">
+          <Field label={tx('Patient')} className="full">
             <select
               className="sol-select"
               value={form.patient}
@@ -380,7 +374,7 @@ export function HealthcareAppointments() {
               ))}
             </select>
           </Field>
-          <Field label="Clinician">
+          <Field label={tx('Clinician')}>
             <select
               className="sol-select"
               value={form.clinician}
@@ -391,17 +385,17 @@ export function HealthcareAppointments() {
               ))}
             </select>
           </Field>
-          <Field label="Mode">
+          <Field label={tx('Mode')}>
             <select
               className="sol-select"
               value={form.mode}
               onChange={(e) => setForm({ ...form, mode: e.target.value })}
             >
-              <option value="in_person">In person</option>
-              <option value="teleconsult">Teleconsult</option>
+              <option value="in_person">{tx('In person')}</option>
+              <option value="teleconsult">{tx('Teleconsult')}</option>
             </select>
           </Field>
-          <Field label="Date">
+          <Field label={tx('Date')}>
             <input
               type="date"
               className="sol-input"
@@ -409,7 +403,7 @@ export function HealthcareAppointments() {
               onChange={(e) => setForm({ ...form, date: e.target.value })}
             />
           </Field>
-          <Field label="Time">
+          <Field label={tx('Time')}>
             <select
               className="sol-select"
               value={form.time}
@@ -420,12 +414,12 @@ export function HealthcareAppointments() {
               ))}
             </select>
           </Field>
-          <Field label="Reason for visit" className="full">
+          <Field label={tx('Reason for visit')} className="full">
             <input
               className="sol-input"
               value={form.reason}
               onChange={(e) => setForm({ ...form, reason: e.target.value })}
-              placeholder="e.g. Blood pressure review"
+              placeholder={tx('e.g. Blood pressure review')}
             />
           </Field>
         </div>

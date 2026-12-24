@@ -1,5 +1,6 @@
 'use client';
 
+import { usePublicLang } from '@/lib/i18n/PublicLang';
 import { getSupabase } from '@/lib/supabase';
 
 import React, { useEffect, useRef, useState } from 'react';
@@ -44,6 +45,7 @@ export function IndustryMO({
   config: IndustryConfig;
   businessName?: string | null;
 }) {
+  const { t: tx } = usePublicLang();
   const [open, setOpen] = useState(false);
   const [input, setInput] = useState('');
   const [busy, setBusy] = useState(false);
@@ -51,7 +53,7 @@ export function IndustryMO({
     {
       id: 'welcome',
       role: 'mo',
-      text: `Hi - I am MO for ${config.productName}. I know this is the ${config.shortName} product. Ask about operations, the staff desk, branding, or modules.`,
+      text: tx('Hi - I am MO for {p1}. I know this is the {p2} product. Ask about operations, the staff desk, branding, or modules.', { p1: config.productName, p2: config.shortName }),
     },
   ]);
   const endRef = useRef<HTMLDivElement>(null);
@@ -97,7 +99,7 @@ export function IndustryMO({
       const reply =
         json.reply ||
         json.error ||
-        `I can help with ${config.productName}. Try the staff desk, branding, or pricing.`;
+        tx('I can help with {p1}. Try the staff desk, branding, or pricing.', { p1: config.productName });
       setMessages((m) => [...m, { id: `m-${Date.now()}`, role: 'mo', text: reply }]);
     } catch {
       setMessages((m) => [
@@ -105,7 +107,7 @@ export function IndustryMO({
         {
           id: `m-${Date.now()}`,
           role: 'mo',
-          text: 'Something went wrong reaching MO. Try again in a moment.',
+          text: tx('Something went wrong reaching MO. Try again in a moment.'),
         },
       ]);
     } finally {
@@ -125,40 +127,38 @@ export function IndustryMO({
       <button
         type="button"
         className={styles.fab}
-        aria-label="Ask MO"
+        aria-label={tx('Ask MO')}
         onClick={() => setOpen(true)}
       >
         <span className={styles.fabIcon}>
           <MoIcon size={14} />
         </span>
-        <span>Ask MO</span>
+        <span>{tx('Ask MO')}</span>
       </button>
 
       {open ? (
-        <div className={styles.panel} role="dialog" aria-label="Ask MO">
+        <div className={styles.panel} role="dialog" aria-label={tx('Ask MO')}>
           <header className={styles.head}>
             <div className={styles.headBrand}>
               <span className={styles.headIcon}>
                 <MoIcon size={16} />
               </span>
               <div>
-                <strong>Ask MO</strong>
+                <strong>{tx('Ask MO')}</strong>
                 <small>
-                  {config.productName}
+                  {tx(config.productName)}
                   {businessName ? ` · ${businessName}` : ''}
                 </small>
               </div>
             </div>
-            <button type="button" className={styles.close} onClick={close} aria-label="Close">
-              x
-            </button>
+            <button type="button" className={styles.close} onClick={close} aria-label={tx('Close')}>
+              ×</button>
           </header>
 
           <div className={styles.context}>
             <MoIcon size={8} />
             <span>
-              Industry context: <strong>{config.shortName}</strong> · Owner + staff ops
-            </span>
+              {tx('Industry context:')}{' '}<strong>{tx(config.shortName)}</strong> {' '}{tx('· Owner + staff ops')}{' '}</span>
           </div>
 
           <div className={styles.messages}>
@@ -180,14 +180,14 @@ export function IndustryMO({
                 )}
               </div>
             ))}
-            {busy ? <div className={styles.typing}>MO is thinking...</div> : null}
+            {busy ? <div className={styles.typing}>{tx('MO is thinking...')}</div> : null}
             <div ref={endRef} />
           </div>
 
           <div className={styles.prompts}>
             {prompts.map((p) => (
               <button key={p} type="button" onClick={() => send(p)} disabled={busy}>
-                {p}
+                {tx(p)}
               </button>
             ))}
           </div>
@@ -202,12 +202,11 @@ export function IndustryMO({
             <input
               value={input}
               onChange={(e) => setInput(e.target.value)}
-              placeholder={`Message MO about ${config.shortName.toLowerCase()}...`}
+              placeholder={tx('Message MO about {p1}...', { p1: tx(config.shortName).toLowerCase() })}
               disabled={busy}
             />
             <button type="submit" disabled={busy || !input.trim()}>
-              Send
-            </button>
+              {tx('Send')}{' '}</button>
           </form>
         </div>
       ) : null}

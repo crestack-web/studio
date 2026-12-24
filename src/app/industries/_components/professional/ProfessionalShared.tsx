@@ -1,5 +1,6 @@
 'use client';
 
+import { usePublicLang } from '@/lib/i18n/PublicLang';
 import React, { useCallback, useEffect, useState } from 'react';
 import { getSupabase } from '@/lib/supabase';
 import styles from './ProfessionalWorkspace.module.css';
@@ -46,11 +47,12 @@ export function Shell({
   children: React.ReactNode;
   actions?: React.ReactNode;
 }) {
+  const { t: tx } = usePublicLang();
   return (
     <div className={styles.wrap}>
       <div className={styles.hero}>
         <div>
-          <p className={styles.eyebrow}>Busmo Professional</p>
+          <p className={styles.eyebrow}>{tx('Busmo Professional')}</p>
           <h1 className={styles.title}>{title}</h1>
           {subtitle ? <p className={styles.sub}>{subtitle}</p> : null}
         </div>

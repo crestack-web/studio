@@ -1,5 +1,6 @@
 'use client';
 
+import { usePublicLang } from '@/lib/i18n/PublicLang';
 import React, { useEffect, useState } from 'react';
 import { getSupabase } from '@/lib/supabase';
 import styles from '../IndustryShell.module.css';
@@ -22,6 +23,7 @@ async function authHeaders() {
 }
 
 export function HospitalityHotelSettings() {
+  const { t: tx } = usePublicLang();
   const [propertyName, setPropertyName] = useState('');
   const [logoUrl, setLogoUrl] = useState('');
   const [currency, setCurrency] = useState('NGN');
@@ -86,26 +88,24 @@ export function HospitalityHotelSettings() {
     }
   }
 
-  if (loading) return <p className={styles.greetingSub}>Loading hotel settings…</p>;
+  if (loading) return <p className={styles.greetingSub}>{tx('Loading hotel settings…')}</p>;
 
   return (
     <div>
       <div className={styles.greetingRow}>
         <div>
-          <p className={styles.eyebrow}>Settings</p>
-          <h1 className={styles.greetingTitle}>Hotel settings</h1>
-          <p className={styles.greetingSub}>Property name, contact, check-in times, and the logo staff see on the front desk.</p>
+          <p className={styles.eyebrow}>{tx('Settings')}</p>
+          <h1 className={styles.greetingTitle}>{tx('Hotel settings')}</h1>
+          <p className={styles.greetingSub}>{tx('Property name, contact, check-in times, and the logo staff see on the front desk.')}</p>
         </div>
       </div>
       <section className={styles.panel}>
         <form onSubmit={save} style={{ display: 'grid', gap: 12 }}>
           <label style={{ fontWeight: 600, fontSize: 13 }}>
-            Property name
-            <input style={inputStyle} value={propertyName} onChange={(e) => setPropertyName(e.target.value)} placeholder="Palm Court Hotel" />
+            {tx('Property name')}{' '}<input style={inputStyle} value={propertyName} onChange={(e) => setPropertyName(e.target.value)} placeholder={tx('Palm Court Hotel')} />
           </label>
           <label style={{ fontWeight: 600, fontSize: 13 }}>
-            Logo URL
-            <input style={inputStyle} value={logoUrl} onChange={(e) => setLogoUrl(e.target.value)} placeholder="https://…/logo.png" />
+            {tx('Logo URL')}{' '}<input style={inputStyle} value={logoUrl} onChange={(e) => setLogoUrl(e.target.value)} placeholder={tx('https://…/logo.png')} />
           </label>
           {logoUrl ? (
             // eslint-disable-next-line @next/next/no-img-element
@@ -113,46 +113,39 @@ export function HospitalityHotelSettings() {
           ) : null}
           <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10 }}>
             <label style={{ fontWeight: 600, fontSize: 13 }}>
-              Currency
-              <select style={inputStyle} value={currency} onChange={(e) => setCurrency(e.target.value)}>
+              {tx('Currency')}{' '}<select style={inputStyle} value={currency} onChange={(e) => setCurrency(e.target.value)}>
                 <option value="NGN">NGN</option>
-                <option value="GHS">GHS</option>
+                <option value="GHS">{tx('GHS')}</option>
                 <option value="USD">USD</option>
               </select>
             </label>
             <label style={{ fontWeight: 600, fontSize: 13 }}>
-              Timezone
-              <select style={inputStyle} value={timezone} onChange={(e) => setTimezone(e.target.value)}>
-                <option value="Africa/Lagos">Africa/Lagos</option>
-                <option value="Africa/Accra">Africa/Accra</option>
-                <option value="Africa/Niamey">Africa/Niamey</option>
+              {tx('Timezone')}{' '}<select style={inputStyle} value={timezone} onChange={(e) => setTimezone(e.target.value)}>
+                <option value="Africa/Lagos">{tx('Africa/Lagos')}</option>
+                <option value="Africa/Accra">{tx('Africa/Accra')}</option>
+                <option value="Africa/Niamey">{tx('Africa/Niamey')}</option>
               </select>
             </label>
           </div>
           <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10 }}>
             <label style={{ fontWeight: 600, fontSize: 13 }}>
-              Check-in
-              <input style={inputStyle} type="time" value={checkInTime} onChange={(e) => setCheckInTime(e.target.value)} />
+              {tx('Check-in')}{' '}<input style={inputStyle} type="time" value={checkInTime} onChange={(e) => setCheckInTime(e.target.value)} />
             </label>
             <label style={{ fontWeight: 600, fontSize: 13 }}>
-              Check-out
-              <input style={inputStyle} type="time" value={checkOutTime} onChange={(e) => setCheckOutTime(e.target.value)} />
+              {tx('Check-out')}{' '}<input style={inputStyle} type="time" value={checkOutTime} onChange={(e) => setCheckOutTime(e.target.value)} />
             </label>
           </div>
           <label style={{ fontWeight: 600, fontSize: 13 }}>
-            Front desk phone
-            <input style={inputStyle} value={phone} onChange={(e) => setPhone(e.target.value)} placeholder="080…" />
+            {tx('Front desk phone')}{' '}<input style={inputStyle} value={phone} onChange={(e) => setPhone(e.target.value)} placeholder="080…" />
           </label>
           <label style={{ fontWeight: 600, fontSize: 13 }}>
-            Property email
-            <input style={inputStyle} type="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="stay@hotel.com" />
+            {tx('Property email')}{' '}<input style={inputStyle} type="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder={tx('stay@hotel.com')} />
           </label>
           <label style={{ fontWeight: 600, fontSize: 13 }}>
-            Address
-            <textarea style={{ ...inputStyle, minHeight: 72 }} value={address} onChange={(e) => setAddress(e.target.value)} placeholder="Street, city" />
+            {tx('Address')}{' '}<textarea style={{ ...inputStyle, minHeight: 72 }} value={address} onChange={(e) => setAddress(e.target.value)} placeholder={tx('Street, city')} />
           </label>
           <button type="submit" className={styles.btnPrimary} disabled={saving} style={{ border: 'none' }}>
-            {saving ? 'Saving…' : 'Save hotel settings'}
+            {saving ? tx('Saving…') : tx('Save hotel settings')}
           </button>
           {msg ? <p style={{ margin: 0, fontSize: 13 }}>{msg}</p> : null}
         </form>
@@ -162,6 +155,7 @@ export function HospitalityHotelSettings() {
 }
 
 export function HospitalityAccountSettings({ productName }: { productName: string }) {
+  const { t: tx } = usePublicLang();
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -207,39 +201,35 @@ export function HospitalityAccountSettings({ productName }: { productName: strin
     window.location.href = '/industries/hospitality/login';
   }
 
-  if (loading) return <p className={styles.greetingSub}>Loading account…</p>;
+  if (loading) return <p className={styles.greetingSub}>{tx('Loading account…')}</p>;
 
   return (
     <div>
       <div className={styles.greetingRow}>
         <div>
-          <p className={styles.eyebrow}>Settings</p>
-          <h1 className={styles.greetingTitle}>Account settings</h1>
-          <p className={styles.greetingSub}>The login for this {productName} owner account.</p>
+          <p className={styles.eyebrow}>{tx('Settings')}</p>
+          <h1 className={styles.greetingTitle}>{tx('Account settings')}</h1>
+          <p className={styles.greetingSub}>{tx('The login for this')}{' '}{productName} {' '}{tx('owner account.')}</p>
         </div>
       </div>
       <section className={styles.panel}>
         <form onSubmit={save} style={{ display: 'grid', gap: 12, maxWidth: 480 }}>
           <label style={{ fontWeight: 600, fontSize: 13 }}>
-            Your name
-            <input style={inputStyle} value={name} onChange={(e) => setName(e.target.value)} placeholder="Your name" />
+            {tx('Your name')}{' '}<input style={inputStyle} value={name} onChange={(e) => setName(e.target.value)} placeholder={tx('Your name')} />
           </label>
           <label style={{ fontWeight: 600, fontSize: 13 }}>
-            Email
-            <input style={inputStyle} value={email} disabled />
+            {tx('Email')}{' '}<input style={inputStyle} value={email} disabled />
           </label>
           <label style={{ fontWeight: 600, fontSize: 13 }}>
-            New password
-            <input style={inputStyle} type="password" value={password} onChange={(e) => setPassword(e.target.value)} placeholder="Leave blank to keep the current password" />
+            {tx('New password')}{' '}<input style={inputStyle} type="password" value={password} onChange={(e) => setPassword(e.target.value)} placeholder={tx('Leave blank to keep the current password')} />
           </label>
           <button type="submit" className={styles.btnPrimary} disabled={saving} style={{ border: 'none' }}>
-            {saving ? 'Saving…' : 'Save account'}
+            {saving ? tx('Saving…') : tx('Save account')}
           </button>
           {msg ? <p style={{ margin: 0, fontSize: 13 }}>{msg}</p> : null}
         </form>
         <button type="button" onClick={signOut} className={styles.btnGhost} style={{ marginTop: 16 }}>
-          Sign out
-        </button>
+          {tx('Sign out')}{' '}</button>
       </section>
     </div>
   );

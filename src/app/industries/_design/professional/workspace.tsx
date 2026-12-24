@@ -1,5 +1,6 @@
 'use client';
 
+import { usePublicLang } from '@/lib/i18n/PublicLang';
 import React, { useState } from 'react';
 import {
   Avatar,
@@ -34,6 +35,7 @@ const RATE_CARD = [
 ];
 
 export function ProfessionalBusinessSettings() {
+  const { t: tx } = usePublicLang();
   const { toast } = useToast();
   const { mutate } = useSolutionsLive();
   const [saving, setSaving] = useState(false);
@@ -71,7 +73,7 @@ export function ProfessionalBusinessSettings() {
       toast(res.error || 'Could not save business settings.');
       return;
     }
-    toast('Business settings saved.');
+    toast(tx('Business settings saved.'));
   };
 
   return (
@@ -79,11 +81,10 @@ export function ProfessionalBusinessSettings() {
       <PageHeader
         eyebrow={
           <>
-            <Icon name="settings" size={13} /> Workspace
-          </>
+            <Icon name="settings" size={13} /> {' '}{tx('Workspace')}{' '}</>
         }
-        title="Business settings"
-        subtitle="Firm details, rates, billing defaults and the automation that keeps the studio moving."
+        title={tx('Business settings')}
+        subtitle={tx('Firm details, rates, billing defaults and the automation that keeps the studio moving.')}
         actions={
           <button
             type="button"
@@ -91,42 +92,42 @@ export function ProfessionalBusinessSettings() {
             onClick={save}
             disabled={saving}
           >
-            {saving ? 'Saving…' : 'Save changes'}
+            {saving ? tx('Saving…') : tx('Save changes')}
           </button>
         }
       />
 
       <div className="sol-grid sol-grid-2">
-        <Card title="Firm details" subtitle="Shown on invoices, proposals and client emails">
+        <Card title={tx('Firm details')} subtitle={tx('Shown on invoices, proposals and client emails')}>
           <div className="sol-form-grid">
-            <Field label="Trading name" className="full">
+            <Field label={tx('Trading name')} className="full">
               <input className="sol-input" value={form.name} onChange={set('name')} />
             </Field>
-            <Field label="Legal name" className="full">
+            <Field label={tx('Legal name')} className="full">
               <input className="sol-input" value={form.legal} onChange={set('legal')} />
             </Field>
-            <Field label="Phone">
+            <Field label={tx('Phone')}>
               <input className="sol-input" value={form.phone} onChange={set('phone')} />
             </Field>
-            <Field label="Email">
+            <Field label={tx('Email')}>
               <input className="sol-input" value={form.email} onChange={set('email')} />
             </Field>
-            <Field label="Website" className="full">
+            <Field label={tx('Website')} className="full">
               <input className="sol-input" value={form.website} onChange={set('website')} />
             </Field>
-            <Field label="Address" className="full">
+            <Field label={tx('Address')} className="full">
               <textarea className="sol-textarea" rows={2} value={form.address} onChange={set('address')} />
             </Field>
-            <Field label="Registration" className="full">
+            <Field label={tx('Registration')} className="full">
               <input className="sol-input" value="RC 1482092 · VAT NG-4482019" readOnly />
             </Field>
           </div>
         </Card>
 
         <div className="sol-aside-stack">
-          <Card title="Rates & billing" subtitle="Applied to invoices and project costing">
+          <Card title={tx('Rates & billing')} subtitle={tx('Applied to invoices and project costing')}>
             <div className="sol-form-grid">
-              <Field label="Standard hourly rate" className="full">
+              <Field label={tx('Standard hourly rate')} className="full">
                 <input
                   className="sol-input"
                   value={form.rate}
@@ -134,13 +135,13 @@ export function ProfessionalBusinessSettings() {
                   inputMode="numeric"
                 />
               </Field>
-              <Field label="VAT / tax rate" hint="Percent added to invoices.">
+              <Field label={tx('VAT / tax rate')} hint={tx('Percent added to invoices.')}>
                 <input className="sol-input" value={form.tax} onChange={set('tax')} inputMode="decimal" />
               </Field>
-              <Field label="Payment terms" hint="Days until an invoice is due.">
+              <Field label={tx('Payment terms')} hint={tx('Days until an invoice is due.')}>
                 <input className="sol-input" value={form.terms} onChange={set('terms')} inputMode="numeric" />
               </Field>
-              <Field label="Monthly revenue target" className="full">
+              <Field label={tx('Monthly revenue target')} className="full">
                 <input
                   className="sol-input"
                   value={form.target}
@@ -149,70 +150,69 @@ export function ProfessionalBusinessSettings() {
                 />
               </Field>
               <div className="full sol-small sol-muted">
-                At the current rate, the studio needs roughly{' '}
+                {tx('At the current rate, the studio needs roughly')}{' '}
                 <strong>{Math.round(Number(form.target || 0) / Math.max(1, Number(form.rate || 1)))}</strong>{' '}
-                billable hours a month to hit target.
-              </div>
+                {tx('billable hours a month to hit target.')}{' '}</div>
             </div>
           </Card>
 
-          <Card title="Automation" subtitle="Defaults that keep delivery and billing in sync">
+          <Card title={tx('Automation')} subtitle={tx('Defaults that keep delivery and billing in sync')}>
             <div className="sol-settings-row">
               <div className="sol-settings-row-text">
-                <strong>Draft invoices from billable time</strong>
-                <small>Create month-end drafts automatically from unbilled hours.</small>
+                <strong>{tx('Draft invoices from billable time')}</strong>
+                <small>{tx('Create month-end drafts automatically from unbilled hours.')}</small>
               </div>
               <Switch
                 checked={settings.autoDraft}
                 onChange={(v) => setSettings((s) => ({ ...s, autoDraft: v }))}
-                label="Draft invoices automatically"
+                label={tx('Draft invoices automatically')}
               />
             </div>
             <div className="sol-settings-row">
               <div className="sol-settings-row-text">
-                <strong>Overdue payment reminders</strong>
-                <small>Email clients 3 and 14 days after an invoice falls due.</small>
+                <strong>{tx('Overdue payment reminders')}</strong>
+                <small>{tx('Email clients 3 and 14 days after an invoice falls due.')}</small>
               </div>
               <Switch
                 checked={settings.overdueChase}
                 onChange={(v) => setSettings((s) => ({ ...s, overdueChase: v }))}
-                label="Overdue reminders"
+                label={tx('Overdue reminders')}
               />
             </div>
             <div className="sol-settings-row">
               <div className="sol-settings-row-text">
-                <strong>Timesheet reminders</strong>
-                <small>Nudge the team every Friday at 16:00.</small>
+                <strong>{tx('Timesheet reminders')}</strong>
+                <small>{tx('Nudge the team every Friday at 16:00.')}</small>
               </div>
               <Switch
                 checked={settings.timesheet}
                 onChange={(v) => setSettings((s) => ({ ...s, timesheet: v }))}
-                label="Timesheet reminders"
+                label={tx('Timesheet reminders')}
               />
             </div>
             <div className="sol-settings-row">
               <div className="sol-settings-row-text">
-                <strong>Monday studio digest</strong>
-                <small>Delivery, cash and utilisation in one email.</small>
+                <strong>{tx('Monday studio digest')}</strong>
+                <small>{tx('Delivery, cash and utilisation in one email.')}</small>
               </div>
               <Switch
                 checked={settings.digest}
                 onChange={(v) => setSettings((s) => ({ ...s, digest: v }))}
-                label="Monday digest"
+                label={tx('Monday digest')}
               />
             </div>
           </Card>
         </div>
       </div>
 
-      <Card title="Rate card" subtitle="Standard hourly rates by discipline" flush className="sol-mt-3">
+      <Card title={tx('Rate card')} subtitle={tx('Standard hourly rates by discipline')} flush className="sol-mt-3">
         <TableWrap>
           <table className="sol-table">
             <thead>
               <tr>
-                <Th>Discipline</Th>
-                <Th align="right">People</Th>
-                <Th align="right">Standard rate</Th>
+                <Th>{tx('Discipline')}</Th>
+                <Th align="right">{tx('People')}</Th>
+                <Th align="right">{tx('Standard rate')}</Th>
                 <Th align="right" width={90} />
               </tr>
             </thead>
@@ -226,16 +226,14 @@ export function ProfessionalBusinessSettings() {
                     {r.members}
                   </Td>
                   <Td align="right" className="num">
-                    {money(r.rate)}/hr
-                  </Td>
+                    {money(r.rate)}{tx('/hr')}{' '}</Td>
                   <Td align="right">
                     <button
                       type="button"
                       className="sol-btn sol-btn-ghost sol-btn-sm"
-                      onClick={() => toast(`${r.discipline} rate editor opened.`)}
+                      onClick={() => toast(tx('{p1} rate editor opened.', { p1: r.discipline }))}
                     >
-                      Edit
-                    </button>
+                      {tx('Edit')}{' '}</button>
                   </Td>
                 </tr>
               ))}
@@ -247,20 +245,17 @@ export function ProfessionalBusinessSettings() {
       <Banner
         tone="amber"
         icon="help"
-        title="Danger zone"
+        title={tx('Danger zone')}
         action={
           <button
             type="button"
             className="sol-btn sol-btn-danger sol-btn-sm"
-            onClick={() => { if(window.confirm('Close this workspace? This should only be done by the owner.')) toast('Contact support to close the workspace.'); }}
+            onClick={() => { if(window.confirm(tx('Close this workspace? This should only be done by the owner.'))) toast(tx('Contact support to close the workspace.')); }}
           >
-            Close workspace
-          </button>
+            {tx('Close workspace')}{' '}</button>
         }
       >
-        Closing the studio workspace hides it from clients and stops new invoices. Existing records are
-        kept for seven years.
-      </Banner>
+        {tx('Closing the studio workspace hides it from clients and stops new invoices. Existing records are kept for seven years.')}{' '}</Banner>
     </>
   );
 }
@@ -268,6 +263,7 @@ export function ProfessionalBusinessSettings() {
 /* ── Account ──────────────────────────────────────────────────────── */
 
 export function ProfessionalAccount() {
+  const { t: tx } = usePublicLang();
   const { toast } = useToast();
   const { mutate } = useSolutionsLive();
   const [name, setName] = useState(firm.ownerName);
@@ -282,7 +278,7 @@ export function ProfessionalAccount() {
     const staffName = inviteForm.name.trim();
     const staffEmail = inviteForm.email.trim().toLowerCase();
     if (!staffName || !staffEmail || !staffEmail.includes('@')) {
-      toast('Add a name and valid email to send the invite.');
+      toast(tx('Add a name and valid email to send the invite.'));
       return;
     }
     setInviteSaving(true);
@@ -308,38 +304,36 @@ export function ProfessionalAccount() {
       <PageHeader
         eyebrow={
           <>
-            <Icon name="user" size={13} /> Workspace
-          </>
+            <Icon name="user" size={13} /> {' '}{tx('Workspace')}{' '}</>
         }
-        title="Account"
-        subtitle="Your profile, security and notification preferences."
+        title={tx('Account')}
+        subtitle={tx('Your profile, security and notification preferences.')}
         actions={
           <button type="button" className="sol-btn sol-btn-primary" onClick={async () => { const res = await mutate({ action: 'settings_save', ownerName: name.trim(), ownerEmail: email.trim(), dailyDigest: emails, twoFactor }); toast(res.ok ? 'Account updated.' : (res.error || 'Could not update account.')); }}>
-            Save changes
-          </button>
+            {tx('Save changes')}{' '}</button>
         }
       />
 
       <div className="sol-grid sol-grid-2">
-        <Card title="Your profile" subtitle="How you appear to the team and clients">
+        <Card title={tx('Your profile')} subtitle={tx('How you appear to the team and clients')}>
           <div className="sol-row sol-gap-2" style={{ marginBottom: 14 }}>
             <Avatar name={name} size="lg" />
             <div>
               <div className="sol-person-name">{name}</div>
-              <div className="sol-person-sub">Owner · {firm.name}</div>
+              <div className="sol-person-sub">{tx('Owner ·')}{' '}{tx(firm.name)}</div>
             </div>
           </div>
           <div className="sol-form-grid">
-            <Field label="Full name" className="full">
+            <Field label={tx('Full name')} className="full">
               <input className="sol-input" value={name} onChange={(e) => setName(e.target.value)} />
             </Field>
-            <Field label="Email" className="full">
+            <Field label={tx('Email')} className="full">
               <input className="sol-input" value={email} onChange={(e) => setEmail(e.target.value)} />
             </Field>
-            <Field label="Role" className="full">
+            <Field label={tx('Role')} className="full">
               <input className="sol-input" value="Founder & strategy lead" readOnly />
             </Field>
-            <Field label="Signature" className="full" hint="Added to invoices and client emails.">
+            <Field label={tx('Signature')} className="full" hint={tx('Added to invoices and client emails.')}>
               <textarea
                 className="sol-textarea"
                 rows={2}
@@ -350,79 +344,76 @@ export function ProfessionalAccount() {
         </Card>
 
         <div className="sol-aside-stack">
-          <Card title="Security" subtitle="Keep the studio workspace safe">
+          <Card title={tx('Security')} subtitle={tx('Keep the studio workspace safe')}>
             <div className="sol-settings-row">
               <div className="sol-settings-row-text">
-                <strong>Two-factor authentication</strong>
-                <small>Require a code from your phone at sign-in.</small>
+                <strong>{tx('Two-factor authentication')}</strong>
+                <small>{tx('Require a code from your phone at sign-in.')}</small>
               </div>
-              <Switch checked={twoFactor} onChange={setTwoFactor} label="Two factor authentication" />
+              <Switch checked={twoFactor} onChange={setTwoFactor} label={tx('Two factor authentication')} />
             </div>
             <div className="sol-settings-row">
               <div className="sol-settings-row-text">
-                <strong>Password</strong>
-                <small>Last changed 3 months ago.</small>
+                <strong>{tx('Password')}</strong>
+                <small>{tx('Last changed 3 months ago.')}</small>
               </div>
               <button
                 type="button"
                 className="sol-btn sol-btn-subtle sol-btn-sm"
                 onClick={() => (()=>{const {mailto}=require('../action-helpers'); const ok=mailto(typeof email!=='undefined'?email:'','Password reset request'); toast(ok?'Reset email draft opened.':'No email address available.');})()}
               >
-                Change
-              </button>
+                {tx('Change')}{' '}</button>
             </div>
             <div className="sol-settings-row">
               <div className="sol-settings-row-text">
-                <strong>Active sessions</strong>
-                <small>3 devices signed in.</small>
+                <strong>{tx('Active sessions')}</strong>
+                <small>{tx('3 devices signed in.')}</small>
               </div>
               <button
                 type="button"
                 className="sol-btn sol-btn-ghost sol-btn-sm"
-                onClick={() => toast('Session management is handled by your auth provider.')}
+                onClick={() => toast(tx('Session management is handled by your auth provider.'))}
               >
-                Sign out
-              </button>
+                {tx('Sign out')}{' '}</button>
             </div>
           </Card>
 
-          <Card title="Notifications" subtitle="What lands in your inbox">
+          <Card title={tx('Notifications')} subtitle={tx('What lands in your inbox')}>
             <div className="sol-settings-row">
               <div className="sol-settings-row-text">
-                <strong>Daily summary email</strong>
-                <small>Tasks, deadlines and cash each morning.</small>
+                <strong>{tx('Daily summary email')}</strong>
+                <small>{tx('Tasks, deadlines and cash each morning.')}</small>
               </div>
-              <Switch checked={emails} onChange={setEmails} label="Daily summary email" />
+              <Switch checked={emails} onChange={setEmails} label={tx('Daily summary email')} />
             </div>
             <div className="sol-settings-row">
               <div className="sol-settings-row-text">
-                <strong>Project alerts</strong>
-                <small>Budget overruns, blocked tasks and at-risk delivery.</small>
+                <strong>{tx('Project alerts')}</strong>
+                <small>{tx('Budget overruns, blocked tasks and at-risk delivery.')}</small>
               </div>
-              <Switch checked onChange={() => toast('Project alerts are on.')} label="Project alerts" />
+              <Switch checked onChange={() => toast(tx('Project alerts are on.'))} label={tx('Project alerts')} />
             </div>
             <div className="sol-settings-row">
               <div className="sol-settings-row-text">
-                <strong>Invoice activity</strong>
-                <small>Payments received and reminders sent.</small>
+                <strong>{tx('Invoice activity')}</strong>
+                <small>{tx('Payments received and reminders sent.')}</small>
               </div>
-              <Switch checked onChange={() => toast('Invoice alerts are on.')} label="Invoice activity" />
+              <Switch checked onChange={() => toast(tx('Invoice alerts are on.'))} label={tx('Invoice activity')} />
             </div>
           </Card>
         </div>
       </div>
 
       <Card
-        title="Workspace access"
-        subtitle={`${team.length} people have a seat in ${firm.name}`}
+        title={tx('Workspace access')}
+        subtitle={tx('{p1} people have a seat in {p2}', { p1: team.length, p2: firm.name })}
         action={
           <button
             type="button"
             className="sol-btn sol-btn-subtle sol-btn-sm"
             onClick={() => setInviteOpen(true)}
           >
-            <Icon name="plus" size={14} /> Invite
-          </button>
+            <Icon name="plus" size={14} /> {' '}{tx('Invite')}{' '}</button>
         }
         flush
         className="sol-mt-3"
@@ -431,10 +422,10 @@ export function ProfessionalAccount() {
           <table className="sol-table">
             <thead>
               <tr>
-                <Th>Name</Th>
-                <Th>Role</Th>
-                <Th>Email</Th>
-                <Th>Status</Th>
+                <Th>{tx('Name')}</Th>
+                <Th>{tx('Role')}</Th>
+                <Th>{tx('Email')}</Th>
+                <Th>{tx('Status')}</Th>
               </tr>
             </thead>
             <tbody>
@@ -446,7 +437,7 @@ export function ProfessionalAccount() {
                       <span className="sol-person-name">{m.full_name}</span>
                     </div>
                   </Td>
-                  <Td className="muted">{m.role}</Td>
+                  <Td className="muted">{tx(m.role)}</Td>
                   <Td className="muted">{m.email}</Td>
                   <Td>
                     <StatusBadge status={m.status} />
@@ -460,46 +451,44 @@ export function ProfessionalAccount() {
 
       <div className="sol-mt-3">
         <Badge tone="green" dot>
-          Workspace healthy · {team.filter((m) => m.status === 'active').length} active seats
-        </Badge>
+          {tx('Workspace healthy ·')}{' '}{team.filter((m) => m.status === 'active').length} {' '}{tx('active seats')}{' '}</Badge>
       </div>
 
       <Sheet
         open={inviteOpen}
         onClose={() => setInviteOpen(false)}
-        title="Invite a team member"
-        subtitle="They will get an email to join the workspace."
+        title={tx('Invite a team member')}
+        subtitle={tx('They will get an email to join the workspace.')}
         width={440}
         footer={
           <>
             <button type="button" className="sol-btn sol-btn-subtle" onClick={() => setInviteOpen(false)}>
-              Cancel
-            </button>
+              {tx('Cancel')}{' '}</button>
             <button type="button" className="sol-btn sol-btn-primary" onClick={inviteStaff} disabled={inviteSaving}>
-              {inviteSaving ? 'Sending…' : 'Send invite'}
+              {inviteSaving ? tx('Sending…') : tx('Send invite')}
             </button>
           </>
         }
       >
         <div className="sol-form-grid">
-          <Field label="Full name" className="full">
+          <Field label={tx('Full name')} className="full">
             <input
               className="sol-input"
               value={inviteForm.name}
               onChange={(e) => setInviteForm({ ...inviteForm, name: e.target.value })}
-              placeholder="e.g. Ada Okafor"
+              placeholder={tx('e.g. Ada Okafor')}
             />
           </Field>
-          <Field label="Work email" className="full">
+          <Field label={tx('Work email')} className="full">
             <input
               type="email"
               className="sol-input"
               value={inviteForm.email}
               onChange={(e) => setInviteForm({ ...inviteForm, email: e.target.value })}
-              placeholder="name@firm.com"
+              placeholder={tx('name@firm.com')}
             />
           </Field>
-          <Field label="Discipline" className="full">
+          <Field label={tx('Discipline')} className="full">
             <select
               className="sol-select"
               value={inviteForm.discipline}

@@ -1,5 +1,6 @@
 'use client';
 
+import { usePublicLang } from '@/lib/i18n/PublicLang';
 import React, { useMemo, useState } from 'react';
 import { Download, LayoutGrid, List, Plus } from 'lucide-react';
 import {
@@ -55,6 +56,7 @@ const emptyForm = {
 };
 
 export function ProfessionalTasks() {
+  const { t: tx } = usePublicLang();
   const { toast } = useToast();
   const { mutate } = useSolutionsLive();
   const today = todayISO();
@@ -94,7 +96,7 @@ export function ProfessionalTasks() {
   const overdue = open.filter((t) => t.due < today);
   const create = async () => {
     if (!form.title.trim()) {
-      toast('Give the task a title to continue.');
+      toast(tx('Give the task a title to continue.'));
       return;
     }
     const project = projects.find((p) => p.id === form.project);
@@ -111,7 +113,7 @@ export function ProfessionalTasks() {
       toast(res.error || 'Could not create the task.');
       return;
     }
-    toast(`${form.title.trim()} assigned to ${form.assignee}.`);
+    toast(tx('{p1} assigned to {p2}.', { p1: form.title.trim(), p2: form.assignee }));
     setCreateOpen(false);
     setForm({ ...emptyForm, title: '' });
   };
@@ -133,14 +135,14 @@ export function ProfessionalTasks() {
         key={t.id}
         type="button"
         className="sol-board-card"
-        style={{ textAlign: 'left', cursor: 'pointer' }}
+        style={{ textAlign: 'start', cursor: 'pointer' }}
         onClick={() => setSelected(t)}
       >
         <div className="sol-board-card-top">
           <StatusBadge status={t.priority} />
-          <span className="sol-small sol-muted">{t.estimate}h</span>
+          <span className="sol-small sol-muted">{t.estimate}{tx('h')}</span>
         </div>
-        <strong>{t.title}</strong>
+        <strong>{tx(t.title)}</strong>
         <div className="sol-board-desc">{t.project_name}</div>
         <div className="sol-row sol-gap-2 sol-wrap">
           {t.labels.map((l) => (
@@ -156,7 +158,7 @@ export function ProfessionalTasks() {
             className="sol-small"
             style={{ color: late ? 'var(--sol-red)' : undefined, fontWeight: 700 }}
           >
-            {late ? 'Overdue' : fmtDate(t.due)}
+            {late ? tx('Overdue') : fmtDate(t.due)}
           </span>
         </div>
       </button>
@@ -168,19 +170,16 @@ export function ProfessionalTasks() {
       <PageHeader
         eyebrow={
           <>
-            <Icon name="checklist" size={13} /> Delivery
-          </>
+            <Icon name="checklist" size={13} /> {' '}{tx('Delivery')}{' '}</>
         }
-        title="Tasks"
-        subtitle="Everything assigned across the studio, grouped by where it sits in the workflow."
+        title={tx('Tasks')}
+        subtitle={tx('Everything assigned across the studio, grouped by where it sits in the workflow.')}
         meta={
           <>
             <Badge tone="accent" dot>
-              {open.length} open
-            </Badge>
+              {open.length} {' '}{tx('open')}{' '}</Badge>
             <span className="sol-small sol-muted">
-              {overdue.length} overdue · {open.filter((t) => t.priority === 'urgent').length} urgent
-            </span>
+              {overdue.length} {' '}{tx('overdue ·')}{' '}{open.filter((t) => t.priority === 'urgent').length} {' '}{tx('urgent')}{' '}</span>
           </>
         }
         actions={
@@ -188,37 +187,35 @@ export function ProfessionalTasks() {
             <button
               type="button"
               className="sol-btn sol-btn-subtle"
-              onClick={() => { downloadCsv('tasks.csv', list); toast('Task list exported as CSV.'); }}
+              onClick={() => { downloadCsv('tasks.csv', list); toast(tx('Task list exported as CSV.')); }}
             >
-              <Download size={15} aria-hidden /> Export
-            </button>
+              <Download size={15} aria-hidden /> {' '}{tx('Export')}{' '}</button>
             <button
               type="button"
               className="sol-btn sol-btn-primary"
               onClick={() => setCreateOpen(true)}
             >
-              <Plus size={15} aria-hidden /> New task
-            </button>
+              <Plus size={15} aria-hidden /> {' '}{tx('New task')}{' '}</button>
           </>
         }
       />
 
       <div className="sol-kpis">
-        <Kpi label="Open tasks" value={open.length} icon="checklist" foot="Across every project" accent />
+        <Kpi label={tx('Open tasks')} value={open.length} icon="checklist" foot={tx('Across every project')} accent />
         <Kpi
-          label="Due today"
+          label={tx('Due today')}
           value={open.filter((t) => t.due === today).length}
           icon="calendar"
-          foot={`${open.filter((t) => t.due > today && t.due <= weekEnd).length} more this week`}
+          foot={tx('{p1} more this week', { p1: open.filter((t) => t.due > today && t.due <= weekEnd).length })}
         />
-        <Kpi label="In review" value={tasks.filter((t) => t.status === 'review').length} icon="checkCircle" foot="Waiting on sign-off" />
+        <Kpi label={tx('In review')} value={tasks.filter((t) => t.status === 'review').length} icon="checkCircle" foot={tx('Waiting on sign-off')} />
         <Kpi
-          label="Overdue"
+          label={tx('Overdue')}
           value={overdue.length}
           icon="clock"
           delta={overdue.length ? 'Needs attention' : 'All clear'}
           deltaDir={overdue.length ? 'down' : 'flat'}
-          foot="Past the due date"
+          foot={tx('Past the due date')}
         />
       </div>
 
@@ -228,7 +225,7 @@ export function ProfessionalTasks() {
             <SearchInput
               value={query}
               onChange={setQuery}
-              placeholder="Search tasks, projects or people…"
+              placeholder={tx('Search tasks, projects or people…')}
               ariaLabel="Search tasks"
             />
             <div className="sol-toolbar-spacer" />
@@ -239,16 +236,14 @@ export function ProfessionalTasks() {
                 onClick={() => setView('board')}
                 aria-pressed={view === 'board'}
               >
-                <LayoutGrid size={14} aria-hidden /> Board
-              </button>
+                <LayoutGrid size={14} aria-hidden /> {' '}{tx('Board')}{' '}</button>
               <button
                 type="button"
                 className={view === 'list' ? 'active' : ''}
                 onClick={() => setView('list')}
                 aria-pressed={view === 'list'}
               >
-                <List size={14} aria-hidden /> List
-              </button>
+                <List size={14} aria-hidden /> {' '}{tx('List')}{' '}</button>
             </div>
           </div>
           <div className="sol-mt-3">
@@ -271,14 +266,13 @@ export function ProfessionalTasks() {
                 return (
                   <div key={col.id} className="sol-board-col">
                     <div className="sol-board-head">
-                      <span>{col.label}</span>
+                      <span>{tx(col.label)}</span>
                       <span className="sol-board-count">{items.length}</span>
                     </div>
                     {items.map(card)}
                     {!items.length ? (
                       <div className="sol-small sol-muted" style={{ padding: '10px 4px' }}>
-                        Nothing here right now.
-                      </div>
+                        {tx('Nothing here right now.')}{' '}</div>
                     ) : null}
                   </div>
                 );
@@ -290,19 +284,19 @@ export function ProfessionalTasks() {
             <table className="sol-table">
               <thead>
                 <tr>
-                  <Th>Task</Th>
-                  <Th>Project</Th>
-                  <Th>Assignee</Th>
-                  <Th>Due</Th>
-                  <Th>Priority</Th>
-                  <Th>Status</Th>
+                  <Th>{tx('Task')}</Th>
+                  <Th>{tx('Project')}</Th>
+                  <Th>{tx('Assignee')}</Th>
+                  <Th>{tx('Due')}</Th>
+                  <Th>{tx('Priority')}</Th>
+                  <Th>{tx('Status')}</Th>
                 </tr>
               </thead>
               <tbody>
                 {list.map((t) => (
                   <tr key={t.id} data-clickable="true" onClick={() => setSelected(t)}>
                     <Td>
-                      <div className="sol-list-title">{t.title}</div>
+                      <div className="sol-list-title">{tx(t.title)}</div>
                       <div className="sol-list-sub">{t.labels.join(' · ')}</div>
                     </Td>
                     <Td className="muted">{t.project_name}</Td>
@@ -330,8 +324,8 @@ export function ProfessionalTasks() {
                         <span className="sol-empty-icon">
                           <Icon name="checklist" size={20} />
                         </span>
-                        <h4>No tasks match this view</h4>
-                        <p>Try a different search or filter.</p>
+                        <h4>{tx('No tasks match this view')}</h4>
+                        <p>{tx('Try a different search or filter.')}</p>
                       </div>
                     </Td>
                   </tr>
@@ -351,8 +345,7 @@ export function ProfessionalTasks() {
         footer={
           <>
             <button type="button" className="sol-btn sol-btn-subtle" onClick={() => setSelected(null)}>
-              Close
-            </button>
+              {tx('Close')}{' '}</button>
             <button
               type="button"
               className="sol-btn sol-btn-primary"
@@ -361,8 +354,7 @@ export function ProfessionalTasks() {
                 updateStatus(selected, 'done', `${selected.title} marked complete.`)
               }
             >
-              <Icon name="checkCircle" size={15} /> Mark complete
-            </button>
+              <Icon name="checkCircle" size={15} /> {' '}{tx('Mark complete')}{' '}</button>
           </>
         }
       >
@@ -373,30 +365,30 @@ export function ProfessionalTasks() {
                 <StatusBadge status={selected.status} />
                 <StatusBadge status={selected.priority} />
               </div>
-              <span className="sol-small sol-muted">{selected.estimate}h estimate</span>
+              <span className="sol-small sol-muted">{selected.estimate}{tx('h estimate')}</span>
             </div>
 
             <div className="sol-kv">
               <div className="sol-kv-row">
-                <span>Project</span>
+                <span>{tx('Project')}</span>
                 <strong>{selected.project_name}</strong>
               </div>
               <div className="sol-kv-row">
-                <span>Client</span>
+                <span>{tx('Client')}</span>
                 <strong>{selected.client_name}</strong>
               </div>
               <div className="sol-kv-row">
-                <span>Assignee</span>
+                <span>{tx('Assignee')}</span>
                 <strong>{selected.assignee}</strong>
               </div>
               <div className="sol-kv-row">
-                <span>Due</span>
+                <span>{tx('Due')}</span>
                 <strong>{fmtDate(selected.due, { year: true })}</strong>
               </div>
             </div>
 
             <div>
-              <div className="sol-label">Labels</div>
+              <div className="sol-label">{tx('Labels')}</div>
               <div className="sol-row sol-gap-2 sol-wrap sol-mt-2">
                 {selected.labels.map((l) => (
                   <Tag key={l}>{l}</Tag>
@@ -405,10 +397,10 @@ export function ProfessionalTasks() {
             </div>
 
             <div>
-              <div className="sol-label">Notes</div>
+              <div className="sol-label">{tx('Notes')}</div>
               <p className="sol-small sol-muted sol-mt-2" style={{ lineHeight: 1.6 }}>
                 {selected.description ||
-                  'No notes yet. Use the activity feed below to add context, link files or @mention a teammate.'}
+                  tx('No notes yet. Use the activity feed below to add context, link files or @mention a teammate.')}
               </p>
             </div>
 
@@ -420,32 +412,29 @@ export function ProfessionalTasks() {
                   updateStatus(selected, 'in_progress', `${selected.title} moved to in progress.`)
                 }
               >
-                <Icon name="layers" size={14} /> Start task
-              </button>
+                <Icon name="layers" size={14} /> {' '}{tx('Start task')}{' '}</button>
               <button
                 type="button"
                 className="sol-btn sol-btn-subtle sol-btn-sm"
                 onClick={async () => {
-                  const assignee = window.prompt('Reassign to', selected.assignee || '');
+                  const assignee = window.prompt(tx('Reassign to'), selected.assignee || '');
                   if (!assignee) return;
                   const res = await mutate({ action: 'task_update', id: selected.id, assignee: assignee.trim() });
                   if (!res.ok) { toast(res.error || 'Could not reassign task.'); return; }
-                  toast(`Task reassigned to ${assignee.trim()}.`);
+                  toast(tx('Task reassigned to {p1}.', { p1: assignee.trim() }));
                   setSelected(null);
                 }}
               >
-                <Icon name="user" size={14} /> Reassign
-              </button>
+                <Icon name="user" size={14} /> {' '}{tx('Reassign')}{' '}</button>
               <button
                 type="button"
                 className="sol-btn sol-btn-ghost sol-btn-sm"
                 onClick={() => {
-                  toast(`${selected.title} archived.`);
+                  toast(tx('{p1} archived.', { p1: selected.title }));
                   setSelected(null);
                 }}
               >
-                Archive
-              </button>
+                {tx('Archive')}{' '}</button>
             </div>
           </div>
         ) : null}
@@ -454,30 +443,28 @@ export function ProfessionalTasks() {
       <Sheet
         open={createOpen}
         onClose={() => setCreateOpen(false)}
-        title="Create a task"
-        subtitle="Assign the work and set a realistic due date."
+        title={tx('Create a task')}
+        subtitle={tx('Assign the work and set a realistic due date.')}
         width={500}
         footer={
           <>
             <button type="button" className="sol-btn sol-btn-subtle" onClick={() => setCreateOpen(false)}>
-              Cancel
-            </button>
+              {tx('Cancel')}{' '}</button>
             <button type="button" className="sol-btn sol-btn-primary" onClick={create}>
-              <Icon name="plus" size={15} /> Create task
-            </button>
+              <Icon name="plus" size={15} /> {' '}{tx('Create task')}{' '}</button>
           </>
         }
       >
         <div className="sol-form-grid">
-          <Field label="Task title" className="full">
+          <Field label={tx('Task title')} className="full">
             <input
               className="sol-input"
               value={form.title}
               onChange={(e) => setForm({ ...form, title: e.target.value })}
-              placeholder="e.g. Finalise packaging print files"
+              placeholder={tx('e.g. Finalise packaging print files')}
             />
           </Field>
-          <Field label="Project" className="full">
+          <Field label={tx('Project')} className="full">
             <select
               className="sol-select"
               value={form.project}
@@ -485,12 +472,12 @@ export function ProfessionalTasks() {
             >
               {projects.map((p) => (
                 <option key={p.id} value={p.id}>
-                  {p.name}
+                  {tx(p.name)}
                 </option>
               ))}
             </select>
           </Field>
-          <Field label="Assignee">
+          <Field label={tx('Assignee')}>
             <select
               className="sol-select"
               value={form.assignee}
@@ -501,19 +488,19 @@ export function ProfessionalTasks() {
               ))}
             </select>
           </Field>
-          <Field label="Priority">
+          <Field label={tx('Priority')}>
             <select
               className="sol-select"
               value={form.priority}
               onChange={(e) => setForm({ ...form, priority: e.target.value as TaskPriority })}
             >
-              <option value="low">Low</option>
-              <option value="medium">Medium</option>
-              <option value="high">High</option>
-              <option value="urgent">Urgent</option>
+              <option value="low">{tx('Low')}</option>
+              <option value="medium">{tx('Medium')}</option>
+              <option value="high">{tx('High')}</option>
+              <option value="urgent">{tx('Urgent')}</option>
             </select>
           </Field>
-          <Field label="Due date">
+          <Field label={tx('Due date')}>
             <input
               type="date"
               className="sol-input"
@@ -521,7 +508,7 @@ export function ProfessionalTasks() {
               onChange={(e) => setForm({ ...form, due: e.target.value })}
             />
           </Field>
-          <Field label="Estimate (hours)">
+          <Field label={tx('Estimate (hours)')}>
             <input
               type="number"
               min={0}

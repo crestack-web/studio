@@ -1,5 +1,6 @@
 'use client';
 
+import { usePublicLang } from '@/lib/i18n/PublicLang';
 import React, { useMemo, useState } from 'react';
 import Link from 'next/link';
 import type { IndustryConfig } from '@/lib/industries/types';
@@ -7,57 +8,56 @@ import styles from './ProfessionalWorkspace.module.css';
 import { Shell, useWorkspace, naira, StatusPill } from './ProfessionalShared';
 
 export function ProfessionalOverviewPage({ config }: { config: IndustryConfig }) {
+  const { t: tx } = usePublicLang();
   const { data, loading, error } = useWorkspace();
   const m = data?.metrics || {};
 
   return (
     <Shell
-      title="Firm overview"
-      subtitle="Clients, projects, delivery and cash — one workspace for agencies, consultancies and service firms."
+      title={tx('Firm overview')}
+      subtitle={tx('Clients, projects, delivery and cash — one workspace for agencies, consultancies and service firms.')}
       actions={
         <Link href="/industries/professional/front-desk" className={styles.btnGhost}>
-          Staff workspace
-        </Link>
+          {tx('Staff workspace')}{' '}</Link>
       }
     >
       <div className={styles.aiBanner}>
         <div>
-          <strong>Ask MO · AI for your firm</strong>
-          <p>Ask about open tasks, workload, or overdue invoices — MO is tied to this workspace.</p>
+          <strong>{tx('Ask MO · AI for your firm')}</strong>
+          <p>{tx('Ask about open tasks, workload, or overdue invoices — MO is tied to this workspace.')}</p>
         </div>
         <a href="#ask-mo" className={styles.btnPrimary}>
-          Ask MO
-        </a>
+          {tx('Ask MO')}{' '}</a>
       </div>
 
       {error ? <p className={styles.msg}>{error}</p> : null}
 
       <div className={styles.metrics}>
         <div className={styles.metric}>
-          <div className={styles.metricLabel}>Clients</div>
+          <div className={styles.metricLabel}>{tx('Clients')}</div>
           <div className={styles.metricValue}>{loading ? '—' : m.clients ?? 0}</div>
         </div>
         <div className={styles.metric}>
-          <div className={styles.metricLabel}>Active projects</div>
+          <div className={styles.metricLabel}>{tx('Active projects')}</div>
           <div className={styles.metricValue}>{loading ? '—' : m.activeProjects ?? 0}</div>
         </div>
         <div className={styles.metric}>
-          <div className={styles.metricLabel}>Open tasks</div>
+          <div className={styles.metricLabel}>{tx('Open tasks')}</div>
           <div className={styles.metricValue}>{loading ? '—' : m.openTasks ?? 0}</div>
         </div>
         <div className={styles.metric}>
-          <div className={styles.metricLabel}>Outstanding</div>
+          <div className={styles.metricLabel}>{tx('Outstanding')}</div>
           <div className={styles.metricValue} style={{ fontSize: '1.05rem' }}>
             {loading ? '—' : naira(Number(m.outstanding || 0))}
           </div>
-          <div className={styles.metricHint}>Unpaid invoices</div>
+          <div className={styles.metricHint}>{tx('Unpaid invoices')}</div>
         </div>
       </div>
 
       <div className={styles.grid}>
         <div className={styles.panel}>
           <div className={styles.panelHead}>
-            <h3 className={styles.panelTitle}>Today&apos;s focus</h3>
+            <h3 className={styles.panelTitle}>{tx('Today\'s focus')}</h3>
           </div>
           <ul className={styles.list}>
             {(data?.tasks || [])
@@ -66,42 +66,40 @@ export function ProfessionalOverviewPage({ config }: { config: IndustryConfig })
               .map((t) => (
                 <li key={t.id} className={styles.item}>
                   <div>
-                    <div className={styles.itemTitle}>{t.title}</div>
+                    <div className={styles.itemTitle}>{tx(t.title)}</div>
                     <div className={styles.itemMeta}>
-                      {t.client_name || 'Internal'}
-                      {t.due_date ? ` · due ${new Date(t.due_date).toLocaleDateString()}` : ''}
+                      {t.client_name || tx('Internal')}
+                      {t.due_date ? tx('· due {p1}', { p1: new Date(t.due_date).toLocaleDateString() }) : ''}
                     </div>
                   </div>
                   <StatusPill status={t.status} />
                 </li>
               ))}
             {!loading && !(data?.tasks || []).length ? (
-              <li className={styles.empty}>No open tasks. Create work on the Tasks board.</li>
+              <li className={styles.empty}>{tx('No open tasks. Create work on the Tasks board.')}</li>
             ) : null}
           </ul>
           <div className={styles.row} style={{ marginTop: 12 }}>
             <Link href={`${config.dashboardPath}/tasks`} className={styles.btnGhost}>
-              Open tasks
-            </Link>
+              {tx('Open tasks')}{' '}</Link>
             <Link href={`${config.dashboardPath}/projects`} className={styles.btnGhost}>
-              Projects
-            </Link>
+              {tx('Projects')}{' '}</Link>
           </div>
         </div>
 
         <div className={styles.panel}>
           <div className={styles.panelHead}>
-            <h3 className={styles.panelTitle}>Cash pulse</h3>
+            <h3 className={styles.panelTitle}>{tx('Cash pulse')}</h3>
           </div>
           <div className={styles.metrics} style={{ marginBottom: 12 }}>
             <div className={styles.metric}>
-              <div className={styles.metricLabel}>Collected</div>
+              <div className={styles.metricLabel}>{tx('Collected')}</div>
               <div className={styles.metricValue} style={{ fontSize: '1rem' }}>
                 {naira(Number(m.paid || 0))}
               </div>
             </div>
             <div className={styles.metric}>
-              <div className={styles.metricLabel}>Outstanding</div>
+              <div className={styles.metricLabel}>{tx('Outstanding')}</div>
               <div className={styles.metricValue} style={{ fontSize: '1rem' }}>
                 {naira(Number(m.outstanding || 0))}
               </div>
@@ -111,14 +109,14 @@ export function ProfessionalOverviewPage({ config }: { config: IndustryConfig })
             {(data?.invoices || []).slice(0, 5).map((inv) => (
               <li key={inv.id} className={styles.item}>
                 <div>
-                  <div className={styles.itemTitle}>{inv.title}</div>
+                  <div className={styles.itemTitle}>{tx(inv.title)}</div>
                   <div className={styles.itemMeta}>{naira(Number(inv.amount || 0))}</div>
                 </div>
                 <StatusPill status={inv.status} />
               </li>
             ))}
             {!loading && !(data?.invoices || []).length ? (
-              <li className={styles.empty}>No invoices yet.</li>
+              <li className={styles.empty}>{tx('No invoices yet.')}</li>
             ) : null}
           </ul>
         </div>
@@ -128,6 +126,7 @@ export function ProfessionalOverviewPage({ config }: { config: IndustryConfig })
 }
 
 export function ProfessionalClientsPage({ config }: { config: IndustryConfig }) {
+  const { t: tx } = usePublicLang();
   const { data, loading, post } = useWorkspace();
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
@@ -178,50 +177,49 @@ export function ProfessionalClientsPage({ config }: { config: IndustryConfig }) 
 
   return (
     <Shell
-      title="Clients"
-      subtitle="CRM-lite for service firms — contacts tied to projects, tasks and invoices."
+      title={tx('Clients')}
+      subtitle={tx('CRM-lite for service firms — contacts tied to projects, tasks and invoices.')}
       actions={
         <Link href={`${config.dashboardPath}/projects`} className={styles.btnGhost}>
-          Projects
-        </Link>
+          {tx('Projects')}{' '}</Link>
       }
     >
       {msg ? <p className={styles.msg}>{msg}</p> : null}
       <div className={styles.grid}>
         <div className={styles.panel}>
           <div className={styles.panelHead}>
-            <h3 className={styles.panelTitle}>Add client</h3>
+            <h3 className={styles.panelTitle}>{tx('Add client')}</h3>
           </div>
           <form className={styles.form} onSubmit={create}>
             <div>
-              <label className={styles.label}>Name</label>
-              <input className={styles.input} value={name} onChange={(e) => setName(e.target.value)} required placeholder="Acme Ltd / Jane Doe" />
+              <label className={styles.label}>{tx('Name')}</label>
+              <input className={styles.input} value={name} onChange={(e) => setName(e.target.value)} required placeholder={tx('Acme Ltd / Jane Doe')} />
             </div>
             <div>
-              <label className={styles.label}>Company</label>
-              <input className={styles.input} value={company} onChange={(e) => setCompany(e.target.value)} placeholder="Optional" />
+              <label className={styles.label}>{tx('Company')}</label>
+              <input className={styles.input} value={company} onChange={(e) => setCompany(e.target.value)} placeholder={tx('Optional')} />
             </div>
             <div>
-              <label className={styles.label}>Email</label>
+              <label className={styles.label}>{tx('Email')}</label>
               <input className={styles.input} type="email" value={email} onChange={(e) => setEmail(e.target.value)} />
             </div>
             <div>
-              <label className={styles.label}>Phone</label>
+              <label className={styles.label}>{tx('Phone')}</label>
               <input className={styles.input} value={phone} onChange={(e) => setPhone(e.target.value)} />
             </div>
             <div>
-              <label className={styles.label}>Notes</label>
+              <label className={styles.label}>{tx('Notes')}</label>
               <textarea className={styles.textarea} value={notes} onChange={(e) => setNotes(e.target.value)} />
             </div>
             <button type="submit" className={styles.btnPrimary} disabled={busy}>
-              {busy ? 'Saving…' : 'Add client'}
+              {busy ? tx('Saving…') : tx('Add client')}
             </button>
           </form>
         </div>
         <div className={styles.panel}>
           <div className={styles.panelHead}>
-            <h3 className={styles.panelTitle}>Client list</h3>
-            <span className={styles.panelMeta}>{rows.length} shown</span>
+            <h3 className={styles.panelTitle}>{tx('Client list')}</h3>
+            <span className={styles.panelMeta}>{rows.length} {' '}{tx('shown')}</span>
           </div>
           <div className={styles.chips}>
             <input
@@ -229,7 +227,7 @@ export function ProfessionalClientsPage({ config }: { config: IndustryConfig }) 
               style={{ flex: '1 1 160px', minWidth: 140 }}
               value={q}
               onChange={(e) => setQ(e.target.value)}
-              placeholder="Search clients…"
+              placeholder={tx('Search clients…')}
             />
             {['all', 'active', 'paused', 'closed'].map((f) => (
               <button
@@ -243,17 +241,17 @@ export function ProfessionalClientsPage({ config }: { config: IndustryConfig }) 
             ))}
           </div>
           {loading ? (
-            <p className={styles.empty}>Loading clients…</p>
+            <p className={styles.empty}>{tx('Loading clients…')}</p>
           ) : !rows.length ? (
-            <p className={styles.empty}>No clients yet.</p>
+            <p className={styles.empty}>{tx('No clients yet.')}</p>
           ) : (
             <ul className={styles.list}>
               {rows.map((c) => (
                 <li key={c.id} className={styles.item}>
                   <div>
-                    <div className={styles.itemTitle}>{c.name}</div>
+                    <div className={styles.itemTitle}>{tx(c.name)}</div>
                     <div className={styles.itemMeta}>
-                      {[c.company, c.email, c.phone].filter(Boolean).join(' · ') || 'No contact details'}
+                      {[c.company, c.email, c.phone].filter(Boolean).join(' · ') || tx('No contact details')}
                     </div>
                   </div>
                   <div className={styles.row}>
@@ -292,6 +290,7 @@ export function ProfessionalClientsPage({ config }: { config: IndustryConfig }) 
 const PROJECT_STATUSES = ['active', 'on_hold', 'done'] as const;
 
 export function ProfessionalProjectsPage({ config }: { config: IndustryConfig }) {
+  const { t: tx } = usePublicLang();
   const { data, loading, post } = useWorkspace();
   const [title, setTitle] = useState('');
   const [client, setClient] = useState('');
@@ -331,28 +330,27 @@ export function ProfessionalProjectsPage({ config }: { config: IndustryConfig })
 
   return (
     <Shell
-      title="Projects"
-      subtitle="Engagements and retainers — status, value and client context on one board."
+      title={tx('Projects')}
+      subtitle={tx('Engagements and retainers — status, value and client context on one board.')}
       actions={
         <Link href={`${config.dashboardPath}/tasks`} className={styles.btnGhost}>
-          Tasks
-        </Link>
+          {tx('Tasks')}{' '}</Link>
       }
     >
       {msg ? <p className={styles.msg}>{msg}</p> : null}
       <div className={styles.grid}>
         <div className={styles.panel}>
           <div className={styles.panelHead}>
-            <h3 className={styles.panelTitle}>New project</h3>
+            <h3 className={styles.panelTitle}>{tx('New project')}</h3>
           </div>
           <form className={styles.form} onSubmit={create}>
             <div>
-              <label className={styles.label}>Project name</label>
-              <input className={styles.input} value={title} onChange={(e) => setTitle(e.target.value)} required placeholder="Brand refresh Q1" />
+              <label className={styles.label}>{tx('Project name')}</label>
+              <input className={styles.input} value={title} onChange={(e) => setTitle(e.target.value)} required placeholder={tx('Brand refresh Q1')} />
             </div>
             <div>
-              <label className={styles.label}>Client</label>
-              <input className={styles.input} value={client} onChange={(e) => setClient(e.target.value)} list="pro-clients" placeholder="Select or type" />
+              <label className={styles.label}>{tx('Client')}</label>
+              <input className={styles.input} value={client} onChange={(e) => setClient(e.target.value)} list="pro-clients" placeholder={tx('Select or type')} />
               <datalist id="pro-clients">
                 {(data?.clients || []).map((c) => (
                   <option key={c.id} value={c.name} />
@@ -360,21 +358,21 @@ export function ProfessionalProjectsPage({ config }: { config: IndustryConfig })
               </datalist>
             </div>
             <div>
-              <label className={styles.label}>Contract value (₦)</label>
+              <label className={styles.label}>{tx('Contract value (₦)')}</label>
               <input className={styles.input} type="number" min="0" value={amount} onChange={(e) => setAmount(e.target.value)} />
             </div>
             <div>
-              <label className={styles.label}>Notes</label>
+              <label className={styles.label}>{tx('Notes')}</label>
               <textarea className={styles.textarea} value={notes} onChange={(e) => setNotes(e.target.value)} />
             </div>
             <button type="submit" className={styles.btnPrimary} disabled={busy}>
-              {busy ? 'Saving…' : 'Create project'}
+              {busy ? tx('Saving…') : tx('Create project')}
             </button>
           </form>
         </div>
         <div>
           {loading ? (
-            <p className={styles.empty}>Loading projects…</p>
+            <p className={styles.empty}>{tx('Loading projects…')}</p>
           ) : (
             <div className={styles.board}>
               {PROJECT_STATUSES.map((st) => (
@@ -384,9 +382,9 @@ export function ProfessionalProjectsPage({ config }: { config: IndustryConfig })
                   </p>
                   {byStatus(st).map((p) => (
                     <div key={p.id} className={styles.card}>
-                      <div className={styles.cardTitle}>{p.title}</div>
+                      <div className={styles.cardTitle}>{tx(p.title)}</div>
                       <div className={styles.cardMeta}>
-                        {Number(p.amount) ? naira(Number(p.amount)) : 'No value set'}
+                        {Number(p.amount) ? naira(Number(p.amount)) : tx('No value set')}
                       </div>
                       <div className={styles.row} style={{ marginTop: 8 }}>
                         {PROJECT_STATUSES.filter((s) => s !== st).map((s) => (
@@ -410,7 +408,7 @@ export function ProfessionalProjectsPage({ config }: { config: IndustryConfig })
                       </div>
                     </div>
                   ))}
-                  {!byStatus(st).length ? <p className={styles.empty}>Empty</p> : null}
+                  {!byStatus(st).length ? <p className={styles.empty}>{tx('Empty')}</p> : null}
                 </div>
               ))}
             </div>
@@ -424,6 +422,7 @@ export function ProfessionalProjectsPage({ config }: { config: IndustryConfig })
 const TASK_STATUSES = ['open', 'in_progress', 'done'] as const;
 
 export function ProfessionalTasksPage({ config }: { config: IndustryConfig }) {
+  const { t: tx } = usePublicLang();
   const { data, loading, post } = useWorkspace();
   const [title, setTitle] = useState('');
   const [clientName, setClientName] = useState('');
@@ -466,27 +465,26 @@ export function ProfessionalTasksPage({ config }: { config: IndustryConfig }) {
 
   return (
     <Shell
-      title="Tasks"
-      subtitle="Day-to-day work for the firm — prioritize, update status, close the loop."
+      title={tx('Tasks')}
+      subtitle={tx('Day-to-day work for the firm — prioritize, update status, close the loop.')}
       actions={
         <Link href={`${config.dashboardPath}/workload`} className={styles.btnGhost}>
-          Workload
-        </Link>
+          {tx('Workload')}{' '}</Link>
       }
     >
       {msg ? <p className={styles.msg}>{msg}</p> : null}
       <div className={styles.grid}>
         <div className={styles.panel}>
           <div className={styles.panelHead}>
-            <h3 className={styles.panelTitle}>Add task</h3>
+            <h3 className={styles.panelTitle}>{tx('Add task')}</h3>
           </div>
           <form className={styles.form} onSubmit={create}>
             <div>
-              <label className={styles.label}>Task</label>
+              <label className={styles.label}>{tx('Task')}</label>
               <input className={styles.input} value={title} onChange={(e) => setTitle(e.target.value)} required />
             </div>
             <div>
-              <label className={styles.label}>Client</label>
+              <label className={styles.label}>{tx('Client')}</label>
               <input className={styles.input} value={clientName} onChange={(e) => setClientName(e.target.value)} list="pro-clients-t" />
               <datalist id="pro-clients-t">
                 {(data?.clients || []).map((c) => (
@@ -495,25 +493,25 @@ export function ProfessionalTasksPage({ config }: { config: IndustryConfig }) {
               </datalist>
             </div>
             <div>
-              <label className={styles.label}>Due date</label>
+              <label className={styles.label}>{tx('Due date')}</label>
               <input className={styles.input} type="date" value={dueDate} onChange={(e) => setDueDate(e.target.value)} />
             </div>
             <div>
-              <label className={styles.label}>Priority</label>
+              <label className={styles.label}>{tx('Priority')}</label>
               <select className={styles.select} value={priority} onChange={(e) => setPriority(e.target.value)}>
-                <option value="low">Low</option>
-                <option value="medium">Medium</option>
-                <option value="high">High</option>
+                <option value="low">{tx('Low')}</option>
+                <option value="medium">{tx('Medium')}</option>
+                <option value="high">{tx('High')}</option>
               </select>
             </div>
             <button type="submit" className={styles.btnPrimary} disabled={busy}>
-              {busy ? 'Saving…' : 'Add task'}
+              {busy ? tx('Saving…') : tx('Add task')}
             </button>
           </form>
         </div>
         <div className={styles.panel}>
           <div className={styles.panelHead}>
-            <h3 className={styles.panelTitle}>Task list</h3>
+            <h3 className={styles.panelTitle}>{tx('Task list')}</h3>
             <span className={styles.panelMeta}>{rows.length}</span>
           </div>
           <div className={styles.chips}>
@@ -529,18 +527,18 @@ export function ProfessionalTasksPage({ config }: { config: IndustryConfig }) {
             ))}
           </div>
           {loading ? (
-            <p className={styles.empty}>Loading…</p>
+            <p className={styles.empty}>{tx('Loading…')}</p>
           ) : !rows.length ? (
-            <p className={styles.empty}>No tasks in this view.</p>
+            <p className={styles.empty}>{tx('No tasks in this view.')}</p>
           ) : (
             <ul className={styles.list}>
               {rows.map((t) => (
                 <li key={t.id} className={styles.item}>
                   <div>
-                    <div className={styles.itemTitle}>{t.title}</div>
+                    <div className={styles.itemTitle}>{tx(t.title)}</div>
                     <div className={styles.itemMeta}>
-                      {t.client_name || 'Internal'}
-                      {t.due_date ? ` · due ${new Date(t.due_date).toLocaleDateString()}` : ''}
+                      {t.client_name || tx('Internal')}
+                      {t.due_date ? tx('· due {p1}', { p1: new Date(t.due_date).toLocaleDateString() }) : ''}
                       {t.priority ? ` · ${t.priority}` : ''}
                     </div>
                   </div>

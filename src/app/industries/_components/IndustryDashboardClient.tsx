@@ -1,5 +1,6 @@
 'use client';
 
+import { PublicLangProvider, usePublicLang } from '@/lib/i18n/PublicLang';
 import React, { useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
@@ -30,13 +31,14 @@ function sectionFromPathname(pathname: string, config: IndustryConfig, sectionPr
   return rest;
 }
 
-export function IndustryDashboardClient({
+function IndustryDashboardClientInner({
   config,
   section: sectionProp,
 }: {
   config: IndustryConfig;
   section?: string;
 }) {
+  const { t: tx } = usePublicLang();
   const pathname = usePathname() || '';
   const router = useRouter();
   const [displayName, setDisplayName] = useState(config.productName);
@@ -108,7 +110,7 @@ export function IndustryDashboardClient({
       <div className={styles.boot}>
         <div className={styles.bootCard}>
           <div className={styles.bootPulse} />
-          <p>Opening {config.productName}…</p>
+          <p>{tx('Opening')}{' '}{tx(config.productName)}…</p>
         </div>
       </div>
     );
@@ -120,8 +122,7 @@ export function IndustryDashboardClient({
         <div className={styles.bootCard}>
           <p className={styles.bootError}>{gateError}</p>
           <Link href={config.loginPath} className={styles.btnPrimary}>
-            Sign in again
-          </Link>
+            {tx('Sign in again')}{' '}</Link>
         </div>
       </div>
     );
@@ -144,5 +145,13 @@ export function IndustryDashboardClient({
         })();
       }}
     />
+  );
+}
+
+export function IndustryDashboardClient(props: React.ComponentProps<typeof IndustryDashboardClientInner>) {
+  return (
+    <PublicLangProvider>
+      <IndustryDashboardClientInner {...props} />
+    </PublicLangProvider>
   );
 }

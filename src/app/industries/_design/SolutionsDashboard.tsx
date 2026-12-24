@@ -1,5 +1,6 @@
 'use client';
 
+import { PublicLangProvider, usePublicLang } from '@/lib/i18n/PublicLang';
 import './solutions-mobile.css';
 
 import React from 'react';
@@ -188,9 +189,10 @@ function Bone({ className = '', style }: { className?: string; style?: React.CSS
 
 /** Overview-shaped skeleton so loading matches the live dashboard layout. */
 function DashboardSkeleton({ suiteName }: { suiteName: string }) {
+  const { t: tx } = usePublicLang();
   return (
     <div className="sol-skeleton" role="status" aria-live="polite" aria-busy="true">
-      <span className="sol-sr-only">Loading {suiteName} workspace…</span>
+      <span className="sol-sr-only">{tx('Loading')}{' '}{suiteName} {' '}{tx('workspace…')}</span>
 
       <section className="sol-hero sol-skeleton-hero">
         <div className="sol-hero-body">
@@ -314,7 +316,7 @@ const SUITE_SCREENS: Record<string, Record<string, React.ComponentType<ScreenPro
   agriculture: AGRICULTURE_SCREENS,
 };
 
-export function SolutionsDashboard({
+function SolutionsDashboardInner({
   suiteId,
   section,
   basePath = '/industries/preview',
@@ -357,6 +359,7 @@ function SolutionsDashboardBody({
   signOut?: () => void;
   liveEnabled: boolean;
 }) {
+  const { t: tx } = usePublicLang();
   const { version, status, error, refresh } = useSolutionsLive();
   const suite = getSolutionsSuite(suiteId);
 
@@ -410,14 +413,13 @@ function SolutionsDashboardBody({
               <Banner
                 tone="amber"
                 icon="bell"
-                title="Couldn’t load live data"
+                title={tx('Couldn’t load live data')}
                 action={
                   <button type="button" className="sol-btn sol-btn-subtle sol-btn-sm" onClick={() => void refresh()}>
-                    Retry
-                  </button>
+                    {tx('Retry')}{' '}</button>
                 }
               >
-                {error || 'Check your connection and try again. Showing the workspace shell for now.'}
+                {error || tx('Check your connection and try again. Showing the workspace shell for now.')}
               </Banner>
             ) : null}
             {Screen ? (
@@ -437,3 +439,11 @@ export type SolutionsDashboardProps = {
   section: string;
   basePath: string;
 };
+
+export function SolutionsDashboard(props: React.ComponentProps<typeof SolutionsDashboardInner>) {
+  return (
+    <PublicLangProvider>
+      <SolutionsDashboardInner {...props} />
+    </PublicLangProvider>
+  );
+}

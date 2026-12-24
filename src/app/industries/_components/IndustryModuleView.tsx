@@ -1,5 +1,6 @@
 'use client';
 
+import { usePublicLang } from '@/lib/i18n/PublicLang';
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import { getSupabase } from '@/lib/supabase';
@@ -83,11 +84,12 @@ function Shell({
   children: React.ReactNode;
   actions?: React.ReactNode;
 }) {
+  const { t: tx } = usePublicLang();
   return (
     <div>
       <div className={styles.greetingRow}>
         <div>
-          <p className={styles.eyebrow}>Module</p>
+          <p className={styles.eyebrow}>{tx('Module')}</p>
           <h1 className={styles.greetingTitle}>{title}</h1>
           {subtitle ? <p className={styles.greetingSub}>{subtitle}</p> : null}
         </div>
@@ -136,7 +138,7 @@ type ModuleSpec = {
   cta: string;
 };
 
-function getSpec(section: string, label: string): ModuleSpec {
+function getSpec(section: string, label: string, tx: (s: string, params?: Record<string, string | number>) => string = (s) => s): ModuleSpec {
   const money = ['revenue', 'expenses', 'payments', 'billing', 'fees', 'invoices'].includes(section);
   return {
     titleField: `${label.replace(/s$/, '')} name`,
@@ -145,8 +147,8 @@ function getSpec(section: string, label: string): ModuleSpec {
       ? ['recorded', 'pending', 'paid', 'cancelled']
       : ['open', 'in_progress', 'done', 'cancelled'],
     defaultStatus: money ? 'recorded' : 'open',
-    subtitle: `Manage ${label.toLowerCase()} for this workspace.`,
-    cta: `Add ${label.replace(/s$/, '').toLowerCase()}`,
+    subtitle: tx('Manage {p1} for this workspace.', { p1: label.toLowerCase() }),
+    cta: tx('Add {p1}', { p1: label.replace(/s$/, '').toLowerCase() }),
   };
 }
 
@@ -166,7 +168,8 @@ function RecordsModule({
   section: string;
   label: string;
 }) {
-  const spec = useMemo(() => getSpec(section, label), [section, label]);
+  const { t: tx } = usePublicLang();
+  const spec = useMemo(() => getSpec(section, label, tx), [section, label, tx]);
   const [rows, setRows] = useState<any[]>([]);
   const [title, setTitle] = useState('');
   const [amount, setAmount] = useState('');
@@ -290,22 +293,22 @@ function RecordsModule({
           <form onSubmit={create} style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
             <input value={title} onChange={(e) => setTitle(e.target.value)} placeholder={spec.titleField} style={inputStyle} required />
             {spec.amount ? (
-              <input value={amount} onChange={(e) => setAmount(e.target.value)} type="number" min="0" placeholder="Amount" style={inputStyle} />
+              <input value={amount} onChange={(e) => setAmount(e.target.value)} type="number" min="0" placeholder={tx('Amount')} style={inputStyle} />
             ) : null}
-            <input value={notes} onChange={(e) => setNotes(e.target.value)} placeholder="Notes" style={inputStyle} />
+            <input value={notes} onChange={(e) => setNotes(e.target.value)} placeholder={tx('Notes')} style={inputStyle} />
             <button type="submit" disabled={busy} className={styles.btnPrimary} style={{ border: 'none' }}>
-              {busy ? 'Saving…' : spec.cta}
+              {busy ? tx('Saving…') : tx(spec.cta)}
             </button>
           </form>
         </Panel>
-        <Panel title={`${label} list`} meta={`${filtered.length}`}>
-          <input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search…" style={{ ...inputStyle, marginBottom: 10 }} />
+        <Panel title={tx('{p1} list', { p1: label })} meta={`${filtered.length}`}>
+          <input value={search} onChange={(e) => setSearch(e.target.value)} placeholder={tx('Search…')} style={{ ...inputStyle, marginBottom: 10 }} />
           <ul style={{ listStyle: 'none', margin: 0, padding: 0 }}>
             {filtered.map((r) => (
               <li key={r.id} style={{ display: 'flex', justifyContent: 'space-between', gap: 8, padding: '10px 0', borderBottom: '1px solid #f1f5f9' }}>
                 <div>
-                  <strong>{r.title}</strong>
-                  <div style={{ fontSize: 12, color: '#6b7280' }}>{r.status}</div>
+                  <strong>{tx(r.title)}</strong>
+                  <div style={{ fontSize: 12, color: '#6b7280' }}>{tx(r.status)}</div>
                 </div>
                 <div style={{ display: 'flex', gap: 6 }}>
                   {spec.statuses.filter((s) => s !== String(r.status)).slice(0, 2).map((s) => (
@@ -330,13 +333,14 @@ export function IndustryModuleView({
   config: IndustryConfig;
   section: string;
 }) {
+  const { t: tx } = usePublicLang();
   const label = config.nav.find((n) => n.id === section)?.label || section.replace(/-/g, ' ');
 
   if (section === 'ask-mo') {
     return (
-      <Shell title="Ask MO" subtitle={`Assistant for ${config.productName}`}>
-        <Panel title="Open assistant">
-          <p className={styles.greetingSub}>Use the floating MO button on this console.</p>
+      <Shell title={tx('Ask MO')} subtitle={tx('Assistant for {p1}', { p1: config.productName })}>
+        <Panel title={tx('Open assistant')}>
+          <p className={styles.greetingSub}>{tx('Use the floating MO button on this console.')}</p>
         </Panel>
       </Shell>
     );
@@ -353,9 +357,9 @@ export function IndustryModuleView({
   if (section === 'settings') {
     const desk = deskPath(config);
     return (
-      <Shell title={`${config.shortName} settings`} subtitle={`Branding for ${config.productName}.`}>
+      <Shell title={tx('{p1} settings', { p1: config.shortName })} subtitle={tx('Branding for {p1}.', { p1: config.productName })}>
         <div className={styles.split}>
-          <Panel title="Workspace branding">
+          <Panel title={tx('Workspace branding')}>
             <SolutionBrandingForm
               edition={config.id}
               dashboardPath={config.dashboardPath}
@@ -408,11 +412,10 @@ export function IndustryModuleView({
 
   if (section === 'front-desk') {
     return (
-      <Shell title="Staff desk" subtitle="Staff operational desk.">
-        <Panel title="Open desk">
+      <Shell title={tx('Staff desk')} subtitle={tx('Staff operational desk.')}>
+        <Panel title={tx('Open desk')}>
           <Link href={deskPath(config)} className={styles.btnPrimary}>
-            Open staff desk
-          </Link>
+            {tx('Open staff desk')}{' '}</Link>
         </Panel>
       </Shell>
     );

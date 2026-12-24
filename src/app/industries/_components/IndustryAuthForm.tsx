@@ -1,5 +1,6 @@
 'use client';
 
+import { PublicLangProvider, usePublicLang } from '@/lib/i18n/PublicLang';
 import { trackSignupSuccess, trackViewContent, trackClickButton } from '@/lib/tiktok/pixel';
 
 import React, { useEffect, useMemo, useState } from 'react';
@@ -27,7 +28,8 @@ async function bearerHeaders() {
   return { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' };
 }
 
-export function IndustryAuthForm({ config, mode }: { config: IndustryConfig; mode: Mode }) {
+function IndustryAuthFormInner({ config, mode }: { config: IndustryConfig; mode: Mode }) {
+  const { t: tx } = usePublicLang();
   const intake = useMemo(() => getIndustryIntake(config.id), [config.id]);
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -122,7 +124,7 @@ export function IndustryAuthForm({ config, mode }: { config: IndustryConfig; mod
         const ok = await resolveAndRedirect(config.id);
         if (!ok) setLoading(false);
       } catch (err: any) {
-        setError(err?.message || 'Sign in failed');
+        setError(err?.message || tx('Sign in failed'));
         setLoading(false);
       }
       return;
@@ -130,11 +132,11 @@ export function IndustryAuthForm({ config, mode }: { config: IndustryConfig; mod
 
     if (mode === 'signup' && signupStep === 'account' && !recovery) {
       if (!businessName.trim()) {
-        setError(`Enter your ${intake.orgLabel.toLowerCase()}.`);
+        setError(tx('Enter your {p1}.', { p1: tx(intake.orgLabel).toLowerCase() }));
         return;
       }
       if (!email.trim() || !password || password.length < 6) {
-        setError('Use a valid email and a password of at least 6 characters.');
+        setError(tx('Use a valid email and a password of at least 6 characters.'));
         return;
       }
       setSignupStep('details');
@@ -143,11 +145,11 @@ export function IndustryAuthForm({ config, mode }: { config: IndustryConfig; mod
 
     const detailErr = validateIndustryDetails(config.id, solutionDetails);
     if (detailErr) {
-      setError(detailErr);
+      setError(tx(detailErr));
       return;
     }
     if (!(businessName.trim() || recovery)) {
-      setError(`Enter your ${intake.orgLabel.toLowerCase()}.`);
+      setError(tx('Enter your {p1}.', { p1: tx(intake.orgLabel).toLowerCase() }));
       setSignupStep('account');
       return;
     }
@@ -351,39 +353,37 @@ export function IndustryAuthForm({ config, mode }: { config: IndustryConfig; mod
                 </span>
               )}
               <span className={styles.brandText}>
-                <span className={styles.brandName}>{config.productName}</span>
+                <span className={styles.brandName}>{tx(config.productName)}</span>
                 <span className={styles.brandSub}>
-                  by Busmo · {config.shortName} suite
-                </span>
+                  {tx('by Busmo ·')}{' '}{tx(config.shortName)} {' '}{tx('suite')}{' '}</span>
               </span>
             </Link>
             <Link href="/solutions" className={styles.allSuites}>
-              All suites <ArrowRight size={12} aria-hidden />
+              {tx('All suites')}{' '}<ArrowRight size={12} aria-hidden />
             </Link>
           </div>
 
           <div className={styles.showcaseBody}>
             <span className={styles.eyebrow}>
               <Icon name="sparkles" size={12} />
-              {config.shortName} workspace
-            </span>
+              {tx(config.shortName)} {' '}{tx('workspace')}{' '}</span>
             <h2 className={styles.showcaseTitle}>
-              {taglineLead}
+              {tx(taglineLead)}
               {taglineRest ? (
                 <>
                   {' '}
-                  <em>{taglineRest}</em>
+                  <em>{tx(taglineRest)}</em>
                 </>
               ) : null}
             </h2>
-            <p className={styles.showcaseDesc}>{config.description}</p>
+            <p className={styles.showcaseDesc}>{tx(config.description)}</p>
             <ul className={styles.featureList}>
               {config.features.slice(0, 4).map((feature) => (
                 <li key={feature}>
                   <span className={styles.featureCheck}>
                     <Icon name="check" size={11} strokeWidth={2.6} />
                   </span>
-                  {feature}
+                  {tx(feature)}
                 </li>
               ))}
             </ul>
@@ -394,11 +394,9 @@ export function IndustryAuthForm({ config, mode }: { config: IndustryConfig; mod
               <Icon name="mo" size={16} />
             </span>
             <div>
-              <span className={styles.moTitle}>MO, your AI chief of staff</span>
+              <span className={styles.moTitle}>{tx('MO, your AI chief of staff')}</span>
               <span className={styles.moSub}>
-                Ask your workspace anything — {config.greetingNoun} performance, cash, and what
-                needs attention today.
-              </span>
+                {tx('Ask your workspace anything —')}{' '}{tx(config.greetingNoun)} {' '}{tx('performance, cash, and what needs attention today.')}{' '}</span>
             </div>
           </div>
         </aside>
@@ -408,11 +406,9 @@ export function IndustryAuthForm({ config, mode }: { config: IndustryConfig; mod
             <div className={styles.topBar}>
               <Link href={config.welcomePath} className={styles.backLink}>
                 <ArrowLeft size={14} aria-hidden />
-                {config.shortName} overview
-              </Link>
+                {tx(config.shortName)} {' '}{tx('overview')}{' '}</Link>
               <Link href="/solutions" className={styles.allSuitesLight}>
-                All suites
-              </Link>
+                {tx('All suites')}{' '}</Link>
             </div>
 
             <div className={styles.card}>
@@ -428,8 +424,8 @@ export function IndustryAuthForm({ config, mode }: { config: IndustryConfig; mod
                   </span>
                 )}
                 <span className={styles.mobileBrandText}>
-                  <strong>{config.productName}</strong>
-                  <small>{config.shortName} suite · by Busmo</small>
+                  <strong>{tx(config.productName)}</strong>
+                  <small>{tx(config.shortName)} {' '}{tx('suite · by Busmo')}</small>
                 </span>
               </div>
 
@@ -437,37 +433,36 @@ export function IndustryAuthForm({ config, mode }: { config: IndustryConfig; mod
                 <span className={styles.kicker}>
                   <span className={styles.kickerDot} aria-hidden />
                   {mode === 'login' && !recovery
-                    ? 'Welcome back'
+                    ? tx('Welcome back')
                     : showDetails
-                      ? 'Final step'
-                      : 'Get started'}
+                      ? tx('Final step')
+                      : tx('Get started')}
                 </span>
                 <h1 className={styles.title}>
                   {mode === 'login' && !recovery
-                    ? 'Sign in'
+                    ? tx('Sign in')
                     : showDetails
-                      ? 'Tell us about your operations'
-                      : 'Create your account'}
+                      ? tx('Tell us about your operations')
+                      : tx('Create your account')}
                 </h1>
                 <p className={styles.lead}>
                   {mode === 'login' && !recovery
-                    ? `Sign in to ${config.productName}`
+                    ? tx('Sign in to {p1}', { p1: config.productName })
                     : showDetails
-                      ? intake.sub
-                      : `Two quick steps — account, then how your ${config.greetingNoun} operates.`}
+                      ? tx(intake.sub)
+                      : tx('Two quick steps — account, then how your {p1} operates.', { p1: tx(config.greetingNoun) })}
                 </p>
               </div>
 
               {mode === 'signup' && !recovery && (
-                <div className={styles.steps} role="group" aria-label={`Step ${showDetails ? 2 : 1} of 2`}>
+                <div className={styles.steps} role="group" aria-label={tx('Step {p1} of 2', { p1: showDetails ? 2 : 1 })}>
                   <span
                     className={`${styles.step} ${showDetails ? styles.stepDone : styles.stepOn}`}
                   >
                     <span className={styles.stepNum}>
                       {showDetails ? <Check size={11} strokeWidth={3} aria-hidden /> : '1'}
                     </span>
-                    Account
-                  </span>
+                    {tx('Account')}{' '}</span>
                   <span
                     className={`${styles.stepLine} ${showDetails ? styles.stepLineOn : ''}`}
                   />
@@ -475,8 +470,7 @@ export function IndustryAuthForm({ config, mode }: { config: IndustryConfig; mod
                     className={`${styles.step} ${showDetails ? styles.stepOn : ''}`}
                   >
                     <span className={styles.stepNum}>2</span>
-                    Operations
-                  </span>
+                    {tx('Operations')}{' '}</span>
                 </div>
               )}
 
@@ -484,16 +478,15 @@ export function IndustryAuthForm({ config, mode }: { config: IndustryConfig; mod
                 <div className={styles.preview}>
                   <div className={styles.previewHead}>
                     <Icon name="sparkles" size={12} />
-                    After account, we&apos;ll ask about
-                  </div>
+                    {tx('After account, we\'ll ask about')}{' '}</div>
                   <div className={styles.chipRow}>
                     {intake.outcomes.map((o) => (
                       <span key={o} className={`${styles.chip} ${styles.chipStatic}`}>
-                        {o}
+                        {tx(o)}
                       </span>
                     ))}
                   </div>
-                  <p className={styles.previewSub}>{intake.headline}</p>
+                  <p className={styles.previewSub}>{tx(intake.headline)}</p>
                 </div>
               )}
 
@@ -514,13 +507,13 @@ export function IndustryAuthForm({ config, mode }: { config: IndustryConfig; mod
                       </svg>
                     </span>
                     {googleLoading
-                      ? 'Connecting…'
+                      ? tx('Connecting…')
                       : mode === 'login'
-                        ? 'Continue with Google'
-                        : 'Sign up with Google'}
+                        ? tx('Continue with Google')
+                        : tx('Sign up with Google')}
                   </button>
                   <div className={styles.divider}>
-                    <span>or use email</span>
+                    <span>{tx('or use email')}</span>
                   </div>
                 </>
               )}
@@ -542,24 +535,19 @@ export function IndustryAuthForm({ config, mode }: { config: IndustryConfig; mod
               )}
               {needsEmailConfirm && (
                 <div className={styles.alertInfo} role="status">
-                  Confirm your email if prompted, then return here to sign in.
-                </div>
+                  {tx('Confirm your email if prompted, then return here to sign in.')}{' '}</div>
               )}
 
               {awaitingConfirm ? (
                 <div className={styles.preview}>
-                  <div className={styles.previewHead}>Check your email</div>
+                  <div className={styles.previewHead}>{tx('Check your email')}</div>
                   <p className={styles.previewSub}>
-                    We sent a confirmation link to <strong>{email.trim()}</strong>. Confirm your
-                    address, then sign in to open {config.productName}. A welcome message is on its
-                    way as well.
-                  </p>
+                    {tx('We sent a confirmation link to')}{' '}<strong>{email.trim()}</strong>{tx('. Confirm your address, then sign in to open')}{' '}{tx(config.productName)}{tx('. A welcome message is on its way as well.')}{' '}</p>
                   <Link
                     href={config.loginPath}
                     className={`${styles.primary} ${styles.primaryLink}`}
                   >
-                    Go to sign in
-                  </Link>
+                    {tx('Go to sign in')}{' '}</Link>
                 </div>
               ) : (
                 <form onSubmit={onSubmit} className={styles.form}>
@@ -568,14 +556,14 @@ export function IndustryAuthForm({ config, mode }: { config: IndustryConfig; mod
                       {(mode === 'signup' || recovery) && (
                         <div className={styles.field}>
                           <label htmlFor="biz" className={styles.label}>
-                            {intake.orgLabel}
+                            {tx(intake.orgLabel)}
                           </label>
                           <input
                             id="biz"
                             className={styles.input}
                             value={businessName}
                             onChange={(e) => setBusinessName(e.target.value)}
-                            placeholder={intake.orgPlaceholder}
+                            placeholder={tx(intake.orgPlaceholder)}
                             required={mode === 'signup' || !!recovery}
                             autoComplete="organization"
                           />
@@ -585,23 +573,21 @@ export function IndustryAuthForm({ config, mode }: { config: IndustryConfig; mod
                         <>
                           <div className={styles.field}>
                             <label htmlFor="email" className={styles.label}>
-                              Email
-                            </label>
+                              {tx('Email')}{' '}</label>
                             <input
                               id="email"
                               type="email"
                               className={styles.input}
                               value={email}
                               onChange={(e) => setEmail(e.target.value)}
-                              placeholder="you@company.com"
+                              placeholder={tx('you@company.com')}
                               required
                               autoComplete="email"
                             />
                           </div>
                           <div className={styles.field}>
                             <label htmlFor="password" className={styles.label}>
-                              Password
-                            </label>
+                              {tx('Password')}{' '}</label>
                             <input
                               id="password"
                               type="password"
@@ -613,7 +599,7 @@ export function IndustryAuthForm({ config, mode }: { config: IndustryConfig; mod
                               autoComplete={mode === 'login' ? 'current-password' : 'new-password'}
                             />
                             {mode === 'signup' && (
-                              <span className={styles.fieldHelp}>At least 6 characters.</span>
+                              <span className={styles.fieldHelp}>{tx('At least 6 characters.')}</span>
                             )}
                           </div>
                         </>
@@ -624,11 +610,11 @@ export function IndustryAuthForm({ config, mode }: { config: IndustryConfig; mod
                   {showDetails && (
                     <div className={styles.intake}>
                       <div className={styles.intakeHead}>
-                        <strong>{intake.headline}</strong>
+                        <strong>{tx(intake.headline)}</strong>
                         <div className={styles.chipRow}>
                           {intake.outcomes.map((o) => (
                             <span key={o} className={`${styles.chip} ${styles.chipStatic}`}>
-                              {o}
+                              {tx(o)}
                             </span>
                           ))}
                         </div>
@@ -638,7 +624,7 @@ export function IndustryAuthForm({ config, mode }: { config: IndustryConfig; mod
                         return (
                           <div key={field.id} className={styles.field}>
                             <label htmlFor={`detail-${field.id}`} className={styles.label}>
-                              {field.label}
+                              {tx(field.label)}
                               {field.required ? ' *' : ''}
                             </label>
                             {field.type === 'text' || field.type === 'number' ? (
@@ -647,7 +633,7 @@ export function IndustryAuthForm({ config, mode }: { config: IndustryConfig; mod
                                 type={field.type === 'number' ? 'number' : 'text'}
                                 className={styles.input}
                                 value={typeof value === 'string' ? value : ''}
-                                placeholder={field.placeholder || ''}
+                                placeholder={field.placeholder ? tx(field.placeholder) : ''}
                                 aria-required={field.required || undefined}
                                 onChange={(e) => setDetail(field.id, e.target.value)}
                               />
@@ -655,7 +641,7 @@ export function IndustryAuthForm({ config, mode }: { config: IndustryConfig; mod
                               <div
                                 className={styles.chipRow}
                                 role="group"
-                                aria-label={field.label}
+                                aria-label={tx(field.label)}
                               >
                                 {(field.options || []).map((opt) => {
                                   const optId = typeof opt === 'string' ? opt : opt.id;
@@ -688,7 +674,7 @@ export function IndustryAuthForm({ config, mode }: { config: IndustryConfig; mod
                                         }
                                       }}
                                     >
-                                      {optLabel}
+                                      {tx(optLabel)}
                                     </button>
                                   );
                                 })}
@@ -708,17 +694,16 @@ export function IndustryAuthForm({ config, mode }: { config: IndustryConfig; mod
                         onClick={() => setSignupStep('account')}
                         disabled={loading}
                       >
-                        Back
-                      </button>
+                        {tx('Back')}{' '}</button>
                     )}
                     <button type="submit" className={styles.primary} disabled={loading}>
                       {loading
-                        ? 'Please wait…'
+                        ? tx('Please wait…')
                         : mode === 'login' && !recovery
-                          ? 'Sign in'
+                          ? tx('Sign in')
                           : showDetails
-                            ? 'Finish setup'
-                            : 'Continue'}
+                            ? tx('Finish setup')
+                            : tx('Continue')}
                     </button>
                   </div>
                 </form>
@@ -727,29 +712,36 @@ export function IndustryAuthForm({ config, mode }: { config: IndustryConfig; mod
               <p className={styles.switch}>
                 {mode === 'login' ? (
                   <>
-                    New here? <Link href={config.signupPath}>Create an account</Link>
+                    {tx('New here?')}{' '}<Link href={config.signupPath}>{tx('Create an account')}</Link>
                   </>
                 ) : (
                   <>
-                    Already have an account? <Link href={config.loginPath}>Sign in</Link>
+                    {tx('Already have an account?')}{' '}<Link href={config.loginPath}>{tx('Sign in')}</Link>
                   </>
                 )}
               </p>
             </div>
 
             <div className={styles.legalLinks}>
-              <Link href="/solutions/business">Busmo Business</Link>
+              <Link href="/solutions/business">{tx('Busmo Business')}</Link>
               <span className={styles.dotSep}>·</span>
-              <Link href="/login">Business login</Link>
+              <Link href="/login">{tx('Business login')}</Link>
               <span className={styles.dotSep}>·</span>
-              <Link href={config.welcomePath}>{config.shortName} overview</Link>
+              <Link href={config.welcomePath}>{tx(config.shortName)} {' '}{tx('overview')}</Link>
             </div>
             <p className={styles.legalNote}>
-              Secure email &amp; Google sign-in. Your workspace data stays private.
-            </p>
+              {tx('Secure email & Google sign-in. Your workspace data stays private.')}{' '}</p>
           </div>
         </main>
       </div>
     </div>
+  );
+}
+
+export function IndustryAuthForm(props: React.ComponentProps<typeof IndustryAuthFormInner>) {
+  return (
+    <PublicLangProvider>
+      <IndustryAuthFormInner {...props} />
+    </PublicLangProvider>
   );
 }

@@ -1,5 +1,6 @@
 'use client';
 
+import { usePublicLang } from '@/lib/i18n/PublicLang';
 import React from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
@@ -112,68 +113,69 @@ function isActive(pathname: string, item: Item) {
   return pathname.startsWith(item.href) && !item.href.endsWith('/dashboard');
 }
 
-function bottomItems(config: IndustryConfig): (Item & { icon: string })[] {
+function bottomItems(config: IndustryConfig, tx: (s: string) => string): (Item & { icon: string })[] {
   const base = config.dashboardPath;
   if (config.id === 'hospitality') {
     return [
-      { href: base, label: 'Home', icon: 'home', match: base },
-      { href: `${base}/reservations`, label: 'Bookings', icon: 'book' },
-      { href: `${base}/rooms`, label: 'Rooms', icon: 'bed' },
-      { href: `${base}/checkin`, label: 'Check-in', icon: 'check' },
-      { href: `${base}/guests`, label: 'Guests', icon: 'guests' },
+      { href: base, label: tx('Home'), icon: 'home', match: base },
+      { href: `${base}/reservations`, label: tx('Bookings'), icon: 'book' },
+      { href: `${base}/rooms`, label: tx('Rooms'), icon: 'bed' },
+      { href: `${base}/checkin`, label: tx('Check-in'), icon: 'check' },
+      { href: `${base}/guests`, label: tx('Guests'), icon: 'guests' },
     ];
   }
   if (config.id === 'professional') {
     return [
-      { href: base, label: 'Home', icon: 'home', match: base },
-      { href: `${base}/projects`, label: 'Projects', icon: 'briefcase' },
-      { href: `${base}/clients`, label: 'Clients', icon: 'people' },
-      { href: `${base}/tasks`, label: 'Tasks', icon: 'tasks' },
-      { href: `${base}/settings`, label: 'Settings', icon: 'more' },
+      { href: base, label: tx('Home'), icon: 'home', match: base },
+      { href: `${base}/projects`, label: tx('Projects'), icon: 'briefcase' },
+      { href: `${base}/clients`, label: tx('Clients'), icon: 'people' },
+      { href: `${base}/tasks`, label: tx('Tasks'), icon: 'tasks' },
+      { href: `${base}/settings`, label: tx('Settings'), icon: 'more' },
     ];
   }
   if (config.id === 'healthcare') {
     return [
-      { href: base, label: 'Home', icon: 'home', match: base },
-      { href: `${base}/patients`, label: 'Patients', icon: 'people' },
-      { href: `${base}/appointments`, label: 'Appts', icon: 'calendar' },
-      { href: `${base}/visits`, label: 'Visits', icon: 'check' },
-      { href: `${base}/settings`, label: 'Settings', icon: 'more' },
+      { href: base, label: tx('Home'), icon: 'home', match: base },
+      { href: `${base}/patients`, label: tx('Patients'), icon: 'people' },
+      { href: `${base}/appointments`, label: tx('Appts'), icon: 'calendar' },
+      { href: `${base}/visits`, label: tx('Visits'), icon: 'check' },
+      { href: `${base}/settings`, label: tx('Settings'), icon: 'more' },
     ];
   }
   if (config.id === 'education') {
     return [
-      { href: base, label: 'Home', icon: 'home', match: base },
-      { href: `${base}/students`, label: 'Students', icon: 'people' },
-      { href: `${base}/classes`, label: 'Classes', icon: 'book' },
-      { href: `${base}/attendance`, label: 'Attend', icon: 'check' },
-      { href: `${base}/settings`, label: 'Settings', icon: 'more' },
+      { href: base, label: tx('Home'), icon: 'home', match: base },
+      { href: `${base}/students`, label: tx('Students'), icon: 'people' },
+      { href: `${base}/classes`, label: tx('Classes'), icon: 'book' },
+      { href: `${base}/attendance`, label: tx('Attend'), icon: 'check' },
+      { href: `${base}/settings`, label: tx('Settings'), icon: 'more' },
     ];
   }
   if (config.id === 'agriculture') {
     return [
-      { href: base, label: 'Home', icon: 'home', match: base },
-      { href: `${base}/farms`, label: 'Farms', icon: 'home' },
-      { href: `${base}/activities`, label: 'Field', icon: 'tasks' },
-      { href: `${base}/harvest`, label: 'Harvest', icon: 'check' },
-      { href: `${base}/sales`, label: 'Sales', icon: 'book' },
+      { href: base, label: tx('Home'), icon: 'home', match: base },
+      { href: `${base}/farms`, label: tx('Farms'), icon: 'home' },
+      { href: `${base}/activities`, label: tx('Field'), icon: 'tasks' },
+      { href: `${base}/harvest`, label: tx('Harvest'), icon: 'check' },
+      { href: `${base}/sales`, label: tx('Sales'), icon: 'book' },
     ];
   }
   return [
-    { href: base, label: 'Home', icon: 'home', match: base },
-    { href: `${base}/staff`, label: 'Staff', icon: 'people' },
-    { href: `${base}/reports`, label: 'Reports', icon: 'book' },
-    { href: `${base}/settings`, label: 'Settings', icon: 'more' },
+    { href: base, label: tx('Home'), icon: 'home', match: base },
+    { href: `${base}/staff`, label: tx('Staff'), icon: 'people' },
+    { href: `${base}/reports`, label: tx('Reports'), icon: 'book' },
+    { href: `${base}/settings`, label: tx('Settings'), icon: 'more' },
   ];
 }
 
 export function IndustryOwnerBottomNav({ config }: { config: IndustryConfig }) {
+  const { t: tx } = usePublicLang();
   const pathname = usePathname() || '';
   const base = config.dashboardPath;
-  const items = bottomItems(config);
+  const items = bottomItems(config, tx);
 
   return (
-    <nav className={styles.nav} aria-label="Primary">
+    <nav className={styles.nav} aria-label={tx('Primary')}>
       {items.map((item) => {
         let active = false;
         if (item.match === base) {
@@ -189,7 +191,7 @@ export function IndustryOwnerBottomNav({ config }: { config: IndustryConfig }) {
             aria-current={active ? 'page' : undefined}
           >
             <Icon name={item.icon} active={active} />
-            <span>{item.label}</span>
+            <span>{tx(item.label)}</span>
           </Link>
         );
       })}
@@ -198,22 +200,23 @@ export function IndustryOwnerBottomNav({ config }: { config: IndustryConfig }) {
 }
 
 export function HospitalityStaffBottomNav() {
+  const { t: tx } = usePublicLang();
   const pathname = usePathname() || '';
   const items: (Item & { icon: string })[] = [
     {
       href: '/industries/hospitality/front-desk',
-      label: 'Home',
+      label: tx('Home'),
       icon: 'home',
       match: '/industries/hospitality/front-desk',
     },
-    { href: '/industries/hospitality/front-desk/bookings', label: 'Bookings', icon: 'book' },
-    { href: '/industries/hospitality/front-desk/rooms', label: 'Rooms', icon: 'bed' },
-    { href: '/industries/hospitality/front-desk/guests', label: 'Guests', icon: 'guests' },
-    { href: '/industries/hospitality/front-desk/checkin', label: 'Check-in', icon: 'check' },
+    { href: '/industries/hospitality/front-desk/bookings', label: tx('Bookings'), icon: 'book' },
+    { href: '/industries/hospitality/front-desk/rooms', label: tx('Rooms'), icon: 'bed' },
+    { href: '/industries/hospitality/front-desk/guests', label: tx('Guests'), icon: 'guests' },
+    { href: '/industries/hospitality/front-desk/checkin', label: tx('Check-in'), icon: 'check' },
   ];
 
   return (
-    <nav className={styles.nav} aria-label="Front desk">
+    <nav className={styles.nav} aria-label={tx('Front desk')}>
       {items.map((item) => {
         let active = false;
         if (item.href === '/industries/hospitality/front-desk') {
@@ -231,7 +234,7 @@ export function HospitalityStaffBottomNav() {
             aria-current={active ? 'page' : undefined}
           >
             <Icon name={item.icon} active={active} />
-            <span>{item.label}</span>
+            <span>{tx(item.label)}</span>
           </Link>
         );
       })}

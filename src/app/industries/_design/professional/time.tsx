@@ -1,5 +1,6 @@
 'use client';
 
+import { usePublicLang } from '@/lib/i18n/PublicLang';
 import React, { useMemo, useState } from 'react';
 import { Download, Plus } from 'lucide-react';
 import {
@@ -31,6 +32,7 @@ import { useSolutionsLive } from '../live';
 type TabId = 'today' | 'week' | 'all';
 
 export function ProfessionalTime() {
+  const { t: tx } = usePublicLang();
   const { toast } = useToast();
   const { mutate } = useSolutionsLive();
   const today = todayISO();
@@ -95,10 +97,10 @@ export function ProfessionalTime() {
 
   const log = () => {
     if (!form.task.trim()) {
-      toast('Add a short note about the work to continue.');
+      toast(tx('Add a short note about the work to continue.'));
       return;
     }
-    toast(`${form.hours}h logged against ${projects.find((p) => p.id === form.project)?.name}.`);
+    toast(tx('{p1}h logged against {p2}.', { p1: form.hours, p2: projects.find((p) => p.id === form.project)?.name ?? '' }));
     setLogOpen(false);
     setForm({ ...form, task: '', notes: '' });
   };
@@ -108,19 +110,16 @@ export function ProfessionalTime() {
       <PageHeader
         eyebrow={
           <>
-            <Icon name="clock" size={13} /> Operations
-          </>
+            <Icon name="clock" size={13} /> {' '}{tx('Operations')}{' '}</>
         }
-        title="Time tracking"
-        subtitle="Every hour logged against a project, who did the work and what it is worth."
+        title={tx('Time tracking')}
+        subtitle={tx('Every hour logged against a project, who did the work and what it is worth.')}
         meta={
           <>
             <Badge tone="accent" dot>
-              {totalHours.toFixed(1)}h recorded
-            </Badge>
+              {totalHours.toFixed(1)}{tx('h recorded')}{' '}</Badge>
             <span className="sol-small sol-muted">
-              {Math.round((billableHours / Math.max(1, totalHours)) * 100)}% billable
-            </span>
+              {Math.round((billableHours / Math.max(1, totalHours)) * 100)}{tx('% billable')}{' '}</span>
           </>
         }
         actions={
@@ -128,51 +127,49 @@ export function ProfessionalTime() {
             <button
               type="button"
               className="sol-btn sol-btn-subtle"
-              onClick={() => { downloadCsv('timesheet.csv', list); toast('Timesheet exported as CSV.'); }}
+              onClick={() => { downloadCsv('timesheet.csv', list); toast(tx('Timesheet exported as CSV.')); }}
             >
-              <Download size={15} aria-hidden /> Export
-            </button>
+              <Download size={15} aria-hidden /> {' '}{tx('Export')}{' '}</button>
             <button
               type="button"
               className="sol-btn sol-btn-primary"
               onClick={() => setLogOpen(true)}
             >
-              <Plus size={15} aria-hidden /> Log time
-            </button>
+              <Plus size={15} aria-hidden /> {' '}{tx('Log time')}{' '}</button>
           </>
         }
       />
 
       <div className="sol-kpis">
         <Kpi
-          label="Logged today"
+          label={tx('Logged today')}
           value={`${timeEntries.filter((t) => t.date === today).reduce((s, t) => s + t.hours, 0).toFixed(1)}h`}
           icon="clock"
-          foot={`${timeEntries.filter((t) => t.date === today).length} entries`}
+          foot={tx('{p1} entries', { p1: timeEntries.filter((t) => t.date === today).length })}
           accent
         />
         <Kpi
-          label="This week"
+          label={tx('This week')}
           value={`${weekEntries.reduce((s, t) => s + t.hours, 0).toFixed(1)}h`}
           icon="calendar"
-          foot={`${weekEntries.filter((t) => t.billable).length} billable entries`}
+          foot={tx('{p1} billable entries', { p1: weekEntries.filter((t) => t.billable).length })}
         />
         <Kpi
-          label="Billable"
+          label={tx('Billable')}
           value={`${Math.round((billableHours / Math.max(1, totalHours)) * 100)}%`}
           icon="trend"
-          foot={`${billableHours.toFixed(1)}h of ${totalHours.toFixed(1)}h`}
+          foot={tx('{p1}h of {p2}h', { p1: billableHours.toFixed(1), p2: totalHours.toFixed(1) })}
         />
         <Kpi
-          label="Unbilled value"
+          label={tx('Unbilled value')}
           value={compactMoney(unbilled)}
           icon="wallet"
-          foot={`${compactMoney(billedValue)} billable in total`}
+          foot={tx('{p1} billable in total', { p1: compactMoney(billedValue) })}
         />
       </div>
 
       <div className="sol-grid sol-grid-main sol-mt-3">
-        <Card title="Hours logged" subtitle="Studio hours for the last seven days">
+        <Card title={tx('Hours logged')} subtitle={tx('Studio hours for the last seven days')}>
           <BarsChart
             data={hoursByDay}
             series={[{ key: 'Hours', name: 'Hours' }]}
@@ -181,16 +178,16 @@ export function ProfessionalTime() {
           />
         </Card>
 
-        <Card title="By person" subtitle={`${byMember.length} people logged time this week`}>
+        <Card title={tx('By person')} subtitle={tx('{p1} people logged time this week', { p1: byMember.length })}>
           <div className="sol-stack-2">
             {byMember.map((m) => (
               <div key={m.name} className="sol-meter-row">
                 <div className="sol-meter-main">
                   <div className="sol-meter-head">
-                    <strong>{m.name}</strong>
-                    <span>{m.hours.toFixed(1)}h</span>
+                    <strong>{tx(m.name)}</strong>
+                    <span>{m.hours.toFixed(1)}{tx('h')}</span>
                   </div>
-                  <Progress value={(m.hours / 36) * 100} label={`${m.name} hours this week`} />
+                  <Progress value={(m.hours / 36) * 100} label={tx('{p1} hours this week', { p1: m.name })} />
                 </div>
                 <span className="sol-small sol-muted sol-num">
                   {Math.round((m.hours / 36) * 100)}%
@@ -207,7 +204,7 @@ export function ProfessionalTime() {
             <SearchInput
               value={query}
               onChange={setQuery}
-              placeholder="Search by project, task or person…"
+              placeholder={tx('Search by project, task or person…')}
               ariaLabel="Search time entries"
             />
             <div className="sol-toolbar-spacer" />
@@ -215,19 +212,19 @@ export function ProfessionalTime() {
               className="sol-select"
               value={member}
               onChange={(e) => setMember(e.target.value)}
-              aria-label="Filter by team member"
+              aria-label={tx('Filter by team member')}
               style={{ maxWidth: 200 }}
             >
-              <option value="all">Everyone</option>
+              <option value="all">{tx('Everyone')}</option>
               {team.map((m) => (
                 <option key={m.id}>{m.full_name}</option>
               ))}
             </select>
             <Tabs
               items={[
-                { id: 'today', label: 'Today', count: timeEntries.filter((t) => t.date === today).length },
-                { id: 'week', label: 'This week', count: weekEntries.length },
-                { id: 'all', label: 'All', count: timeEntries.length },
+                { id: 'today', label: tx('Today'), count: timeEntries.filter((t) => t.date === today).length },
+                { id: 'week', label: tx('This week'), count: weekEntries.length },
+                { id: 'all', label: tx('All'), count: timeEntries.length },
               ]}
               value={tab}
               onChange={setTab}
@@ -240,13 +237,13 @@ export function ProfessionalTime() {
           <table className="sol-table">
             <thead>
               <tr>
-                <Th>Date</Th>
-                <Th>Member</Th>
-                <Th>Project</Th>
-                <Th>Task</Th>
-                <Th align="right">Hours</Th>
-                <Th>Type</Th>
-                <Th align="right">Value</Th>
+                <Th>{tx('Date')}</Th>
+                <Th>{tx('Member')}</Th>
+                <Th>{tx('Project')}</Th>
+                <Th>{tx('Task')}</Th>
+                <Th align="right">{tx('Hours')}</Th>
+                <Th>{tx('Type')}</Th>
+                <Th align="right">{tx('Value')}</Th>
               </tr>
             </thead>
             <tbody>
@@ -267,8 +264,7 @@ export function ProfessionalTime() {
                   </Td>
                   <Td className="muted">{t.task}</Td>
                   <Td align="right" className="num strong">
-                    {t.hours.toFixed(1)}h
-                  </Td>
+                    {t.hours.toFixed(1)}{tx('h')}{' '}</Td>
                   <Td>
                     <StatusBadge status={t.billable ? 'billable' : 'recorded'} label={t.billable ? 'Billable' : 'Internal'} />
                   </Td>
@@ -284,8 +280,8 @@ export function ProfessionalTime() {
                       <span className="sol-empty-icon">
                         <Icon name="clock" size={20} />
                       </span>
-                      <h4>No time entries in this view</h4>
-                      <p>Try a different range, person or search.</p>
+                      <h4>{tx('No time entries in this view')}</h4>
+                      <p>{tx('Try a different range, person or search.')}</p>
                     </div>
                   </Td>
                 </tr>
@@ -304,18 +300,16 @@ export function ProfessionalTime() {
         footer={
           <>
             <button type="button" className="sol-btn sol-btn-subtle" onClick={() => setSelected(null)}>
-              Close
-            </button>
+              {tx('Close')}{' '}</button>
             <button
               type="button"
               className="sol-btn sol-btn-primary"
               onClick={() => {
-                toast('Time entry added to the next invoice.');
+                toast(tx('Time entry added to the next invoice.'));
                 setSelected(null);
               }}
             >
-              <Icon name="receipt" size={15} /> Add to invoice
-            </button>
+              <Icon name="receipt" size={15} /> {' '}{tx('Add to invoice')}{' '}</button>
           </>
         }
       >
@@ -327,41 +321,40 @@ export function ProfessionalTime() {
                 label={selected.billable ? 'Billable' : 'Internal'}
               />
               <span className="sol-h1" style={{ fontSize: 22 }}>
-                {selected.hours.toFixed(1)}h
-              </span>
+                {selected.hours.toFixed(1)}{tx('h')}{' '}</span>
             </div>
 
             <div className="sol-kv">
               <div className="sol-kv-row">
-                <span>Date</span>
+                <span>{tx('Date')}</span>
                 <strong>{fmtDate(selected.date, { weekday: true, year: true })}</strong>
               </div>
               <div className="sol-kv-row">
-                <span>Client</span>
+                <span>{tx('Client')}</span>
                 <strong>{selected.client_name}</strong>
               </div>
               <div className="sol-kv-row">
-                <span>Project</span>
+                <span>{tx('Project')}</span>
                 <strong>{selected.project_name}</strong>
               </div>
               <div className="sol-kv-row">
-                <span>Member</span>
+                <span>{tx('Member')}</span>
                 <strong>{selected.member}</strong>
               </div>
               <div className="sol-kv-row">
-                <span>Rate</span>
-                <strong>{money(selected.rate)}/hr</strong>
+                <span>{tx('Rate')}</span>
+                <strong>{money(selected.rate)}{tx('/hr')}</strong>
               </div>
               <div className="sol-kv-row total">
-                <span>Value</span>
-                <strong>{selected.billable ? money(selected.hours * selected.rate) : 'Internal'}</strong>
+                <span>{tx('Value')}</span>
+                <strong>{selected.billable ? money(selected.hours * selected.rate) : tx('Internal')}</strong>
               </div>
             </div>
 
             <div>
-              <div className="sol-label">Notes</div>
+              <div className="sol-label">{tx('Notes')}</div>
               <p className="sol-small sol-muted sol-mt-2" style={{ lineHeight: 1.6 }}>
-                {selected.notes || 'No notes were added to this entry.'}
+                {selected.notes || tx('No notes were added to this entry.')}
               </p>
             </div>
 
@@ -370,25 +363,23 @@ export function ProfessionalTime() {
                 type="button"
                 className="sol-btn sol-btn-subtle sol-btn-sm"
                 onClick={() => {
-                  toast('Time entry marked as internal.');
+                  toast(tx('Time entry marked as internal.'));
                   setSelected(null);
                 }}
               >
-                Mark internal
-              </button>
+                {tx('Mark internal')}{' '}</button>
               <button
                 type="button"
                 className="sol-btn sol-btn-ghost sol-btn-sm"
                 onClick={async () => {
-                  const notes = window.prompt('Update notes', selected.notes || '');
+                  const notes = window.prompt(tx('Update notes'), selected.notes || '');
                   if (notes == null) return;
                   const res = await mutate({ action: 'record_update', module: 'time', id: selected.id, notes });
                   toast(res.ok ? 'Time entry updated.' : (res.error || 'Could not update entry.'));
                   if (res.ok) setSelected(null);
                 }}
               >
-                Edit entry
-              </button>
+                {tx('Edit entry')}{' '}</button>
             </div>
           </div>
         ) : null}
@@ -397,22 +388,20 @@ export function ProfessionalTime() {
       <Sheet
         open={logOpen}
         onClose={() => setLogOpen(false)}
-        title="Log time"
-        subtitle="Record hours against a project. Billable time flows into invoices."
+        title={tx('Log time')}
+        subtitle={tx('Record hours against a project. Billable time flows into invoices.')}
         width={500}
         footer={
           <>
             <button type="button" className="sol-btn sol-btn-subtle" onClick={() => setLogOpen(false)}>
-              Cancel
-            </button>
+              {tx('Cancel')}{' '}</button>
             <button type="button" className="sol-btn sol-btn-primary" onClick={log}>
-              <Icon name="clock" size={15} /> Save entry
-            </button>
+              <Icon name="clock" size={15} /> {' '}{tx('Save entry')}{' '}</button>
           </>
         }
       >
         <div className="sol-form-grid">
-          <Field label="Date">
+          <Field label={tx('Date')}>
             <input
               type="date"
               className="sol-input"
@@ -420,7 +409,7 @@ export function ProfessionalTime() {
               onChange={(e) => setForm({ ...form, date: e.target.value })}
             />
           </Field>
-          <Field label="Hours">
+          <Field label={tx('Hours')}>
             <input
               type="number"
               min={0}
@@ -430,7 +419,7 @@ export function ProfessionalTime() {
               onChange={(e) => setForm({ ...form, hours: e.target.value })}
             />
           </Field>
-          <Field label="Team member" className="full">
+          <Field label={tx('Team member')} className="full">
             <select
               className="sol-select"
               value={form.member}
@@ -441,7 +430,7 @@ export function ProfessionalTime() {
               ))}
             </select>
           </Field>
-          <Field label="Project" className="full">
+          <Field label={tx('Project')} className="full">
             <select
               className="sol-select"
               value={form.project}
@@ -449,20 +438,20 @@ export function ProfessionalTime() {
             >
               {projects.map((p) => (
                 <option key={p.id} value={p.id}>
-                  {p.name}
+                  {tx(p.name)}
                 </option>
               ))}
             </select>
           </Field>
-          <Field label="What did you work on?" className="full">
+          <Field label={tx('What did you work on?')} className="full">
             <input
               className="sol-input"
               value={form.task}
               onChange={(e) => setForm({ ...form, task: e.target.value })}
-              placeholder="e.g. Finalised logo lock-ups"
+              placeholder={tx('e.g. Finalised logo lock-ups')}
             />
           </Field>
-          <Field label="Notes" className="full" hint="Optional context for the client or the team.">
+          <Field label={tx('Notes')} className="full" hint={tx('Optional context for the client or the team.')}>
             <textarea
               className="sol-textarea"
               rows={3}
@@ -472,13 +461,13 @@ export function ProfessionalTime() {
           </Field>
           <div className="full sol-settings-row" style={{ paddingTop: 4, borderBottom: 0 }}>
             <div className="sol-settings-row-text">
-              <strong>Billable time</strong>
-              <small>Count this entry toward client invoices.</small>
+              <strong>{tx('Billable time')}</strong>
+              <small>{tx('Count this entry toward client invoices.')}</small>
             </div>
             <Switch
               checked={form.billable}
               onChange={(v) => setForm({ ...form, billable: v })}
-              label="Billable time"
+              label={tx('Billable time')}
             />
           </div>
         </div>

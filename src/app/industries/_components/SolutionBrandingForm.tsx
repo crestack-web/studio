@@ -1,5 +1,6 @@
 'use client';
 
+import { usePublicLang } from '@/lib/i18n/PublicLang';
 import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
@@ -18,6 +19,7 @@ export function SolutionBrandingForm({
   deskPath: string;
   noun: string;
 }) {
+  const { t: tx } = usePublicLang();
   const router = useRouter();
   const [displayName, setDisplayName] = useState('');
   const [logoUrl, setLogoUrl] = useState('');
@@ -70,32 +72,28 @@ export function SolutionBrandingForm({
     }
   }
 
-  if (loading) return <div style={{ padding: 32 }}>Loading…</div>;
+  if (loading) return <div style={{ padding: 32 }}>{tx('Loading…')}</div>;
 
   return (
     <div style={{ maxWidth: 520, margin: '32px auto', padding: 20, fontFamily: 'system-ui,sans-serif' }}>
       <Link href={dashboardPath} style={{ color: '#6b3fe7', fontWeight: 600, textDecoration: 'none' }}>
-        ← Owner dashboard
-      </Link>
-      <h1 style={{ marginTop: 16 }}>Branding</h1>
+        {tx('← Owner dashboard')}{' '}</Link>
+      <h1 style={{ marginTop: 16 }}>{tx('Branding')}</h1>
       <p style={{ color: '#6b7280', fontSize: 14 }}>
-        Logo and name for the staff {noun}. Owners track overall activity on the main dashboard.
-      </p>
+        {tx('Logo and name for the staff')}{' '}{noun}{tx('. Owners track overall activity on the main dashboard.')}{' '}</p>
       <form onSubmit={save} style={{ display: 'flex', flexDirection: 'column', gap: 12, marginTop: 20 }}>
         <label style={{ fontWeight: 600, fontSize: 13 }}>
-          Display name
-          <input
+          {tx('Display name')}{' '}<input
             value={displayName}
             onChange={(e) => setDisplayName(e.target.value)}
             style={{ display: 'block', width: '100%', marginTop: 6, padding: 10, borderRadius: 10, border: '1.5px solid #e8e8f0' }}
           />
         </label>
         <label style={{ fontWeight: 600, fontSize: 13 }}>
-          Logo URL
-          <input
+          {tx('Logo URL')}{' '}<input
             value={logoUrl}
             onChange={(e) => setLogoUrl(e.target.value)}
-            placeholder="https://…/logo.png"
+            placeholder={tx('https://…/logo.png')}
             style={{ display: 'block', width: '100%', marginTop: 6, padding: 10, borderRadius: 10, border: '1.5px solid #e8e8f0' }}
           />
         </label>
@@ -104,8 +102,7 @@ export function SolutionBrandingForm({
           <img src={logoUrl} alt="" style={{ width: 64, height: 64, objectFit: 'cover', borderRadius: 12 }} />
         ) : null}
         <label style={{ fontWeight: 600, fontSize: 13 }}>
-          Currency
-          <select
+          {tx('Currency')}{' '}<select
             value={currency}
             onChange={(e) => setCurrency(e.target.value)}
             style={{ display: 'block', width: '100%', marginTop: 6, padding: 10, borderRadius: 10, border: '1.5px solid #e8e8f0' }}
@@ -119,14 +116,13 @@ export function SolutionBrandingForm({
           disabled={saving}
           style={{ marginTop: 8, background: '#6b3fe7', color: '#fff', border: 'none', borderRadius: 12, padding: 12, fontWeight: 700, cursor: 'pointer' }}
         >
-          {saving ? 'Saving…' : 'Save branding'}
+          {saving ? tx('Saving…') : tx('Save branding')}
         </button>
         {msg ? <p style={{ fontSize: 13, color: '#0d7a43' }}>{msg}</p> : null}
       </form>
       <p style={{ marginTop: 24 }}>
         <Link href={deskPath} style={{ color: '#6b3fe7', fontWeight: 700 }}>
-          Open staff desk →
-        </Link>
+          {tx('Open staff desk →')}{' '}</Link>
       </p>
     </div>
   );

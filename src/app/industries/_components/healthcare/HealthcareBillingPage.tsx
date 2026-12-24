@@ -1,5 +1,6 @@
 'use client';
 
+import { usePublicLang } from '@/lib/i18n/PublicLang';
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import { getSupabase } from '@/lib/supabase';
@@ -41,6 +42,7 @@ function StatusPill({ status }: { status: string }) {
 const STATUSES = ['draft', 'sent', 'paid', 'cancelled'] as const;
 
 export function HealthcareBillingPage({ config }: { config: IndustryConfig }) {
+  const { t: tx } = usePublicLang();
   const [bills, setBills] = useState<any[]>([]);
   const [metrics, setMetrics] = useState({ total: 0, outstanding: 0, collected: 0, unpaid: 0, paid: 0 });
   const [patients, setPatients] = useState<any[]>([]);
@@ -200,41 +202,38 @@ export function HealthcareBillingPage({ config }: { config: IndustryConfig }) {
     <div className={styles.wrap}>
       <div className={styles.hero}>
         <div>
-          <p className={styles.eyebrow}>Busmo Healthcare</p>
-          <h1 className={styles.title}>Billing</h1>
+          <p className={styles.eyebrow}>{tx('Busmo Healthcare')}</p>
+          <h1 className={styles.title}>{tx('Billing')}</h1>
           <p className={styles.sub}>
-            Charge for visits and track what is outstanding vs collected.
-          </p>
+            {tx('Charge for visits and track what is outstanding vs collected.')}{' '}</p>
         </div>
         <div className={styles.row}>
           <Link href={`${config.dashboardPath}/visits`} className={styles.btnGhost}>
-            Visits
-          </Link>
+            {tx('Visits')}{' '}</Link>
           <Link href={`${config.dashboardPath}/patients`} className={styles.btnGhost}>
-            Patients
-          </Link>
+            {tx('Patients')}{' '}</Link>
         </div>
       </div>
 
       <div className={styles.metrics}>
         <div className={styles.metric}>
-          <div className={styles.metricLabel}>Outstanding</div>
+          <div className={styles.metricLabel}>{tx('Outstanding')}</div>
           <div className={styles.metricValue} style={{ fontSize: '1.05rem' }}>
             {loading ? '—' : naira(metrics.outstanding)}
           </div>
         </div>
         <div className={styles.metric}>
-          <div className={styles.metricLabel}>Collected</div>
+          <div className={styles.metricLabel}>{tx('Collected')}</div>
           <div className={styles.metricValue} style={{ fontSize: '1.05rem' }}>
             {loading ? '—' : naira(metrics.collected)}
           </div>
         </div>
         <div className={styles.metric}>
-          <div className={styles.metricLabel}>Unpaid bills</div>
+          <div className={styles.metricLabel}>{tx('Unpaid bills')}</div>
           <div className={styles.metricValue}>{loading ? '—' : metrics.unpaid}</div>
         </div>
         <div className={styles.metric}>
-          <div className={styles.metricLabel}>Paid</div>
+          <div className={styles.metricLabel}>{tx('Paid')}</div>
           <div className={styles.metricValue}>{loading ? '—' : metrics.paid}</div>
         </div>
       </div>
@@ -245,7 +244,7 @@ export function HealthcareBillingPage({ config }: { config: IndustryConfig }) {
       {recentVisits.length ? (
         <div className={styles.panel}>
           <div className={styles.panelHead}>
-            <h3 className={styles.panelTitle}>Charge from a visit</h3>
+            <h3 className={styles.panelTitle}>{tx('Charge from a visit')}</h3>
           </div>
           <ul className={styles.list}>
             {recentVisits.map((v) => (
@@ -253,13 +252,12 @@ export function HealthcareBillingPage({ config }: { config: IndustryConfig }) {
                 <div>
                   <div className={styles.itemTitle}>{v.patient_name}</div>
                   <div className={styles.itemMeta}>
-                    {v.chief_complaint || v.notes || 'Visit'}
+                    {v.chief_complaint || v.notes || tx('Visit')}
                     {` · ${String(v.status || '').replace(/_/g, ' ')}`}
                   </div>
                 </div>
                 <button type="button" className={styles.btnGhost} onClick={() => chargeFromVisit(v)}>
-                  Charge
-                </button>
+                  {tx('Charge')}{' '}</button>
               </li>
             ))}
           </ul>
@@ -269,11 +267,11 @@ export function HealthcareBillingPage({ config }: { config: IndustryConfig }) {
       <div className={styles.grid}>
         <div className={styles.panel}>
           <div className={styles.panelHead}>
-            <h3 className={styles.panelTitle}>New bill</h3>
+            <h3 className={styles.panelTitle}>{tx('New bill')}</h3>
           </div>
           <form className={styles.form} onSubmit={create}>
             <div style={{ position: 'relative' }}>
-              <label className={styles.label}>Patient</label>
+              <label className={styles.label}>{tx('Patient')}</label>
               <input
                 className={styles.input}
                 value={patientQuery}
@@ -282,7 +280,7 @@ export function HealthcareBillingPage({ config }: { config: IndustryConfig }) {
                   setPatientName(e.target.value);
                   setPatientId('');
                 }}
-                placeholder="Search registry or type name"
+                placeholder={tx('Search registry or type name')}
                 required
               />
               {suggestions.length ? (
@@ -309,15 +307,15 @@ export function HealthcareBillingPage({ config }: { config: IndustryConfig }) {
                         onClick={() => pickPatient(p)}
                         style={{
                           width: '100%',
-                          textAlign: 'left',
+                          textAlign: 'start',
                           padding: '10px 12px',
                           border: 'none',
                           background: 'transparent',
                           cursor: 'pointer',
                         }}
                       >
-                        <strong>{p.full_name || p.name}</strong>
-                        <div className={styles.itemMeta}>{p.phone || 'No phone'}</div>
+                        <strong>{p.full_name || tx(p.name)}</strong>
+                        <div className={styles.itemMeta}>{p.phone || tx('No phone')}</div>
                       </button>
                     </li>
                   ))}
@@ -325,12 +323,11 @@ export function HealthcareBillingPage({ config }: { config: IndustryConfig }) {
               ) : null}
               {visitId ? (
                 <p className={styles.itemMeta} style={{ marginTop: 6 }}>
-                  Linked to visit
-                </p>
+                  {tx('Linked to visit')}{' '}</p>
               ) : null}
             </div>
             <div>
-              <label className={styles.label}>Amount (₦)</label>
+              <label className={styles.label}>{tx('Amount (₦)')}</label>
               <input
                 className={styles.input}
                 type="number"
@@ -343,23 +340,23 @@ export function HealthcareBillingPage({ config }: { config: IndustryConfig }) {
               />
             </div>
             <div>
-              <label className={styles.label}>Description</label>
+              <label className={styles.label}>{tx('Description')}</label>
               <input
                 className={styles.input}
                 value={description}
                 onChange={(e) => setDescription(e.target.value)}
-                placeholder="Consultation, labs, procedure…"
+                placeholder={tx('Consultation, labs, procedure…')}
               />
             </div>
             <button type="submit" className={styles.btnPrimary} disabled={busy}>
-              {busy ? 'Saving…' : 'Create bill'}
+              {busy ? tx('Saving…') : tx('Create bill')}
             </button>
           </form>
         </div>
 
         <div className={styles.panel}>
           <div className={styles.panelHead}>
-            <h3 className={styles.panelTitle}>Bills</h3>
+            <h3 className={styles.panelTitle}>{tx('Bills')}</h3>
             <span className={styles.panelMeta}>{bills.length}</span>
           </div>
           <div className={styles.chips}>
@@ -368,7 +365,7 @@ export function HealthcareBillingPage({ config }: { config: IndustryConfig }) {
               style={{ flex: '1 1 140px', minWidth: 120 }}
               value={q}
               onChange={(e) => setQ(e.target.value)}
-              placeholder="Search…"
+              placeholder={tx('Search…')}
             />
             {['all', ...STATUSES].map((f) => (
               <button
@@ -382,15 +379,15 @@ export function HealthcareBillingPage({ config }: { config: IndustryConfig }) {
             ))}
           </div>
           {loading ? (
-            <p className={styles.empty}>Loading…</p>
+            <p className={styles.empty}>{tx('Loading…')}</p>
           ) : !bills.length ? (
-            <p className={styles.empty}>No bills yet. Charge a completed visit or create one manually.</p>
+            <p className={styles.empty}>{tx('No bills yet. Charge a completed visit or create one manually.')}</p>
           ) : (
             <ul className={styles.list}>
               {bills.map((b) => (
                 <li key={b.id} className={styles.item}>
                   <div>
-                    <div className={styles.itemTitle}>{b.patient_name || b.title}</div>
+                    <div className={styles.itemTitle}>{b.patient_name || tx(b.title)}</div>
                     <div className={styles.itemMeta}>
                       {naira(Number(b.amount || 0))}
                       {b.description || b.notes ? ` · ${String(b.description || b.notes).slice(0, 60)}` : ''}
@@ -405,8 +402,7 @@ export function HealthcareBillingPage({ config }: { config: IndustryConfig }) {
                         disabled={busy}
                         onClick={() => setStatus(b.id, 'paid')}
                       >
-                        Mark paid
-                      </button>
+                        {tx('Mark paid')}{' '}</button>
                     ) : null}
                     {String(b.status) !== 'cancelled' && String(b.status) !== 'paid' ? (
                       <button
@@ -415,8 +411,7 @@ export function HealthcareBillingPage({ config }: { config: IndustryConfig }) {
                         disabled={busy}
                         onClick={() => setStatus(b.id, 'cancelled')}
                       >
-                        Cancel
-                      </button>
+                        {tx('Cancel')}{' '}</button>
                     ) : null}
                   </div>
                 </li>
