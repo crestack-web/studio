@@ -132,13 +132,15 @@ function StaffSetPasswordInner() {
           width: '100%',
           maxWidth: 420,
           background: '#fff',
-          borderRadius: 16,
-          border: '1px solid #E8E8F0',
+          borderRadius: 24,
+          border: '1px solid #EFEDE8',
           padding: 28,
           boxShadow: '0 12px 40px rgba(0,0,0,0.06)',
         }}
       >
-        <h1 style={{ margin: '0 0 6px', fontSize: 22, fontWeight: 800, color: '#0A0A0F' }}>
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src="/mo/mo-idle-loop.svg" alt="" width={72} height={72} style={{ display: 'block', marginBottom: 8 }} />
+        <h1 style={{ margin: '0 0 6px', fontSize: 24, letterSpacing: '-0.02em', fontWeight: 800, color: '#0A0A0F' }}>
           {t('Set your password')}
         </h1>
         <p style={{ margin: '0 0 20px', fontSize: 14, color: '#6B7280', lineHeight: 1.5 }}>
@@ -214,7 +216,7 @@ function StaffSetPasswordInner() {
             padding: '12px 16px',
             borderRadius: 10,
             border: 'none',
-            background: valid && !loading ? '#16A34A' : '#A7F3D0',
+            background: valid && !loading ? '#6B3FE7' : '#C9B8F5',
             color: '#fff',
             fontWeight: 700,
             fontSize: 15,

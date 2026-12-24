@@ -6,6 +6,7 @@ import { fetchDocs, addDoc as sbAddDoc } from '@/lib/supabase-client-data';
 import { fetchProducts, type Product } from '../services/dataService';
 import { getSupabase } from '@/lib/supabase';
 import { usePublicLang } from '@/lib/i18n/PublicLang';
+import { CounterLoading } from '../components/SmartCounter';
 
 type BaseProps = {
   hasAccess: boolean;
@@ -23,10 +24,11 @@ function Shell({
   subtitle: string;
   children: React.ReactNode;
 }) {
+  const { t } = usePublicLang();
   return (
-    <div style={{ padding: '16px', maxWidth: 720, margin: '0 auto' }}>
-      <h2 style={{ margin: '0 0 4px', fontSize: '1.25rem', fontWeight: 800 }}>{title}</h2>
-      <p style={{ margin: '0 0 16px', color: 'var(--t3, #64748b)', fontSize: '0.85rem' }}>{subtitle}</p>
+    <div className="sc-shell">
+      <h2>{t(title)}</h2>
+      <p className="sc-shell-sub">{t(subtitle)}</p>
       {children}
     </div>
   );
@@ -34,22 +36,26 @@ function Shell({
 
 const field: React.CSSProperties = {
   width: '100%',
-  padding: '10px 12px',
-  borderRadius: 10,
-  border: '1px solid var(--bdr, #e2e8f0)',
+  minHeight: 52,
+  padding: '12px 16px',
+  borderRadius: 14,
+  border: '1px solid var(--bdr, #E7E5E0)',
   background: 'var(--surf, #fff)',
+  color: 'var(--t1, #191919)',
   marginBottom: 10,
-  fontSize: '0.9rem',
+  fontSize: '16px',
   boxSizing: 'border-box',
 };
 
 const btn: React.CSSProperties = {
-  padding: '10px 16px',
-  borderRadius: 10,
+  minHeight: 52,
+  padding: '12px 24px',
+  borderRadius: 999,
   border: 'none',
-  background: 'var(--brand, #16a34a)',
+  background: 'var(--sc-purple, #6B3FE7)',
   color: '#fff',
   fontWeight: 700,
+  fontSize: '0.95rem',
   cursor: 'pointer',
 };
 
@@ -188,7 +194,7 @@ export function CustomersPage({ hasAccess, businessId }: BaseProps) {
     <Shell title={t('Customers')} subtitle={t('Look up customers to assist at the counter. Attach them when recording a sale.')}>
       <input style={field} placeholder={t('Search name or phone…')} value={q} onChange={(e) => setQ(e.target.value)} />
       {loading ? (
-        <p style={{ color: 'var(--t3)' }}>{t('Loading…')}</p>
+        <CounterLoading />
       ) : filtered.length === 0 ? (
         <p style={{ color: 'var(--t3)' }}>{t('No customers yet. Owner can add them, or create on credit sales.')}</p>
       ) : (
@@ -432,7 +438,7 @@ export function ReturnsPage({ hasAccess, businessId, staffId, staffName }: BaseP
       />
 
       {loading ? (
-        <p style={{ color: 'var(--t3, #64748b)', fontSize: '0.85rem' }}>{t('Loading products…')}</p>
+        <CounterLoading />
       ) : (
         <div
           style={{
@@ -1153,7 +1159,7 @@ export function TransfersPage({ hasAccess, businessId, staffId, staffName }: Bas
     setTimeout(() => setSaved(false), 2500);
   };
   return (
-    <Shell title={t('Stock transfers')} subtitle={t('Request a move between store, warehouse, or branch.')}>
+    <Shell title={t('Stock transfers')} subtitle={t('Request a stock move for owner approval.')}>
       <input style={field} placeholder={t('What & from → to *')} value={detail} onChange={(e) => setDetail(e.target.value)} />
       <input style={field} type="number" placeholder={t('Quantity')} value={qty} onChange={(e) => setQty(e.target.value)} />
       <button type="button" style={btn} onClick={submit}>
