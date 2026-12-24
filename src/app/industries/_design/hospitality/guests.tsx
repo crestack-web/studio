@@ -1,5 +1,6 @@
 'use client';
 
+import { usePublicLang } from '@/lib/i18n/PublicLang';
 import React, { useMemo, useState } from 'react';
 import { Download, Plus } from 'lucide-react';
 import {
@@ -30,6 +31,7 @@ import { downloadCsv } from '../action-helpers';
 type TabId = 'all' | 'vip' | 'in_house' | 'repeat';
 
 export function HospitalityGuests({ hrefFor }: { hrefFor: (s: string) => string }) {
+  const { t: tx } = usePublicLang();
   const { toast } = useToast();
   const { mutate, version } = useSolutionsLive();
   const [tab, setTab] = useState<TabId>('all');
@@ -119,53 +121,51 @@ export function HospitalityGuests({ hrefFor }: { hrefFor: (s: string) => string 
   return (
     <>
       <PageHeader
-        eyebrow={<><Icon name="users" size={13} /> Guests</>}
-        title="Guest directory"
-        subtitle="Every guest, their stays and spend — with live profiles from your property."
+        eyebrow={<><Icon name="users" size={13} /> {' '}{tx('Guests')}</>}
+        title={tx('Guest directory')}
+        subtitle={tx('Every guest, their stays and spend — with live profiles from your property.')}
         actions={
           <>
             <button type="button" className="sol-btn sol-btn-subtle" onClick={() => { const { downloadCsv } = require('../action-helpers'); downloadCsv('guests.csv', filtered); toast(filtered.length ? 'Guests exported as CSV.' : 'Nothing to export.'); }}>
-              <Download size={15} aria-hidden /> Export
-            </button>
+              <Download size={15} aria-hidden /> {' '}{tx('Export')}{' '}</button>
             <button type="button" className="sol-btn sol-btn-primary" onClick={() => setAddOpen(true)}>
-              <Plus size={15} aria-hidden /> Add guest
-            </button>
+              <Plus size={15} aria-hidden /> {' '}{tx('Add guest')}{' '}</button>
           </>
         }
         meta={
           <>
-            <span className="sol-stat-line"><span className="sol-dot green" /> {counts.in_house} in house</span>
-            <span className="sol-stat-line"><span className="sol-dot amber" /> {counts.vip} VIP</span>
+            <span className="sol-stat-line"><span className="sol-dot green" /> {counts.in_house} {' '}{tx('in house')}</span>
+            <span className="sol-stat-line"><span className="sol-dot amber" /> {counts.vip} {' '}{tx('VIP')}</span>
           </>
         }
       />
 
       <div className="sol-kpis">
-        <Kpi label="Guests" value={guestList.length} icon="users" foot="on file" accent />
-        <Kpi label="Avg stays" value={avgStays} icon="calendar" foot="per guest" />
-        <Kpi label="Top spend" value={compactMoney(topSpend)} icon="wallet" foot="single guest" />
-        <Kpi label="In house" value={counts.in_house} icon="bed" foot="checked in" />
+        <Kpi label={tx('Guests')} value={guestList.length} icon="users" foot={tx('on file')} accent />
+        <Kpi label={tx('Avg stays')} value={avgStays} icon="calendar" foot={tx('per guest')} />
+        <Kpi label={tx('Top spend')} value={compactMoney(topSpend)} icon="wallet" foot={tx('single guest')} />
+        <Kpi label={tx('In house')} value={counts.in_house} icon="bed" foot={tx('checked in')} />
       </div>
 
       <Card
-        title="Directory"
-        subtitle="Search by name, phone or email"
-        action={<SearchInput value={query} onChange={setQuery} placeholder="Search guests…" />}
+        title={tx('Directory')}
+        subtitle={tx('Search by name, phone or email')}
+        action={<SearchInput value={query} onChange={setQuery} placeholder={tx('Search guests…')} />}
       >
         <div className="sol-mt-3 sol-flex sol-gap-2 sol-wrap">
           <Tabs<TabId>
             value={tab}
             onChange={setTab}
             items={[
-              { id: 'all', label: 'All', count: counts.all },
-              { id: 'in_house', label: 'In house', count: counts.in_house },
-              { id: 'vip', label: 'VIP', count: counts.vip },
-              { id: 'repeat', label: 'Repeat', count: counts.repeat },
+              { id: 'all', label: tx('All'), count: counts.all },
+              { id: 'in_house', label: tx('In house'), count: counts.in_house },
+              { id: 'vip', label: tx('VIP'), count: counts.vip },
+              { id: 'repeat', label: tx('Repeat'), count: counts.repeat },
             ]}
           />
           {countries.length > 0 ? (
             <select className="sol-input" style={{ maxWidth: 160 }} value={country} onChange={(e) => setCountry(e.target.value)}>
-              <option value="all">All countries</option>
+              <option value="all">{tx('All countries')}</option>
               {countries.map((c) => (
                 <option key={c} value={c}>{c}</option>
               ))}
@@ -183,9 +183,9 @@ export function HospitalityGuests({ hrefFor }: { hrefFor: (s: string) => string 
             }
             action={
               guestList.length === 0 ? (
-                <button type="button" className="sol-btn sol-btn-primary" onClick={() => setAddOpen(true)}>Add guest</button>
+                <button type="button" className="sol-btn sol-btn-primary" onClick={() => setAddOpen(true)}>{tx('Add guest')}</button>
               ) : (
-                <button type="button" className="sol-btn sol-btn-subtle" onClick={() => { setTab('all'); setCountry('all'); setQuery(''); }}>Clear filters</button>
+                <button type="button" className="sol-btn sol-btn-subtle" onClick={() => { setTab('all'); setCountry('all'); setQuery(''); }}>{tx('Clear filters')}</button>
               )
             }
           />
@@ -194,11 +194,11 @@ export function HospitalityGuests({ hrefFor }: { hrefFor: (s: string) => string 
             <table className="sol-table">
               <thead>
                 <tr>
-                  <Th>Guest</Th>
-                  <Th>Contact</Th>
-                  <Th>Stays</Th>
-                  <Th>Spend</Th>
-                  <Th>Last stay</Th>
+                  <Th>{tx('Guest')}</Th>
+                  <Th>{tx('Contact')}</Th>
+                  <Th>{tx('Stays')}</Th>
+                  <Th>{tx('Spend')}</Th>
+                  <Th>{tx('Last stay')}</Th>
                   <Th />
                 </tr>
               </thead>
@@ -211,8 +211,8 @@ export function HospitalityGuests({ hrefFor }: { hrefFor: (s: string) => string 
                         <div>
                           <div className="sol-row-title">
                             {g.full_name}{' '}
-                            {g.vip ? <Badge tone="amber" dot>VIP</Badge> : null}{' '}
-                            {inHouseNames.has(g.full_name) ? <Badge tone="green" dot>In house</Badge> : null}
+                            {g.vip ? <Badge tone="amber" dot>{tx('VIP')}</Badge> : null}{' '}
+                            {inHouseNames.has(g.full_name) ? <Badge tone="green" dot>{tx('In house')}</Badge> : null}
                           </div>
                           <div className="sol-row-sub">{g.country || '—'}</div>
                         </div>
@@ -230,10 +230,10 @@ export function HospitalityGuests({ hrefFor }: { hrefFor: (s: string) => string 
                         <Menu>
                           {(close) => (
                             <>
-                              <MenuItem onClick={() => { close(); setSelected(g); }}>View guest</MenuItem>
-                              <MenuItem onClick={() => { close(); setSelected(g); setChargeOpen(true); }}>Add charge</MenuItem>
-                              <MenuItem onClick={() => { close(); setSelected(g); setPayOpen(true); }}>Record payment</MenuItem>
-                              <MenuItem onClick={() => { close(); void markVip(g, !g.vip); }}>{g.vip ? 'Remove VIP' : 'Mark VIP'}</MenuItem>
+                              <MenuItem onClick={() => { close(); setSelected(g); }}>{tx('View guest')}</MenuItem>
+                              <MenuItem onClick={() => { close(); setSelected(g); setChargeOpen(true); }}>{tx('Add charge')}</MenuItem>
+                              <MenuItem onClick={() => { close(); setSelected(g); setPayOpen(true); }}>{tx('Record payment')}</MenuItem>
+                              <MenuItem onClick={() => { close(); void markVip(g, !g.vip); }}>{g.vip ? tx('Remove VIP') : tx('Mark VIP')}</MenuItem>
                             </>
                           )}
                         </Menu>
@@ -255,43 +255,43 @@ export function HospitalityGuests({ hrefFor }: { hrefFor: (s: string) => string 
         subtitle={selected?.email || selected?.phone || 'Guest profile'}
         footer={
           <>
-            <button type="button" className="sol-btn sol-btn-ghost" onClick={() => setSelected(null)}>Close</button>
-            <button type="button" className="sol-btn sol-btn-subtle" disabled={!openStay} onClick={() => setChargeOpen(true)}>Add charge</button>
-            <button type="button" className="sol-btn sol-btn-primary" onClick={() => setPayOpen(true)}>Record payment</button>
+            <button type="button" className="sol-btn sol-btn-ghost" onClick={() => setSelected(null)}>{tx('Close')}</button>
+            <button type="button" className="sol-btn sol-btn-subtle" disabled={!openStay} onClick={() => setChargeOpen(true)}>{tx('Add charge')}</button>
+            <button type="button" className="sol-btn sol-btn-primary" onClick={() => setPayOpen(true)}>{tx('Record payment')}</button>
           </>
         }
       >
         {selected ? (
           <>
             <div className="sol-kpis sol-kpis-compact">
-              <Kpi label="Stays" value={selected.stays} icon="calendar" />
-              <Kpi label="Spend" value={compactMoney(selected.total_spend)} icon="wallet" />
-              <Kpi label="Balance" value={compactMoney(guestBookings.reduce((s, b) => s + Number(b.balance_amount || 0), 0))} icon="receipt" />
+              <Kpi label={tx('Stays')} value={selected.stays} icon="calendar" />
+              <Kpi label={tx('Spend')} value={compactMoney(selected.total_spend)} icon="wallet" />
+              <Kpi label={tx('Balance')} value={compactMoney(guestBookings.reduce((s, b) => s + Number(b.balance_amount || 0), 0))} icon="receipt" />
             </div>
             <div className="sol-mt-3 sol-flex sol-gap-2 sol-wrap">
               <button type="button" className="sol-btn sol-btn-subtle sol-btn-sm" disabled={busy} onClick={() => void markVip(selected, !selected.vip)}>
-                {selected.vip ? 'Remove VIP' : 'Mark as VIP'}
+                {selected.vip ? tx('Remove VIP') : tx('Mark as VIP')}
               </button>
               {!openStay ? (
-                <span className="sol-row-sub">No open stay — charges need a booking.</span>
+                <span className="sol-row-sub">{tx('No open stay — charges need a booking.')}</span>
               ) : (
-                <span className="sol-row-sub">Open stay: {openStay.room_number || 'room'} · balance {money(openStay.balance_amount || 0)}</span>
+                <span className="sol-row-sub">{tx('Open stay:')}{' '}{openStay.room_number || tx('room')} {' '}{tx('· balance')}{' '}{money(openStay.balance_amount || 0)}</span>
               )}
             </div>
-            <h4 className="sol-section-title sol-mt-4">Stay history</h4>
+            <h4 className="sol-section-title sol-mt-4">{tx('Stay history')}</h4>
             {guestBookings.length === 0 ? (
-              <p className="sol-row-sub">No bookings linked yet.</p>
+              <p className="sol-row-sub">{tx('No bookings linked yet.')}</p>
             ) : (
               <ul className="sol-simple-list">
                 {guestBookings.map((b) => (
                   <li key={b.id}>
-                    <strong>{b.room_number || 'Room'}</strong> · {b.status} · {fmtDate(b.check_in_date)} → {fmtDate(b.check_out_date)} · {money(b.amount)}
-                    {b.balance_amount ? ` · bal ${money(b.balance_amount)}` : ''}
+                    <strong>{b.room_number || tx('Room')}</strong> · {tx(b.status)} · {fmtDate(b.check_in_date)} → {fmtDate(b.check_out_date)} · {money(b.amount)}
+                    {b.balance_amount ? tx('· bal {p1}', { p1: money(b.balance_amount) }) : ''}
                   </li>
                 ))}
               </ul>
             )}
-            {selected.notes ? <p className="sol-row-sub sol-mt-3"><strong>Notes:</strong> {selected.notes}</p> : null}
+            {selected.notes ? <p className="sol-row-sub sol-mt-3"><strong>{tx('Notes:')}</strong> {selected.notes}</p> : null}
           </>
         ) : null}
       </Sheet>
@@ -304,6 +304,7 @@ export function HospitalityGuests({ hrefFor }: { hrefFor: (s: string) => string 
 }
 
 function AddGuestSheet({ open, onClose }: { open: boolean; onClose: () => void }) {
+  const { t: tx } = usePublicLang();
   const { toast } = useToast();
   const { mutate } = useSolutionsLive();
   const [saving, setSaving] = useState(false);
@@ -313,7 +314,7 @@ function AddGuestSheet({ open, onClose }: { open: boolean; onClose: () => void }
 
   async function save() {
     const fullName = form.name.trim();
-    if (!fullName) { toast('Full name is required.'); return; }
+    if (!fullName) { toast(tx('Full name is required.')); return; }
     setSaving(true);
     const res = await mutate({
       action: 'guest_create',
@@ -325,7 +326,7 @@ function AddGuestSheet({ open, onClose }: { open: boolean; onClose: () => void }
     });
     setSaving(false);
     if (!res.ok) { toast(res.error || 'Could not save guest'); return; }
-    toast(`${fullName} added to directory`);
+    toast(tx('{p1} added to directory', { p1: fullName }));
     setForm({ name: '', phone: '', email: '', country: 'Nigeria', notes: '' });
     onClose();
   }
@@ -335,32 +336,32 @@ function AddGuestSheet({ open, onClose }: { open: boolean; onClose: () => void }
       open={open}
       onClose={onClose}
       width={460}
-      title="Add a guest"
-      subtitle="Create a profile now — bookings can attach later"
+      title={tx('Add a guest')}
+      subtitle={tx('Create a profile now — bookings can attach later')}
       footer={
         <>
-          <button type="button" className="sol-btn sol-btn-ghost" onClick={onClose} disabled={saving}>Cancel</button>
+          <button type="button" className="sol-btn sol-btn-ghost" onClick={onClose} disabled={saving}>{tx('Cancel')}</button>
           <button type="button" className="sol-btn sol-btn-primary" disabled={saving || !form.name.trim()} onClick={() => void save()}>
-            {saving ? 'Saving…' : 'Add guest'}
+            {saving ? tx('Saving…') : tx('Add guest')}
           </button>
         </>
       }
     >
       <div className="sol-form-grid">
-        <Field label="Full name" className="full">
-          <input className="sol-input" value={form.name} onChange={set('name')} placeholder="e.g. Ada Nwosu" />
+        <Field label={tx('Full name')} className="full">
+          <input className="sol-input" value={form.name} onChange={set('name')} placeholder={tx('e.g. Ada Nwosu')} />
         </Field>
-        <Field label="Phone">
+        <Field label={tx('Phone')}>
           <input className="sol-input" value={form.phone} onChange={set('phone')} placeholder="+234 …" />
         </Field>
-        <Field label="Email">
-          <input className="sol-input" value={form.email} onChange={set('email')} placeholder="guest@email.com" />
+        <Field label={tx('Email')}>
+          <input className="sol-input" value={form.email} onChange={set('email')} placeholder={tx('guest@email.com')} />
         </Field>
-        <Field label="Country" className="full">
+        <Field label={tx('Country')} className="full">
           <input className="sol-input" value={form.country} onChange={set('country')} />
         </Field>
-        <Field label="Notes" className="full" hint="Allergies, preferences and anything the team should remember.">
-          <textarea className="sol-textarea" value={form.notes} onChange={set('notes')} placeholder="Optional" />
+        <Field label={tx('Notes')} className="full" hint={tx('Allergies, preferences and anything the team should remember.')}>
+          <textarea className="sol-textarea" value={form.notes} onChange={set('notes')} placeholder={tx('Optional')} />
         </Field>
       </div>
     </Sheet>
@@ -379,6 +380,7 @@ function MoneySheet({
   balanceDue?: number;
   stayTotal?: number;
 }) {
+  const { t: tx } = usePublicLang();
   const { toast } = useToast();
   const { mutate } = useSolutionsLive();
   const [saving, setSaving] = useState(false);
@@ -404,13 +406,13 @@ function MoneySheet({
   async function save() {
     const amt = Number(amount);
     if (!guest) return;
-    if (!amt || amt <= 0) { toast('Enter a valid amount.'); return; }
+    if (!amt || amt <= 0) { toast(tx('Enter a valid amount.')); return; }
     if (kind === 'charge' && !bookingId) {
-      toast('This guest has no open stay to charge. Create a booking first.');
+      toast(tx('This guest has no open stay to charge. Create a booking first.'));
       return;
     }
     if (kind === 'payment' && !bookingId) {
-      toast('No open stay found — open a booking to collect against a balance.');
+      toast(tx('No open stay found — open a booking to collect against a balance.'));
       return;
     }
     setSaving(true);
@@ -424,7 +426,7 @@ function MoneySheet({
       });
       setSaving(false);
       if (!res.ok) { toast(res.error || 'Could not add charge'); return; }
-      toast(`Charge of ${amt.toLocaleString()} posted for ${guest.full_name}`);
+      toast(tx('Charge of {p1} posted for {p2}', { p1: amt.toLocaleString(), p2: guest.full_name }));
     } else if (bookingId) {
       const res = await mutate({
         action: 'folio_add',
@@ -479,7 +481,7 @@ function MoneySheet({
       });
       setSaving(false);
       if (!res.ok) { toast(res.error || 'Could not record payment'); return; }
-      toast(`Payment of ₦${amt.toLocaleString()} recorded for ${guest.full_name}`);
+      toast(tx('Payment of ₦{p1} recorded for {p2}', { p1: amt.toLocaleString(), p2: guest.full_name }));
     }
     setAmount('');
     onClose();
@@ -494,9 +496,9 @@ function MoneySheet({
       subtitle={guest ? guest.full_name : ''}
       footer={
         <>
-          <button type="button" className="sol-btn sol-btn-ghost" onClick={onClose} disabled={saving}>Cancel</button>
+          <button type="button" className="sol-btn sol-btn-ghost" onClick={onClose} disabled={saving}>{tx('Cancel')}</button>
           <button type="button" className="sol-btn sol-btn-primary" disabled={saving} onClick={() => void save()}>
-            {saving ? 'Saving…' : kind === 'charge' ? 'Post charge' : 'Save payment'}
+            {saving ? tx('Saving…') : kind === 'charge' ? tx('Post charge') : tx('Save payment')}
           </button>
         </>
       }
@@ -505,11 +507,11 @@ function MoneySheet({
         {kind === 'payment' ? (
           <div className="full" style={{ padding: '12px 14px', borderRadius: 12, background: '#f8fafc', border: '1px solid #e2e8f0', marginBottom: 4 }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 13, color: '#64748b' }}>
-              <span>Stay total</span>
+              <span>{tx('Stay total')}</span>
               <strong style={{ color: '#0f172a' }}>₦{(stayTotal || 0).toLocaleString()}</strong>
             </div>
             <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 14, marginTop: 6, fontWeight: 700, color: balanceDue > 0 ? '#b45309' : '#059669' }}>
-              <span>Balance due</span>
+              <span>{tx('Balance due')}</span>
               <span>₦{(balanceDue || 0).toLocaleString()}</span>
             </div>
             {balanceDue > 0 ? (
@@ -519,31 +521,31 @@ function MoneySheet({
                 style={{ marginTop: 10, width: '100%' }}
                 onClick={() => setAmount(String(balanceDue))}
               >
-                Collect full balance (₦{balanceDue.toLocaleString()})
+                {tx('Collect full balance (₦')}{balanceDue.toLocaleString()})
               </button>
             ) : (
-              <p className="sol-row-sub" style={{ marginTop: 8, marginBottom: 0 }}>No outstanding balance on this stay.</p>
+              <p className="sol-row-sub" style={{ marginTop: 8, marginBottom: 0 }}>{tx('No outstanding balance on this stay.')}</p>
             )}
           </div>
         ) : null}
         <Field label={kind === 'payment' ? 'Amount to collect (NGN)' : 'Amount (NGN)'} className="full">
           <input className="sol-input" type="number" min={0} value={amount} onChange={(e) => setAmount(e.target.value)} placeholder="e.g. 15000" />
         </Field>
-        <Field label="Description" className="full">
+        <Field label={tx('Description')} className="full">
           <input className="sol-input" value={description} onChange={(e) => setDescription(e.target.value)} />
         </Field>
         {kind === 'payment' ? (
-          <Field label="Method" className="full">
+          <Field label={tx('Method')} className="full">
             <select className="sol-input" value={method} onChange={(e) => setMethod(e.target.value as typeof method)}>
-              <option value="transfer">Transfer</option>
-              <option value="card">Card</option>
-              <option value="cash">Cash</option>
-              <option value="pos">POS</option>
+              <option value="transfer">{tx('Transfer')}</option>
+              <option value="card">{tx('Card')}</option>
+              <option value="cash">{tx('Cash')}</option>
+              <option value="pos">{tx('POS')}</option>
             </select>
           </Field>
         ) : null}
         {!bookingId && kind === 'charge' ? (
-          <p className="sol-row-sub full">No open booking for this guest — open a reservation first to post folio charges.</p>
+          <p className="sol-row-sub full">{tx('No open booking for this guest — open a reservation first to post folio charges.')}</p>
         ) : null}
       </div>
     </Sheet>

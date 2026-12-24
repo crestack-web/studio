@@ -1,5 +1,6 @@
 'use client';
 
+import { usePublicLang } from '@/lib/i18n/PublicLang';
 import React, { useMemo, useState } from 'react';
 import { Plus } from 'lucide-react';
 import {
@@ -31,6 +32,7 @@ const FILTERS: { id: Filter; label: string }[] = [
 ];
 
 export function HealthcareStaff() {
+  const { t: tx } = usePublicLang();
   const { toast } = useToast();
   const { mutate } = useSolutionsLive();
   const [filter, setFilter] = useState<Filter>('all');
@@ -49,11 +51,11 @@ export function HealthcareStaff() {
     const name = form.name.trim();
     const email = form.email.trim().toLowerCase();
     if (!name) {
-      toast('Enter the staff member’s name to continue.');
+      toast(tx('Enter the staff member’s name to continue.'));
       return;
     }
     if (!email || !email.includes('@')) {
-      toast('Enter a valid work email so we can send the invitation.');
+      toast(tx('Enter a valid work email so we can send the invitation.'));
       return;
     }
     setSaving(true);
@@ -89,7 +91,7 @@ export function HealthcareStaff() {
       toast(res.error || 'Could not update the shift.');
       return;
     }
-    toast(`${person.full_name} moved to the ${next.toLowerCase()} shift.`);
+    toast(tx('{p1} moved to the {p2} shift.', { p1: person.full_name, p2: next.toLowerCase() }));
     setSelected(null);
   };
 
@@ -104,43 +106,41 @@ export function HealthcareStaff() {
   return (
     <>
       <PageHeader
-        eyebrow="People"
-        title="Clinical staff"
-        subtitle="Clinicians, nurses and specialists — shifts, duty status and today’s caseload."
+        eyebrow={tx('People')}
+        title={tx('Clinical staff')}
+        subtitle={tx('Clinicians, nurses and specialists — shifts, duty status and today’s caseload.')}
         meta={
           <>
             <Badge tone="green" dot>
-              {onDuty.length} on duty
-            </Badge>
-            <span className="sol-small sol-muted">{clinic.name}</span>
+              {onDuty.length} {' '}{tx('on duty')}{' '}</Badge>
+            <span className="sol-small sol-muted">{tx(clinic.name)}</span>
           </>
         }
         actions={
           <button type="button" className="sol-btn sol-btn-primary" onClick={() => setInviteOpen(true)}>
-            <Plus size={15} aria-hidden /> Add staff
-          </button>
+            <Plus size={15} aria-hidden /> {' '}{tx('Add staff')}{' '}</button>
         }
       />
 
       <div className="sol-kpis">
-        <Kpi label="On duty" value={onDuty.length} icon="badge" foot={`of ${clinicians.length} staff`} accent />
+        <Kpi label={tx('On duty')} value={onDuty.length} icon="badge" foot={tx('of {p1} staff', { p1: clinicians.length })} accent />
         <Kpi
-          label="Clinicians"
+          label={tx('Clinicians')}
           value={clinicians.filter((c) => c.full_name.startsWith('Dr.')).length}
           icon="stethoscope"
-          foot="Doctors and specialists"
+          foot={tx('Doctors and specialists')}
         />
         <Kpi
-          label="Nursing team"
+          label={tx('Nursing team')}
           value={clinicians.filter((c) => c.department === 'Nursing').length}
           icon="heartPulse"
-          foot="On the wards today"
+          foot={tx('On the wards today')}
         />
         <Kpi
-          label="Appointments covered"
+          label={tx('Appointments covered')}
           value={appointmentsToday}
           icon="calendar"
-          foot="Across all clinicians"
+          foot={tx('Across all clinicians')}
         />
       </div>
 
@@ -161,7 +161,7 @@ export function HealthcareStaff() {
             key={c.id}
             type="button"
             className="sol-desk-card"
-            style={{ textAlign: 'left', cursor: 'pointer' }}
+            style={{ textAlign: 'start', cursor: 'pointer' }}
             onClick={() => setSelected(c)}
           >
             <div className="sol-desk-top">
@@ -169,28 +169,26 @@ export function HealthcareStaff() {
                 <Avatar name={c.full_name} />
                 <div>
                   <div className="sol-list-title">{c.full_name}</div>
-                  <div className="sol-list-sub">{c.role}</div>
+                  <div className="sol-list-sub">{tx(c.role)}</div>
                 </div>
               </div>
               <StatusBadge status={c.status} />
             </div>
             <div className="sol-desk-meta">
               <span>
-                <Icon name="layers" size={13} /> {c.department}
+                <Icon name="layers" size={13} /> {tx(c.department)}
               </span>
               <span>
-                <Icon name="clock" size={13} /> {c.shift} shift
-              </span>
+                <Icon name="clock" size={13} /> {c.shift} {' '}{tx('shift')}{' '}</span>
               <span>
-                <Icon name="calendar" size={13} /> {c.appointments_today} today
-              </span>
+                <Icon name="calendar" size={13} /> {c.appointments_today} {' '}{tx('today')}{' '}</span>
             </div>
             <div className="sol-desk-foot">
-              <span className="sol-small sol-muted">{c.license === '—' ? 'Non-clinical' : c.license}</span>
+              <span className="sol-small sol-muted">{c.license === '—' ? tx('Non-clinical') : c.license}</span>
               {c.appointments_today > 0 ? (
-                <Badge tone="accent">{c.appointments_today} appointments</Badge>
+                <Badge tone="accent">{c.appointments_today} {' '}{tx('appointments')}</Badge>
               ) : (
-                <Badge tone="gray">No clinic list</Badge>
+                <Badge tone="gray">{tx('No clinic list')}</Badge>
               )}
             </div>
           </button>
@@ -201,8 +199,8 @@ export function HealthcareStaff() {
               <span className="sol-empty-icon">
                 <Icon name="badge" size={20} />
               </span>
-              <h4>No staff in this view</h4>
-              <p>Change the filter to see the rest of the team.</p>
+              <h4>{tx('No staff in this view')}</h4>
+              <p>{tx('Change the filter to see the rest of the team.')}</p>
             </div>
           </Card>
         ) : null}
@@ -217,15 +215,13 @@ export function HealthcareStaff() {
         footer={
           <>
             <button type="button" className="sol-btn sol-btn-subtle" onClick={() => setSelected(null)}>
-              Close
-            </button>
+              {tx('Close')}{' '}</button>
             <button
               type="button"
               className="sol-btn sol-btn-primary"
               onClick={() => selected && cycleShift(selected)}
             >
-              <Icon name="clock" size={15} /> Update shift
-            </button>
+              <Icon name="clock" size={15} /> {' '}{tx('Update shift')}{' '}</button>
           </>
         }
       >
@@ -236,7 +232,7 @@ export function HealthcareStaff() {
                 <Avatar name={selected.full_name} size="lg" />
                 <div>
                   <div className="sol-person-name">{selected.full_name}</div>
-                  <div className="sol-person-sub">{selected.role}</div>
+                  <div className="sol-person-sub">{tx(selected.role)}</div>
                 </div>
               </div>
               <StatusBadge status={selected.status} />
@@ -244,27 +240,27 @@ export function HealthcareStaff() {
 
             <div className="sol-kv">
               <div className="sol-kv-row">
-                <span>Department</span>
-                <strong>{selected.department}</strong>
+                <span>{tx('Department')}</span>
+                <strong>{tx(selected.department)}</strong>
               </div>
               <div className="sol-kv-row">
-                <span>Shift</span>
+                <span>{tx('Shift')}</span>
                 <strong>{selected.shift}</strong>
               </div>
               <div className="sol-kv-row">
-                <span>Appointments today</span>
+                <span>{tx('Appointments today')}</span>
                 <strong>{selected.appointments_today}</strong>
               </div>
               <div className="sol-kv-row">
-                <span>License</span>
+                <span>{tx('License')}</span>
                 <strong>{selected.license}</strong>
               </div>
               <div className="sol-kv-row">
-                <span>Phone</span>
+                <span>{tx('Phone')}</span>
                 <strong>{selected.phone}</strong>
               </div>
               <div className="sol-kv-row">
-                <span>Email</span>
+                <span>{tx('Email')}</span>
                 <strong>{selected.email}</strong>
               </div>
             </div>
@@ -273,10 +269,9 @@ export function HealthcareStaff() {
               <button
                 type="button"
                 className="sol-btn sol-btn-subtle sol-btn-sm"
-                onClick={() => mailto(selected.email, `Message for ${selected.full_name}`) ? toast(`Email draft opened for ${selected.full_name}.`) : toast('No email address for this staff member.')}
+                onClick={() => mailto(selected.email, `Message for ${selected.full_name}`) ? toast(tx('Email draft opened for {p1}.', { p1: selected.full_name })) : toast(tx('No email address for this staff member.'))}
               >
-                <Icon name="mail" size={14} /> Message
-              </button>
+                <Icon name="mail" size={14} /> {' '}{tx('Message')}{' '}</button>
             </div>
           </div>
         ) : null}
@@ -285,51 +280,50 @@ export function HealthcareStaff() {
       <Sheet
         open={inviteOpen}
         onClose={() => setInviteOpen(false)}
-        title="Add a staff member"
-        subtitle="Invite a clinician or nurse to the clinic workspace."
+        title={tx('Add a staff member')}
+        subtitle={tx('Invite a clinician or nurse to the clinic workspace.')}
         width={460}
         footer={
           <>
             <button type="button" className="sol-btn sol-btn-subtle" onClick={() => setInviteOpen(false)}>
-              Cancel
-            </button>
+              {tx('Cancel')}{' '}</button>
             <button
               type="button"
               className="sol-btn sol-btn-primary"
               onClick={invite}
               disabled={saving}
             >
-              <Icon name="mail" size={15} /> {saving ? 'Sending…' : 'Send invite'}
+              <Icon name="mail" size={15} /> {saving ? tx('Sending…') : tx('Send invite')}
             </button>
           </>
         }
       >
         <div className="sol-form-grid">
-          <Field label="Full name" className="full">
+          <Field label={tx('Full name')} className="full">
             <input
               className="sol-input"
               value={form.name}
               onChange={(e) => setForm({ ...form, name: e.target.value })}
-              placeholder="e.g. Dr. Amina Sule"
+              placeholder={tx('e.g. Dr. Amina Sule')}
             />
           </Field>
-          <Field label="Work email" className="full">
+          <Field label={tx('Work email')} className="full">
             <input
               type="email"
               className="sol-input"
               value={form.email}
               onChange={(e) => setForm({ ...form, email: e.target.value })}
-              placeholder="name@clinic.com"
+              placeholder={tx('name@clinic.com')}
             />
           </Field>
-          <Field label="Role">
+          <Field label={tx('Role')}>
             <input
               className="sol-input"
               value={form.role}
               onChange={(e) => setForm({ ...form, role: e.target.value })}
             />
           </Field>
-          <Field label="Department">
+          <Field label={tx('Department')}>
             <select
               className="sol-select"
               value={form.department}
@@ -350,7 +344,7 @@ export function HealthcareStaff() {
               ))}
             </select>
           </Field>
-          <Field label="Shift">
+          <Field label={tx('Shift')}>
             <select
               className="sol-select"
               value={form.shift}

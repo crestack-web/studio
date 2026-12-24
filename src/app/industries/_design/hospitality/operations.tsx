@@ -1,5 +1,6 @@
 'use client';
 
+import { usePublicLang } from '@/lib/i18n/PublicLang';
 import React, { useMemo, useState } from 'react';
 import { Check, Plus } from 'lucide-react';
 import {
@@ -47,6 +48,7 @@ const STAGES: { id: HousekeepingRoom['stage']; label: string }[] = [
 ];
 
 export function HospitalityHousekeeping({ hrefFor }: { hrefFor: (s: string) => string }) {
+  const { t: tx } = usePublicLang();
   const { toast } = useToast();
   const { mutate } = useSolutionsLive();
   const [query, setQuery] = useState('');
@@ -68,14 +70,14 @@ export function HospitalityHousekeeping({ hrefFor }: { hrefFor: (s: string) => s
 
   const assignTask = async () => {
     if (!assign.room || !assign.assignee) {
-      toast('Choose a room and an attendant.');
+      toast(tx('Choose a room and an attendant.'));
       return;
     }
     const room = housekeepingRooms.find((r) => r.room_number === assign.room);
     const res = await mutate({
       action: 'record_create',
       module: 'housekeeping',
-      title: `Room ${assign.room}`,
+      title: tx('Room {p1}', { p1: assign.room }),
       status: 'dirty',
       meta: {
         room_number: assign.room,
@@ -89,7 +91,7 @@ export function HospitalityHousekeeping({ hrefFor }: { hrefFor: (s: string) => s
       toast(res.error || 'Could not assign the task.');
       return;
     }
-    toast(`Room ${assign.room} assigned to ${assign.assignee}.`);
+    toast(tx('Room {p1} assigned to {p2}.', { p1: assign.room, p2: assign.assignee }));
     setAssignOpen(false);
   };
 
@@ -139,7 +141,7 @@ export function HospitalityHousekeeping({ hrefFor }: { hrefFor: (s: string) => s
       toast(res.error || 'Could not reassign the room.');
       return;
     }
-    toast(`Room ${room.room_number} reassigned to ${next.full_name}.`);
+    toast(tx('Room {p1} reassigned to {p2}.', { p1: room.room_number, p2: next.full_name }));
     setSelected(null);
   };
 
@@ -154,34 +156,33 @@ export function HospitalityHousekeeping({ hrefFor }: { hrefFor: (s: string) => s
   return (
     <>
       <PageHeader
-        eyebrow={<><Icon name="sparkles" size={13} /> Operations</>}
-        title="Housekeeping"
-        subtitle="Today's cleaning board. Drag-free flow: each room moves from dirty to ready as the team works."
+        eyebrow={<><Icon name="sparkles" size={13} /> {' '}{tx('Operations')}</>}
+        title={tx('Housekeeping')}
+        subtitle={tx('Today\'s cleaning board. Drag-free flow: each room moves from dirty to ready as the team works.')}
         actions={
           <button type="button" className="sol-btn sol-btn-primary" onClick={openAssign}>
-            <Plus size={15} aria-hidden /> Assign task
-          </button>
+            <Plus size={15} aria-hidden /> {' '}{tx('Assign task')}{' '}</button>
         }
         meta={
           <>
-            <span className="sol-stat-line"><span className="sol-dot amber" /> {housekeepingRooms.filter((r) => r.stage === 'dirty').length} dirty</span>
-            <span className="sol-stat-line"><span className="sol-dot blue" /> {housekeepingRooms.filter((r) => r.stage === 'in_progress').length} in progress</span>
-            <span className="sol-stat-line"><span className="sol-dot green" /> {ready} ready</span>
+            <span className="sol-stat-line"><span className="sol-dot amber" /> {housekeepingRooms.filter((r) => r.stage === 'dirty').length} {' '}{tx('dirty')}</span>
+            <span className="sol-stat-line"><span className="sol-dot blue" /> {housekeepingRooms.filter((r) => r.stage === 'in_progress').length} {' '}{tx('in progress')}</span>
+            <span className="sol-stat-line"><span className="sol-dot green" /> {ready} {' '}{tx('ready')}</span>
           </>
         }
       />
 
       <div className="sol-kpis">
-        <Kpi label="Rooms to clean" value={housekeepingRooms.length} icon="sparkles" foot="today's list" accent />
-        <Kpi label="Ready to sell" value={ready} icon="checkCircle" delta={`${Math.round((ready / housekeepingRooms.length) * 100)}%`} deltaDir="up" foot="of today's list" />
-        <Kpi label="Attendants on shift" value={staff.filter((s) => s.department === 'Housekeeping').length} icon="users" foot="morning + evening" />
-        <Kpi label="Avg turnaround" value="38 min" icon="clock" delta="−6 min" deltaDir="down" foot="vs last week" />
+        <Kpi label={tx('Rooms to clean')} value={housekeepingRooms.length} icon="sparkles" foot={tx('today\'s list')} accent />
+        <Kpi label={tx('Ready to sell')} value={ready} icon="checkCircle" delta={`${Math.round((ready / housekeepingRooms.length) * 100)}%`} deltaDir="up" foot={tx('of today\'s list')} />
+        <Kpi label={tx('Attendants on shift')} value={staff.filter((s) => s.department === 'Housekeeping').length} icon="users" foot={tx('morning + evening')} />
+        <Kpi label={tx('Avg turnaround')} value="38 min" icon="clock" delta={tx('−6 min')} deltaDir="down" foot={tx('vs last week')} />
       </div>
 
       <Card
-        title="Cleaning board"
-        subtitle="Tap a room to reassign or update its stage"
-        action={<SearchInput value={query} onChange={setQuery} placeholder="Search room or attendant…" />}
+        title={tx('Cleaning board')}
+        subtitle={tx('Tap a room to reassign or update its stage')}
+        action={<SearchInput value={query} onChange={setQuery} placeholder={tx('Search room or attendant…')} />}
       >
         <div className="sol-board">
           {STAGES.map((stage) => {
@@ -189,23 +190,23 @@ export function HospitalityHousekeeping({ hrefFor }: { hrefFor: (s: string) => s
             return (
               <div key={stage.id} className="sol-board-col">
                 <div className="sol-board-head">
-                  <span>{stage.label}</span>
+                  <span>{tx(stage.label)}</span>
                   <span className="sol-board-count">{items.length}</span>
                 </div>
                 {items.map((r) => (
                   <button key={r.id} type="button" className="sol-board-card" onClick={() => setSelected(r)}>
                     <div className="sol-board-card-top">
-                      <strong>Room {r.room_number}</strong>
+                      <strong>{tx('Room')}{' '}{r.room_number}</strong>
                       <span className={`sol-dot ${stage.id === 'ready' || stage.id === 'inspected' ? 'green' : stage.id === 'in_progress' ? 'blue' : 'amber'}`} />
                     </div>
-                    <small className="sol-board-desc">{r.category}</small>
-                    {r.note ? <small className="sol-board-desc">{r.note}</small> : null}
+                    <small className="sol-board-desc">{tx(r.category)}</small>
+                    {r.note ? <small className="sol-board-desc">{tx(r.note)}</small> : null}
                     <div className="sol-board-foot">
                       <span className="sol-board-person">
                         <Avatar name={r.assignee} size="sm" /> {r.assignee.split(' ')[0]}
                       </span>
                       <Badge tone={r.priority === 'urgent' ? 'red' : r.priority === 'high' ? 'amber' : 'gray'}>
-                        {r.priority}
+                        {tx(r.priority)}
                       </Badge>
                     </div>
                     <div className="sol-board-actions">
@@ -214,7 +215,7 @@ export function HospitalityHousekeeping({ hrefFor }: { hrefFor: (s: string) => s
                   </button>
                 ))}
                 {!items.length ? (
-                  <div className="sol-help">No rooms in this stage.</div>
+                  <div className="sol-help">{tx('No rooms in this stage.')}</div>
                 ) : null}
               </div>
             );
@@ -223,7 +224,7 @@ export function HospitalityHousekeeping({ hrefFor }: { hrefFor: (s: string) => s
       </Card>
 
       <div className="sol-grid sol-grid-2">
-        <Card title="Team workload" subtitle="Rooms assigned per attendant">
+        <Card title={tx('Team workload')} subtitle={tx('Rooms assigned per attendant')}>
           <div className="sol-stack-3">
             {staff
               .filter((s) => s.department === 'Housekeeping')
@@ -236,37 +237,36 @@ export function HospitalityHousekeeping({ hrefFor }: { hrefFor: (s: string) => s
                         <Avatar name={s.full_name} size="sm" />
                         <div className="sol-person-text">
                           <span className="sol-person-name">{s.full_name}</span>
-                          <span className="sol-person-sub">{s.shift} shift</span>
+                          <span className="sol-person-sub">{s.shift} {' '}{tx('shift')}</span>
                         </div>
                       </div>
-                      <span className="sol-small sol-muted">{assigned} rooms</span>
+                      <span className="sol-small sol-muted">{assigned} {' '}{tx('rooms')}</span>
                     </div>
-                    <Progress value={Math.min(100, (assigned / 12) * 100)} tone={assigned > 9 ? 'amber' : 'green'} label={`${s.full_name} workload`} />
+                    <Progress value={Math.min(100, (assigned / 12) * 100)} tone={assigned > 9 ? 'amber' : 'green'} label={tx('{p1} workload', { p1: s.full_name })} />
                   </div>
                 );
               })}
           </div>
         </Card>
 
-        <Card title="Maintenance queue" subtitle="Rooms blocked from sale">
+        <Card title={tx('Maintenance queue')} subtitle={tx('Rooms blocked from sale')}>
           <div className="sol-stack-3">
             {rooms.filter((r) => r.status === 'ooo').map((r) => (
               <div key={r.id} className="sol-between">
                 <div className="sol-row sol-gap-2">
                   <span className="sol-room-num" style={{ fontSize: 13 }}>{r.room_number}</span>
                   <div>
-                    <div className="sol-person-name">Out of order</div>
+                    <div className="sol-person-name">{tx('Out of order')}</div>
                     <div className="sol-person-sub">{r.notes}</div>
                   </div>
                 </div>
-                <Badge tone="red">Blocked</Badge>
+                <Badge tone="red">{tx('Blocked')}</Badge>
               </div>
             ))}
           </div>
           <div className="sol-divider sol-mt-3" />
           <a className="sol-btn sol-btn-subtle sol-btn-sm sol-mt-3 sol-full" href={hrefFor('rooms')}>
-            View rooms
-          </a>
+            {tx('View rooms')}{' '}</a>
         </Card>
       </div>
 
@@ -278,14 +278,13 @@ export function HospitalityHousekeeping({ hrefFor }: { hrefFor: (s: string) => s
         subtitle={selected ? `${selected.category} · ${selected.assignee}` : ''}
         footer={
           <>
-            <button type="button" className="sol-btn sol-btn-ghost" onClick={() => setSelected(null)}>Close</button>
+            <button type="button" className="sol-btn sol-btn-ghost" onClick={() => setSelected(null)}>{tx('Close')}</button>
             <button
               type="button"
               className="sol-btn sol-btn-primary"
               onClick={() => selected && updateStage(selected, 'ready', `Room ${selected.room_number} marked ready.`)}
             >
-              <Check size={15} /> Mark ready
-            </button>
+              <Check size={15} /> {' '}{tx('Mark ready')}{' '}</button>
           </>
         }
       >
@@ -294,29 +293,25 @@ export function HospitalityHousekeeping({ hrefFor }: { hrefFor: (s: string) => s
             <div className="sol-row sol-between">
               <StatusBadge status={selected.stage} />
               <Badge tone={selected.priority === 'urgent' ? 'red' : selected.priority === 'high' ? 'amber' : 'gray'}>
-                {selected.priority} priority
-              </Badge>
+                {tx(selected.priority)} {' '}{tx('priority')}{' '}</Badge>
             </div>
             <div className="sol-kv">
-              <div className="sol-kv-row"><span>Assigned to</span><strong>{selected.assignee}</strong></div>
-              <div className="sol-kv-row"><span>Last update</span><strong>{secondsLabel(selected.updated_at)}</strong></div>
-              <div className="sol-kv-row"><span>Room type</span><strong>{selected.category}</strong></div>
-              <div className="sol-kv-row"><span>Note</span><strong>{selected.note || '—'}</strong></div>
+              <div className="sol-kv-row"><span>{tx('Assigned to')}</span><strong>{selected.assignee}</strong></div>
+              <div className="sol-kv-row"><span>{tx('Last update')}</span><strong>{secondsLabel(selected.updated_at)}</strong></div>
+              <div className="sol-kv-row"><span>{tx('Room type')}</span><strong>{tx(selected.category)}</strong></div>
+              <div className="sol-kv-row"><span>{tx('Note')}</span><strong>{selected.note || '—'}</strong></div>
             </div>
             <div className="sol-row sol-gap-2 sol-wrap">
               <button type="button" className="sol-btn sol-btn-subtle sol-btn-sm" onClick={() => reassign(selected)}>
-                Reassign
-              </button>
+                {tx('Reassign')}{' '}</button>
               <button
                 type="button"
                 className="sol-btn sol-btn-subtle sol-btn-sm"
                 onClick={() => updateStage(selected, 'inspected', 'Marked inspected.')}
               >
-                Mark inspected
-              </button>
-              <button type="button" className="sol-btn sol-btn-ghost sol-btn-sm" onClick={async () => { if(!selected) return; const note = window.prompt('Issue for room '+selected.room_number, ''); if(!note) return; const res = await mutate({ action:'record_create', module:'tasks', title:`Maintenance: Room ${selected.room_number}`, status:'open', meta:{ room:selected.room_number, note, priority:'high' } }); toast(res.ok?'Maintenance task created.':(res.error||'Could not create task.')); }}>
-                Report issue
-              </button>
+                {tx('Mark inspected')}{' '}</button>
+              <button type="button" className="sol-btn sol-btn-ghost sol-btn-sm" onClick={async () => { if(!selected) return; const note = window.prompt('Issue for room '+selected.room_number, ''); if(!note) return; const res = await mutate({ action:'record_create', module:'tasks', title:tx('Maintenance: Room {p1}', { p1: selected.room_number }), status:'open', meta:{ room:selected.room_number, note, priority:'high' } }); toast(res.ok?'Maintenance task created.':(res.error||'Could not create task.')); }}>
+                {tx('Report issue')}{' '}</button>
             </div>
           </>
         ) : null}
@@ -325,22 +320,20 @@ export function HospitalityHousekeeping({ hrefFor }: { hrefFor: (s: string) => s
       <Sheet
         open={assignOpen}
         onClose={() => setAssignOpen(false)}
-        title="Assign a housekeeping task"
-        subtitle="Put a room on the cleaning board with an owner and priority."
+        title={tx('Assign a housekeeping task')}
+        subtitle={tx('Put a room on the cleaning board with an owner and priority.')}
         width={440}
         footer={
           <>
             <button type="button" className="sol-btn sol-btn-subtle" onClick={() => setAssignOpen(false)}>
-              Cancel
-            </button>
+              {tx('Cancel')}{' '}</button>
             <button type="button" className="sol-btn sol-btn-primary" onClick={assignTask}>
-              <Plus size={15} /> Assign task
-            </button>
+              <Plus size={15} /> {' '}{tx('Assign task')}{' '}</button>
           </>
         }
       >
         <div className="sol-form-grid">
-          <Field label="Room">
+          <Field label={tx('Room')}>
             <select
               className="sol-select"
               value={assign.room}
@@ -348,12 +341,12 @@ export function HospitalityHousekeeping({ hrefFor }: { hrefFor: (s: string) => s
             >
               {housekeepingRooms.map((r) => (
                 <option key={r.id} value={r.room_number}>
-                  Room {r.room_number} · {r.category}
+                  {tx('Room')}{' '}{r.room_number} · {tx(r.category)}
                 </option>
               ))}
             </select>
           </Field>
-          <Field label="Attendant">
+          <Field label={tx('Attendant')}>
             <select
               className="sol-select"
               value={assign.assignee}
@@ -366,24 +359,24 @@ export function HospitalityHousekeeping({ hrefFor }: { hrefFor: (s: string) => s
               ))}
             </select>
           </Field>
-          <Field label="Priority">
+          <Field label={tx('Priority')}>
             <select
               className="sol-select"
               value={assign.priority}
               onChange={(e) => setAssign({ ...assign, priority: e.target.value })}
             >
-              <option value="low">Low</option>
-              <option value="medium">Medium</option>
-              <option value="high">High</option>
-              <option value="urgent">Urgent</option>
+              <option value="low">{tx('Low')}</option>
+              <option value="medium">{tx('Medium')}</option>
+              <option value="high">{tx('High')}</option>
+              <option value="urgent">{tx('Urgent')}</option>
             </select>
           </Field>
-          <Field label="Note" className="full">
+          <Field label={tx('Note')} className="full">
             <input
               className="sol-input"
               value={assign.note}
               onChange={(e) => setAssign({ ...assign, note: e.target.value })}
-              placeholder="e.g. Deep clean after late checkout"
+              placeholder={tx('e.g. Deep clean after late checkout')}
             />
           </Field>
         </div>
@@ -402,6 +395,7 @@ const ORDER_FLOW: { id: RoomServiceOrder['status']; label: string }[] = [
 ];
 
 export function HospitalityRoomService({ hrefFor }: { hrefFor: (s: string) => string }) {
+  const { t: tx } = usePublicLang();
   const { toast } = useToast();
   const { mutate, version } = useSolutionsLive();
   const [query, setQuery] = useState('');
@@ -420,15 +414,15 @@ export function HospitalityRoomService({ hrefFor }: { hrefFor: (s: string) => st
   return (
     <>
       <PageHeader
-        eyebrow={<><Icon name="bell" size={13} /> Operations</>}
-        title="Room service"
-        subtitle="Every in-room order from kitchen to door. Charges post straight to the guest folio."
+        eyebrow={<><Icon name="bell" size={13} /> {' '}{tx('Operations')}</>}
+        title={tx('Room service')}
+        subtitle={tx('Every in-room order from kitchen to door. Charges post straight to the guest folio.')}
         actions={
           <button type="button" className="sol-btn sol-btn-primary" onClick={async () => {
             const inHouseRoom = rooms.find((r) => String((r as any).status) === 'occupied') || rooms[0];
             const res = await mutate({
               action: 'room_service_create',
-              title: `RS-${Date.now().toString(36).toUpperCase().slice(-6)}`,
+              title: tx('RS-{p1}', { p1: Date.now().toString(36).toUpperCase().slice(-6) }),
               status: 'new',
               amount: 0,
               meta: {
@@ -439,31 +433,30 @@ export function HospitalityRoomService({ hrefFor }: { hrefFor: (s: string) => st
               },
             });
             if (!res.ok) { toast(res.error || 'Could not create order'); return; }
-            toast('Room service order created — open it from the board to edit.');
+            toast(tx('Room service order created — open it from the board to edit.'));
           }}>
-            <Plus size={15} aria-hidden /> New order
-          </button>
+            <Plus size={15} aria-hidden /> {' '}{tx('New order')}{' '}</button>
         }
         meta={
           <>
-            <span className="sol-stat-line"><span className="sol-dot amber" /> {roomServiceOrders.filter((o) => o.status === 'new').length} new</span>
-            <span className="sol-stat-line"><span className="sol-dot blue" /> {roomServiceOrders.filter((o) => o.status === 'preparing').length} preparing</span>
-            <span className="sol-stat-line"><span className="sol-dot violet" /> {roomServiceOrders.filter((o) => o.status === 'on_the_way').length} on the way</span>
+            <span className="sol-stat-line"><span className="sol-dot amber" /> {roomServiceOrders.filter((o) => o.status === 'new').length} {' '}{tx('new')}</span>
+            <span className="sol-stat-line"><span className="sol-dot blue" /> {roomServiceOrders.filter((o) => o.status === 'preparing').length} {' '}{tx('preparing')}</span>
+            <span className="sol-stat-line"><span className="sol-dot violet" /> {roomServiceOrders.filter((o) => o.status === 'on_the_way').length} {' '}{tx('on the way')}</span>
           </>
         }
       />
 
       <div className="sol-kpis">
-        <Kpi label="Active orders" value={activeOrders.length} icon="bell" foot="in the kitchen" accent />
-        <Kpi label="Open value" value={compactMoney(openValue)} icon="wallet" foot="not yet delivered" />
-        <Kpi label="Delivered today" value={roomServiceOrders.filter((o) => o.status === 'delivered').length} icon="checkCircle" foot="orders closed" />
-        <Kpi label="Avg delivery" value="24 min" icon="clock" delta="−3 min" deltaDir="down" foot="vs last week" />
+        <Kpi label={tx('Active orders')} value={activeOrders.length} icon="bell" foot={tx('in the kitchen')} accent />
+        <Kpi label={tx('Open value')} value={compactMoney(openValue)} icon="wallet" foot={tx('not yet delivered')} />
+        <Kpi label={tx('Delivered today')} value={roomServiceOrders.filter((o) => o.status === 'delivered').length} icon="checkCircle" foot={tx('orders closed')} />
+        <Kpi label={tx('Avg delivery')} value="24 min" icon="clock" delta={tx('−3 min')} deltaDir="down" foot={tx('vs last week')} />
       </div>
 
       <Card
-        title="Order board"
-        subtitle="Kitchen, runner and front desk see the same status"
-        action={<SearchInput value={query} onChange={setQuery} placeholder="Search order, room or guest…" />}
+        title={tx('Order board')}
+        subtitle={tx('Kitchen, runner and front desk see the same status')}
+        action={<SearchInput value={query} onChange={setQuery} placeholder={tx('Search order, room or guest…')} />}
       >
         <div className="sol-board">
           {ORDER_FLOW.map((col) => {
@@ -471,14 +464,14 @@ export function HospitalityRoomService({ hrefFor }: { hrefFor: (s: string) => st
             return (
               <div key={col.id} className="sol-board-col">
                 <div className="sol-board-head">
-                  <span>{col.label}</span>
+                  <span>{tx(col.label)}</span>
                   <span className="sol-board-count">{items.length}</span>
                 </div>
                 {items.map((o) => (
                   <button key={o.id} type="button" className="sol-board-card" onClick={() => setSelected(o)}>
                     <div className="sol-board-card-top">
                       <strong>{o.code}</strong>
-                      <Badge tone="gray">Room {o.room_number}</Badge>
+                      <Badge tone="gray">{tx('Room')}{' '}{o.room_number}</Badge>
                     </div>
                     <small className="sol-board-desc">{o.guest_name}</small>
                     <small className="sol-board-desc">
@@ -490,7 +483,7 @@ export function HospitalityRoomService({ hrefFor }: { hrefFor: (s: string) => st
                     </div>
                   </button>
                 ))}
-                {!items.length ? <div className="sol-help">No orders here.</div> : null}
+                {!items.length ? <div className="sol-help">{tx('No orders here.')}</div> : null}
               </div>
             );
           })}
@@ -505,7 +498,7 @@ export function HospitalityRoomService({ hrefFor }: { hrefFor: (s: string) => st
         subtitle={selected ? `Room ${selected.room_number} · ${selected.guest_name}` : ''}
         footer={
           <>
-            <button type="button" className="sol-btn sol-btn-ghost" onClick={() => setSelected(null)}>Close</button>
+            <button type="button" className="sol-btn sol-btn-ghost" onClick={() => setSelected(null)}>{tx('Close')}</button>
             <button
               type="button"
               className="sol-btn sol-btn-primary"
@@ -524,12 +517,11 @@ export function HospitalityRoomService({ hrefFor }: { hrefFor: (s: string) => st
                   toast(res.error || 'Could not advance order.');
                   return;
                 }
-                toast(`Order ${selected.code} → ${next.replace(/_/g, ' ')}`);
+                toast(tx('Order {p1} → {p2}', { p1: selected.code, p2: next.replace(/_/g, ' ') }));
                 setSelected(null);
               }}
             >
-              Advance status
-            </button>
+              {tx('Advance status')}{' '}</button>
           </>
         }
       >
@@ -542,12 +534,12 @@ export function HospitalityRoomService({ hrefFor }: { hrefFor: (s: string) => st
             <TableWrap>
               <table className="sol-table">
                 <thead>
-                  <tr><Th>Item</Th><Th align="right">Qty</Th><Th align="right">Price</Th><Th align="right">Total</Th></tr>
+                  <tr><Th>{tx('Item')}</Th><Th align="right">{tx('Qty')}</Th><Th align="right">{tx('Price')}</Th><Th align="right">{tx('Total')}</Th></tr>
                 </thead>
                 <tbody>
                   {selected.items.map((i) => (
                     <tr key={i.name}>
-                      <Td>{i.name}</Td>
+                      <Td>{tx(i.name)}</Td>
                       <Td align="right" className="num">{i.qty}</Td>
                       <Td align="right" className="num">{money(i.price)}</Td>
                       <Td align="right" className="num strong">{money(i.price * i.qty)}</Td>
@@ -557,12 +549,12 @@ export function HospitalityRoomService({ hrefFor }: { hrefFor: (s: string) => st
               </table>
             </TableWrap>
             <div className="sol-kv">
-              <div className="sol-kv-row total"><span>Order total</span><strong>{money(selected.total)}</strong></div>
+              <div className="sol-kv-row total"><span>{tx('Order total')}</span><strong>{money(selected.total)}</strong></div>
             </div>
             {selected.note ? (
               <div className="sol-banner amber">
                 <span className="sol-banner-icon"><Icon name="bell" size={16} /></span>
-                <div className="sol-banner-body"><strong>Kitchen note</strong><div>{selected.note}</div></div>
+                <div className="sol-banner-body"><strong>{tx('Kitchen note')}</strong><div>{tx(selected.note)}</div></div>
               </div>
             ) : null}
             <button
@@ -572,25 +564,24 @@ export function HospitalityRoomService({ hrefFor }: { hrefFor: (s: string) => st
                 if (!selected) return;
                 const bookingId = (selected as any).booking_id;
                 if (!bookingId) {
-                  toast('Link this order to an in-house booking to post to folio.');
+                  toast(tx('Link this order to an in-house booking to post to folio.'));
                   return;
                 }
                 const res = await mutate({
                   action: 'folio_add',
                   bookingId,
                   lineType: 'charge',
-                  description: `Room service ${selected.code}`,
+                  description: tx('Room service {p1}', { p1: selected.code }),
                   amount: selected.total,
                 });
                 if (!res.ok) {
                   toast(res.error || 'Could not post to folio.');
                   return;
                 }
-                toast(`₦${selected.total.toLocaleString()} posted to guest folio.`);
+                toast(tx('₦{p1} posted to guest folio.', { p1: selected.total.toLocaleString() }));
               }}
             >
-              Post to folio
-            </button>
+              {tx('Post to folio')}{' '}</button>
           </>
         ) : null}
       </Sheet>
@@ -601,6 +592,7 @@ export function HospitalityRoomService({ hrefFor }: { hrefFor: (s: string) => st
 /* ── Staff ────────────────────────────────────────────────────────── */
 
 export function HospitalityStaff({ hrefFor }: { hrefFor: (s: string) => string }) {
+  const { t: tx } = usePublicLang();
   const { toast } = useToast();
   const { mutate } = useSolutionsLive();
   const [query, setQuery] = useState('');
@@ -649,7 +641,7 @@ export function HospitalityStaff({ hrefFor }: { hrefFor: (s: string) => string }
       toast(res.error || 'Could not update staff profile.');
       return;
     }
-    toast(`${selected.full_name} updated.`);
+    toast(tx('{p1} updated.', { p1: selected.full_name }));
     setSelected(null);
   };
 
@@ -657,11 +649,11 @@ export function HospitalityStaff({ hrefFor }: { hrefFor: (s: string) => string }
     const name = form.name.trim();
     const email = form.email.trim().toLowerCase();
     if (!name) {
-      toast('Enter the staff member’s name to continue.');
+      toast(tx('Enter the staff member’s name to continue.'));
       return;
     }
     if (!email || !email.includes('@')) {
-      toast('Enter a valid work email so we can send the invitation.');
+      toast(tx('Enter a valid work email so we can send the invitation.'));
       return;
     }
     setSaving(true);
@@ -696,40 +688,39 @@ export function HospitalityStaff({ hrefFor }: { hrefFor: (s: string) => string }
   return (
     <>
       <PageHeader
-        eyebrow={<><Icon name="badge" size={13} /> Team</>}
-        title="Staff"
-        subtitle="Everyone who keeps the property running — roles, shifts and access in one roster."
+        eyebrow={<><Icon name="badge" size={13} /> {' '}{tx('Team')}</>}
+        title={tx('Staff')}
+        subtitle={tx('Everyone who keeps the property running — roles, shifts and access in one roster.')}
         actions={
           <button type="button" className="sol-btn sol-btn-primary" onClick={() => setAddOpen(true)}>
-            <Plus size={15} aria-hidden /> Invite staff
-          </button>
+            <Plus size={15} aria-hidden /> {' '}{tx('Invite staff')}{' '}</button>
         }
         meta={
           <>
-            <span className="sol-stat-line"><span className="sol-dot green" /> {staff.filter((s) => s.status === 'active').length} active</span>
-            <span className="sol-stat-line"><span className="sol-dot amber" /> {staff.filter((s) => s.status === 'invited').length} invited</span>
-            <span className="sol-stat-line">{departments.length} departments</span>
+            <span className="sol-stat-line"><span className="sol-dot green" /> {staff.filter((s) => s.status === 'active').length} {' '}{tx('active')}</span>
+            <span className="sol-stat-line"><span className="sol-dot amber" /> {staff.filter((s) => s.status === 'invited').length} {' '}{tx('invited')}</span>
+            <span className="sol-stat-line">{departments.length} {' '}{tx('departments')}</span>
           </>
         }
       />
 
       <div className="sol-kpis">
-        <Kpi label="Team members" value={staff.length} icon="users" foot="on the roster" accent />
-        <Kpi label="On shift now" value={staff.filter((s) => s.shift !== 'Off duty').length} icon="clock" foot="across all departments" />
-        <Kpi label="Departments" value={departments.length} icon="layers" foot="front desk to maintenance" />
-        <Kpi label="Pending invites" value={staff.filter((s) => s.status === 'invited').length} icon="mail" foot="awaiting acceptance" />
+        <Kpi label={tx('Team members')} value={staff.length} icon="users" foot={tx('on the roster')} accent />
+        <Kpi label={tx('On shift now')} value={staff.filter((s) => s.shift !== 'Off duty').length} icon="clock" foot={tx('across all departments')} />
+        <Kpi label={tx('Departments')} value={departments.length} icon="layers" foot={tx('front desk to maintenance')} />
+        <Kpi label={tx('Pending invites')} value={staff.filter((s) => s.status === 'invited').length} icon="mail" foot={tx('awaiting acceptance')} />
       </div>
 
       <Card
-        title="Team directory"
-        subtitle="Filter by department to see who is on the floor"
-        action={<SearchInput value={query} onChange={setQuery} placeholder="Search name, role or email…" />}
+        title={tx('Team directory')}
+        subtitle={tx('Filter by department to see who is on the floor')}
+        action={<SearchInput value={query} onChange={setQuery} placeholder={tx('Search name, role or email…')} />}
       >
         <div className="sol-mt-3">
           <Chips
             value={dept}
             onChange={setDept}
-            items={[{ id: 'all', label: 'All departments' }, ...departments.map((d) => ({ id: d, label: d }))]}
+            items={[{ id: 'all', label: tx('All departments') }, ...departments.map((d) => ({ id: d, label: d }))]}
           />
         </div>
         <div className="sol-mt-3">
@@ -739,11 +730,11 @@ export function HospitalityStaff({ hrefFor }: { hrefFor: (s: string) => string }
                 <table className="sol-table">
                   <thead>
                     <tr>
-                      <Th>Name</Th>
-                      <Th>Role</Th>
-                      <Th>Department</Th>
-                      <Th>Shift</Th>
-                      <Th>Status</Th>
+                      <Th>{tx('Name')}</Th>
+                      <Th>{tx('Role')}</Th>
+                      <Th>{tx('Department')}</Th>
+                      <Th>{tx('Shift')}</Th>
+                      <Th>{tx('Status')}</Th>
                       <Th align="right" width={44} />
                     </tr>
                   </thead>
@@ -759,17 +750,17 @@ export function HospitalityStaff({ hrefFor }: { hrefFor: (s: string) => string }
                             </div>
                           </div>
                         </Td>
-                        <Td>{s.role}</Td>
-                        <Td className="muted">{s.department}</Td>
+                        <Td>{tx(s.role)}</Td>
+                        <Td className="muted">{tx(s.department)}</Td>
                         <Td><Badge tone={s.shift === 'Night' ? 'violet' : s.shift === 'Off duty' ? 'gray' : 'blue'}>{s.shift}</Badge></Td>
                         <Td><StatusBadge status={s.status} /></Td>
                         <Td align="right">
                           <div onClick={(e) => e.stopPropagation()}>
-                            <Menu label={`${s.full_name} actions`}>
+                            <Menu label={tx('{p1} actions', { p1: s.full_name })}>
                               {(close) => (
                                 <>
-                                  <MenuItem onClick={() => { close(); openProfile(s); }}>View profile</MenuItem>
-                                  <MenuItem onClick={() => { close(); mailto(s.email, 'Shift update') ? toast(`Email draft opened for ${s.full_name}.`) : toast('No email address for this staff member.'); }}>Send message</MenuItem>
+                                  <MenuItem onClick={() => { close(); openProfile(s); }}>{tx('View profile')}</MenuItem>
+                                  <MenuItem onClick={() => { close(); mailto(s.email, 'Shift update') ? toast(tx('Email draft opened for {p1}.', { p1: s.full_name })) : toast(tx('No email address for this staff member.')); }}>{tx('Send message')}</MenuItem>
                                 </>
                               )}
                             </Menu>
@@ -782,7 +773,7 @@ export function HospitalityStaff({ hrefFor }: { hrefFor: (s: string) => string }
               </TableWrap>
             </div>
           ) : (
-            <EmptyState icon="users" title="No staff match" message="Try a different department or search term." />
+            <EmptyState icon="users" title={tx('No staff match')} message={tx('Try a different department or search term.')} />
           )}
         </div>
       </Card>
@@ -795,9 +786,9 @@ export function HospitalityStaff({ hrefFor }: { hrefFor: (s: string) => string }
         subtitle={selected ? `${selected.role} · ${selected.department}` : ''}
         footer={
           <>
-            <button type="button" className="sol-btn sol-btn-ghost" onClick={() => setSelected(null)}>Close</button>
+            <button type="button" className="sol-btn sol-btn-ghost" onClick={() => setSelected(null)}>{tx('Close')}</button>
             <button type="button" className="sol-btn sol-btn-primary" onClick={saveProfile} disabled={profileSaving}>
-              {profileSaving ? 'Saving…' : 'Save changes'}
+              {profileSaving ? tx('Saving…') : tx('Save changes')}
             </button>
           </>
         }
@@ -815,31 +806,31 @@ export function HospitalityStaff({ hrefFor }: { hrefFor: (s: string) => string }
               <StatusBadge status={selected.status} />
             </div>
             <div className="sol-form-grid sol-mt-3">
-              <Field label="Role">
+              <Field label={tx('Role')}>
                 <select className="sol-select" value={profile.role} onChange={(e) => setProfile({ ...profile, role: e.target.value })}>
                   {['Team member', 'Front desk', 'Housekeeping', 'Manager', 'Security', 'Other'].map((r) => <option key={r} value={r}>{r}</option>)}
                 </select>
               </Field>
-              <Field label="Access">
+              <Field label={tx('Access')}>
                 <select className="sol-select" value={profile.status} onChange={(e) => setProfile({ ...profile, status: e.target.value as StaffMember['status'] })}>
-                  <option value="active">Active</option>
-                  <option value="invited">Invited</option>
-                  <option value="inactive">Disabled</option>
+                  <option value="active">{tx('Active')}</option>
+                  <option value="invited">{tx('Invited')}</option>
+                  <option value="inactive">{tx('Disabled')}</option>
                 </select>
               </Field>
-              <Field label="Phone" className="full">
+              <Field label={tx('Phone')} className="full">
                 <input className="sol-input" value={profile.phone} onChange={(e) => setProfile({ ...profile, phone: e.target.value })} />
               </Field>
             </div>
             <div className="sol-kv">
-              <div className="sol-kv-row"><span>Department</span><strong>{selected.department}</strong></div>
-              <div className="sol-kv-row"><span>Shift</span><strong>{selected.shift}</strong></div>
+              <div className="sol-kv-row"><span>{tx('Department')}</span><strong>{tx(selected.department)}</strong></div>
+              <div className="sol-kv-row"><span>{tx('Shift')}</span><strong>{selected.shift}</strong></div>
               {selected.rooms_assigned != null ? (
-                <div className="sol-kv-row"><span>Rooms assigned</span><strong>{selected.rooms_assigned}</strong></div>
+                <div className="sol-kv-row"><span>{tx('Rooms assigned')}</span><strong>{selected.rooms_assigned}</strong></div>
               ) : null}
             </div>
             <div className="sol-row sol-gap-2 sol-wrap">
-              <button type="button" className="sol-btn sol-btn-subtle sol-btn-sm" onClick={() => mailto(selected.email, `Message from ${'your hotel'}`) ? toast(`Email draft opened for ${selected.full_name}.`) : toast('No email address for this staff member.')}>Send message</button>
+              <button type="button" className="sol-btn sol-btn-subtle sol-btn-sm" onClick={() => mailto(selected.email, `Message from ${'your hotel'}`) ? toast(tx('Email draft opened for {p1}.', { p1: selected.full_name })) : toast(tx('No email address for this staff member.'))}>{tx('Send message')}</button>
             </div>
           </>
         ) : null}
@@ -849,41 +840,41 @@ export function HospitalityStaff({ hrefFor }: { hrefFor: (s: string) => string }
         open={addOpen}
         onClose={() => setAddOpen(false)}
         width={440}
-        title="Invite staff"
-        subtitle="They'll get an email to join the workspace"
+        title={tx('Invite staff')}
+        subtitle={tx('They\'ll get an email to join the workspace')}
         footer={
           <>
-            <button type="button" className="sol-btn sol-btn-ghost" onClick={() => setAddOpen(false)}>Cancel</button>
+            <button type="button" className="sol-btn sol-btn-ghost" onClick={() => setAddOpen(false)}>{tx('Cancel')}</button>
             <button
               type="button"
               className="sol-btn sol-btn-primary"
               onClick={invite}
               disabled={saving}
             >
-              {saving ? 'Sending…' : 'Send invite'}
+              {saving ? tx('Sending…') : tx('Send invite')}
             </button>
           </>
         }
       >
         <div className="sol-form-grid">
-          <Field label="Full name" className="full">
+          <Field label={tx('Full name')} className="full">
             <input
               className="sol-input"
               value={form.name}
               onChange={(e) => setForm({ ...form, name: e.target.value })}
-              placeholder="e.g. Tolu Ade"
+              placeholder={tx('e.g. Tolu Ade')}
             />
           </Field>
-          <Field label="Email" className="full">
+          <Field label={tx('Email')} className="full">
             <input
               type="email"
               className="sol-input"
               value={form.email}
               onChange={(e) => setForm({ ...form, email: e.target.value })}
-              placeholder="name@hotel.com"
+              placeholder={tx('name@hotel.com')}
             />
           </Field>
-          <Field label="Department">
+          <Field label={tx('Department')}>
             <select
               className="sol-select"
               value={form.department}
@@ -892,7 +883,7 @@ export function HospitalityStaff({ hrefFor }: { hrefFor: (s: string) => string }
               {departments.map((d) => <option key={d}>{d}</option>)}
             </select>
           </Field>
-          <Field label="Shift">
+          <Field label={tx('Shift')}>
             <select
               className="sol-select"
               value={form.shift}
@@ -910,6 +901,7 @@ export function HospitalityStaff({ hrefFor }: { hrefFor: (s: string) => string }
 /* ── Tasks ────────────────────────────────────────────────────────── */
 
 export function HospitalityTasks({ hrefFor }: { hrefFor: (s: string) => string }) {
+  const { t: tx } = usePublicLang();
   const { toast } = useToast();
   const { mutate } = useSolutionsLive();
   const [tab, setTab] = useState<'today' | 'upcoming' | 'done'>('today');
@@ -946,7 +938,7 @@ export function HospitalityTasks({ hrefFor }: { hrefFor: (s: string) => string }
 
   const createTask = async () => {
     if (!form.title.trim()) {
-      toast('Give the task a title to continue.');
+      toast(tx('Give the task a title to continue.'));
       return;
     }
     const res = await mutate({
@@ -966,7 +958,7 @@ export function HospitalityTasks({ hrefFor }: { hrefFor: (s: string) => string }
       toast(res.error || 'Could not create the task.');
       return;
     }
-    toast(`${form.title.trim()} added to ${form.group === 'today' ? 'today' : 'upcoming'}.`);
+    toast(tx('{p1} added to {p2}.', { p1: form.title.trim(), p2: form.group === 'today' ? 'today' : 'upcoming' }));
     setForm({ ...form, title: '', room: '' });
     setCreateOpen(false);
   };
@@ -974,41 +966,40 @@ export function HospitalityTasks({ hrefFor }: { hrefFor: (s: string) => string }
   return (
     <>
       <PageHeader
-        eyebrow={<><Icon name="checklist" size={13} /> Operations</>}
-        title="Tasks"
-        subtitle="Everything the team needs to action today — assigned, prioritised and visible to all."
+        eyebrow={<><Icon name="checklist" size={13} /> {' '}{tx('Operations')}</>}
+        title={tx('Tasks')}
+        subtitle={tx('Everything the team needs to action today — assigned, prioritised and visible to all.')}
         actions={
           <button type="button" className="sol-btn sol-btn-primary" onClick={() => setCreateOpen(true)}>
-            <Plus size={15} aria-hidden /> New task
-          </button>
+            <Plus size={15} aria-hidden /> {' '}{tx('New task')}{' '}</button>
         }
         meta={
           <>
-            <span className="sol-stat-line"><span className="sol-dot amber" /> {openCount} open</span>
-            <span className="sol-stat-line"><span className="sol-dot red" /> {urgent} urgent</span>
-            <span className="sol-stat-line"><span className="sol-dot green" /> {tasks.filter((t) => t.done).length} completed</span>
+            <span className="sol-stat-line"><span className="sol-dot amber" /> {openCount} {' '}{tx('open')}</span>
+            <span className="sol-stat-line"><span className="sol-dot red" /> {urgent} {' '}{tx('urgent')}</span>
+            <span className="sol-stat-line"><span className="sol-dot green" /> {tasks.filter((t) => t.done).length} {' '}{tx('completed')}</span>
           </>
         }
       />
 
       <div className="sol-kpis">
-        <Kpi label="Open tasks" value={openCount} icon="checklist" foot="across the property" accent />
-        <Kpi label="Urgent" value={urgent} icon="bell" foot="needs attention now" />
-        <Kpi label="Due today" value={tasks.filter((t) => t.group === 'today' && !t.done).length} icon="clock" foot="before close" />
-        <Kpi label="Completed" value={tasks.filter((t) => t.done).length} icon="checkCircle" delta="On track" deltaDir="up" foot="today" />
+        <Kpi label={tx('Open tasks')} value={openCount} icon="checklist" foot={tx('across the property')} accent />
+        <Kpi label={tx('Urgent')} value={urgent} icon="bell" foot={tx('needs attention now')} />
+        <Kpi label={tx('Due today')} value={tasks.filter((t) => t.group === 'today' && !t.done).length} icon="clock" foot={tx('before close')} />
+        <Kpi label={tx('Completed')} value={tasks.filter((t) => t.done).length} icon="checkCircle" delta={tx('On track')} deltaDir="up" foot={tx('today')} />
       </div>
 
       <Card
-        title="Task list"
-        subtitle="Check items off as they are finished"
+        title={tx('Task list')}
+        subtitle={tx('Check items off as they are finished')}
         action={
           <Tabs<'today' | 'upcoming' | 'done'>
             value={tab}
             onChange={setTab}
             items={[
-              { id: 'today', label: 'Today' },
-              { id: 'upcoming', label: 'Upcoming' },
-              { id: 'done', label: 'Done' },
+              { id: 'today', label: tx('Today') },
+              { id: 'upcoming', label: tx('Upcoming') },
+              { id: 'done', label: tx('Done') },
             ]}
           />
         }
@@ -1023,19 +1014,19 @@ export function HospitalityTasks({ hrefFor }: { hrefFor: (s: string) => string }
                   className="sol-check"
                   role="checkbox"
                   aria-checked={Boolean(t.done)}
-                  aria-label={`Mark ${t.title} complete`}
+                  aria-label={tx('Mark {p1} complete', { p1: t.title })}
                   onClick={() => toggle(t)}
                 >
                   <Check size={13} aria-hidden />
                 </button>
                 <div className="sol-grow" onClick={() => setSelected(t)} style={{ cursor: 'pointer' }}>
-                  <div className="sol-check-title">{t.title}</div>
+                  <div className="sol-check-title">{tx(t.title)}</div>
                   <div className="sol-check-sub">
-                    {t.room ? `Room ${t.room} · ` : ''}{t.assignee} · {t.due}
+                    {t.room ? tx('Room {p1} ·', { p1: t.room }) : ''}{t.assignee} · {t.due}
                   </div>
                 </div>
                 <Badge tone={t.priority === 'urgent' ? 'red' : t.priority === 'high' ? 'amber' : t.priority === 'medium' ? 'blue' : 'gray'}>
-                  {t.priority}
+                  {tx(t.priority)}
                 </Badge>
                 <Avatar name={t.assignee} size="sm" />
               </div>
@@ -1060,9 +1051,9 @@ export function HospitalityTasks({ hrefFor }: { hrefFor: (s: string) => string }
         subtitle={selected ? `${selected.assignee} · ${selected.due}` : ''}
         footer={
           <>
-            <button type="button" className="sol-btn sol-btn-ghost" onClick={() => setSelected(null)}>Close</button>
+            <button type="button" className="sol-btn sol-btn-ghost" onClick={() => setSelected(null)}>{tx('Close')}</button>
             <button type="button" className="sol-btn sol-btn-primary" onClick={() => { if (selected) toggle(selected); setSelected(null); }}>
-              <Check size={15} /> {selected && selected.done ? 'Reopen task' : 'Complete task'}
+              <Check size={15} /> {selected && selected.done ? tx('Reopen task') : tx('Complete task')}
             </button>
           </>
         }
@@ -1071,15 +1062,14 @@ export function HospitalityTasks({ hrefFor }: { hrefFor: (s: string) => string }
           <>
             <div className="sol-row sol-between">
               <Badge tone={selected.priority === 'urgent' ? 'red' : selected.priority === 'high' ? 'amber' : 'blue'}>
-                {selected.priority} priority
-              </Badge>
-              <span className="sol-small sol-muted">{selected.group === 'today' ? 'Today' : 'Upcoming'}</span>
+                {tx(selected.priority)} {' '}{tx('priority')}{' '}</Badge>
+              <span className="sol-small sol-muted">{selected.group === 'today' ? tx('Today') : tx('Upcoming')}</span>
             </div>
             <div className="sol-kv">
-              <div className="sol-kv-row"><span>Assigned to</span><strong>{selected.assignee}</strong></div>
-              <div className="sol-kv-row"><span>Due</span><strong>{selected.due}</strong></div>
-              {selected.room ? <div className="sol-kv-row"><span>Room</span><strong>{selected.room}</strong></div> : null}
-              <div className="sol-kv-row"><span>Status</span><strong>{selected.done ? 'Completed' : 'Open'}</strong></div>
+              <div className="sol-kv-row"><span>{tx('Assigned to')}</span><strong>{selected.assignee}</strong></div>
+              <div className="sol-kv-row"><span>{tx('Due')}</span><strong>{selected.due}</strong></div>
+              {selected.room ? <div className="sol-kv-row"><span>{tx('Room')}</span><strong>{selected.room}</strong></div> : null}
+              <div className="sol-kv-row"><span>{tx('Status')}</span><strong>{selected.done ? tx('Completed') : tx('Open')}</strong></div>
             </div>
             <div className="sol-row sol-gap-2 sol-wrap">
               <button
@@ -1088,26 +1078,26 @@ export function HospitalityTasks({ hrefFor }: { hrefFor: (s: string) => string }
                 onClick={async () => {
                   if (!selected) return;
                   const next = staff.find((s) => s.full_name !== selected.assignee) || staff[0];
-                  if (!next) { toast('No staff available to reassign.'); return; }
+                  if (!next) { toast(tx('No staff available to reassign.')); return; }
                   const res = await mutate({ action: 'record_update', module: 'tasks', id: selected.id, meta: { assignee: next.full_name } });
                   if (!res.ok) { toast(res.error || 'Could not reassign task.'); return; }
-                  toast(`Task reassigned to ${next.full_name}.`);
+                  toast(tx('Task reassigned to {p1}.', { p1: next.full_name }));
                   setSelected(null);
                 }}
-              >Reassign</button>
+              >{tx('Reassign')}</button>
               <button
                 type="button"
                 className="sol-btn sol-btn-ghost sol-btn-sm"
                 onClick={async () => {
                   if (!selected) return;
-                  const due = window.prompt('New due time/date', selected.due || '');
+                  const due = window.prompt(tx('New due time/date'), selected.due || '');
                   if (!due) return;
                   const res = await mutate({ action: 'record_update', module: 'tasks', id: selected.id, meta: { due: due.trim() } });
                   if (!res.ok) { toast(res.error || 'Could not update due date.'); return; }
-                  toast('Due date updated.');
+                  toast(tx('Due date updated.'));
                   setSelected(null);
                 }}
-              >Change due date</button>
+              >{tx('Change due date')}</button>
             </div>
           </>
         ) : null}
@@ -1116,30 +1106,28 @@ export function HospitalityTasks({ hrefFor }: { hrefFor: (s: string) => string }
       <Sheet
         open={createOpen}
         onClose={() => setCreateOpen(false)}
-        title="New task"
-        subtitle="Add an operational item to today's or the upcoming list."
+        title={tx('New task')}
+        subtitle={tx('Add an operational item to today\'s or the upcoming list.')}
         width={440}
         footer={
           <>
             <button type="button" className="sol-btn sol-btn-subtle" onClick={() => setCreateOpen(false)}>
-              Cancel
-            </button>
+              {tx('Cancel')}{' '}</button>
             <button type="button" className="sol-btn sol-btn-primary" onClick={createTask}>
-              <Plus size={15} /> Create task
-            </button>
+              <Plus size={15} /> {' '}{tx('Create task')}{' '}</button>
           </>
         }
       >
         <div className="sol-form-grid">
-          <Field label="Task" className="full">
+          <Field label={tx('Task')} className="full">
             <input
               className="sol-input"
               value={form.title}
               onChange={(e) => setForm({ ...form, title: e.target.value })}
-              placeholder="e.g. Restock minibar on floor 3"
+              placeholder={tx('e.g. Restock minibar on floor 3')}
             />
           </Field>
-          <Field label="Room (optional)">
+          <Field label={tx('Room (optional)')}>
             <input
               className="sol-input"
               value={form.room}
@@ -1147,7 +1135,7 @@ export function HospitalityTasks({ hrefFor }: { hrefFor: (s: string) => string }
               placeholder="e.g. 204"
             />
           </Field>
-          <Field label="Assignee">
+          <Field label={tx('Assignee')}>
             <select
               className="sol-select"
               value={form.assignee}
@@ -1160,33 +1148,33 @@ export function HospitalityTasks({ hrefFor }: { hrefFor: (s: string) => string }
               ))}
             </select>
           </Field>
-          <Field label="Priority">
+          <Field label={tx('Priority')}>
             <select
               className="sol-select"
               value={form.priority}
               onChange={(e) => setForm({ ...form, priority: e.target.value })}
             >
-              <option value="low">Low</option>
-              <option value="medium">Medium</option>
-              <option value="high">High</option>
-              <option value="urgent">Urgent</option>
+              <option value="low">{tx('Low')}</option>
+              <option value="medium">{tx('Medium')}</option>
+              <option value="high">{tx('High')}</option>
+              <option value="urgent">{tx('Urgent')}</option>
             </select>
           </Field>
-          <Field label="Due">
+          <Field label={tx('Due')}>
             <input
               className="sol-input"
               value={form.due}
               onChange={(e) => setForm({ ...form, due: e.target.value })}
             />
           </Field>
-          <Field label="List">
+          <Field label={tx('List')}>
             <select
               className="sol-select"
               value={form.group}
               onChange={(e) => setForm({ ...form, group: e.target.value })}
             >
-              <option value="today">Today</option>
-              <option value="upcoming">Upcoming</option>
+              <option value="today">{tx('Today')}</option>
+              <option value="upcoming">{tx('Upcoming')}</option>
             </select>
           </Field>
         </div>

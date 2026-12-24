@@ -1,5 +1,6 @@
 'use client';
 
+import { usePublicLang } from '@/lib/i18n/PublicLang';
 import React from 'react';
 import Link from 'next/link';
 import { ArrowRight, ArrowUpRight, Clock } from 'lucide-react';
@@ -41,6 +42,7 @@ const kindIcon: Record<string, string> = {
 };
 
 export function HealthcareOverview({ hrefFor }: { hrefFor: (s: string) => string }) {
+  const { t: tx } = usePublicLang();
   const today = todayISO();
   const nextUp = todaysAppointments
     .filter((a) => a.status !== 'cancelled' && a.status !== 'completed')
@@ -76,71 +78,66 @@ export function HealthcareOverview({ hrefFor }: { hrefFor: (s: string) => string
       <section className="sol-hero">
         <div className="sol-hero-body">
           <div className="sol-hero-date">
-            <Clock size={13} aria-hidden /> {fmtDate(today, { weekday: true, year: true })} · Clinic live
-          </div>
-          <h1>Welcome back, Dr. Nnaji.</h1>
+            <Clock size={13} aria-hidden /> {fmtDate(today, { weekday: true, year: true })} {' '}{tx('· Clinic live')}{' '}</div>
+          <h1>{tx('Welcome back, Dr. Nnaji.')}</h1>
           <p className="sol-hero-sub">
-            {appointmentStats.today} appointments booked, {visitStats.queue + visitStats.inConsultation}{' '}
-            patients in the care queue and {bedOccupancy.available} beds available. Here is how{' '}
-            {clinic.name} is running today.
-          </p>
+            {appointmentStats.today} {' '}{tx('appointments booked,')}{' '}{visitStats.queue + visitStats.inConsultation}{' '}
+            {tx('patients in the care queue and')}{' '}{bedOccupancy.available} {' '}{tx('beds available. Here is how')}{' '}
+            {tx(clinic.name)} {' '}{tx('is running today.')}{' '}</p>
         </div>
         <div className="sol-hero-side">
           <div className="sol-hero-actions">
             <Link href={hrefFor('appointments')} className="sol-btn sol-btn-primary">
-              <Icon name="plus" size={15} /> Book appointment
-            </Link>
+              <Icon name="plus" size={15} /> {' '}{tx('Book appointment')}{' '}</Link>
             <Link href={hrefFor('visits')} className="sol-btn sol-btn-subtle">
-              <Icon name="login" size={15} /> Check in a patient
-            </Link>
+              <Icon name="login" size={15} /> {' '}{tx('Check in a patient')}{' '}</Link>
           </div>
           <div className="sol-row sol-small sol-muted">
-            <span className="sol-dot green" /> All systems normal · morning huddle completed 07:40
-          </div>
+            <span className="sol-dot green" /> {' '}{tx('All systems normal · morning huddle completed 07:40')}{' '}</div>
         </div>
       </section>
 
       <div className="sol-kpis">
         <Kpi
-          label="Patients today"
+          label={tx('Patients today')}
           value={appointmentStats.today}
           icon="calendar"
-          delta="+3 vs yesterday"
+          delta={tx('+3 vs yesterday')}
           deltaDir="up"
-          foot={`${appointmentStats.upcoming} upcoming`}
+          foot={tx('{p1} upcoming', { p1: appointmentStats.upcoming })}
           accent
           spark={<Sparkline data={patientSpark} />}
         />
         <Kpi
-          label="In the care queue"
+          label={tx('In the care queue')}
           value={visitStats.queue + visitStats.inConsultation}
           icon="stethoscope"
-          foot={`${visitStats.inConsultation} in consultation · avg wait ${visitStats.avgWait}m`}
+          foot={tx('{p1} in consultation · avg wait {p2}m', { p1: visitStats.inConsultation, p2: visitStats.avgWait })}
         />
         <Kpi
-          label="Bed occupancy"
+          label={tx('Bed occupancy')}
           value={`${occupancyRate}%`}
           icon="bed"
-          foot={`${bedOccupancy.occupied} of ${bedOccupancy.total} beds · ${bedOccupancy.available} free`}
+          foot={tx('{p1} of {p2} beds · {p3} free', { p1: bedOccupancy.occupied, p2: bedOccupancy.total, p3: bedOccupancy.available })}
         />
         <Kpi
-          label="Revenue today"
+          label={tx('Revenue today')}
           value={compactMoney(revenueSummary.today)}
           icon="wallet"
           delta="+7.4%"
           deltaDir="up"
-          foot="vs last Friday"
+          foot={tx('vs last Friday')}
           spark={<Sparkline data={revenueSpark} color="var(--sol-chart-2)" />}
         />
       </div>
 
       <div className="sol-grid sol-grid-main">
         <Card
-          title="Clinic revenue"
-          subtitle="Consultations, procedures, laboratory and pharmacy · last 14 days"
+          title={tx('Clinic revenue')}
+          subtitle={tx('Consultations, procedures, laboratory and pharmacy · last 14 days')}
           action={
             <Link href={hrefFor('reports')} className="sol-btn sol-btn-ghost sol-btn-sm">
-              Revenue report <ArrowUpRight size={13} aria-hidden />
+              {tx('Revenue report')}{' '}<ArrowUpRight size={13} aria-hidden />
             </Link>
           }
         >
@@ -159,48 +156,41 @@ export function HealthcareOverview({ hrefFor }: { hrefFor: (s: string) => string
           <div className="sol-between sol-mt-3">
             <div className="sol-legend">
               <span className="sol-legend-item">
-                <span className="sol-swatch" /> Consultations
-              </span>
+                <span className="sol-swatch" /> {' '}{tx('Consultations')}{' '}</span>
               <span className="sol-legend-item">
-                <span className="sol-swatch" style={{ background: 'var(--sol-chart-2)' }} /> Procedures
-              </span>
+                <span className="sol-swatch" style={{ background: 'var(--sol-chart-2)' }} /> {' '}{tx('Procedures')}{' '}</span>
               <span className="sol-legend-item">
-                <span className="sol-swatch" style={{ background: 'var(--sol-chart-3)' }} /> Laboratory
-              </span>
+                <span className="sol-swatch" style={{ background: 'var(--sol-chart-3)' }} /> {' '}{tx('Laboratory')}{' '}</span>
             </div>
             <span className="sol-small sol-muted">
-              MTD <strong className="sol-num">{compactMoney(revenueSummary.monthToDate)}</strong> · Target{' '}
+              {tx('MTD')}{' '}<strong className="sol-num">{compactMoney(revenueSummary.monthToDate)}</strong> {' '}{tx('· Target')}{' '}
               <strong className="sol-num">{compactMoney(revenueSummary.target)}</strong>
             </span>
           </div>
         </Card>
 
-        <Card title="Ward occupancy" subtitle="Live bed picture across the clinic">
+        <Card title={tx('Ward occupancy')} subtitle={tx('Live bed picture across the clinic')}>
           <div className="sol-ring-card">
             <Ring value={occupancyRate} label={`${occupancyRate}%`} sub="Occupied" />
             <div className="sol-ring-stats">
               <div className="sol-ring-stat">
                 <span>
-                  <span className="sol-dot blue" /> Occupied
-                </span>
+                  <span className="sol-dot blue" /> {' '}{tx('Occupied')}{' '}</span>
                 <strong>{bedOccupancy.occupied}</strong>
               </div>
               <div className="sol-ring-stat">
                 <span>
-                  <span className="sol-dot green" /> Available
-                </span>
+                  <span className="sol-dot green" /> {' '}{tx('Available')}{' '}</span>
                 <strong>{bedOccupancy.available}</strong>
               </div>
               <div className="sol-ring-stat">
                 <span>
-                  <span className="sol-dot amber" /> Cleaning
-                </span>
+                  <span className="sol-dot amber" /> {' '}{tx('Cleaning')}{' '}</span>
                 <strong>{bedOccupancy.cleaning}</strong>
               </div>
               <div className="sol-ring-stat">
                 <span>
-                  <span className="sol-dot violet" /> Reserved
-                </span>
+                  <span className="sol-dot violet" /> {' '}{tx('Reserved')}{' '}</span>
                 <strong>{bedOccupancy.reserved}</strong>
               </div>
             </div>
@@ -208,27 +198,26 @@ export function HealthcareOverview({ hrefFor }: { hrefFor: (s: string) => string
           <div className="sol-divider sol-mt-3" />
           <div className="sol-row sol-between sol-mt-3">
             <div>
-              <div className="sol-kpi-label">Discharge rounds</div>
-              <div className="sol-small sol-muted sol-mt-2">3 patients cleared for discharge</div>
+              <div className="sol-kpi-label">{tx('Discharge rounds')}</div>
+              <div className="sol-small sol-muted sol-mt-2">{tx('3 patients cleared for discharge')}</div>
             </div>
             <Link href={hrefFor('rooms')} className="sol-btn sol-btn-subtle sol-btn-sm">
-              Ward board
-            </Link>
+              {tx('Ward board')}{' '}</Link>
           </div>
           <div className="sol-mt-2">
-            <Progress value={occupancyRate} label="Ward occupancy" />
+            <Progress value={occupancyRate} label={tx('Ward occupancy')} />
           </div>
         </Card>
       </div>
 
       <div className="sol-grid sol-grid-2">
         <Card
-          title="Next up"
-          subtitle={`${nextUp.length} patients still to be seen today`}
+          title={tx('Next up')}
+          subtitle={tx('{p1} patients still to be seen today', { p1: nextUp.length })}
           flush
           action={
             <Link href={hrefFor('appointments')} className="sol-btn sol-btn-ghost sol-btn-sm">
-              Full schedule <ArrowRight size={13} aria-hidden />
+              {tx('Full schedule')}{' '}<ArrowRight size={13} aria-hidden />
             </Link>
           }
         >
@@ -242,30 +231,29 @@ export function HealthcareOverview({ hrefFor }: { hrefFor: (s: string) => string
                 <div className="sol-list-main">
                   <div className="sol-list-title">{a.patient_name}</div>
                   <div className="sol-list-sub">
-                    {a.reason} · {a.clinician}
+                    {tx(a.reason)} · {a.clinician}
                   </div>
                 </div>
                 <div className="sol-list-side">
                   <StatusBadge status={a.status} />
-                  <small>{a.mode === 'teleconsult' ? 'Teleconsult' : a.room || 'Front desk'}</small>
+                  <small>{a.mode === 'teleconsult' ? tx('Teleconsult') : a.room || tx('Front desk')}</small>
                 </div>
               </Link>
             ))}
             {!nextUp.length ? (
               <div className="sol-list-row sol-muted sol-small">
-                <Icon name="checkCircle" size={15} /> Every patient booked for today has been seen.
-              </div>
+                <Icon name="checkCircle" size={15} /> {' '}{tx('Every patient booked for today has been seen.')}{' '}</div>
             ) : null}
           </div>
         </Card>
 
         <Card
-          title="Care queue"
-          subtitle={`${openQueue.length} active · ${visitStats.completed} completed`}
+          title={tx('Care queue')}
+          subtitle={tx('{p1} active · {p2} completed', { p1: openQueue.length, p2: visitStats.completed })}
           flush
           action={
             <Link href={hrefFor('visits')} className="sol-btn sol-btn-ghost sol-btn-sm">
-              Open queue <ArrowRight size={13} aria-hidden />
+              {tx('Open queue')}{' '}<ArrowRight size={13} aria-hidden />
             </Link>
           }
         >
@@ -276,7 +264,7 @@ export function HealthcareOverview({ hrefFor }: { hrefFor: (s: string) => string
                 <div className="sol-list-main">
                   <div className="sol-list-title">{v.patient_name}</div>
                   <div className="sol-list-sub">
-                    {v.reason} · {v.room}
+                    {tx(v.reason)} · {v.room}
                   </div>
                 </div>
                 <div className="sol-list-side">
@@ -288,8 +276,7 @@ export function HealthcareOverview({ hrefFor }: { hrefFor: (s: string) => string
             <div className="sol-list-row sol-muted sol-small">
               <Icon name="clock" size={15} />
               <div className="sol-list-main">
-                Average wait today is {visitStats.avgWait} minutes · target under 20.
-              </div>
+                {tx('Average wait today is')}{' '}{visitStats.avgWait} {' '}{tx('minutes · target under 20.')}{' '}</div>
             </div>
           </div>
         </Card>
@@ -297,52 +284,48 @@ export function HealthcareOverview({ hrefFor }: { hrefFor: (s: string) => string
 
       <div className="sol-split">
         <Card
-          title="Patient snapshot"
-          subtitle="A quick read of the clinic’s registered patient base"
+          title={tx('Patient snapshot')}
+          subtitle={tx('A quick read of the clinic’s registered patient base')}
           action={
             <Link href={hrefFor('patients')} className="sol-btn sol-btn-ghost sol-btn-sm">
-              All {patients.length} patients <ArrowRight size={13} aria-hidden />
+              {tx('All')}{' '}{patients.length} {' '}{tx('patients')}{' '}<ArrowRight size={13} aria-hidden />
             </Link>
           }
         >
           <div className="sol-mini-rooms">
             {highlightBeds.map((b) => (
               <Link key={b.id} href={hrefFor('rooms')} className="sol-mini-room" data-status={b.status}>
-                <strong>{b.label}</strong>
-                <small>{b.status}</small>
+                <strong>{tx(b.label)}</strong>
+                <small>{tx(b.status)}</small>
               </Link>
             ))}
           </div>
           <div className="sol-legend sol-mt-3">
             <span className="sol-legend-item">
-              <span className="sol-dot blue" /> Occupied
-            </span>
+              <span className="sol-dot blue" /> {' '}{tx('Occupied')}{' '}</span>
             <span className="sol-legend-item">
-              <span className="sol-dot green" /> Available
-            </span>
+              <span className="sol-dot green" /> {' '}{tx('Available')}{' '}</span>
             <span className="sol-legend-item">
-              <span className="sol-dot amber" /> Cleaning
-            </span>
+              <span className="sol-dot amber" /> {' '}{tx('Cleaning')}{' '}</span>
             <span className="sol-legend-item">
-              <span className="sol-dot violet" /> Reserved
-            </span>
+              <span className="sol-dot violet" /> {' '}{tx('Reserved')}{' '}</span>
           </div>
           <div className="sol-divider sol-mt-3" />
           <div className="sol-grid sol-grid-3 sol-mt-3">
             <div>
-              <div className="sol-kpi-label">Registered patients</div>
+              <div className="sol-kpi-label">{tx('Registered patients')}</div>
               <div className="sol-kpi-value" style={{ fontSize: 21 }}>
                 {patients.length}
               </div>
             </div>
             <div>
-              <div className="sol-kpi-label">Chronic care</div>
+              <div className="sol-kpi-label">{tx('Chronic care')}</div>
               <div className="sol-kpi-value" style={{ fontSize: 21 }}>
                 {patients.filter((p) => p.status === 'chronic').length}
               </div>
             </div>
             <div>
-              <div className="sol-kpi-label">Outstanding</div>
+              <div className="sol-kpi-label">{tx('Outstanding')}</div>
               <div className="sol-kpi-value" style={{ fontSize: 21 }}>
                 {compactMoney(revenueSummary.outstanding)}
               </div>
@@ -352,21 +335,20 @@ export function HealthcareOverview({ hrefFor }: { hrefFor: (s: string) => string
 
         <div className="sol-aside-stack">
           <Card
-            title="Supply alerts"
-            subtitle={`${supplyStats.low} low · ${supplyStats.out} out of stock`}
+            title={tx('Supply alerts')}
+            subtitle={tx('{p1} low · {p2} out of stock', { p1: supplyStats.low, p2: supplyStats.out })}
             action={
               <Link href={hrefFor('inventory')} className="sol-btn sol-btn-ghost sol-btn-sm">
-                Supplies
-              </Link>
+                {tx('Supplies')}{' '}</Link>
             }
           >
             <div className="sol-stack-2">
               {lowSupply.slice(0, 4).map((s) => (
                 <div key={s.id} className="sol-between">
                   <div>
-                    <div className="sol-list-title">{s.name}</div>
+                    <div className="sol-list-title">{tx(s.name)}</div>
                     <div className="sol-small sol-muted">
-                      {s.stock} in stock · reorder at {s.reorder_level}
+                      {s.stock} {' '}{tx('in stock · reorder at')}{' '}{s.reorder_level}
                     </div>
                   </div>
                   <StatusBadge status={s.status} />
@@ -375,14 +357,14 @@ export function HealthcareOverview({ hrefFor }: { hrefFor: (s: string) => string
             </div>
             <div className="sol-divider sol-mt-3" />
             <div className="sol-row sol-between sol-mt-2">
-              <span className="sol-small sol-muted">Inventory value</span>
+              <span className="sol-small sol-muted">{tx('Inventory value')}</span>
               <Badge tone="accent" dot>
                 {money(supplyStats.value)}
               </Badge>
             </div>
           </Card>
 
-          <Card title="Recent activity" subtitle="Across the clinic" flush>
+          <Card title={tx('Recent activity')} subtitle={tx('Across the clinic')} flush>
             <div className="sol-card-body" style={{ padding: '14px 18px' }}>
               <div className="sol-timeline">
                 {activity.slice(0, 5).map((a) => (
@@ -391,8 +373,8 @@ export function HealthcareOverview({ hrefFor }: { hrefFor: (s: string) => string
                       <Icon name={kindIcon[a.kind] || 'dot'} size={14} />
                     </span>
                     <div className="sol-timeline-body">
-                      <strong>{a.title}</strong>
-                      <small>{a.detail}</small>
+                      <strong>{tx(a.title)}</strong>
+                      <small>{tx(a.detail)}</small>
                     </div>
                     <span className="sol-timeline-time">{a.time}</span>
                   </div>

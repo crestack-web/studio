@@ -1,5 +1,6 @@
 'use client';
 
+import { usePublicLang } from '@/lib/i18n/PublicLang';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Download, Plus, Send, Sparkles, X } from 'lucide-react';
 import {
@@ -58,6 +59,7 @@ const SEVERITY_TONE: Record<string, 'gray' | 'amber' | 'red'> = {
 };
 
 export function HealthcarePatients({ hrefFor }: { hrefFor: (s: string) => string }) {
+  const { t: tx } = usePublicLang();
   const { toast } = useToast();
   const { mutate, status: liveStatus } = useSolutionsLive();
 
@@ -121,7 +123,7 @@ export function HealthcarePatients({ hrefFor }: { hrefFor: (s: string) => string
 
   const register = async () => {
     if (!form.name.trim()) {
-      toast('Enter the patient’s full name to continue.');
+      toast(tx('Enter the patient’s full name to continue.'));
       return;
     }
     setSaving(true);
@@ -157,7 +159,7 @@ export function HealthcarePatients({ hrefFor }: { hrefFor: (s: string) => string
     if (!selected) return;
     const condition = conditionDraft.condition.trim();
     if (!condition) {
-      toast('Enter the condition to add.');
+      toast(tx('Enter the condition to add.'));
       return;
     }
     setConditionBusy(true);
@@ -175,7 +177,7 @@ export function HealthcarePatients({ hrefFor }: { hrefFor: (s: string) => string
       toast(res.error || 'Could not add the condition.');
       return;
     }
-    toast(`“${condition}” added to ${selected.full_name}’s record.`);
+    toast(tx('“{p1}” added to {p2}’s record.', { p1: condition, p2: selected.full_name }));
     setConditionDraft({ condition: '', severity: 'moderate', note: '' });
   };
 
@@ -194,18 +196,18 @@ export function HealthcarePatients({ hrefFor }: { hrefFor: (s: string) => string
       toast(res.error || 'Could not resolve the condition.');
       return;
     }
-    toast(`“${condition}” marked resolved.`);
+    toast(tx('“{p1}” marked resolved.', { p1: condition }));
   };
 
   const addConditionNote = async () => {
     if (!selected) return;
     const condition = conditionDraft.condition.trim();
     if (!condition) {
-      toast('Enter which condition the note refers to.');
+      toast(tx('Enter which condition the note refers to.'));
       return;
     }
     if (!conditionDraft.note.trim()) {
-      toast('Write the note first.');
+      toast(tx('Write the note first.'));
       return;
     }
     setConditionBusy(true);
@@ -228,7 +230,7 @@ export function HealthcarePatients({ hrefFor }: { hrefFor: (s: string) => string
       toast(res.error || 'Could not save the note.');
       return;
     }
-    toast(`Progress note saved for ${selected.full_name}.`);
+    toast(tx('Progress note saved for {p1}.', { p1: selected.full_name }));
     setConditionDraft({ condition: '', severity: 'moderate', note: '' });
   };
 
@@ -291,29 +293,26 @@ export function HealthcarePatients({ hrefFor }: { hrefFor: (s: string) => string
   ];
 
   const logBadge = (entry: ConditionLogEntry) => {
-    if (entry.status === 'resolved') return <Badge tone="green">Resolved</Badge>;
-    if (entry.status === 'note') return <Badge tone="blue">Note</Badge>;
-    return <Badge tone={SEVERITY_TONE[entry.severity || 'moderate'] || 'amber'}>Active</Badge>;
+    if (entry.status === 'resolved') return <Badge tone="green">{tx('Resolved')}</Badge>;
+    if (entry.status === 'note') return <Badge tone="blue">{tx('Note')}</Badge>;
+    return <Badge tone={SEVERITY_TONE[entry.severity || 'moderate'] || 'amber'}>{tx('Active')}</Badge>;
   };
 
   return (
     <>
       <PageHeader
-        eyebrow="Patient register"
-        title="Patients"
-        subtitle="Every registered patient, their care history and outstanding balances."
+        eyebrow={tx('Patient register')}
+        title={tx('Patients')}
+        subtitle={tx('Every registered patient, their care history and outstanding balances.')}
         meta={
           <>
             <Badge tone="accent" dot>
-              {patients.length} registered
-            </Badge>
+              {patients.length} {' '}{tx('registered')}{' '}</Badge>
             <span className="sol-small sol-muted">
-              {patients.filter((p) => p.status === 'chronic').length} on chronic care
-            </span>
+              {patients.filter((p) => p.status === 'chronic').length} {' '}{tx('on chronic care')}{' '}</span>
             {liveStatus === 'live' ? (
               <Badge tone="green" dot>
-                Live
-              </Badge>
+                {tx('Live')}{' '}</Badge>
             ) : null}
           </>
         }
@@ -322,40 +321,38 @@ export function HealthcarePatients({ hrefFor }: { hrefFor: (s: string) => string
             <button
               type="button"
               className="sol-btn sol-btn-subtle"
-              onClick={() => { const { downloadCsv } = require('../action-helpers'); downloadCsv('patients.csv', list.map((p) => ({ name: p.full_name, mrn: p.mrn, phone: p.phone, email: p.email, status: p.status, last_visit: p.last_visit }))); toast('Patient register exported as CSV.'); }}
+              onClick={() => { const { downloadCsv } = require('../action-helpers'); downloadCsv('patients.csv', list.map((p) => ({ name: p.full_name, mrn: p.mrn, phone: p.phone, email: p.email, status: p.status, last_visit: p.last_visit }))); toast(tx('Patient register exported as CSV.')); }}
             >
-              <Download size={15} aria-hidden /> Export
-            </button>
+              <Download size={15} aria-hidden /> {' '}{tx('Export')}{' '}</button>
             <button
               type="button"
               className="sol-btn sol-btn-primary"
               onClick={() => setRegisterOpen(true)}
             >
-              <Plus size={15} aria-hidden /> Register patient
-            </button>
+              <Plus size={15} aria-hidden /> {' '}{tx('Register patient')}{' '}</button>
           </>
         }
       />
 
       <div className="sol-kpis">
-        <Kpi label="Total patients" value={patients.length} icon="users" foot="Across all departments" accent />
+        <Kpi label={tx('Total patients')} value={patients.length} icon="users" foot={tx('Across all departments')} accent />
         <Kpi
-          label="Active care"
+          label={tx('Active care')}
           value={patients.filter((p) => p.status === 'active' || p.status === 'chronic').length}
           icon="heartPulse"
-          foot={`${patients.filter((p) => p.status === 'new').length} new this week`}
+          foot={tx('{p1} new this week', { p1: patients.filter((p) => p.status === 'new').length })}
         />
         <Kpi
-          label="Chronic care"
+          label={tx('Chronic care')}
           value={patients.filter((p) => p.status === 'chronic').length}
           icon="activity"
-          foot="On structured follow-up"
+          foot={tx('On structured follow-up')}
         />
         <Kpi
-          label="Outstanding balances"
+          label={tx('Outstanding balances')}
           value={money(outstanding)}
           icon="wallet"
-          foot={`${patients.filter((p) => p.balance > 0).length} patients owing`}
+          foot={tx('{p1} patients owing', { p1: patients.filter((p) => p.balance > 0).length })}
         />
       </div>
 
@@ -365,7 +362,7 @@ export function HealthcarePatients({ hrefFor }: { hrefFor: (s: string) => string
             <SearchInput
               value={query}
               onChange={setQuery}
-              placeholder="Search by name, MRN or phone…"
+              placeholder={tx('Search by name, MRN or phone…')}
               ariaLabel="Search patients"
             />
             <Chips
@@ -386,12 +383,12 @@ export function HealthcarePatients({ hrefFor }: { hrefFor: (s: string) => string
           <table className="sol-table">
             <thead>
               <tr>
-                <Th>Patient</Th>
-                <Th>Contact</Th>
-                <Th>Conditions</Th>
-                <Th>Last visit</Th>
-                <Th align="right">Balance</Th>
-                <Th>Status</Th>
+                <Th>{tx('Patient')}</Th>
+                <Th>{tx('Contact')}</Th>
+                <Th>{tx('Conditions')}</Th>
+                <Th>{tx('Last visit')}</Th>
+                <Th align="right">{tx('Balance')}</Th>
+                <Th>{tx('Status')}</Th>
               </tr>
             </thead>
             <tbody>
@@ -440,8 +437,8 @@ export function HealthcarePatients({ hrefFor }: { hrefFor: (s: string) => string
                       <span className="sol-empty-icon">
                         <Icon name="users" size={20} />
                       </span>
-                      <h4>No patients match “{query}”</h4>
-                      <p>Try a different name, MRN or phone number.</p>
+                      <h4>{tx('No patients match “')}{query}”</h4>
+                      <p>{tx('Try a different name, MRN or phone number.')}</p>
                     </div>
                   </Td>
                 </tr>
@@ -464,18 +461,16 @@ export function HealthcarePatients({ hrefFor }: { hrefFor: (s: string) => string
         footer={
           <>
             <button type="button" className="sol-btn sol-btn-subtle" onClick={() => selectPatient(null)}>
-              Close
-            </button>
+              {tx('Close')}{' '}</button>
             <button
               type="button"
               className="sol-btn sol-btn-primary"
               onClick={() => {
-                toast(`Appointment draft started for ${selected?.full_name}.`);
+                toast(tx('Appointment draft started for {p1}.', { p1: selected?.full_name ?? '' }));
                 selectPatient(null);
               }}
             >
-              <Icon name="calendar" size={15} /> Book appointment
-            </button>
+              <Icon name="calendar" size={15} /> {' '}{tx('Book appointment')}{' '}</button>
           </>
         }
       >
@@ -498,7 +493,7 @@ export function HealthcarePatients({ hrefFor }: { hrefFor: (s: string) => string
                   <Icon name="alert" size={17} />
                 </span>
                 <div className="sol-banner-body">
-                  <strong>Allergies</strong>
+                  <strong>{tx('Allergies')}</strong>
                   <div>{selected.allergies.join(' · ')}</div>
                 </div>
               </div>
@@ -507,7 +502,7 @@ export function HealthcarePatients({ hrefFor }: { hrefFor: (s: string) => string
             <div>
               <div className="sol-row sol-between" style={{ marginBottom: 8 }}>
                 <div className="sol-label" style={{ margin: 0 }}>
-                  Conditions {selected.conditions.length ? `(${selected.conditions.length})` : ''}
+                  {tx('Conditions')}{' '}{selected.conditions.length ? `(${selected.conditions.length})` : ''}
                 </div>
               </div>
               <div className="sol-row sol-gap-2 sol-wrap">
@@ -516,8 +511,8 @@ export function HealthcarePatients({ hrefFor }: { hrefFor: (s: string) => string
                     {c}
                     <button
                       type="button"
-                      aria-label={`Resolve ${c}`}
-                      title="Mark resolved"
+                      aria-label={tx('Resolve {p1}', { p1: c })}
+                      title={tx('Mark resolved')}
                       className="sol-icon-btn"
                       style={{ width: 18, height: 18, padding: 0, border: 'none', background: 'transparent' }}
                       disabled={conditionBusy}
@@ -528,56 +523,56 @@ export function HealthcarePatients({ hrefFor }: { hrefFor: (s: string) => string
                   </span>
                 ))}
                 {!selected.conditions.length ? (
-                  <span className="sol-small sol-muted">No conditions recorded.</span>
+                  <span className="sol-small sol-muted">{tx('No conditions recorded.')}</span>
                 ) : null}
               </div>
             </div>
 
             <div className="sol-kv">
               <div className="sol-kv-row">
-                <span>Phone</span>
+                <span>{tx('Phone')}</span>
                 <strong>{selected.phone}</strong>
               </div>
               <div className="sol-kv-row">
-                <span>Date of birth</span>
+                <span>{tx('Date of birth')}</span>
                 <strong>{fmtDate(selected.date_of_birth, { year: true })}</strong>
               </div>
               <div className="sol-kv-row">
-                <span>Visits</span>
+                <span>{tx('Visits')}</span>
                 <strong>{selected.visits}</strong>
               </div>
               <div className="sol-kv-row">
-                <span>Last visit</span>
+                <span>{tx('Last visit')}</span>
                 <strong>{fmtDate(selected.last_visit)}</strong>
               </div>
               <div className="sol-kv-row">
-                <span>Outstanding balance</span>
-                <strong>{selected.balance > 0 ? money(selected.balance) : 'Settled'}</strong>
+                <span>{tx('Outstanding balance')}</span>
+                <strong>{selected.balance > 0 ? money(selected.balance) : tx('Settled')}</strong>
               </div>
             </div>
 
             {selected.notes ? (
               <div>
-                <div className="sol-label">Clinical notes</div>
+                <div className="sol-label">{tx('Clinical notes')}</div>
                 <p className="sol-small sol-muted sol-mt-2" style={{ lineHeight: 1.6 }}>
                   {selected.notes}
                 </p>
               </div>
             ) : null}
 
-            <Card title="Update condition" subtitle="Track what changed and why">
+            <Card title={tx('Update condition')} subtitle={tx('Track what changed and why')}>
               <div className="sol-form-grid">
-                <Field label="Condition" className="full">
+                <Field label={tx('Condition')} className="full">
                   <input
                     className="sol-input"
                     value={conditionDraft.condition}
                     onChange={(e) =>
                       setConditionDraft({ ...conditionDraft, condition: e.target.value })
                     }
-                    placeholder="e.g. Hypertension"
+                    placeholder={tx('e.g. Hypertension')}
                   />
                 </Field>
-                <Field label="Severity">
+                <Field label={tx('Severity')}>
                   <select
                     className="sol-select"
                     value={conditionDraft.severity}
@@ -585,17 +580,17 @@ export function HealthcarePatients({ hrefFor }: { hrefFor: (s: string) => string
                       setConditionDraft({ ...conditionDraft, severity: e.target.value })
                     }
                   >
-                    <option value="mild">Mild</option>
-                    <option value="moderate">Moderate</option>
-                    <option value="severe">Severe</option>
+                    <option value="mild">{tx('Mild')}</option>
+                    <option value="moderate">{tx('Moderate')}</option>
+                    <option value="severe">{tx('Severe')}</option>
                   </select>
                 </Field>
-                <Field label="Note / observation" className="full">
+                <Field label={tx('Note / observation')} className="full">
                   <input
                     className="sol-input"
                     value={conditionDraft.note}
                     onChange={(e) => setConditionDraft({ ...conditionDraft, note: e.target.value })}
-                    placeholder="e.g. BP 158/96 — started amlodipine 5mg"
+                    placeholder={tx('e.g. BP 158/96 — started amlodipine 5mg')}
                   />
                 </Field>
               </div>
@@ -606,7 +601,7 @@ export function HealthcarePatients({ hrefFor }: { hrefFor: (s: string) => string
                   onClick={addCondition}
                   disabled={conditionBusy}
                 >
-                  <Plus size={13} aria-hidden /> {conditionBusy ? 'Saving…' : 'Add condition'}
+                  <Plus size={13} aria-hidden /> {conditionBusy ? tx('Saving…') : tx('Add condition')}
                 </button>
                 <button
                   type="button"
@@ -614,23 +609,22 @@ export function HealthcarePatients({ hrefFor }: { hrefFor: (s: string) => string
                   onClick={addConditionNote}
                   disabled={conditionBusy}
                 >
-                  <Icon name="clipboard" size={13} /> Save progress note
-                </button>
+                  <Icon name="clipboard" size={13} /> {' '}{tx('Save progress note')}{' '}</button>
               </div>
             </Card>
 
-            <Card title="Condition timeline" subtitle="Every recorded change and note">
+            <Card title={tx('Condition timeline')} subtitle={tx('Every recorded change and note')}>
               <div className="sol-list">
                 {patientLog.map((entry) => (
                   <div key={entry.id} className="sol-list-row" style={{ alignItems: 'flex-start' }}>
                     <div className="sol-list-main">
                       <div className="sol-row sol-gap-2" style={{ alignItems: 'center' }}>
-                        <div className="sol-list-title">{entry.condition}</div>
+                        <div className="sol-list-title">{tx(entry.condition)}</div>
                         {logBadge(entry)}
                       </div>
                       {entry.note ? (
                         <div className="sol-small" style={{ marginTop: 4, lineHeight: 1.5 }}>
-                          {entry.note}
+                          {tx(entry.note)}
                         </div>
                       ) : null}
                       <div className="sol-list-sub" style={{ marginTop: 4 }}>
@@ -642,8 +636,7 @@ export function HealthcarePatients({ hrefFor }: { hrefFor: (s: string) => string
                 ))}
                 {!patientLog.length ? (
                   <div className="sol-small sol-muted">
-                    No condition updates recorded yet. Add the first one above.
-                  </div>
+                    {tx('No condition updates recorded yet. Add the first one above.')}{' '}</div>
                 ) : null}
               </div>
             </Card>
@@ -651,10 +644,10 @@ export function HealthcarePatients({ hrefFor }: { hrefFor: (s: string) => string
             <Card
               title={
                 <span className="sol-row sol-gap-2" style={{ alignItems: 'center' }}>
-                  <Icon name="mo" size={15} /> Ask MO about {selected.full_name.split(' ')[0]}
+                  <Icon name="mo" size={15} /> {' '}{tx('Ask MO about')}{' '}{selected.full_name.split(' ')[0]}
                 </span>
               }
-              subtitle="Clinical briefing from this patient’s record — MO supports, never replaces, your judgement."
+              subtitle={tx('Clinical briefing from this patient’s record — MO supports, never replaces, your judgement.')}
             >
               <div
                 ref={chatRef}
@@ -696,17 +689,16 @@ export function HealthcarePatients({ hrefFor }: { hrefFor: (s: string) => string
                         whiteSpace: 'pre-wrap',
                       }}
                     >
-                      {m.text}
+                      {tx(m.text)}
                     </div>
                   </div>
                 ))}
                 {!chat.length ? (
                   <div className="sol-small sol-muted">
-                    Ask about this patient’s conditions, allergies or follow-up plan.
-                  </div>
+                    {tx('Ask about this patient’s conditions, allergies or follow-up plan.')}{' '}</div>
                 ) : null}
                 {chatBusy ? (
-                  <div className="sol-small sol-muted">MO is reviewing the record…</div>
+                  <div className="sol-small sol-muted">{tx('MO is reviewing the record…')}</div>
                 ) : null}
               </div>
 
@@ -735,13 +727,13 @@ export function HealthcarePatients({ hrefFor }: { hrefFor: (s: string) => string
                   className="sol-input"
                   value={chatInput}
                   onChange={(e) => setChatInput(e.target.value)}
-                  placeholder="Ask MO about this patient…"
-                  aria-label="Ask MO about this patient"
+                  placeholder={tx('Ask MO about this patient…')}
+                  aria-label={tx('Ask MO about this patient')}
                 />
                 <button
                   type="submit"
                   className="sol-btn sol-btn-primary sol-btn-sm"
-                  aria-label="Send to MO"
+                  aria-label={tx('Send to MO')}
                   disabled={chatBusy}
                 >
                   <Send size={14} aria-hidden />
@@ -753,17 +745,15 @@ export function HealthcarePatients({ hrefFor }: { hrefFor: (s: string) => string
               <button
                 type="button"
                 className="sol-btn sol-btn-subtle sol-btn-sm"
-                onClick={() => toast(`Payment link sent to ${selected.full_name}.`)}
+                onClick={() => toast(tx('Payment link sent to {p1}.', { p1: selected.full_name }))}
               >
-                <Icon name="card" size={14} /> Request payment
-              </button>
+                <Icon name="card" size={14} /> {' '}{tx('Request payment')}{' '}</button>
               <button
                 type="button"
                 className="sol-btn sol-btn-ghost sol-btn-sm"
-                onClick={() => toast(`Care history for ${selected.full_name} opened.`)}
+                onClick={() => toast(tx('Care history for {p1} opened.', { p1: selected.full_name }))}
               >
-                View history
-              </button>
+                {tx('View history')}{' '}</button>
             </div>
           </div>
         ) : null}
@@ -772,8 +762,8 @@ export function HealthcarePatients({ hrefFor }: { hrefFor: (s: string) => string
       <Sheet
         open={registerOpen}
         onClose={() => setRegisterOpen(false)}
-        title="Register a patient"
-        subtitle="Create a new patient record at the front desk."
+        title={tx('Register a patient')}
+        subtitle={tx('Create a new patient record at the front desk.')}
         width={480}
         footer={
           <>
@@ -782,29 +772,28 @@ export function HealthcarePatients({ hrefFor }: { hrefFor: (s: string) => string
               className="sol-btn sol-btn-subtle"
               onClick={() => setRegisterOpen(false)}
             >
-              Cancel
-            </button>
+              {tx('Cancel')}{' '}</button>
             <button
               type="button"
               className="sol-btn sol-btn-primary"
               onClick={register}
               disabled={saving}
             >
-              <Icon name="plus" size={15} /> {saving ? 'Saving…' : 'Register patient'}
+              <Icon name="plus" size={15} /> {saving ? tx('Saving…') : tx('Register patient')}
             </button>
           </>
         }
       >
         <div className="sol-form-grid">
-          <Field label="Full name" className="full">
+          <Field label={tx('Full name')} className="full">
             <input
               className="sol-input"
               value={form.name}
               onChange={(e) => setForm({ ...form, name: e.target.value })}
-              placeholder="e.g. Amina Yusuf"
+              placeholder={tx('e.g. Amina Yusuf')}
             />
           </Field>
-          <Field label="Phone">
+          <Field label={tx('Phone')}>
             <input
               className="sol-input"
               value={form.phone}
@@ -812,15 +801,15 @@ export function HealthcarePatients({ hrefFor }: { hrefFor: (s: string) => string
               placeholder="+234 800 000 0000"
             />
           </Field>
-          <Field label="Email">
+          <Field label={tx('Email')}>
             <input
               className="sol-input"
               value={form.email}
               onChange={(e) => setForm({ ...form, email: e.target.value })}
-              placeholder="patient@email.com"
+              placeholder={tx('patient@email.com')}
             />
           </Field>
-          <Field label="Date of birth">
+          <Field label={tx('Date of birth')}>
             <input
               type="date"
               className="sol-input"
@@ -828,17 +817,17 @@ export function HealthcarePatients({ hrefFor }: { hrefFor: (s: string) => string
               onChange={(e) => setForm({ ...form, dob: e.target.value })}
             />
           </Field>
-          <Field label="Sex">
+          <Field label={tx('Sex')}>
             <select
               className="sol-select"
               value={form.sex}
               onChange={(e) => setForm({ ...form, sex: e.target.value })}
             >
-              <option>Female</option>
-              <option>Male</option>
+              <option>{tx('Female')}</option>
+              <option>{tx('Male')}</option>
             </select>
           </Field>
-          <Field label="Blood group">
+          <Field label={tx('Blood group')}>
             <select
               className="sol-select"
               value={form.blood}
@@ -849,12 +838,12 @@ export function HealthcarePatients({ hrefFor }: { hrefFor: (s: string) => string
               ))}
             </select>
           </Field>
-          <Field label="Known conditions" className="full" hint="Separate multiple conditions with commas.">
+          <Field label={tx('Known conditions')} className="full" hint={tx('Separate multiple conditions with commas.')}>
             <input
               className="sol-input"
               value={form.conditions}
               onChange={(e) => setForm({ ...form, conditions: e.target.value })}
-              placeholder="e.g. Hypertension, Type 2 diabetes"
+              placeholder={tx('e.g. Hypertension, Type 2 diabetes')}
             />
           </Field>
         </div>

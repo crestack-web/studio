@@ -1,5 +1,6 @@
 'use client';
 
+import { usePublicLang } from '@/lib/i18n/PublicLang';
 import React from 'react';
 import Link from 'next/link';
 import { ArrowRight, ArrowUpRight, CheckCircle2, Clock } from 'lucide-react';
@@ -37,6 +38,7 @@ const kindIcon: Record<string, string> = {
 };
 
 export function HospitalityOverview({ hrefFor }: { hrefFor: (s: string) => string }) {
+  const { t: tx } = usePublicLang();
   const today = todayISO();
   const hkDone = housekeepingRooms.filter((r) => r.stage === 'ready' || r.stage === 'inspected').length;
   const vipArrivals = todaysArrivals.filter((b) => b.rate_per_night >= 150000).length;
@@ -72,46 +74,41 @@ export function HospitalityOverview({ hrefFor }: { hrefFor: (s: string) => strin
       <section className="sol-hero">
         <div className="sol-hero-body">
           <div className="sol-hero-date">
-            <Clock size={13} aria-hidden /> {fmtDate(today, { weekday: true, year: true })} · Front desk live
-          </div>
-          <h1>Welcome back{hotel.ownerName ? `, ${hotel.ownerName.split(' ')[0]}` : ''}.</h1>
+            <Clock size={13} aria-hidden /> {fmtDate(today, { weekday: true, year: true })} {' '}{tx('· Front desk live')}{' '}</div>
+          <h1>{tx('Welcome back')}{hotel.ownerName ? `, ${hotel.ownerName.split(' ')[0]}` : ''}.</h1>
           <p className="sol-hero-sub">
-            {todaysArrivals.length} guests arriving, {todaysDepartures.length} checking out and{' '}
-            {occupancy.available} rooms ready to sell. Here is how {hotel.name || 'your hotel'} is running today.
-          </p>
+            {todaysArrivals.length} {' '}{tx('guests arriving,')}{' '}{todaysDepartures.length} {' '}{tx('checking out and')}{' '}
+            {occupancy.available} {' '}{tx('rooms ready to sell. Here is how')}{' '}{hotel.name || tx('your hotel')} {' '}{tx('is running today.')}{' '}</p>
         </div>
         <div className="sol-hero-side">
           <div className="sol-hero-actions">
             <Link href={hrefFor('reservations')} className="sol-btn sol-btn-primary">
-              <Icon name="plus" size={15} /> New reservation
-            </Link>
+              <Icon name="plus" size={15} /> {' '}{tx('New reservation')}{' '}</Link>
             <Link href={hrefFor('checkin')} className="sol-btn sol-btn-subtle">
-              <Icon name="login" size={15} /> Check in a guest
-            </Link>
+              <Icon name="login" size={15} /> {' '}{tx('Check in a guest')}{' '}</Link>
           </div>
           <div className="sol-row sol-small sol-muted">
-            <span className="sol-dot green" /> All systems normal
-          </div>
+            <span className="sol-dot green" /> {' '}{tx('All systems normal')}{' '}</div>
         </div>
       </section>
 
       <div className="sol-kpis">
         <Kpi
-          label="Occupancy rate"
+          label={tx('Occupancy rate')}
           value={`${occupancy.rate}%`}
           icon="trend"
-          foot="of total rooms"
+          foot={tx('of total rooms')}
           accent
           spark={occupancySpark.length ? <Sparkline data={occupancySpark} /> : undefined}
         />
         <Kpi
-          label="Available rooms"
+          label={tx('Available rooms')}
           value={occupancy.available}
           icon="bed"
-          foot={`of ${occupancy.total} rooms · ${occupancy.cleaning} cleaning`}
+          foot={tx('of {p1} rooms · {p2} cleaning', { p1: occupancy.total, p2: occupancy.cleaning })}
         />
         <Kpi
-          label="Arrivals today"
+          label={tx('Arrivals today')}
           value={todaysArrivals.length}
           icon="calendar"
           delta={vipArrivals ? `${vipArrivals} priority` : undefined}
@@ -119,21 +116,21 @@ export function HospitalityOverview({ hrefFor }: { hrefFor: (s: string) => strin
           foot={todaysArrivals.length ? 'expected today' : 'none expected'}
         />
         <Kpi
-          label="Revenue today"
+          label={tx('Revenue today')}
           value={compactMoney(todayRevenue)}
           icon="wallet"
-          foot="rooms + F&B + services"
+          foot={tx('rooms + F&B + services')}
           spark={revenueSpark.length ? <Sparkline data={revenueSpark} color="var(--sol-chart-2)" /> : undefined}
         />
       </div>
 
       <div className="sol-grid sol-grid-main">
         <Card
-          title="Revenue performance"
-          subtitle="Rooms, food & beverage and services · last 14 days"
+          title={tx('Revenue performance')}
+          subtitle={tx('Rooms, food & beverage and services · last 14 days')}
           action={
             <Link href={hrefFor('revenue')} className="sol-btn sol-btn-ghost sol-btn-sm">
-              Revenue report <ArrowUpRight size={13} aria-hidden />
+              {tx('Revenue report')}{' '}<ArrowUpRight size={13} aria-hidden />
             </Link>
           }
         >
@@ -151,54 +148,46 @@ export function HospitalityOverview({ hrefFor }: { hrefFor: (s: string) => strin
             />
           ) : (
             <div className="sol-muted sol-small" style={{ padding: '48px 0', textAlign: 'center' }}>
-              No revenue data yet. Record bookings and payments to see the chart.
-            </div>
+              {tx('No revenue data yet. Record bookings and payments to see the chart.')}{' '}</div>
           )}
           <div className="sol-between sol-mt-3">
             <div className="sol-legend">
               <span className="sol-legend-item">
-                <span className="sol-swatch" /> Rooms
-              </span>
+                <span className="sol-swatch" /> {' '}{tx('Rooms')}{' '}</span>
               <span className="sol-legend-item">
-                <span className="sol-swatch" style={{ background: 'var(--sol-chart-2)' }} /> Food & beverage
-              </span>
+                <span className="sol-swatch" style={{ background: 'var(--sol-chart-2)' }} /> {' '}{tx('Food & beverage')}{' '}</span>
               <span className="sol-legend-item">
-                <span className="sol-swatch" style={{ background: 'var(--sol-chart-3)' }} /> Services
-              </span>
+                <span className="sol-swatch" style={{ background: 'var(--sol-chart-3)' }} /> {' '}{tx('Services')}{' '}</span>
             </div>
             <span className="sol-small sol-muted">
-              ADR <strong className="sol-num">{money(occupancy.adr)}</strong> · RevPAR{' '}
+              {tx('ADR')}{' '}<strong className="sol-num">{money(occupancy.adr)}</strong> {' '}{tx('· RevPAR')}{' '}
               <strong className="sol-num">{money(occupancy.revpar)}</strong>
             </span>
           </div>
         </Card>
 
-        <Card title="Room status" subtitle="Live housekeeping picture">
+        <Card title={tx('Room status')} subtitle={tx('Live housekeeping picture')}>
           <div className="sol-ring-card">
             <Ring value={occupancy.rate} label={`${occupancy.rate}%`} sub="Occupied" />
             <div className="sol-ring-stats">
               <div className="sol-ring-stat">
                 <span>
-                  <span className="sol-dot blue" /> Occupied
-                </span>
+                  <span className="sol-dot blue" /> {' '}{tx('Occupied')}{' '}</span>
                 <strong>{occupancy.occupied}</strong>
               </div>
               <div className="sol-ring-stat">
                 <span>
-                  <span className="sol-dot green" /> Available
-                </span>
+                  <span className="sol-dot green" /> {' '}{tx('Available')}{' '}</span>
                 <strong>{occupancy.available}</strong>
               </div>
               <div className="sol-ring-stat">
                 <span>
-                  <span className="sol-dot amber" /> Cleaning
-                </span>
+                  <span className="sol-dot amber" /> {' '}{tx('Cleaning')}{' '}</span>
                 <strong>{occupancy.cleaning}</strong>
               </div>
               <div className="sol-ring-stat">
                 <span>
-                  <span className="sol-dot red" /> Out of order
-                </span>
+                  <span className="sol-dot red" /> {' '}{tx('Out of order')}{' '}</span>
                 <strong>{occupancy.outOfOrder}</strong>
               </div>
             </div>
@@ -206,29 +195,27 @@ export function HospitalityOverview({ hrefFor }: { hrefFor: (s: string) => strin
           <div className="sol-divider sol-mt-3" />
           <div className="sol-row sol-between sol-mt-3">
             <div>
-              <div className="sol-kpi-label">Housekeeping progress</div>
+              <div className="sol-kpi-label">{tx('Housekeeping progress')}</div>
               <div className="sol-small sol-muted sol-mt-2">
-                {hkDone} of {housekeepingRooms.length} rooms ready
-              </div>
+                {hkDone} {' '}{tx('of')}{' '}{housekeepingRooms.length} {' '}{tx('rooms ready')}{' '}</div>
             </div>
             <Link href={hrefFor('housekeeping')} className="sol-btn sol-btn-subtle sol-btn-sm">
-              Board
-            </Link>
+              {tx('Board')}{' '}</Link>
           </div>
           <div className="sol-mt-2">
-            <Progress value={hkProgress} label="Housekeeping rooms ready" />
+            <Progress value={hkProgress} label={tx('Housekeeping rooms ready')} />
           </div>
         </Card>
       </div>
 
       <div className="sol-grid sol-grid-2">
         <Card
-          title="Arrivals today"
-          subtitle={`${todaysArrivals.length} expected · ${vipArrivals} priority guests`}
+          title={tx('Arrivals today')}
+          subtitle={tx('{p1} expected · {p2} priority guests', { p1: todaysArrivals.length, p2: vipArrivals })}
           flush
           action={
             <Link href={hrefFor('checkin')} className="sol-btn sol-btn-ghost sol-btn-sm">
-              Open desk <ArrowRight size={13} aria-hidden />
+              {tx('Open desk')}{' '}<ArrowRight size={13} aria-hidden />
             </Link>
           }
         >
@@ -239,33 +226,32 @@ export function HospitalityOverview({ hrefFor }: { hrefFor: (s: string) => strin
                 <div className="sol-list-main">
                   <div className="sol-list-title">{b.guest_name}</div>
                   <div className="sol-list-sub">
-                    Room {b.room_number} · {b.nights} night{b.nights > 1 ? 's' : ''} · {b.adults} adult
-                    {b.adults > 1 ? 's' : ''}
+                    {tx('Room')}{' '}{b.room_number} · {b.nights} {' '}{tx('night')}{b.nights > 1 ? tx('s') : ''} · {b.adults} {' '}{tx('adult')}{' '}{b.adults > 1 ? tx('s') : ''}
                   </div>
                 </div>
                 <div className="sol-list-side">
                   {b.balance_amount > 0 ? (
-                    <span className="sol-badge sol-badge-amber">{money(b.balance_amount)} due</span>
+                    <span className="sol-badge sol-badge-amber">{money(b.balance_amount)} {' '}{tx('due')}</span>
                   ) : (
-                    <span className="sol-badge sol-badge-green">Prepaid</span>
+                    <span className="sol-badge sol-badge-green">{tx('Prepaid')}</span>
                   )}
-                  <small>{b.category}</small>
+                  <small>{tx(b.category)}</small>
                 </div>
               </div>
             ))}
             {!todaysArrivals.length ? (
-              <div className="sol-list-row sol-muted sol-small">No arrivals expected today.</div>
+              <div className="sol-list-row sol-muted sol-small">{tx('No arrivals expected today.')}</div>
             ) : null}
           </div>
         </Card>
 
         <Card
-          title="Departures today"
-          subtitle={`${todaysDepartures.length} checking out`}
+          title={tx('Departures today')}
+          subtitle={tx('{p1} checking out', { p1: todaysDepartures.length })}
           flush
           action={
             <Link href={hrefFor('checkin')} className="sol-btn sol-btn-ghost sol-btn-sm">
-              Folios <ArrowRight size={13} aria-hidden />
+              {tx('Folios')}{' '}<ArrowRight size={13} aria-hidden />
             </Link>
           }
         >
@@ -276,27 +262,26 @@ export function HospitalityOverview({ hrefFor }: { hrefFor: (s: string) => strin
                 <div className="sol-list-main">
                   <div className="sol-list-title">{b.guest_name}</div>
                   <div className="sol-list-sub">
-                    Room {b.room_number} · checked in {fmtDate(b.check_in_date)}
+                    {tx('Room')}{' '}{b.room_number} {' '}{tx('· checked in')}{' '}{fmtDate(b.check_in_date)}
                   </div>
                 </div>
                 <div className="sol-list-side">
                   {b.balance_amount > 0 ? (
-                    <span className="sol-badge sol-badge-red">{money(b.balance_amount)} balance</span>
+                    <span className="sol-badge sol-badge-red">{money(b.balance_amount)} {' '}{tx('balance')}</span>
                   ) : (
-                    <span className="sol-badge sol-badge-green">Settled</span>
+                    <span className="sol-badge sol-badge-green">{tx('Settled')}</span>
                   )}
-                  <small>{b.category}</small>
+                  <small>{tx(b.category)}</small>
                 </div>
               </div>
             ))}
             {!todaysDepartures.length ? (
-              <div className="sol-list-row sol-muted sol-small">No departures scheduled today.</div>
+              <div className="sol-list-row sol-muted sol-small">{tx('No departures scheduled today.')}</div>
             ) : (
               <div className="sol-list-row sol-muted sol-small">
                 <CheckCircle2 size={15} aria-hidden />
                 <div className="sol-list-main">
-                  Rooms release to housekeeping as soon as folios are closed.
-                </div>
+                  {tx('Rooms release to housekeeping as soon as folios are closed.')}{' '}</div>
               </div>
             )}
           </div>
@@ -305,11 +290,11 @@ export function HospitalityOverview({ hrefFor }: { hrefFor: (s: string) => strin
 
       <div className="sol-split">
         <Card
-          title="Room board"
-          subtitle="A quick read of the property — tap a room to manage it"
+          title={tx('Room board')}
+          subtitle={tx('A quick read of the property — tap a room to manage it')}
           action={
             <Link href={hrefFor('rooms')} className="sol-btn sol-btn-ghost sol-btn-sm">
-              All {occupancy.total} rooms <ArrowRight size={13} aria-hidden />
+              {tx('All')}{' '}{occupancy.total} {' '}{tx('rooms')}{' '}<ArrowRight size={13} aria-hidden />
             </Link>
           }
         >
@@ -318,45 +303,40 @@ export function HospitalityOverview({ hrefFor }: { hrefFor: (s: string) => strin
               highlightRooms.map((r) => (
                 <Link key={r.id} href={hrefFor('rooms')} className="sol-mini-room" data-status={r.status}>
                   <strong>{r.room_number}</strong>
-                  <small>{r.status === 'ooo' ? 'OOO' : r.status}</small>
+                  <small>{r.status === 'ooo' ? tx('OOO') : tx(r.status)}</small>
                 </Link>
               ))
             ) : (
               <div className="sol-muted sol-small" style={{ padding: '24px 0' }}>
-                No rooms configured yet. Add rooms to see the board.
-              </div>
+                {tx('No rooms configured yet. Add rooms to see the board.')}{' '}</div>
             )}
           </div>
           <div className="sol-legend sol-mt-3">
             <span className="sol-legend-item">
-              <span className="sol-dot blue" /> Occupied
-            </span>
+              <span className="sol-dot blue" /> {' '}{tx('Occupied')}{' '}</span>
             <span className="sol-legend-item">
-              <span className="sol-dot green" /> Available
-            </span>
+              <span className="sol-dot green" /> {' '}{tx('Available')}{' '}</span>
             <span className="sol-legend-item">
-              <span className="sol-dot amber" /> Cleaning
-            </span>
+              <span className="sol-dot amber" /> {' '}{tx('Cleaning')}{' '}</span>
             <span className="sol-legend-item">
-              <span className="sol-dot red" /> Out of order
-            </span>
+              <span className="sol-dot red" /> {' '}{tx('Out of order')}{' '}</span>
           </div>
           <div className="sol-divider sol-mt-3" />
           <div className="sol-grid sol-grid-3 sol-mt-3">
             <div>
-              <div className="sol-kpi-label">In-house guests</div>
+              <div className="sol-kpi-label">{tx('In-house guests')}</div>
               <div className="sol-kpi-value" style={{ fontSize: 21 }}>
                 {reservationStats.inHouse}
               </div>
             </div>
             <div>
-              <div className="sol-kpi-label">ADR</div>
+              <div className="sol-kpi-label">{tx('ADR')}</div>
               <div className="sol-kpi-value" style={{ fontSize: 21 }}>
                 {compactMoney(occupancy.adr)}
               </div>
             </div>
             <div>
-              <div className="sol-kpi-label">RevPAR</div>
+              <div className="sol-kpi-label">{tx('RevPAR')}</div>
               <div className="sol-kpi-value" style={{ fontSize: 21 }}>
                 {compactMoney(occupancy.revpar)}
               </div>
@@ -366,12 +346,11 @@ export function HospitalityOverview({ hrefFor }: { hrefFor: (s: string) => strin
 
         <div className="sol-aside-stack">
           <Card
-            title="Housekeeping"
-            subtitle={`${housekeepingRooms.length} rooms in today’s list`}
+            title={tx('Housekeeping')}
+            subtitle={tx('{p1} rooms in today’s list', { p1: housekeepingRooms.length })}
             action={
               <Link href={hrefFor('housekeeping')} className="sol-btn sol-btn-ghost sol-btn-sm">
-                Board
-              </Link>
+                {tx('Board')}{' '}</Link>
             }
           >
             <div className="sol-stack-2">
@@ -387,12 +366,12 @@ export function HospitalityOverview({ hrefFor }: { hrefFor: (s: string) => strin
                 </div>
               ))}
               {!housekeepingRooms.length ? (
-                <div className="sol-small sol-muted">No housekeeping tasks yet.</div>
+                <div className="sol-small sol-muted">{tx('No housekeeping tasks yet.')}</div>
               ) : null}
             </div>
           </Card>
 
-          <Card title="Recent activity" subtitle="Across the front desk" flush>
+          <Card title={tx('Recent activity')} subtitle={tx('Across the front desk')} flush>
             <div className="sol-card-body" style={{ padding: '14px 18px' }}>
               <div className="sol-timeline">
                 {activity.slice(0, 5).map((a) => (
@@ -401,14 +380,14 @@ export function HospitalityOverview({ hrefFor }: { hrefFor: (s: string) => strin
                       <Icon name={kindIcon[a.kind] || 'dot'} size={14} />
                     </span>
                     <div className="sol-timeline-body">
-                      <strong>{a.title}</strong>
-                      <small>{a.detail}</small>
+                      <strong>{tx(a.title)}</strong>
+                      <small>{tx(a.detail)}</small>
                     </div>
                     <span className="sol-timeline-time">{a.time}</span>
                   </div>
                 ))}
                 {!activity.length ? (
-                  <div className="sol-small sol-muted">No recent activity.</div>
+                  <div className="sol-small sol-muted">{tx('No recent activity.')}</div>
                 ) : null}
               </div>
             </div>

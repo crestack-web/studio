@@ -1,5 +1,6 @@
 'use client';
 
+import { usePublicLang } from '@/lib/i18n/PublicLang';
 import React, { useMemo, useState } from 'react';
 import { Plus } from 'lucide-react';
 import {
@@ -27,6 +28,7 @@ import { useSolutionsLive } from '../live';
 type TabId = 'all' | InvoiceStatus;
 
 export function HealthcareBilling() {
+  const { t: tx } = usePublicLang();
   const { toast } = useToast();
   const { mutate } = useSolutionsLive();
   const today = todayISO();
@@ -61,62 +63,60 @@ export function HealthcareBilling() {
   return (
     <>
       <PageHeader
-        eyebrow="Finance"
-        title="Billing"
-        subtitle="Invoices, HMO claims and outstanding balances across the clinic."
+        eyebrow={tx('Finance')}
+        title={tx('Billing')}
+        subtitle={tx('Invoices, HMO claims and outstanding balances across the clinic.')}
         meta={
           <>
             <Badge tone="accent" dot>
-              {collectionRate}% collected
-            </Badge>
-            <span className="sol-small sol-muted">{invoices.length} invoices in view</span>
+              {collectionRate}{tx('% collected')}{' '}</Badge>
+            <span className="sol-small sol-muted">{invoices.length} {' '}{tx('invoices in view')}</span>
           </>
         }
         actions={
           <button type="button" className="sol-btn sol-btn-primary" onClick={() => setCreateOpen(true)}>
-            <Plus size={15} aria-hidden /> New invoice
-          </button>
+            <Plus size={15} aria-hidden /> {' '}{tx('New invoice')}{' '}</button>
         }
       />
 
       <div className="sol-kpis">
         <Kpi
-          label="Billed this month"
+          label={tx('Billed this month')}
           value={money(billingSummary.billedMTD)}
           icon="receipt"
-          foot={`Target ${money(billingSummary.target)}`}
+          foot={tx('Target {p1}', { p1: money(billingSummary.target) })}
           accent
         />
         <Kpi
-          label="Collected"
+          label={tx('Collected')}
           value={money(billingSummary.collectedMTD)}
           icon="wallet"
           delta={`${collectionRate}%`}
           deltaDir="up"
-          foot="of invoices raised"
+          foot={tx('of invoices raised')}
         />
         <Kpi
-          label="Outstanding"
+          label={tx('Outstanding')}
           value={money(billingSummary.outstanding)}
           icon="clock"
-          foot={`${invoices.filter((i) => balanceOf(i) > 0).length} invoices open`}
+          foot={tx('{p1} invoices open', { p1: invoices.filter((i) => balanceOf(i) > 0).length })}
         />
         <Kpi
-          label="Overdue"
+          label={tx('Overdue')}
           value={money(billingSummary.overdue)}
           icon="alert"
-          delta={`${invoices.filter((i) => i.status === 'overdue').length} accounts`}
+          delta={tx('{p1} accounts', { p1: invoices.filter((i) => i.status === 'overdue').length })}
           deltaDir="flat"
-          foot="Past due date"
+          foot={tx('Past due date')}
         />
       </div>
 
       <Card className="sol-mt-3">
         <div className="sol-between">
           <div>
-            <div className="sol-card-title">Monthly collection target</div>
+            <div className="sol-card-title">{tx('Monthly collection target')}</div>
             <div className="sol-small sol-muted sol-mt-2">
-              {money(billingSummary.collectedMTD)} collected of {money(billingSummary.target)}
+              {money(billingSummary.collectedMTD)} {' '}{tx('collected of')}{' '}{money(billingSummary.target)}
             </div>
           </div>
           <strong className="sol-num">{Math.round((billingSummary.collectedMTD / billingSummary.target) * 100)}%</strong>
@@ -125,7 +125,7 @@ export function HealthcareBilling() {
           <Progress
             value={(billingSummary.collectedMTD / billingSummary.target) * 100}
             tone="green"
-            label="Monthly collection target"
+            label={tx('Monthly collection target')}
           />
         </div>
       </Card>
@@ -136,21 +136,21 @@ export function HealthcareBilling() {
             <SearchInput
               value={query}
               onChange={setQuery}
-              placeholder="Search invoice, patient or payer…"
+              placeholder={tx('Search invoice, patient or payer…')}
               ariaLabel="Search invoices"
             />
             <Tabs
               ariaLabel="Invoice filters"
               items={[
-                { id: 'all', label: 'All', count: invoices.length },
-                { id: 'pending', label: 'Pending', count: invoices.filter((i) => i.status === 'pending').length },
+                { id: 'all', label: tx('All'), count: invoices.length },
+                { id: 'pending', label: tx('Pending'), count: invoices.filter((i) => i.status === 'pending').length },
                 {
                   id: 'partially_paid',
-                  label: 'Part paid',
+                  label: tx('Part paid'),
                   count: invoices.filter((i) => i.status === 'partially_paid').length,
                 },
-                { id: 'paid', label: 'Paid', count: invoices.filter((i) => i.status === 'paid').length },
-                { id: 'overdue', label: 'Overdue', count: invoices.filter((i) => i.status === 'overdue').length },
+                { id: 'paid', label: tx('Paid'), count: invoices.filter((i) => i.status === 'paid').length },
+                { id: 'overdue', label: tx('Overdue'), count: invoices.filter((i) => i.status === 'overdue').length },
               ]}
               value={tab}
               onChange={setTab}
@@ -162,12 +162,12 @@ export function HealthcareBilling() {
           <table className="sol-table">
             <thead>
               <tr>
-                <Th>Invoice</Th>
-                <Th>Patient</Th>
-                <Th>Payer</Th>
-                <Th align="right">Amount</Th>
-                <Th align="right">Balance</Th>
-                <Th>Status</Th>
+                <Th>{tx('Invoice')}</Th>
+                <Th>{tx('Patient')}</Th>
+                <Th>{tx('Payer')}</Th>
+                <Th align="right">{tx('Amount')}</Th>
+                <Th align="right">{tx('Balance')}</Th>
+                <Th>{tx('Status')}</Th>
               </tr>
             </thead>
             <tbody>
@@ -176,14 +176,14 @@ export function HealthcareBilling() {
                   <Td>
                     <div className="sol-list-title">{i.number}</div>
                     <div className="sol-list-sub">
-                      {fmtDate(i.date)} · due {fmtDate(i.due_date)}
+                      {fmtDate(i.date)} {' '}{tx('· due')}{' '}{fmtDate(i.due_date)}
                     </div>
                   </Td>
                   <Td>
                     <div className="sol-list-title" style={{ fontSize: 12 }}>
                       {i.patient_name}
                     </div>
-                    <div className="sol-list-sub">{i.services.length} service{i.services.length > 1 ? 's' : ''}</div>
+                    <div className="sol-list-sub">{i.services.length} {' '}{tx('service')}{i.services.length > 1 ? tx('s') : ''}</div>
                   </Td>
                   <Td>
                     <Badge tone={i.payer === 'HMO' ? 'violet' : i.payer === 'Corporate' ? 'blue' : 'gray'}>
@@ -208,8 +208,8 @@ export function HealthcareBilling() {
                       <span className="sol-empty-icon">
                         <Icon name="receipt" size={20} />
                       </span>
-                      <h4>No invoices in this view</h4>
-                      <p>Change the filter or create a new invoice.</p>
+                      <h4>{tx('No invoices in this view')}</h4>
+                      <p>{tx('Change the filter or create a new invoice.')}</p>
                     </div>
                   </Td>
                 </tr>
@@ -228,8 +228,7 @@ export function HealthcareBilling() {
         footer={
           <>
             <button type="button" className="sol-btn sol-btn-subtle" onClick={() => setSelected(null)}>
-              Close
-            </button>
+              {tx('Close')}{' '}</button>
             <button
               type="button"
               className="sol-btn sol-btn-primary"
@@ -242,7 +241,7 @@ export function HealthcareBilling() {
                 setSelected(null);
               }}
             >
-              {selected && balanceOf(selected) > 0 ? 'Record payment' : 'View receipt'}
+              {selected && balanceOf(selected) > 0 ? tx('Record payment') : tx('View receipt')}
             </button>
           </>
         }
@@ -253,31 +252,31 @@ export function HealthcareBilling() {
               <div>
                 <div className="sol-person-name">{selected.number}</div>
                 <div className="sol-person-sub">
-                  Due {fmtDate(selected.due_date, { year: true })}
+                  {tx('Due')}{' '}{fmtDate(selected.due_date, { year: true })}
                 </div>
               </div>
               <StatusBadge status={selected.status} />
             </div>
 
             <div>
-              <div className="sol-label">Services</div>
+              <div className="sol-label">{tx('Services')}</div>
               <div className="sol-kv sol-mt-2">
                 {selected.services.map((s) => (
                   <div key={s.name} className="sol-kv-row">
-                    <span>{s.name}</span>
+                    <span>{tx(s.name)}</span>
                     <strong>{money(s.amount)}</strong>
                   </div>
                 ))}
                 <div className="sol-kv-row total">
-                  <span>Total</span>
+                  <span>{tx('Total')}</span>
                   <strong>{money(selected.amount)}</strong>
                 </div>
                 <div className="sol-kv-row">
-                  <span>Paid</span>
+                  <span>{tx('Paid')}</span>
                   <strong>{money(selected.paid)}</strong>
                 </div>
                 <div className="sol-kv-row">
-                  <span>Balance</span>
+                  <span>{tx('Balance')}</span>
                   <strong>{money(balanceOf(selected))}</strong>
                 </div>
               </div>
@@ -285,15 +284,15 @@ export function HealthcareBilling() {
 
             <div className="sol-kv">
               <div className="sol-kv-row">
-                <span>Patient</span>
+                <span>{tx('Patient')}</span>
                 <strong>{selected.patient_name}</strong>
               </div>
               <div className="sol-kv-row">
-                <span>Payer</span>
+                <span>{tx('Payer')}</span>
                 <strong>{selected.payer}</strong>
               </div>
               <div className="sol-kv-row">
-                <span>Issued</span>
+                <span>{tx('Issued')}</span>
                 <strong>{fmtDate(selected.date, { year: true })}</strong>
               </div>
             </div>
@@ -302,24 +301,21 @@ export function HealthcareBilling() {
               <button
                 type="button"
                 className="sol-btn sol-btn-subtle sol-btn-sm"
-                onClick={() => toast(`Invoice ${selected.number} queued for HMO submission.`)}
+                onClick={() => toast(tx('Invoice {p1} queued for HMO submission.', { p1: selected.number }))}
               >
-                <Icon name="mail" size={14} /> Send to payer
-              </button>
+                <Icon name="mail" size={14} /> {' '}{tx('Send to payer')}{' '}</button>
               <button
                 type="button"
                 className="sol-btn sol-btn-subtle sol-btn-sm"
                 onClick={() => window.print()}
               >
-                <Icon name="receipt" size={14} /> Print
-              </button>
+                <Icon name="receipt" size={14} /> {' '}{tx('Print')}{' '}</button>
               <button
                 type="button"
                 className="sol-btn sol-btn-ghost sol-btn-sm"
-                onClick={() => toast(`Payment plan started for ${selected.patient_name}.`)}
+                onClick={() => toast(tx('Payment plan started for {p1}.', { p1: selected.patient_name }))}
               >
-                Payment plan
-              </button>
+                {tx('Payment plan')}{' '}</button>
             </div>
           </div>
         ) : null}
@@ -328,20 +324,19 @@ export function HealthcareBilling() {
       <Sheet
         open={createOpen}
         onClose={() => setCreateOpen(false)}
-        title="Create an invoice"
-        subtitle="Raise a bill for a patient or their payer."
+        title={tx('Create an invoice')}
+        subtitle={tx('Raise a bill for a patient or their payer.')}
         width={460}
         footer={
           <>
             <button type="button" className="sol-btn sol-btn-subtle" onClick={() => setCreateOpen(false)}>
-              Cancel
-            </button>
+              {tx('Cancel')}{' '}</button>
             <button
               type="button"
               className="sol-btn sol-btn-primary"
               onClick={async () => {
                 if (!form.service.trim() || !Number(form.amount)) {
-                  toast('Add a service and amount to create the invoice.');
+                  toast(tx('Add a service and amount to create the invoice.'));
                   return;
                 }
                 const patient = patients.find((p) => p.full_name === form.patient);
@@ -358,17 +353,16 @@ export function HealthcareBilling() {
                   toast(res.error || 'Could not create the invoice.');
                   return;
                 }
-                toast(`Invoice for ${form.patient} created.`);
+                toast(tx('Invoice for {p1} created.', { p1: form.patient }));
                 setCreateOpen(false);
               }}
             >
-              <Icon name="receipt" size={15} /> Create invoice
-            </button>
+              <Icon name="receipt" size={15} /> {' '}{tx('Create invoice')}{' '}</button>
           </>
         }
       >
         <div className="sol-form-grid">
-          <Field label="Patient" className="full">
+          <Field label={tx('Patient')} className="full">
             <select
               className="sol-select"
               value={form.patient}
@@ -379,7 +373,7 @@ export function HealthcareBilling() {
               ))}
             </select>
           </Field>
-          <Field label="Payer">
+          <Field label={tx('Payer')}>
             <select
               className="sol-select"
               value={form.payer}
@@ -390,7 +384,7 @@ export function HealthcareBilling() {
               ))}
             </select>
           </Field>
-          <Field label="Due date">
+          <Field label={tx('Due date')}>
             <input
               type="date"
               className="sol-input"
@@ -398,15 +392,15 @@ export function HealthcareBilling() {
               onChange={(e) => setForm({ ...form, due: e.target.value })}
             />
           </Field>
-          <Field label="Service" className="full">
+          <Field label={tx('Service')} className="full">
             <input
               className="sol-input"
               value={form.service}
               onChange={(e) => setForm({ ...form, service: e.target.value })}
-              placeholder="e.g. Consultation"
+              placeholder={tx('e.g. Consultation')}
             />
           </Field>
-          <Field label="Amount">
+          <Field label={tx('Amount')}>
             <input
               type="number"
               min={0}
