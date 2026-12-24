@@ -2,10 +2,10 @@
   font-family: 'Poppins', sans-serif;
   font-weight: 700;
   font-size: 1.1rem;
-  color: var(--purple);
+  color: var(--text-1);
   white-space: nowrap;
   overflow: hidden;
-  margin-left: 6px;
+  margin-inline-start: 6px;
   transition: max-width 0.22s, opacity 0.18s;
   max-width: 120px;
 }
@@ -17,7 +17,7 @@
   border-radius: var(--radius-sm);
   border: none;
   background: var(--bg);
-  color: var(--purple);
+  color: var(--text-1);
   font-family: var(--font-body);
   font-size: 0.95rem;
   font-weight: 600;
@@ -26,8 +26,8 @@
   transition: background var(--transition);
 }
 .askMoBtn:hover {
-  background: var(--purple-lt);
-  color: var(--purple);
+  background: var(--hover);
+  color: var(--text-1);
 }
 .moAvatarSidebar {
   width: 24px;
@@ -36,35 +36,13 @@
   align-items: center;
   justify-content: center;
   border-radius: 50%;
-  background: var(--purple);
-  margin-right: 2px;
+  background: var(--surface-2);
+  margin-inline-end: 2px;
 }
 .askMoLabel {
   font-family: var(--font-body);
   font-size: 0.95rem;
   font-weight: 600;
-}
-/* Icon backgrounds for key sidebar buttons */
-.navIcon.home {
-  background: var(--green-bg);
-  border-radius: 10px;
-  padding: 6px;
-}
-.navIcon.sale {
-  background: var(--amber-bg);
-  border-radius: 10px;
-  padding: 6px;
-}
-.navIcon.cashflow {
-  background: var(--purple-lt);
-  border-radius: 10px;
-  padding: 6px;
-}
-.navIcon.mo {
-  background: var(--purple-lt);
-  border-radius: 10px;
-  padding: 6px;
-  color: var(--purple);
 }
 /* ─────────────────────────────────────────────
    Sidebar
@@ -73,7 +51,7 @@
   width: var(--sidebar-width);
   flex-shrink: 0;
   background: var(--surface);
-  border-right: 1px solid var(--border);
+  border-inline-end: 1px solid var(--border);
   display: flex;
   flex-direction: column;
   overflow: hidden;
@@ -90,7 +68,8 @@
   .sidebar {
     position: fixed;
     top: 0;
-    left: 0;
+    inset-inline-start: 0;
+    max-width: 85vw;
     height: 100%;
     transform: translateX(-100%);
     transition: transform 0.26s cubic-bezier(0.4, 0, 0.2, 1);
@@ -157,7 +136,7 @@
   font-family: var(--font-display);
   font-weight: 700;
   font-size: 1.1rem;
-  color: var(--purple);
+  color: var(--text-1);
   white-space: nowrap;
   overflow: hidden;
   transition: max-width 0.22s, opacity 0.18s;
@@ -276,107 +255,22 @@
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
-  transition: transform var(--transition);
+  background: transparent;
+  color: var(--text-2);
+  transition: color var(--transition);
 }
 
-.navLink:hover .navIcon { transform: scale(1.07); }
+.navLink:hover .navIcon { color: var(--text-1); }
 
 .navIcon svg { width: 16px; height: 16px; }
 
-/* Icon background colors */
- .ni-home  { background: var(--purple-lt); color: var(--purple); }
- .ni-sale  { background: var(--green-bg); color: var(--green); }
- .ni-chart { background: var(--blue-bg); color: var(--blue); }
- .ni-box   { background: var(--amber-bg); color: var(--amber); }
- .ni-spend { background: var(--red-bg); color: var(--red); }
- .ni-cash  { background: var(--teal-bg); color: var(--teal); }
- .ni-store { background: var(--teal-bg); color: var(--teal); }
- .ni-pay   { background: var(--pink-bg); color: var(--pink); }
- .ni-truck { background: var(--orange-bg); color: var(--orange); }
- .ni-fund  { background: var(--green-bg); color: var(--green); }
- .ni-gift  { background: var(--amber-bg); color: var(--amber); }
- .ni-mo    { background: var(--purple-lt); color: var(--purple); }
- .ni-svc   { background: var(--blue-bg); color: var(--blue); }
- .ni-staff { background: var(--purple-lt); color: var(--purple); }
- .ni-set   { background: var(--bg-2); color: var(--text-3); }
- .ni-bank  { background: var(--blue-bg); color: var(--blue); }
- .ni-branch { background: var(--amber-bg); color: var(--amber); }
- .ni-menu { background: var(--orange-bg); color: var(--orange); }
- .ni-ingredient { background: var(--green-bg); color: var(--green); }
- .ni-expiry { background: var(--red-bg); color: var(--red); }
- .ni-production { background: var(--purple-bg); color: var(--purple); }
- .ni-ecommerce { background: var(--teal-bg); color: var(--teal); }
- .ni-payroll { background: var(--pink-bg); color: var(--pink); }
- .ni-supplier { background: var(--orange-bg); color: var(--orange); }
- .ni-customer { background: var(--blue-bg); color: var(--blue); }
- .ni-warehouse { background: var(--teal-bg); color: var(--teal); }
- .ni-transfer { background: var(--amber-bg); color: var(--amber); }
- .ni-invoice { background: var(--purple-bg); color: var(--purple); }
- .ni-credit { background: var(--amber-bg); color: var(--amber); }
- .inventory { background: var(--blue-bg); color: var(--blue); }
- .add-product { background: var(--pink-bg); color: var(--pink); }
- .add-expense { background: var(--red-bg); color: var(--red); }
- .statement   { background: var(--blue-bg); color: var(--blue); }
- .money-control { background: var(--green-bg); color: var(--green); }
-
- /* New pages — same icon tile treatment as home/sale/cashflow */
- .navIcon.margin-calculator,
- .margin-calculator {
-   background: var(--blue-bg);
-   color: var(--blue);
-   border-radius: 10px;
- }
- .navIcon.can-i-buy,
- .can-i-buy {
-   background: var(--teal-bg);
-   color: var(--teal);
-   border-radius: 10px;
- }
- .navIcon.mo-sell,
- .mo-sell {
-   background: var(--teal-bg);
-   color: var(--teal);
-   border-radius: 10px;
- }
- .navIcon.mo-sales,
- .mo-sales {
-   background: var(--green-bg);
-   color: var(--green);
-   border-radius: 10px;
- }
- .navIcon.wallet,
- .wallet {
-   background: var(--amber-bg);
-   color: var(--amber);
-   border-radius: 10px;
- }
- .navIcon.reports,
- .reports {
-   background: var(--blue-bg);
-   color: var(--blue);
-   border-radius: 10px;
- }
- .navIcon.credit-tracking,
- .credit-tracking {
-   background: var(--amber-bg);
-   color: var(--amber);
-   border-radius: 10px;
- }
- .navIcon.menu-management,
- .menu-management {
-   background: var(--orange-bg, #ffedd5);
-   color: var(--orange, #ea580c);
-   border-radius: 10px;
- }
- .navIcon.ingredient-tracking,
- .ingredient-tracking {
-   background: var(--green-bg);
-   color: var(--green);
-   border-radius: 10px;
- }
+/* Monochrome icons: every nav glyph inherits the quiet gray
+   above regardless of its legacy iconClass token; purple is
+   reserved for the active item (see redesign layer below). */
 
 /* ── Nav label ── */
 .navLabel {
+  min-width: 0;
   overflow: hidden;
   transition: max-width 0.2s, opacity 0.18s;
   max-width: 140px;
@@ -387,11 +281,11 @@
 
 /* ── Badge ── */
 .badge {
-  margin-left: auto;
+  margin-inline-start: auto;
   font-size: 0.7rem;
   font-weight: 700;
-  background: var(--red);
-  color: #fff;
+  background: var(--surface-2);
+  color: var(--text-2);
   padding: 1px 6px;
   border-radius: 100px;
   flex-shrink: 0;
@@ -404,7 +298,7 @@
 .collapsed .navItem:hover > .navLink::after {
   content: attr(data-tip);
   position: absolute;
-  left: calc(100% + 10px);
+  inset-inline-start: calc(100% + 10px);
   top: 50%;
   transform: translateY(-50%);
   background: var(--text-1);
@@ -422,11 +316,11 @@
 .collapsed .navItem:hover > .navLink::before {
   content: '';
   position: absolute;
-  left: calc(100% + 4px);
+  inset-inline-start: calc(100% + 4px);
   top: 50%;
   transform: translateY(-50%);
   border: 5px solid transparent;
-  border-right-color: var(--text-1);
+  border-inline-end-color: var(--text-1);
   z-index: 100;
 }
 
@@ -457,8 +351,8 @@
   width: 32px;
   height: 32px;
   border-radius: 50%;
-  background: var(--purple);
-  color: #fff;
+  background: var(--surface-2);
+  color: var(--text-2);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -472,7 +366,7 @@
   overflow: hidden;
   transition: max-width 0.2s, opacity 0.18s;
   max-width: 140px;
-  text-align: left;
+  text-align: start;
 }
 
 .collapsed .userInfo { max-width: 0; opacity: 0; }
@@ -490,19 +384,10 @@
   white-space: nowrap;
 }
 
-/* Ensure iconClass tokens paint the colored tile */
-.home, .navIcon.home { background: var(--purple-lt); color: var(--purple); }
-.sale, .navIcon.sale { background: var(--green-bg); color: var(--green); }
-.cashflow, .navIcon.cashflow { background: var(--teal-bg); color: var(--teal); }
-.mo, .navIcon.mo { background: var(--purple-lt); color: var(--purple); }
-.ni-jobs, .navIcon.ni-jobs { background: var(--blue-bg); color: var(--blue); }
-.ni-recycle, .navIcon.ni-recycle { background: var(--green-bg); color: var(--green); }
-.ni-template, .navIcon.ni-template { background: var(--purple-lt); color: var(--purple); }
-
 /* ── Clean professional redesign (2026-12-23) ──
    Calm neutrals, one accent. Rainbow icon tiles removed: icons are
    quiet gray, purple only on the active item. */
-.sidebar { background: var(--surface); border-right: 1px solid var(--border-subtle); }
+.sidebar { background: var(--surface); border-inline-end: 1px solid var(--border-subtle); }
 .top { padding: 16px 16px 14px; border-bottom: none; }
 .logoIcon { width: 32px; height: 32px; }
 .logoText, .logoTextPoppins {
@@ -529,19 +414,19 @@
 [data-theme='dark'] .navLink.active, [data-theme='dark'] .active { color: #C4B0FA; }
 .navIcon {
   width: 20px; height: 20px; border-radius: 0;
-  background: transparent !important; color: var(--text-3);
-  padding: 0 !important;
+  background: transparent; color: var(--text-2);
+  padding: 0;
 }
 .navIcon svg { width: 18px; height: 18px; }
-.navLink:hover .navIcon { transform: none; color: var(--text-2); }
+.navLink:hover .navIcon { color: var(--text-1); }
 .navLink.active .navIcon, .active .navIcon { color: var(--purple); }
-.badge { background: var(--purple); font-size: 0.68rem; padding: 1px 7px; }
+.badge { background: var(--surface-2); color: var(--text-2); font-size: 0.68rem; padding: 1px 7px; }
 .askMoBtn {
   margin: 4px 10px 8px; padding: 10px 12px; border-radius: 12px;
   background: var(--surface-2); color: var(--text-1);
   font-size: 0.9rem; font-weight: 600; width: calc(100% - 20px);
 }
-.askMoBtn:hover { background: var(--purple-lt); color: var(--purple-dk); }
+.askMoBtn:hover { background: var(--hover); color: var(--text-1); }
 .userArea { border-top: 1px solid var(--border-subtle); padding: 10px; }
 .userInner { padding: 8px 10px; border-radius: 12px; }
 .userInner:hover { background: var(--hover); }
@@ -552,3 +437,26 @@
 /* ── Quality pass 2026-12-23 ── */
 .sectionLabel { color: var(--text-3); letter-spacing: 0.07em; }
 .askMoBtn { border-radius: 12px; min-height: 42px; }
+
+/* ── Monochrome icons (2026-12-24) ──
+   Quiet gray/ink glyphs everywhere; purple #6B3FE7 (--purple)
+   only for the active item and focus ring. */
+.navLink { min-width: 0; text-align: start; }
+[data-theme='dark'] .navLink.active .navIcon,
+[data-theme='dark'] .active .navIcon { color: #C4B0FA; }
+.navLink:focus-visible, .collapseBtn:focus-visible,
+.userInner:focus-visible, .askMoBtn:focus-visible {
+  outline: 2px solid var(--purple); outline-offset: -2px;
+}
+/* Collapsed rail: centre the glyph, drop label/badge space so
+   nothing is clipped or pushed off-centre at 68px. */
+.collapsed .top { justify-content: center; padding-inline: 8px; }
+.collapsed .logoWrap { display: none; }
+.collapsed .navLink { justify-content: center; gap: 0; padding-inline: 8px; }
+.collapsed .navLabel, .collapsed .badge { display: none; }
+.collapsed .userInner { justify-content: center; }
+.collapsed .userInfo { display: none; }
+@media (max-width: 768px) {
+  :global([dir='rtl']) .sidebar { transform: translateX(100%); }
+  :global([dir='rtl']) .sidebar.open { transform: translateX(0); }
+}
