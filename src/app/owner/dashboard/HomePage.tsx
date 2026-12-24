@@ -1038,28 +1038,6 @@ export function HomePage() {
           </div>
         </Card>
 
-        <div className={styles.miniCard} onClick={() => navigateTo(`referrals`)} style={{ cursor: 'pointer' }}>
-          <div className={styles.miniTitle}>
-            <svg viewBox="0 0 24 24" fill="none" stroke="var(--amber)" strokeWidth={2} width={14} height={14}>
-              <polyline points="20 12 20 22 4 22 4 12"/><rect x="2" y="7" width="20" height="5"/><line x1="12" y1="22" x2="12" y2="7"/><path d="M12 7H7.5a2.5 2.5 0 010-5C11 2 12 7 12 7z"/><path d="M12 7h4.5a2.5 2.5 0 000-5C13 2 12 7 12 7z"/>
-            </svg>
-            {t('nav.referrals')}
-          </div>
-          <div className={styles.miniBalance}>₦0</div>
-          <div className={styles.miniDesc}>{t('home.referralsDesc')}</div>
-          <button className={styles.miniBtn}>{t('home.startReferring')} →</button>
-        </div>
-
-        <div className={styles.miniCard} onClick={() => navigateTo(`capital`)} style={{ cursor: 'pointer' }}>
-          <div className={styles.miniTitle}>
-            <svg viewBox="0 0 24 24" fill="none" stroke="var(--green)" strokeWidth={2} width={14} height={14}>
-              <rect x="2" y="7" width="20" height="14" rx="2" ry="2"/><path d="M16 21V5a2 2 0 00-2-2h-4a2 2 0 00-2 2v16"/>
-            </svg>
-            {t('capital.title')}
-          </div>
-          <div className={styles.miniDesc}>{t('home.capitalDesc')}</div>
-          <button className={styles.miniBtn}>{t('home.exploreFinancing')} →</button>
-        </div>
           </>
         )}
       </div>

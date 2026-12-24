@@ -1,6 +1,6 @@
 /** App builder: generation (Mistral) and storage (crew_sites). */
 import { getSupabaseAdmin } from '@/lib/supabase-server';
-import { getMistralClient, DEFAULT_MODEL, FALLBACK_MODELS } from '@/ai/mistral';
+import { getMistralClient, FLAGSHIP_MODEL, FALLBACK_MODELS } from '@/ai/mistral';
 import {
   MAX_SITES,
   MAX_HTML_BYTES,
@@ -32,7 +32,7 @@ async function callModel(messages: Array<{ role: string; content: string }>, opt
   if (!process.env.MISTRAL_API_KEY) throw new Error('The AI service is not configured.');
   const mistral = getMistralClient();
   let lastError = 'The AI did not return an app.';
-  for (const model of ['codestral-latest', DEFAULT_MODEL, ...FALLBACK_MODELS]) {
+  for (const model of Array.from(new Set(['codestral-latest', FLAGSHIP_MODEL, ...FALLBACK_MODELS]))) {
     try {
       const result = await mistral.chat.complete({ model, messages: messages as any, temperature: 0.2, maxTokens: opts.maxTokens || 8000 } as any);
       const content: any = (result as any)?.choices?.[0]?.message?.content;

@@ -1,7 +1,7 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { useBranch } from '@/context/BranchContext';
 import { useTranslation } from '@/app/owner/dashboard/LangContext';
-import { Building2, MapPin, Plus, ChevronDown } from 'lucide-react';
+import { Building2, MapPin, ChevronDown } from 'lucide-react';
 import styles from './BranchSwitcher.module.css';
 
 export function BranchSwitcher() {
@@ -47,12 +47,6 @@ export function BranchSwitcher() {
     // This will be handled by the BranchContext listeners
   };
 
-  const handleAddBranch = () => {
-    // Navigate to branches page to add new branch
-    window.location.href = '/owner/dashboard/branches';
-    setIsOpen(false);
-  };
-
   return (
     <div className={styles.branchSwitcher} ref={dropdownRef}>
       <button
@@ -83,11 +77,7 @@ export function BranchSwitcher() {
               )}
             </div>
           ))}
-          <div className={styles.divider} />
-          <div className={styles.dropdownItem} onClick={handleAddBranch}>
-            <Plus size={16} className={styles.dropdownIcon} />
-            <span>{tx('Add Branch')}</span>
-          </div>
+
         </div>
       )}
     </div>

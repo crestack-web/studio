@@ -323,21 +323,26 @@ export default function MoSalesPage() {
   }, [businessId]);
 
   const loadAccountCredits = useCallback(async () => {
-    // One server wallet for Ask MO + MO Sales (plan allowance + top-ups).
-    // Previously this read client-written users.metadata.moCreditsRemaining,
-    // a second fake balance that never matched the wallet below.
-    if (!businessId) return;
+    if (!user?.id) return;
     try {
-      const res = await fetch(`/api/ask-mo/usage?businessId=${encodeURIComponent(businessId)}`);
-      const json = await res.json().catch(() => ({}));
-      if (res.ok && json.usage) {
-        setAccountCredits(json.usage.balance === null ? -1 : json.usage.balance);
-        setAccountCreditsConsumed(json.usage.allowanceUsed || 0);
+      const supabase = getSupabase();
+      const { data: userRow } = await supabase
+        .from('users')
+        .select('metadata, plan')
+        .eq('id', user.id)
+        .maybeSingle();
+      const meta = (userRow?.metadata as Record<string, any>) || {};
+      let remaining = meta.moCreditsRemaining;
+      if (remaining === undefined || remaining === null) {
+        const plan = String(userRow?.plan || user?.plan || 'starter').toLowerCase();
+        remaining = plan === 'pro' ? -1 : 2000;
       }
+      setAccountCredits(typeof remaining === 'number' ? remaining : Number(remaining) || 0);
+      setAccountCreditsConsumed(Number(meta.moCreditsConsumed) || 0);
     } catch (e) {
       console.error('[mo-sales] account credits load', e);
     }
-  }, [businessId]);
+  }, [user?.id, user?.plan]);
 
   const loadCredits = useCallback(async () => {
     if (!businessId) return;
@@ -374,19 +379,22 @@ export default function MoSalesPage() {
     (async () => {
       try {
         const headers = await authHeaders();
-        await fetch('/api/mo-sales/credits/verify', {
+        const res = await fetch('/api/mo-sales/credits/verify', {
           method: 'POST',
           headers,
           body: JSON.stringify({ businessId, reference }),
         });
+        if (!res.ok) throw new Error('verify failed');
         await loadCredits();
         setView('credits');
-      } catch { /* ignore */ }
-      const url = new URL(window.location.href);
-      url.searchParams.delete('moCredits');
-      url.searchParams.delete('reference');
-      url.searchParams.delete('trxref');
-      window.history.replaceState({}, '', url.pathname + url.search);
+        const url = new URL(window.location.href);
+        url.searchParams.delete('moCredits');
+        url.searchParams.delete('reference');
+        url.searchParams.delete('trxref');
+        window.history.replaceState({}, '', url.pathname + url.search);
+      } catch {
+        showToast('Could not verify payment. Please try again.');
+      }
     })();
   }, [businessId, loadCredits]);
 
@@ -1082,7 +1090,7 @@ export default function MoSalesPage() {
                 <p className={styles.muted} style={{ marginTop: 6, maxWidth: 420 }}>
                   Same credits as Ask MO. MO uses them for WhatsApp sales replies and in-app AI.
                   {accountCredits !== null && accountCredits !== -1 ? (
-                    <> · Used this period: {accountCreditsConsumed.toLocaleString()}</>
+                    <> · Lifetime used: {accountCreditsConsumed.toLocaleString()}</>
                   ) : null}
                 </p>
                 {accountCredits !== null && accountCredits !== -1 && accountCredits <= 0 && (

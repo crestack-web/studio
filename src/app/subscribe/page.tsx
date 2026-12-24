@@ -8,7 +8,6 @@ import { getSupabase } from '@/lib/supabase';
 import { initializeFirebase } from '@/firebase';
 import { doc, getDoc } from 'firebase/firestore';
 import { formatCurrency, getUserCountryCode, convertFromUsd, getCurrencyName } from '@/lib/currency';
-import posthog from 'posthog-js';
 import { BUSMO_PLANS } from '@/lib/pricing';
 import { PublicLangProvider, PublicLanguagePicker, usePublicLang } from '@/lib/i18n/PublicLang';
 
@@ -145,12 +144,6 @@ function SubscribeInner() {
         billingCycle === 'monthly'
           ? selectedPlanData.monthlyPrice
           : selectedPlanData.yearlyPrice;
-
-      posthog.capture('subscription_checkout_started', {
-        plan: selectedPlan,
-        billing_cycle: billingCycle,
-        amount,
-      });
 
       // Use Next.js Paystack route (same as /pricing) — not the legacy Firebase function
       const origin =

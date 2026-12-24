@@ -195,13 +195,13 @@ export const MoSection: React.FC = () => {
                 <span className="mo-status-time">09:55</span>
               </div>
               <div className="mo-topbar">
-                <button className="mo-topbar-menu" type="button" aria-label="Menu">
+                <span className="mo-topbar-menu" aria-hidden="true">
                   <svg viewBox="0 0 18 14" fill="none" aria-hidden>
                     <rect y="0" width="18" height="2" rx="1" fill="#0A0A0F" />
                     <rect y="6" width="12" height="2" rx="1" fill="#0A0A0F" />
                     <rect y="12" width="18" height="2" rx="1" fill="#0A0A0F" />
                   </svg>
-                </button>
+                </span>
                 <span className="mo-topbar-title">Ask MO</span>
                 <div className="mo-topbar-right">
                   <div className="mo-topbar-icon">
@@ -229,7 +229,7 @@ export const MoSection: React.FC = () => {
                     <div className="mo-chat-status">{typing ? "Typing…" : "Online · ready to help"}</div>
                   </div>
                 </div>
-                <button className="mo-back-btn" type="button">← Back</button>
+                <span className="mo-back-btn" aria-hidden="true">← Back</span>
               </div>
 
               <div className="mo-chat-area" ref={areaRef}>
@@ -277,11 +277,11 @@ export const MoSection: React.FC = () => {
 
               <div className="mo-input-bar">
                 <div className="mo-input-wrap">Ask anything about your business…</div>
-                <button className="mo-send-btn" type="button" aria-label="Send">
+                <span className="mo-send-btn" aria-hidden="true">
                   <svg viewBox="0 0 20 20" fill="none" aria-hidden>
                     <path d="M18 10L2 2l3 8-3 8 16-8z" fill="white" />
                   </svg>
-                </button>
+                </span>
               </div>
 
               <div className="mo-bottom-nav">

@@ -130,6 +130,19 @@ export function AppProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const [activePage, setActivePage] = useState<PageId>('home');
+
+  // Payment returns land on /owner/dashboard?walletFunded=1 (wallet/payroll
+  // funding) or ?moCredits=1 (MO Sales credits). The verify calls live in
+  // WalletPage/MoSalesPage, so open that page on arrival — otherwise the
+  // payment is never verified unless the owner happens to navigate there.
+  useEffect(() => {
+    try {
+      const params = new URLSearchParams(window.location.search);
+      if (params.get('walletFunded') === '1') setActivePage('wallet');
+      else if (params.get('moCredits') === '1') setActivePage('mo-sales');
+    } catch { /* ignore */ }
+  }, []);
+
   const navigateTo = useCallback((page: PageId) => {
     setActivePage(page);
     setSidebarOpen(false);

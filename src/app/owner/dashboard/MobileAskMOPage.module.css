@@ -1733,3 +1733,42 @@
 @media (min-width: 1200px) {
   .header, .messages, .inputArea { padding-inline: max(24px, calc((100% - 840px) / 2)); }
 }
+
+/* ===== Ask MO mobile user-message fix + consistency 2026-12-23 =====
+   Root cause: formatContent() rendered user text white (old purple
+   bubble) while the redesign made the bubble a white card. Source
+   fixed in MobileAskMOPage.tsx; this block is the safety net so no
+   inline/legacy colour can make message text invisible again, and
+   aligns mobile with the desktop design system at every width. */
+.message.user .bubble, .userBubble { color: var(--text-1); }
+.message.user .bubble *, .userBubble * { color: inherit !important; }
+.botBubble, .botBubble * { color: var(--text-1); }
+.msgText { color: var(--text-1); }
+.input { color: var(--text-1); caret-color: var(--purple); }
+.input::placeholder { color: var(--text-3); opacity: 1; }
+.quickActionChip, .suggestion, .followUpSuggestion { color: var(--text-1); }
+.headerTitle { color: var(--text-1); }
+@media (max-width: 640px) {
+  .header { padding: 12px 14px 4px; }
+  .messages { padding: 16px 14px 8px; }
+  .message { margin-bottom: 20px; }
+  .message.user .bubble, .userBubble {
+    max-width: 88%; padding: 10px 15px; border-radius: 20px;
+    font-size: 15px; line-height: 1.6;
+  }
+  .botBubble { max-width: 100%; font-size: 15px; line-height: 1.65; }
+  .msgText { font-size: 15px; line-height: 1.6; }
+  .quickActions { gap: 8px; }
+  .quickActionChip { padding: 9px 14px; font-size: 13px; }
+  .inputArea { padding: 14px 12px calc(12px + var(--bottom-nav-height, 0px) + env(safe-area-inset-bottom, 0px)); }
+}
+@media (max-width: 400px) {
+  .header { padding-inline: 12px; }
+  .messages { padding-inline: 12px; }
+  .message.user .bubble, .userBubble { max-width: 92%; padding: 10px 14px; }
+  .emptyChatContent h3 { font-size: 21px; }
+}
+@media (max-width: 340px) {
+  .message.user .bubble, .userBubble { max-width: 94%; }
+  .quickActionChip { font-size: 12.5px; padding: 8px 12px; }
+}

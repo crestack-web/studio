@@ -16,8 +16,9 @@ const SRC: Record<MoState, string> = {
   lockin: '/mo/mo-lockin-t.svg',
 };
 
-/** Seamless transparent animated-WebP loops (256px/10fps, ~340-355KB raw)
- *  wrapped in SVG like the static poses. Only used where `loop` is set
+/** Seamless transparent animated-WebP loops (256px, ~340-397KB raw;
+ *  idle/thinking 10fps, lock-in MacBook loop 8fps) wrapped in SVG like
+ *  the static poses. Only used where `loop` is set
  *  (header / empty state / loading row) — small per-message avatars stay
  *  static transparent poses. */
 const LOOP_SRC: Partial<Record<MoState, string>> = {

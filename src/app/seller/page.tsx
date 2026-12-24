@@ -21,10 +21,13 @@ export default function SellerPage() {
     additionalInfo: '',
   });
   const [submitted, setSubmitted] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
   const [showForm, setShowForm] = useState(false);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (submitting) return;
+    setSubmitting(true);
     try {
       const response = await fetch('/api/waitlist', {
         method: 'POST',
@@ -49,6 +52,8 @@ export default function SellerPage() {
     } catch (error) {
       console.error('❌ Error submitting waitlist:', error);
       alert('Failed to submit. Please try again.');
+    } finally {
+      setSubmitting(false);
     }
   };
 
@@ -302,7 +307,7 @@ export default function SellerPage() {
                     </label>
                   </div>
 
-                  <button type="submit" className="btn-primary btn-large btn-full">
+                  <button type="submit" className="btn-primary btn-large btn-full" disabled={submitting}>
                     Join Waitlist →
                   </button>
                 </form>

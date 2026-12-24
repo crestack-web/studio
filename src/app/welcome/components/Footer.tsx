@@ -9,7 +9,7 @@ interface FooterProps {
   minimal?: boolean;
 }
 
-export const Footer: React.FC<FooterProps> = ({ onNavigate, minimal = false }) => {
+export const Footer: React.FC<FooterProps> = ({ minimal = false }) => {
   const { t } = usePublicLang();
   if (minimal) {
     return (
@@ -57,15 +57,15 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate, minimal = false }) =
         <div>
           <div className="footer-col-title">{t('Product')}</div>
           <ul className="footer-links">
-            <li><a onClick={() => onNavigate('pricing')}>{t('Pricing')}</a></li>
-            <li><a onClick={() => onNavigate('download')}>{t('Download App')}</a></li>
+            <li><a href="/pricing">{t('Pricing')}</a></li>
+            <li><a href="/welcome/download">{t('Download App')}</a></li>
           </ul>
         </div>
           <div>
             <div className="footer-col-title">{t('Support')}</div>
             <ul className="footer-links">
-              <li><a onClick={() => onNavigate('help')}>{t('Help Center')}</a></li>
-              <li><a>{t('Contact')}</a></li>
+              <li><a href="/welcome/help">{t('Help Center')}</a></li>
+              <li><a href="/welcome/support">{t('Contact')}</a></li>
             </ul>
           </div>
         <div>

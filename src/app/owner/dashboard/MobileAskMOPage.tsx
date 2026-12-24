@@ -914,9 +914,10 @@ export function MobileAskMOPage() {
     // Split by newlines first
     const lines = content.split('\n');
     
-    // For user messages, use white text (on purple background)
-    // For bot messages, use text-1 color
-    const textColor = role === 'user' ? 'white' : 'var(--text-1)';
+    // User bubble is a white card (redesign 2026-12-23), so user text
+    // uses --text-1 like bot text. (Was white on the old purple bubble,
+    // which made user messages invisible on mobile.)
+    const textColor = 'var(--text-1)';
     
     return lines.map((line, lineIndex) => {
       // Skip empty lines but preserve spacing
@@ -952,7 +953,7 @@ export function MobileAskMOPage() {
         const listContent = line.trim().replace(/^[-*]\s+/, '');
         return (
           <div key={lineIndex} style={{ display: 'flex', gap: '8px', marginBottom: '6px', color: textColor }}>
-            <span style={{ color: role === 'user' ? 'rgba(255,255,255,0.8)' : 'var(--primary)', fontWeight: 600 }}>•</span>
+            <span style={{ color: 'var(--primary)', fontWeight: 600 }}>•</span>
             <span style={{ lineHeight: '1.6' }}>{formatInlineMarkdown(listContent, role)}</span>
           </div>
         );
@@ -990,7 +991,7 @@ export function MobileAskMOPage() {
   function formatInlineMarkdown(text: string, role: 'user' | 'bot' = 'bot') {
     // Bold with **text**
     let parts = text.split(/\*\*([^*]+)\*\*/g);
-    const textColor = role === 'user' ? 'white' : 'var(--text-1)';
+    const textColor = 'var(--text-1)';
     const formatted = parts.map((part, index) => {
       if (index % 2 === 1) {
         return <strong key={index} style={{ fontWeight: 600, color: textColor }}>{part}</strong>;

@@ -1,12 +1,6 @@
-// src/app/admin/support/new-customers/page.tsx
-// Update imports to use SupportChatWidget instead of ChatwootWidget
-'use client';
+import { redirect } from 'next/navigation';
 
-export default function NewCustomersPage() {
-  
-  return (
-    <main className="min-h-screen">
-      {/* ... existing content ... */}
-    </main>
-  );
+/** Support inbox lives at /admin/support; this route used to render a blank placeholder page. */
+export default function AdminSupportNewCustomersPage() {
+  redirect('/admin/support');
 }

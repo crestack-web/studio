@@ -4,7 +4,6 @@ import { useSearchParams } from "next/navigation";
 import { useState, useEffect, Suspense } from "react";
 import { getSupabase, isSupabaseConfigured, getSupabaseConfigErrorMessage } from "@/lib/supabase";
 import { getOAuthCallbackUrl } from "@/lib/site-url";
-import posthog from 'posthog-js';
 import { redirectAfterLogin } from '@/lib/industries/client-post-login';
 import { PublicLangProvider, PublicLanguagePicker, usePublicLang } from '@/lib/i18n/PublicLang';
 
@@ -258,14 +257,6 @@ function BusmoLoginInner() {
             }),
           }).catch(() => {});
         }
-      } catch {}
-
-      try {
-        posthog.identify(user.id, {
-          email: user.email || email,
-          role,
-        });
-        posthog.capture('user_logged_in', { authentication_method: 'password', role });
       } catch {}
 
       if (['Staff', 'Cashier', 'Manager', 'Store manager', 'Seller'].includes(role)) {

@@ -8,10 +8,6 @@ import type { IndustryConfig } from '@/lib/industries/types';
 import styles from './IndustryShell.module.css';
 import { SolutionsDashboard } from '../_design/SolutionsDashboard';
 
-const PATH_SECTION_ALIASES: Record<string, string> = {
-  time: 'time-tracking',
-};
-
 const HOSPITALITY_PATH_ALIASES: Record<string, string> = {
   settings: 'hotel-settings',
 };
@@ -19,12 +15,19 @@ const HOSPITALITY_PATH_ALIASES: Record<string, string> = {
 function sectionFromPathname(pathname: string, config: IndustryConfig, sectionProp?: string) {
   if (sectionProp && sectionProp !== 'overview') return sectionProp;
   const base = config.dashboardPath.replace(/\/$/, '');
-  const rest = (pathname || '').replace(base, '').replace(/^\//, '').split('/')[0] || '';
+  // Canonical URLs are /solutions/<suite>/dashboard/<section> (rewritten to
+  // /industries/...), but direct /industries/<suite>/dashboard/<section>
+  // links/bookmarks must resolve to the same section, not fall back to overview.
+  const altBase = `/industries/${config.id}/dashboard`;
+  const path = pathname || '';
+  const rest = (path.startsWith(base) ? path.slice(base.length) : path.startsWith(altBase) ? path.slice(altBase.length) : '')
+    .replace(/^\//, '')
+    .split('/')[0] || '';
   if (!rest || rest === 'overview') return undefined;
   if (config.id === 'hospitality' && HOSPITALITY_PATH_ALIASES[rest]) {
     return HOSPITALITY_PATH_ALIASES[rest];
   }
-  return PATH_SECTION_ALIASES[rest] || rest;
+  return rest;
 }
 
 export function IndustryDashboardClient({

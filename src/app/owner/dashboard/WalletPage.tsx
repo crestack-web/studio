@@ -89,9 +89,11 @@ export default function WalletPage() {
           showToast?.('Wallet funded successfully');
           sessionStorage.removeItem('busmo_wallet_ref');
           await load();
+        } else if (params.get('walletFunded')) {
+          showToast?.('Funding failed');
         }
       } catch {
-        /* ignore */
+        if (params.get('walletFunded')) showToast?.('Funding failed');
       }
     })();
   }, [businessId, authHeaders, load, showToast]);
