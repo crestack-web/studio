@@ -9,6 +9,7 @@ import {
   STANDARD_OR_PRO_FEATURES,
 } from "./onboarding-constants";
 import { getSolutionIntake } from "./solution-intake";
+import { usePublicLang } from "@/lib/i18n/PublicLang";
 
 export type FormState = {
   businessName: string;
@@ -58,8 +59,9 @@ const FEATURE_BLURBS: Record<string, string> = {
 };
 
 function StepProgress({ current }: { current: number }) {
+  const { t } = usePublicLang();
   return (
-    <div style={{ display: "flex", alignItems: "center", width: "100%" }} aria-label={`Step ${current} of 3`}>
+    <div style={{ display: "flex", alignItems: "center", width: "100%" }} aria-label={t('Step {current} of 3', { current })}>
       {STEP_META.map((s, i) => {
         const done = current > s.id;
         const active = current === s.id;
@@ -79,7 +81,7 @@ function StepProgress({ current }: { current: number }) {
                 {done ? "✓" : s.id}
               </div>
               <span style={{ fontSize: 11, fontWeight: 700, color: current >= s.id ? "#6B3FE7" : "#8888A0", whiteSpace: "nowrap" }}>
-                {s.label}
+                {t(s.label)}
               </span>
             </div>
             {i < 2 && (
@@ -122,11 +124,12 @@ function StepOne({ data, onChange, onGoogleSignIn }: {
   onChange: (k: keyof FormState, v: string) => void;
   onGoogleSignIn: () => void;
 }) {
+  const { t } = usePublicLang();
   const isGoogle = Boolean(data.googleUserId);
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: 14 }}>
       <Tip>
-        ⚡ Takes about 2 minutes. You get a <b>14-day free trial</b> — no card required to start.
+        ⚡ {t('Takes about 2 minutes. You get a')} <b>{t('14-day free trial')}</b> — {t('no card required to start.')}
       </Tip>
 
       {!isGoogle && (
@@ -139,11 +142,11 @@ function StepOne({ data, onChange, onGoogleSignIn }: {
             boxShadow: "0 1px 2px rgba(0,0,0,0.04)",
           }}>
             <GoogleIcon />
-            Continue with Google
+            {t('Continue with Google')}
           </button>
           <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
             <div style={{ flex: 1, height: 1, background: "#E8E8F0" }} />
-            <span style={{ fontSize: 11, color: "#8888A0" }}>or use email</span>
+            <span style={{ fontSize: 11, color: "#8888A0" }}>{t('or use email')}</span>
             <div style={{ flex: 1, height: 1, background: "#E8E8F0" }} />
           </div>
         </>
@@ -151,41 +154,42 @@ function StepOne({ data, onChange, onGoogleSignIn }: {
 
       {isGoogle && (
         <Tip>
-          Signed in with Google as <b>{data.email || "your Google account"}</b>. Confirm your business name below.
+          {t('Signed in with Google as')} <b>{data.email || t("your Google account")}</b>. {t('Confirm your business name below.')}
         </Tip>
       )}
 
-      <Field label="Business name" id="businessName" value={data.businessName}
-        onChange={(v) => onChange("businessName", v)} placeholder="e.g. Femi's Suya Spot"
-        autoComplete="organization" hint="Customers and staff will see this name." />
+      <Field label={t("Business name")} id="businessName" value={data.businessName}
+        onChange={(v) => onChange("businessName", v)} placeholder={t("e.g. Femi's Suya Spot")}
+        autoComplete="organization" hint={t("Customers and staff will see this name.")} />
 
       {!isGoogle && (
         <>
-          <Field label="Your full name" id="fullName" value={data.fullName}
-            onChange={(v) => onChange("fullName", v)} placeholder="e.g. Femi Adeleke" autoComplete="name" />
-          <Field label="Email address" id="email" type="email" value={data.email}
+          <Field label={t("Your full name")} id="fullName" value={data.fullName}
+            onChange={(v) => onChange("fullName", v)} placeholder={t("e.g. Femi Adeleke")} autoComplete="name" />
+          <Field label={t("Email address")} id="email" type="email" value={data.email}
             onChange={(v) => onChange("email", v)} placeholder="you@example.com" autoComplete="email"
-            hint="We'll send a confirmation link here." />
-          <Field label="Phone number" id="phone" type="tel" value={data.phone}
+            hint={t("We'll send a confirmation link here.")} />
+          <Field label={t("Phone number")} id="phone" type="tel" value={data.phone}
             onChange={(v) => onChange("phone", v)} placeholder="08012345678" autoComplete="tel"
-            hint="Used for account recovery and support." />
-          <Field label="Password" id="password" type="password" value={data.password}
-            onChange={(v) => onChange("password", v)} placeholder="At least 6 characters" autoComplete="new-password"
-            hint="Choose something only you know." />
+            hint={t("Used for account recovery and support.")} />
+          <Field label={t("Password")} id="password" type="password" value={data.password}
+            onChange={(v) => onChange("password", v)} placeholder={t("At least 6 characters")} autoComplete="new-password"
+            hint={t("Choose something only you know.")} />
         </>
       )}
 
       <p style={{ fontSize: 11, color: "#8888A0", lineHeight: 1.6, margin: 0 }}>
-        By continuing you agree to Busmo&apos;s{" "}
-        <a href="/terms" style={{ color: "#555568", textDecoration: "underline" }}>Terms</a>
-        {" "}and{" "}
-        <a href="/privacy" style={{ color: "#555568", textDecoration: "underline" }}>Privacy Policy</a>.
+        {t("By continuing you agree to Busmo's")}{" "}
+        <a href="/terms" style={{ color: "#555568", textDecoration: "underline" }}>{t('Terms')}</a>
+        {" "}{t('and')}{" "}
+        <a href="/privacy" style={{ color: "#555568", textDecoration: "underline" }}>{t('Privacy Policy')}</a>.
       </p>
     </div>
   );
 }
 
 function StepTwo({ data, onChange }: { data: FormState; onChange: (k: keyof FormState, v: any) => void }) {
+  const { t } = usePublicLang();
   const [selectedCategory, setSelectedCategory] = useState(data.selectedCategory || "retail");
   const [selectedFeatures, setSelectedFeatures] = useState<string[]>(
     Array.isArray(data.selectedFeatures) ? data.selectedFeatures :
@@ -251,17 +255,17 @@ function StepTwo({ data, onChange }: { data: FormState; onChange: (k: keyof Form
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: 20 }}>
       <Tip>
-        Pick how you sell today. We pre-select useful tools — you can turn any off, and change later in Settings.
+        {t('Pick how you sell today. We pre-select useful tools — you can turn any off, and change later in Settings.')}
       </Tip>
 
       <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
         <div style={{ display: "flex", alignItems: "baseline", justifyContent: "space-between", gap: 8 }}>
           <span style={{ fontSize: 14, fontWeight: 700, color: "#0A0A0F", fontFamily: "'Sora', sans-serif" }}>
-            What kind of business is this?
+            {t('What kind of business is this?')}
           </span>
           {categoryMeta && (
             <span style={{ fontSize: 11, color: "#6B3FE7", fontWeight: 600 }}>
-              {categoryMeta.icon} {categoryMeta.label}
+              {categoryMeta.icon} {t(categoryMeta.label)}
             </span>
           )}
         </div>
@@ -280,7 +284,7 @@ function StepTwo({ data, onChange }: { data: FormState; onChange: (k: keyof Form
                   gap: 6, fontFamily: "'DM Sans', sans-serif", transition: "all 0.18s ease", minHeight: 76,
                 }}>
                 <span style={{ fontSize: 22, lineHeight: 1 }}>{cat.icon}</span>
-                <span style={{ lineHeight: 1.25 }}>{cat.label}</span>
+                <span style={{ lineHeight: 1.25 }}>{t(cat.label)}</span>
               </button>
             );
           })}
@@ -295,17 +299,17 @@ function StepTwo({ data, onChange }: { data: FormState; onChange: (k: keyof Form
       }}>
         <div>
           <div style={{ fontSize: 14, fontWeight: 700, color: "#0A0A0F", fontFamily: "'Sora', sans-serif" }}>
-            {intake.headline}
+            {t(intake.headline)}
           </div>
           <p style={{ margin: "6px 0 0", fontSize: 12, color: "#8888A0", lineHeight: 1.45 }}>
-            {intake.sub}
+            {t(intake.sub)}
           </p>
           <div style={{ display: "flex", flexWrap: "wrap", gap: 6, marginTop: 10 }}>
             {intake.outcomes.map((o) => (
               <span key={o} style={{
                 fontSize: 10, fontWeight: 600, color: "#0D7A43", background: "#E8F8F0",
                 border: "1px solid #C6EEDA", borderRadius: 999, padding: "3px 8px",
-              }}>{o}</span>
+              }}>{t(o)}</span>
             ))}
           </div>
         </div>
@@ -314,13 +318,13 @@ function StepTwo({ data, onChange }: { data: FormState; onChange: (k: keyof Form
           return (
             <div key={field.id} style={{ display: "flex", flexDirection: "column", gap: 6 }}>
               <label style={{ fontSize: 12, fontWeight: 600, color: "#333348" }}>
-                {field.label}{field.required ? " *" : ""}
+                {t(field.label)}{field.required ? " *" : ""}
               </label>
               {field.type === "text" || field.type === "number" ? (
                 <input
                   type={field.type === "number" ? "number" : "text"}
                   value={typeof value === "string" ? value : ""}
-                  placeholder={field.placeholder || ""}
+                  placeholder={field.placeholder ? t(field.placeholder) : ""}
                   onChange={(e) => {
                     const next = { ...solutionDetails, [field.id]: e.target.value };
                     setSolutionDetails(next);
@@ -364,14 +368,14 @@ function StepTwo({ data, onChange }: { data: FormState; onChange: (k: keyof Form
                           fontFamily: "'DM Sans', sans-serif",
                         }}
                       >
-                        {opt.label}
+                        {t(opt.label)}
                       </button>
                     );
                   })}
                 </div>
               )}
               {field.help ? (
-                <span style={{ fontSize: 11, color: "#8888A0" }}>{field.help}</span>
+                <span style={{ fontSize: 11, color: "#8888A0" }}>{t(field.help)}</span>
               ) : null}
             </div>
           );
@@ -381,29 +385,29 @@ function StepTwo({ data, onChange }: { data: FormState; onChange: (k: keyof Form
       <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
         <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8, flexWrap: "wrap" }}>
           <span style={{ fontSize: 14, fontWeight: 700, color: "#0A0A0F", fontFamily: "'Sora', sans-serif" }}>
-            Tools on your dashboard
+            {t('Tools on your dashboard')}
           </span>
           <span style={{
             fontSize: 11, fontWeight: 700, color: "#6B3FE7", background: "#F3EFFE",
             border: "1px solid #D4C6FA", borderRadius: 999, padding: "3px 10px",
           }}>
-            {selectedFeatures.length} selected
+            {t('{count} selected', { count: selectedFeatures.length })}
           </span>
         </div>
         <p style={{ margin: 0, fontSize: 12, color: "#8888A0", lineHeight: 1.45 }}>
-          Tap to add or remove. These become menu items after you finish — nothing is locked during your trial.
+          {t('Tap to add or remove. These become menu items after you finish — nothing is locked during your trial.')}
         </p>
         <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
           <button type="button" onClick={selectEssentials} style={{
             fontSize: 11, fontWeight: 600, color: "#555568", background: "white",
             border: "1px solid #E8E8F0", borderRadius: 8, padding: "6px 10px", cursor: "pointer",
             fontFamily: "'DM Sans', sans-serif",
-          }}>Essentials only</button>
+          }}>{t('Essentials only')}</button>
           <button type="button" onClick={selectAll} style={{
             fontSize: 11, fontWeight: 600, color: "#6B3FE7", background: "#F3EFFE",
             border: "1px solid #D4C6FA", borderRadius: 8, padding: "6px 10px", cursor: "pointer",
             fontFamily: "'DM Sans', sans-serif",
-          }}>Select all for {categoryMeta?.label || "category"}</button>
+          }}>{t('Select all for {category}', { category: categoryMeta ? t(categoryMeta.label) : t("category") })}</button>
         </div>
         <div style={{
           display: "grid", gridTemplateColumns: "repeat(2, 1fr)", gap: 8,
@@ -432,7 +436,7 @@ function StepTwo({ data, onChange }: { data: FormState; onChange: (k: keyof Form
                   background: on ? "#6B3FE7" : "#F4F4F8", border: on ? "none" : "1.5px solid #E8E8F0",
                 }}>{on ? "✓" : ""}</span>
                 <span style={{ flex: 1, lineHeight: 1.35 }}>
-                  {feature}
+                  {t(feature)}
                   {(isPro || isStd) && (
                     <span style={{
                       display: "inline-block", marginLeft: 6, fontSize: 9, fontWeight: 700,
@@ -440,11 +444,11 @@ function StepTwo({ data, onChange }: { data: FormState; onChange: (k: keyof Form
                       color: isPro ? "#B45309" : "#6B3FE7",
                       background: isPro ? "#FEF3C7" : "#F3EFFE",
                       borderRadius: 4, padding: "1px 5px", verticalAlign: "middle",
-                    }}>{isPro ? "Scale" : "Control"}</span>
+                    }}>{isPro ? t("Scale") : t("Control")}</span>
                   )}
                   {blurb && (
                     <span style={{ display: "block", fontSize: 10, fontWeight: 500, color: "#8888A0", marginTop: 2 }}>
-                      {blurb}
+                      {t(blurb)}
                     </span>
                   )}
                 </span>
@@ -459,10 +463,10 @@ function StepTwo({ data, onChange }: { data: FormState; onChange: (k: keyof Form
         display: "flex", flexDirection: "column", gap: 4,
       }}>
         <span style={{ fontSize: 12, fontWeight: 700, color: "#0A0A0F" }}>
-          Suggested plan: {PLAN_DISPLAY[recommendedPlan] || recommendedPlan}
+          {t('Suggested plan:')} {t(PLAN_DISPLAY[recommendedPlan] || recommendedPlan)}
         </span>
         <span style={{ fontSize: 11, color: "#8888A0", lineHeight: 1.4 }}>
-          {planReason} During the trial you can try everything; plan limits apply after.
+          {t(planReason)} {t('During the trial you can try everything; plan limits apply after.')}
         </span>
       </div>
     </div>
@@ -474,6 +478,7 @@ function StepThree({ data, onChange, onEdit }: {
   onChange: (k: keyof FormState, v: string | string[]) => void;
   onEdit: (step: number) => void;
 }) {
+  const { t } = usePublicLang();
   const category = CATEGORIES.find((c) => c.id === data.selectedCategory);
   const features = Array.isArray(data.selectedFeatures) ? data.selectedFeatures : [];
 
@@ -495,14 +500,14 @@ function StepThree({ data, onChange, onEdit }: {
         <div style={{
           fontSize: 11, fontWeight: 600, color: "#8888A0", marginBottom: 4,
           textTransform: "uppercase", letterSpacing: "0.04em",
-        }}>{label}</div>
+        }}>{t(label)}</div>
         <div style={{ fontSize: 14, fontWeight: 600, color: "#0A0A0F", wordBreak: "break-word" }}>{value}</div>
       </div>
       {step != null && (
         <button type="button" onClick={() => onEdit(step)} style={{
           fontSize: 12, fontWeight: 600, color: "#6B3FE7", background: "none", border: "none",
           cursor: "pointer", padding: "4px 0", flexShrink: 0, fontFamily: "'DM Sans', sans-serif",
-        }}>Edit</button>
+        }}>{t('Edit')}</button>
       )}
     </div>
   );
@@ -510,7 +515,7 @@ function StepThree({ data, onChange, onEdit }: {
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: 14 }}>
       <Tip>
-        Almost there. Confirm everything looks right, then enter Busmo and start recording sales.
+        {t('Almost there. Confirm everything looks right, then enter Busmo and start recording sales.')}
       </Tip>
 
       <div style={{ background: "#FAFAFC", borderRadius: 14, border: "1px solid #E8E8F0", padding: "4px 16px" }}>
@@ -525,30 +530,30 @@ function StepThree({ data, onChange, onEdit }: {
             ) : null}
           </>
         } step={1} />
-        <Row label="Category" value={category ? `${category.icon} ${category.label}` : data.selectedCategory || "—"} step={2} />
+        <Row label="Category" value={category ? `${category.icon} ${t(category.label)}` : data.selectedCategory || "—"} step={2} />
         <Row label="Tools" value={
           features.length
-            ? `${features.length} selected · ${features.slice(0, 3).join(", ")}${features.length > 3 ? "…" : ""}`
+            ? `${t('{count} selected', { count: features.length })} · ${features.slice(0, 3).map((f) => t(f)).join(", ")}${features.length > 3 ? "…" : ""}`
             : "—"
         } step={2} />
-        <Row label="Suggested plan" value={PLAN_DISPLAY[planId] || planId} />
+        <Row label="Suggested plan" value={t(PLAN_DISPLAY[planId] || planId)} />
       </div>
 
       <div style={{
         display: "flex", flexDirection: "column", gap: 8, padding: "12px 14px", borderRadius: 12,
         background: "linear-gradient(135deg, #F3EFFE 0%, #EEFBF3 100%)", border: "1px solid #E4DBFC",
       }}>
-        <span style={{ fontSize: 13, fontWeight: 700, color: "#0A0A0F" }}>What happens next</span>
+        <span style={{ fontSize: 13, fontWeight: 700, color: "#0A0A0F" }}>{t('What happens next')}</span>
         <ul style={{ margin: 0, paddingLeft: 18, fontSize: 12, color: "#555568", lineHeight: 1.55 }}>
-          <li>Your dashboard opens with the tools you picked</li>
-          <li>14-day free trial starts — explore freely</li>
-          <li>Confirm your email if we ask you to</li>
+          <li>{t('Your dashboard opens with the tools you picked')}</li>
+          <li>{t('14-day free trial starts — explore freely')}</li>
+          <li>{t('Confirm your email if we ask you to')}</li>
         </ul>
       </div>
 
       {typeof data.description === "string" && (
         <div style={{ display: "none" }}>
-          <SelectField label="Country" id="country" value={data.country}
+          <SelectField label={t("Country")} id="country" value={data.country}
             onChange={(v) => onChange("country", v)}
             options={[
               { value: "nigeria", label: "Nigeria" },
