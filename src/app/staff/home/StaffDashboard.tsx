@@ -148,13 +148,20 @@ const StaffDashboardInner: React.FC<StaffDashboardProps> = ({
     return 'light';
   });
 
+  // Resolved light/dark actually on screen (system → OS preference)
+  const [resolvedTheme, setResolvedTheme] = useState<'light' | 'dark'>('light');
+
+  // Two-state switch: flips what the user currently sees. The old
+  // light → dark → system cycle left phones in OS dark mode stuck dark
+  // with the switch showing "off".
   const toggleTheme = () => {
-    setTheme((prev) => {
-      const newTheme =
-        prev === 'light' ? 'dark' : prev === 'dark' ? 'system' : 'light';
-      localStorage.setItem('staff-theme', newTheme);
-      return newTheme;
-    });
+    const next: 'light' | 'dark' = resolvedTheme === 'dark' ? 'light' : 'dark';
+    try {
+      localStorage.setItem('staff-theme', next);
+    } catch {
+      /* ignore */
+    }
+    setTheme(next);
   };
 
   useEffect(() => {
@@ -168,19 +175,18 @@ const StaffDashboardInner: React.FC<StaffDashboardProps> = ({
         actualTheme = themeValue;
       }
       const root = document.documentElement;
-      root.setAttribute('data-theme', actualTheme);
-      document.body.setAttribute('data-theme', actualTheme);
-      // Terminal / demo keep Busmo One dark chrome; standard portal follows light/dark
-      const mode = resolveStaffExperienceMode();
-      if (mode === 'terminal' || mode === 'demo') {
-        root.setAttribute('data-staff-theme', 'busmo-one');
-        document.body.setAttribute('data-staff-theme', 'busmo-one');
-      } else {
-        root.setAttribute('data-staff-theme', actualTheme === 'dark' ? 'dark' : 'light');
-        document.body.setAttribute('data-staff-theme', actualTheme === 'dark' ? 'dark' : 'light');
-        root.classList.toggle('dark', actualTheme === 'dark');
-        document.body.classList.toggle('dark', actualTheme === 'dark');
+      const isDark = actualTheme === 'dark';
+      for (const el of [root, document.body]) {
+        el.setAttribute('data-theme', actualTheme);
+        el.classList.toggle('dark', isDark);
       }
+      // Terminal / demo use the Busmo One touch layout; its colours follow
+      // the same light/dark tokens as the standard portal.
+      const mode = resolveStaffExperienceMode();
+      const staffTheme = mode === 'terminal' || mode === 'demo' ? 'busmo-one' : actualTheme;
+      root.setAttribute('data-staff-theme', staffTheme);
+      document.body.setAttribute('data-staff-theme', staffTheme);
+      setResolvedTheme(actualTheme);
       try {
         root.style.colorScheme = actualTheme;
       } catch {
@@ -386,7 +392,7 @@ const StaffDashboardInner: React.FC<StaffDashboardProps> = ({
           {page === 'settings' && (
             <SettingsPage
               staff={staff}
-              theme={theme}
+              theme={resolvedTheme}
               onToggleTheme={toggleTheme}
               onLogout={onLogout}
               onToast={showToast}

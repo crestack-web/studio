@@ -2,48 +2,31 @@
  * Scoped via [data-staff-theme="busmo-one"] | [data-staff-theme="light"]
  */
 
-:root,
-[data-staff-theme="light"] {
-  --s-bg: #f4f7f5;
-  --s-surface: #ffffff;
-  --s-elevated: #ffffff;
-  --s-text: #0f1a14;
-  --s-text-2: #5a6b62;
-  --s-border: #d7e0db;
-  --s-brand: #16a34a;
-  --s-brand-soft: #dcfce7;
-  --s-warn: #d97706;
-  --s-danger: #dc2626;
+/* Colours come from the shared light/dark tokens in smart-counter.css
+   ([data-theme] / [data-staff-theme]). Never hardcode a palette here:
+   this file can load after smart-counter.css and would override it. */
+:root {
   --s-radius: 12px;
   --s-touch: 44px;
 }
 
-[data-staff-theme="dark"] {
-  --s-bg: #071410;
-  --s-surface: #0d1c16;
-  --s-elevated: #13241c;
-  --s-text: #E0F7EC;
-  --s-text-2: #82A993;
-  --s-border: #1a3328;
-  --s-brand: #22C55E;
-  --s-brand-soft: rgba(34, 197, 94, 0.16);
-  --s-warn: #f4b544;
-  --s-danger: #ef6464;
+[data-staff-theme="dark"],
+[data-staff-theme="light"] {
   color: var(--s-text);
   background: var(--s-bg);
 }
 
 [data-staff-theme="busmo-one"] {
-  --s-bg: #101513;
-  --s-surface: #1b2420;
-  --s-elevated: #26312b;
-  --s-text: #f5f7f5;
-  --s-text-2: #a3b3a9;
-  --s-border: #344139;
-  --s-brand: #42b775;
-  --s-brand-soft: rgba(66, 183, 117, 0.16);
-  --s-warn: #f4b544;
-  --s-danger: #ef6464;
+  --s-bg: var(--bg);
+  --s-surface: var(--surf);
+  --s-elevated: var(--surf2);
+  --s-text: var(--t1);
+  --s-text-2: var(--t2);
+  --s-border: var(--bdr);
+  --s-brand: var(--sc-green);
+  --s-brand-soft: var(--sc-green-soft);
+  --s-warn: var(--sc-amber);
+  --s-danger: var(--sc-red);
   --s-radius: 10px;
   --s-touch: 48px;
 

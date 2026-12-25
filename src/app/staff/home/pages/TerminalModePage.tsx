@@ -587,7 +587,7 @@ export function TerminalModePage({
           <div style={{ fontSize: 12, opacity: 0.7 }}>
             {branchName ? `${branchName} · ` : ''}
             {staffName}
-             · <span style={{ color: online ? '#137A45' : '#9A5B00' }}>
+             · <span style={{ color: online ? 'var(--sc-green, #0A6B36)' : 'var(--sc-amber, #9A5B00)' }}>
               {online ? t('Online') : t('Offline')}
             </span>
           </div>
@@ -668,7 +668,7 @@ export function TerminalModePage({
             margin: '8px 12px',
             padding: 12,
             borderRadius: 12,
-            background: '#FFF4E0',
+            background: 'color-mix(in srgb, var(--s-warn, #F4B544) 14%, var(--s-surface, #FFFFFF))',
             border: '1px solid var(--s-warn, #F4B544)',
           }}
         >
@@ -980,7 +980,7 @@ export function TerminalModePage({
             <div
               style={{
                 fontSize: 12,
-                color: Math.abs(payTotal - total) > 0.05 ? '#fbbf24' : 'var(--s-brand, #0A6B36)',
+                color: Math.abs(payTotal - total) > 0.05 ? 'var(--s-warn, #9A5B00)' : 'var(--s-brand, #0A6B36)',
               }}
             >
               {t('Paid {amount}', { amount: money(payTotal, currency, lang) })}
