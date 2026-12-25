@@ -16,11 +16,52 @@ export type NetworkStatus = 'online' | 'offline';
 type StatusListener = (status: NetworkStatus) => void;
 type PendingCountListener = (count: number) => void;
 
+export type SyncEvent =
+  | { type: 'queued'; pending: number }
+  | { type: 'start'; pending: number }
+  | { type: 'done'; synced: number; failed: number; pending: number };
+type SyncListener = (event: SyncEvent) => void;
+
+const RETRY_BASE_MS = 15_000;
+const RETRY_MAX_MS = 5 * 60_000;
+
+/**
+ * Older builds queued Busmo One sales as { products, total, staffId, staffName }
+ * instead of { items, totalRevenue, recordedBy }. Those could never sync and
+ * kept the "waiting to sync" pill on screen forever. Read both shapes.
+ */
+function normalizeSale(raw: any): OfflineSale {
+  const items = (Array.isArray(raw.items) ? raw.items : Array.isArray(raw.products) ? raw.products : []).map(
+    (i: any) => ({
+      productId: String(i.productId || i.id || ''),
+      name: String(i.name || 'Product'),
+      price: Number(i.price) || 0,
+      costPrice: Number(i.costPrice ?? i.cost ?? 0) || 0,
+      quantity: Number(i.quantity ?? i.qty ?? 1) || 1,
+    })
+  );
+  const totalRevenue =
+    Number(raw.totalRevenue ?? raw.total) ||
+    items.reduce((s: number, i: any) => s + i.price * i.quantity, 0);
+  const recordedBy = raw.recordedBy || {
+    uid: String(raw.userId || raw.staffId || ''),
+    email: '',
+    displayName: String(raw.staffName || 'Staff'),
+    role: String(raw.staffRole || 'Staff'),
+    staffId: raw.staffId || null,
+  };
+  return { ...raw, items, totalRevenue, recordedBy } as OfflineSale;
+}
+
 class OfflineManager {
   private status: NetworkStatus = 'online';
   private statusListeners = new Set<StatusListener>();
   private pendingListeners = new Set<PendingCountListener>();
+  private syncListeners = new Set<SyncListener>();
   private syncing = false;
+  private pendingCount = 0;
+  private retryTimer: ReturnType<typeof setTimeout> | null = null;
+  private retryAttempt = 0;
   private productDb: IDBDatabase | null = null;
   private initialized = false;
 
@@ -31,9 +72,20 @@ class OfflineManager {
 
     window.addEventListener('online', () => {
       this.setStatus('online');
+      this.retryAttempt = 0;
       void this.syncPendingSales();
     });
-    window.addEventListener('offline', () => this.setStatus('offline'));
+    window.addEventListener('offline', () => {
+      this.setStatus('offline');
+      this.clearRetry();
+    });
+    // Phones often suspend the tab; try again when the app comes back
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'visible' && navigator.onLine) {
+        this.setStatus('online');
+        void this.syncPendingSales();
+      }
+    });
 
     // Kick a sync if we came back with pending work
     if (this.status === 'online') {
@@ -68,13 +120,52 @@ class OfflineManager {
     this.statusListeners.forEach((l) => l(status));
   }
 
+  /** Sync lifecycle: queued → start → done. UI shows short toasts from these. */
+  subscribeSync(listener: SyncListener) {
+    this.syncListeners.add(listener);
+    return () => this.syncListeners.delete(listener);
+  }
+
+  isSyncing() {
+    return this.syncing;
+  }
+
+  private emitSync(event: SyncEvent) {
+    this.syncListeners.forEach((l) => {
+      try {
+        l(event);
+      } catch {
+        /* ignore listener errors */
+      }
+    });
+  }
+
   private async emitPendingCount() {
     try {
       const count = await getOfflineSalesService().getPendingSalesCount();
+      this.pendingCount = count;
       this.pendingListeners.forEach((l) => l(count));
+      return count;
     } catch {
-      /* ignore */
+      return this.pendingCount;
     }
+  }
+
+  private clearRetry() {
+    if (this.retryTimer) clearTimeout(this.retryTimer);
+    this.retryTimer = null;
+  }
+
+  private scheduleRetry(delayMs?: number) {
+    if (typeof window === 'undefined') return;
+    this.clearRetry();
+    const delay =
+      delayMs ?? Math.min(RETRY_MAX_MS, RETRY_BASE_MS * 2 ** Math.min(this.retryAttempt, 5));
+    this.retryAttempt += 1;
+    this.retryTimer = setTimeout(() => {
+      this.retryTimer = null;
+      void this.syncPendingSales();
+    }, delay);
   }
 
   // ── Product cache (IndexedDB) ──────────────────────────────────────────
@@ -164,9 +255,21 @@ class OfflineManager {
 
   // ── Offline sales queue ────────────────────────────────────────────────
 
-  async queueSale(sale: Omit<OfflineSale, 'id' | 'synced' | 'syncAttempts' | 'createdAt'>) {
+  async queueSale(
+    sale: Omit<OfflineSale, 'id' | 'synced' | 'syncAttempts' | 'createdAt'> & {
+      id?: string;
+      createdAt?: string;
+    }
+  ) {
     const id = await getOfflineSalesService().storeOfflineSale(sale);
-    await this.emitPendingCount();
+    const pending = await this.emitPendingCount();
+    this.emitSync({ type: 'queued', pending });
+    // Queued because a request failed while the device says it's online:
+    // try again shortly instead of waiting for an 'online' event that never comes.
+    if (typeof navigator !== 'undefined' && navigator.onLine) {
+      this.retryAttempt = 0;
+      this.scheduleRetry(8_000);
+    }
     return id;
   }
 
@@ -177,15 +280,20 @@ class OfflineManager {
   async syncPendingSales(businessId?: string): Promise<{ synced: number; failed: number }> {
     if (this.syncing || !this.isOnline()) return { synced: 0, failed: 0 };
     this.syncing = true;
+    this.clearRetry();
     let synced = 0;
     let failed = 0;
+    let started = false;
 
     try {
-      const pending = await getOfflineSalesService().getPendingSales(businessId);
+      const pending = (await getOfflineSalesService().getPendingSales(businessId)).map(normalizeSale);
       if (!pending.length) {
         await this.emitPendingCount();
+        this.retryAttempt = 0;
         return { synced: 0, failed: 0 };
       }
+      started = true;
+      this.emitSync({ type: 'start', pending: pending.length });
 
       // Prefer server API (service role) — same path as online staff sales.
       // Firestore client writes fail under current auth/RLS and left the UI stuck.
@@ -219,10 +327,24 @@ class OfflineManager {
         }
       }
 
-      await getOfflineSalesService().clearSyncedSales();
-      await this.emitPendingCount();
+      try {
+        await getOfflineSalesService().clearSyncedSales();
+      } catch (e) {
+        console.warn('[offline] cleanup failed', e);
+      }
+    } catch (e) {
+      console.error('[offline] sync run failed', e);
+      if (!synced && !failed) failed = 1;
     } finally {
       this.syncing = false;
+    }
+
+    const remaining = await this.emitPendingCount();
+    if (started) this.emitSync({ type: 'done', synced, failed, pending: remaining });
+    if (remaining > 0 && this.isOnline()) {
+      this.scheduleRetry();
+    } else {
+      this.retryAttempt = 0;
     }
 
     return { synced, failed };
@@ -246,12 +368,18 @@ class OfflineManager {
         })),
         total: sale.totalRevenue,
         paymentMethod: sale.paymentType || 'cash',
-        paymentMethods: { [sale.paymentType || 'cash']: sale.totalRevenue },
-        staffId: sale.recordedBy.staffId || sale.recordedBy.uid,
+        paymentMethods:
+          sale.paymentMethods && Object.keys(sale.paymentMethods).length
+            ? sale.paymentMethods
+            : { [sale.paymentType || 'cash']: sale.totalRevenue },
+        paymentBreakdown: sale.paymentBreakdown,
+        staffId: sale.recordedBy.staffId || sale.recordedBy.uid || undefined,
         staffName: sale.recordedBy.displayName,
         staffRole: sale.recordedBy.role,
         offlineId: sale.id,
-        note: 'Synced from offline queue',
+        soldAt: sale.createdAt,
+        source: sale.source,
+        note: sale.note ? `${sale.note} · synced from offline queue` : 'Synced from offline queue',
       }),
     });
     const json = await res.json().catch(() => ({}));

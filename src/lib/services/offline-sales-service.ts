@@ -21,6 +21,11 @@ export interface OfflineSale {
     emoji?: string;
   }>;
   paymentType: 'cash' | 'transfer' | 'card' | 'pos' | 'credit' | 'split';
+  /** Split amounts per method, e.g. { cash: 1000, transfer: 1400 } */
+  paymentMethods?: Record<string, number>;
+  paymentBreakdown?: Array<{ method: string; amount: number; received?: boolean; manuallyConfirmed?: boolean }>;
+  source?: string;
+  note?: string;
   totalRevenue: number;
   totalCost: number;
   totalProfit: number;
@@ -75,23 +80,29 @@ class OfflineSalesService {
   /**
    * Store a sale for offline sync
    */
-  async storeOfflineSale(sale: Omit<OfflineSale, 'id' | 'synced' | 'syncAttempts' | 'createdAt'>): Promise<string> {
+  async storeOfflineSale(
+    sale: Omit<OfflineSale, 'id' | 'synced' | 'syncAttempts' | 'createdAt'> & {
+      id?: string;
+      createdAt?: string;
+    }
+  ): Promise<string> {
     if (!this.db) {
       await this.initDB();
     }
 
     const offlineSale: OfflineSale = {
       ...sale,
-      id: `offline-${Date.now()}-${Math.random().toString(36).substr(2, 9)}`,
+      // A caller-supplied id keeps retries of the same sale idempotent
+      id: sale.id || `offline-${Date.now()}-${Math.random().toString(36).substr(2, 9)}`,
       synced: false,
       syncAttempts: 0,
-      createdAt: new Date().toISOString(),
+      createdAt: sale.createdAt || new Date().toISOString(),
     };
 
     return new Promise((resolve, reject) => {
       const transaction = this.db!.transaction([STORE_NAME], 'readwrite');
       const objectStore = transaction.objectStore(STORE_NAME);
-      const request = objectStore.add(offlineSale);
+      const request = objectStore.put(offlineSale);
 
       request.onsuccess = () => {
         console.log('Sale stored offline:', offlineSale.id);
@@ -153,32 +164,13 @@ class OfflineSalesService {
     }
 
     return new Promise((resolve, reject) => {
+      // Synced sales live on the server now: remove them from the queue.
       const transaction = this.db!.transaction([STORE_NAME], 'readwrite');
       const objectStore = transaction.objectStore(STORE_NAME);
-      const request = objectStore.get(saleId);
+      const request = objectStore.delete(saleId);
 
-      request.onsuccess = () => {
-        const sale = request.result;
-        if (sale) {
-          sale.synced = true;
-          const updateRequest = objectStore.put(sale);
-          
-          updateRequest.onsuccess = () => {
-            console.log('Sale marked as synced:', saleId);
-            resolve();
-          };
-          
-          updateRequest.onerror = () => {
-            reject(updateRequest.error);
-          };
-        } else {
-          resolve();
-        }
-      };
-
-      request.onerror = () => {
-        reject(request.error);
-      };
+      request.onsuccess = () => resolve();
+      request.onerror = () => reject(request.error);
     });
   }
 
@@ -267,13 +259,14 @@ class OfflineSalesService {
     return new Promise((resolve, reject) => {
       const transaction = this.db!.transaction([STORE_NAME], 'readwrite');
       const objectStore = transaction.objectStore(STORE_NAME);
-      const index = objectStore.index('synced');
-      const request = index.openCursor(IDBKeyRange.only(true));
+      // Booleans are not valid IndexedDB keys, so walk the store instead of
+      // querying the 'synced' index (IDBKeyRange.only(true) throws).
+      const request = objectStore.openCursor();
 
       request.onsuccess = (event) => {
         const cursor = (event.target as IDBRequest).result;
         if (cursor) {
-          cursor.delete();
+          if (cursor.value?.synced === true) cursor.delete();
           cursor.continue();
         } else {
           console.log('Cleared all synced sales');

@@ -174,6 +174,16 @@ export async function POST(req: NextRequest) {
 
     const saleId = crypto.randomUUID();
     const now = new Date().toISOString();
+    // Offline-synced sales keep the time they were actually rung up
+    // (only past times within 30 days are accepted).
+    let soldAt = now;
+    if (offlineId && body.soldAt) {
+      const ts = new Date(String(body.soldAt)).getTime();
+      const nowMs = Date.now();
+      if (Number.isFinite(ts) && ts <= nowMs + 60_000 && nowMs - ts < 30 * 86_400_000) {
+        soldAt = new Date(ts).toISOString();
+      }
+    }
 
     const paymentBreakdown = Array.isArray(body.paymentBreakdown)
       ? body.paymentBreakdown
@@ -224,7 +234,7 @@ export async function POST(req: NextRequest) {
       profit: signedProfit,
       payment_method: paymentMethod,
       status: isReturn ? 'returned' : 'completed',
-      created_at: now,
+      created_at: soldAt,
       metadata,
     };
 
@@ -238,7 +248,7 @@ export async function POST(req: NextRequest) {
         total_amount: signedTotal,
         payment_method: paymentMethod,
         status: isReturn ? 'returned' : 'completed',
-        created_at: now,
+        created_at: soldAt,
         metadata,
       };
       insertErr = (await supabase.from('sales').insert(minimal)).error;

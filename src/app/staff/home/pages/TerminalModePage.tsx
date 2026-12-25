@@ -355,18 +355,55 @@ export function TerminalModePage({
             .join(' + ')
         : methodLabel(methods[0].method);
 
-    try {
-      if (!offlineManager.isOnline()) {
-        await offlineManager.queueSale({
-          id: clientSaleId,
-          businessId,
-          products: saleProducts,
-          total,
-          paymentType: methods.length > 1 ? 'split' : methods[0].method,
-          staffId,
-          staffName,
-          createdAt: new Date().toISOString(),
-        } as any);
+    const paymentMethodsMap = methods.reduce(
+      (acc, m) => {
+        acc[m.method] = (acc[m.method] || 0) + (Number(m.amount) || 0);
+        return acc;
+      },
+      {} as Record<string, number>
+    );
+    const paymentBreakdown = methods.map((m) => ({
+      method: m.method,
+      amount: Number(m.amount) || 0,
+      received: true,
+      manuallyConfirmed: m.method === 'pos',
+    }));
+    const saleNote = methods.some((m) => m.method === 'pos')
+      ? 'External POS — manually confirmed by cashier'
+      : methods.length > 1
+        ? 'Split payment'
+        : '';
+
+    // Queue on this device and finish the sale locally; it syncs on its own later.
+    const saveOffline = async () => {
+      const totalCost = saleProducts.reduce((s, p) => s + (p.costPrice || 0) * p.quantity, 0);
+      await offlineManager.queueSale({
+        id: clientSaleId,
+        businessId,
+        userId: staffId || '',
+        items: saleProducts.map((p) => ({
+          productId: p.productId,
+          name: p.name,
+          quantity: p.quantity,
+          price: p.price,
+          costPrice: p.costPrice || 0,
+        })),
+        paymentType: methods.length > 1 ? 'split' : methods[0].method,
+        paymentMethods: paymentMethodsMap,
+        paymentBreakdown,
+        totalRevenue: total,
+        totalCost,
+        totalProfit: total - totalCost,
+        recordedBy: {
+          uid: staffId || '',
+          email: '',
+          displayName: staffName || 'Staff',
+          role: staffRole || 'Staff',
+          staffId: staffId || null,
+        },
+        source: 'busmo_one_terminal',
+        note: saleNote,
+      });
         const receipt: PrintReceipt = {
           businessName,
           receiptNumber: clientSaleId.slice(0, 8).toUpperCase(),
@@ -389,6 +426,7 @@ export function TerminalModePage({
         };
         setLastReceipt(receipt);
         setCart([]);
+        setPayLines([{ method: 'cash', amount: 0 }]);
         setPosConfirmed(false);
         clientSaleIdRef.current = null;
         try {
@@ -396,6 +434,11 @@ export function TerminalModePage({
         } catch {
           /* mock may fail silently */
         }
+    };
+
+    try {
+      if (!offlineManager.isOnline()) {
+        await saveOffline();
         return;
       }
 
@@ -432,7 +475,9 @@ export function TerminalModePage({
       const token = sessionData.session?.access_token;
       if (!token) throw new Error(t('Not signed in'));
 
-      const res = await fetch('/api/sales/record', {
+      let res: Response;
+      try {
+        res = await fetch('/api/sales/record', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -443,31 +488,23 @@ export function TerminalModePage({
           products: saleProducts,
           total,
           paymentMethod: methods.length > 1 ? 'split' : methods[0].method,
-          paymentMethods: methods.reduce(
-            (acc, m) => {
-              acc[m.method] = (acc[m.method] || 0) + (Number(m.amount) || 0);
-              return acc;
-            },
-            {} as Record<string, number>
-          ),
-          paymentBreakdown: methods.map((m) => ({
-            method: m.method,
-            amount: Number(m.amount) || 0,
-            received: true,
-            manuallyConfirmed: m.method === 'pos',
-          })),
+          paymentMethods: paymentMethodsMap,
+          paymentBreakdown,
           staffId,
           staffName,
           staffRole,
           offlineId: clientSaleId,
           source: 'busmo_one_terminal',
-          note: methods.some((m) => m.method === 'pos')
-            ? 'External POS — manually confirmed by cashier'
-            : methods.length > 1
-              ? 'Split payment'
-              : '',
+          note: saleNote,
         }),
       });
+      } catch {
+        // Network dropped mid-request (weak signal): don't lose the sale.
+        // Same clientSaleId is the idempotency key, so a sale that did reach
+        // the server is not recorded twice when the queue syncs.
+        await saveOffline();
+        return;
+      }
 
       const json = await res.json().catch(() => ({}));
       if (!res.ok) {

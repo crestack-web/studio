@@ -375,7 +375,14 @@ export function SalePage({
             price: p.price,
             costPrice: p.costPrice || 0,
           })),
-          paymentType: (primaryMethod as any) || 'cash',
+          paymentType: (paymentMethods.length > 1 ? 'split' : (primaryMethod as any)) || 'cash',
+          paymentMethods: paymentMethods.reduce(
+            (acc, pm) => {
+              acc[pm.method] = (acc[pm.method] || 0) + (Number(pm.amount) || 0);
+              return acc;
+            },
+            {} as Record<string, number>
+          ),
           totalRevenue: total,
           totalCost,
           totalProfit: profit,
