@@ -860,7 +860,7 @@ export const AttendancePage: React.FC<AttendancePageProps> = ({
                   {entry.clockIn} → {entry.clockOut}
                 </div>
                 <span className={`pill ${entry.open ? 'a' : 'g'}`}>
-                  {entry.open ? t('On shift') : t('Complete')}
+                  {entry.open ? t('On shift') : t('Completed')}
                 </span>
               </div>
             ))

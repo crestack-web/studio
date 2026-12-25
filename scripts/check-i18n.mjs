@@ -162,6 +162,7 @@ const COVERED = [
   'src/app/staff/home/pages/SalePage.tsx',
   'src/app/staff/home/components/ProductCard.tsx',
   'src/app/staff/home/pages/TerminalModePage.tsx',
+  'src/components/app/NetworkStatus.tsx',
   'src/app/staff/home/pages/ExtraFeaturePages.tsx',
   'src/app/staff/home/pages/MaterialCollectionPage.tsx',
   'src/app/staff/home/components/Sidebar.tsx',

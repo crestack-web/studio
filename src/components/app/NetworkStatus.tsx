@@ -12,6 +12,7 @@
 
 import React, { useEffect, useRef, useState } from 'react';
 import { offlineManager, type NetworkStatus as NetStatus, type SyncEvent } from '@/lib/offline/offline-manager';
+import { usePublicLang } from '@/lib/i18n/PublicLang';
 
 type Tone = 'neutral' | 'success' | 'warn' | 'danger';
 type Toast = { text: string; tone: Tone; spinning?: boolean };
@@ -23,9 +24,11 @@ const TONE_DOT: Record<Tone, string> = {
   danger: '#ef4444',
 };
 
-const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? '' : 's'}`;
-
 export function NetworkStatus() {
+  const { t } = usePublicLang();
+  // Subscriptions are registered once; read the latest language through a ref.
+  const tRef = useRef(t);
+  tRef.current = t;
   const [isClient, setIsClient] = useState(false);
   const [status, setStatus] = useState<NetStatus>('online');
   const [pending, setPending] = useState(0);
@@ -54,31 +57,32 @@ export function NetworkStatus() {
         return;
       }
       if (s === 'online' && !offlineManager.isSyncing()) {
-        show({ text: 'Back online', tone: 'success' }, 2500);
+        show({ text: tRef.current('Back online'), tone: 'success' }, 2500);
       }
     });
 
     const unsubPending = offlineManager.subscribePendingCount(setPending);
 
     const unsubSync = offlineManager.subscribeSync((e: SyncEvent) => {
+      const t = tRef.current;
       if (e.type === 'queued') {
         show(
           {
-            text: navigator.onLine ? 'Weak connection · sale saved on device' : 'Sale saved on device',
+            text: navigator.onLine ? t('Weak connection · sale saved on device') : t('Sale saved on device'),
             tone: 'warn',
           },
           3000
         );
       } else if (e.type === 'start') {
         // Safety timeout in case a request hangs
-        show({ text: `Syncing ${plural(e.pending, 'sale')}…`, tone: 'neutral', spinning: true }, 30000);
+        show({ text: e.pending === 1 ? t('Syncing 1 sale…') : t('Syncing {count} sales…', { count: e.pending }), tone: 'neutral', spinning: true }, 30000);
       } else if (e.type === 'done') {
         if (e.failed === 0) {
-          show({ text: `${plural(e.synced, 'sale')} synced`, tone: 'success' }, 2500);
+          show({ text: e.synced === 1 ? t('1 sale synced') : t('{count} sales synced', { count: e.synced }), tone: 'success' }, 2500);
         } else if (e.synced > 0) {
-          show({ text: `${e.synced} synced · ${e.failed} will retry`, tone: 'warn' }, 3500);
+          show({ text: t('{synced} synced · {failed} will retry', { synced: e.synced, failed: e.failed }), tone: 'warn' }, 3500);
         } else {
-          show({ text: `Couldn't sync ${plural(e.failed, 'sale')} · retrying soon`, tone: 'danger' }, 3500);
+          show({ text: e.failed === 1 ? t("Couldn't sync 1 sale · retrying soon") : t("Couldn't sync {count} sales · retrying soon", { count: e.failed }), tone: 'danger' }, 3500);
         }
       }
     });
@@ -96,7 +100,12 @@ export function NetworkStatus() {
   const offline = status === 'offline';
   const view: Toast | null = offline
     ? {
-        text: pending > 0 ? `Offline · ${plural(pending, 'sale')} saved on device` : 'Offline · sales save on this device',
+        text:
+          pending === 1
+            ? t('Offline · 1 sale saved on device')
+            : pending > 1
+              ? t('Offline · {count} sales saved on device', { count: pending })
+              : t('Offline · sales save on this device'),
         tone: 'warn',
       }
     : toast;
