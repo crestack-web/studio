@@ -9,7 +9,7 @@ import {
   appendConversationMessage,
   type TeamChatMessage,
 } from '@/lib/teamChat';
-import { fetchProducts, fetchRecentSales, getStaffBusinessId, fetchAttendance, clockInAttendance, clockOutAttendance } from './services/dataService';
+import { fetchProducts, fetchRecentSales, getStaffBusinessId, fetchAttendance } from './services/dataService';
 import { getSupabase } from '@/lib/supabase';
 import chatStyles from './TeamChat.module.css';
 import { usePublicLang } from '@/lib/i18n/PublicLang';
@@ -457,199 +457,165 @@ interface AttendancePageProps {
   staffName?: string;
 }
 
+type LiveShift = {
+  id: string;
+  clockIn: string | null;
+  clockOut: string | null;
+};
+
+function toLiveShift(r: any): LiveShift {
+  return {
+    id: String(r.id),
+    clockIn: r.check_in || r.clockIn || r.checkIn || null,
+    clockOut: r.check_out || r.clockOut || r.checkOut || null,
+  };
+}
+
+function sameDay(a: Date, b: Date) {
+  return (
+    a.getFullYear() === b.getFullYear() &&
+    a.getMonth() === b.getMonth() &&
+    a.getDate() === b.getDate()
+  );
+}
+
 export const AttendancePage: React.FC<AttendancePageProps> = ({
   hasAccess,
-  businessId: businessIdProp,
-  staffId: staffIdProp,
+  businessId,
+  staffId,
   staffName,
 }) => {
   const { t, lang } = usePublicLang();
   const clock = useLiveClock();
-  const [clockedIn, setClockedIn] = useState(false);
-  const [attendanceData, setAttendanceData] = useState<any[]>([]);
-  const [shiftLog, setShiftLog] = useState<
-    Array<{ date: string; hours: string; clockIn: string; clockOut: string; status: string }>
-  >([]);
+  const [shifts, setShifts] = useState<LiveShift[]>([]);
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState(false);
-  const [businessId, setBusinessId] = useState<string | null>(null);
+  const [loadError, setLoadError] = useState<string | null>(null);
+  const [actionError, setActionError] = useState<string | null>(null);
+  const [now, setNow] = useState(() => Date.now());
 
-
-  async function authHeaders() {
+  async function getSession() {
     const supabase = getSupabase();
     const { data } = await supabase.auth.getSession();
     const token = data.session?.access_token;
     if (!token) throw new Error(t('Session expired. Please sign in again.'));
-    return {
-      'Content-Type': 'application/json',
-      Authorization: `Bearer ${token}`,
-    };
+    return { token, userId: data.session?.user?.id || staffId };
   }
 
+  /** Live records only: server API first, direct Supabase read if the API is unreachable. */
+  async function loadShifts(): Promise<LiveShift[]> {
+    const { token, userId } = await getSession();
+    try {
+      const res = await fetch(
+        `/api/staff/attendance?businessId=${encodeURIComponent(businessId)}`,
+        { headers: { Authorization: `Bearer ${token}` }, cache: 'no-store' }
+      );
+      const json = await res.json().catch(() => ({}));
+      if (!res.ok || !Array.isArray(json.records)) {
+        throw new Error(json.error || t('Could not load attendance'));
+      }
+      return json.records.map(toLiveShift);
+    } catch (apiErr) {
+      console.warn('[attendance] API read failed, reading Supabase directly', apiErr);
+      const rows = await fetchAttendance(undefined, businessId, userId, 60);
+      return rows.map(toLiveShift);
+    }
+  }
+
+  const refresh = async (opts: { silent?: boolean } = {}) => {
+    if (!businessId) return;
+    if (!opts.silent) setLoading(true);
+    try {
+      const list = await loadShifts();
+      list.sort(
+        (a, b) =>
+          new Date(b.clockIn || 0).getTime() - new Date(a.clockIn || 0).getTime()
+      );
+      setShifts(list);
+      setLoadError(null);
+    } catch (err: any) {
+      console.error('Error loading attendance data:', err);
+      setLoadError(err?.message || t('Could not load attendance'));
+    } finally {
+      setLoading(false);
+    }
+  };
+
   useEffect(() => {
-    if (!businessIdProp || !staffIdProp) {
+    if (!businessId || !staffId) {
       setLoading(false);
       return;
     }
-    setBusinessId(businessIdProp);
-    let cancelled = false;
-
-    async function loadAttendanceData() {
-      try {
-        let records: any[] = [];
-        try {
-          const headers = await authHeaders();
-          const res = await fetch(
-            `/api/staff/attendance?businessId=${encodeURIComponent(businessIdProp)}`,
-            { headers }
-          );
-          const json = await res.json().catch(() => ({}));
-          if (res.ok && Array.isArray(json.records)) {
-            records = json.records.map((r: any) => ({
-              id: r.id,
-              clockIn: r.check_in || r.clockIn,
-              clockOut: r.check_out || r.clockOut,
-              status: r.check_out ? 'clocked_out' : 'clocked_in',
-              note: r.note,
-            }));
-          } else {
-            records = await fetchAttendance(undefined, businessIdProp, staffIdProp, 60);
-          }
-        } catch {
-          records = await fetchAttendance(undefined, businessIdProp, staffIdProp, 60);
-        }
-        if (cancelled) return;
-        setAttendanceData(records);
-
-        const today = new Date();
-        today.setHours(0, 0, 0, 0);
-        const openToday = records.find((record) => {
-          if (!record.clockIn || record.clockOut) return false;
-          const recordDate = new Date(record.clockIn);
-          return recordDate >= today;
-        });
-        setClockedIn(!!openToday);
-
-        const log = records
-          .filter((record) => record.clockOut)
-          .slice(0, 14)
-          .map((record) => ({
-            date: new Date(record.clockIn || '').toLocaleDateString(lang),
-            hours: calculateShiftHours(record.clockIn, record.clockOut),
-            clockIn: formatTime(record.clockIn),
-            clockOut: formatTime(record.clockOut),
-            status: record.clockOut ? 'complete' : 'incomplete',
-          }));
-        setShiftLog(log);
-      } catch (error) {
-        console.error('Error loading attendance data:', error);
-      } finally {
-        if (!cancelled) setLoading(false);
-      }
-    }
-
-    loadAttendanceData();
-    return () => {
-      cancelled = true;
+    refresh();
+    const onVisible = () => {
+      if (document.visibilityState === 'visible') refresh({ silent: true });
     };
-  }, [businessIdProp, staffIdProp, lang]);
+    document.addEventListener('visibilitychange', onVisible);
+    window.addEventListener('online', onVisible);
+    return () => {
+      document.removeEventListener('visibilitychange', onVisible);
+      window.removeEventListener('online', onVisible);
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [businessId, staffId]);
 
-  const handleClockIn = async () => {
-    if (!businessId || !staffIdProp || busy) return;
+  // Tick for the live shift duration
+  useEffect(() => {
+    const id = window.setInterval(() => setNow(Date.now()), 30000);
+    return () => window.clearInterval(id);
+  }, []);
+
+  const openShift = useMemo(
+    () => shifts.find((s) => s.clockIn && !s.clockOut) || null,
+    [shifts]
+  );
+  const clockedIn = !!openShift;
+
+  const runAction = async (action: 'clock_in' | 'clock_out') => {
+    if (!businessId || !staffId || busy) return;
+    if (action === 'clock_in' && clockedIn) return;
+    if (action === 'clock_out' && !clockedIn) return;
     setBusy(true);
+    setActionError(null);
     try {
-      try {
-        const headers = await authHeaders();
-        const res = await fetch('/api/staff/attendance', {
-          method: 'POST',
-          headers,
-          body: JSON.stringify({
-            action: 'clock_in',
-            businessId,
-            staffId: staffIdProp,
-            staffName,
-          }),
-        });
-        const json = await res.json().catch(() => ({}));
-        if (!res.ok) throw new Error(json.error || t('Clock in failed'));
-      } catch (apiErr) {
-        console.warn('[attendance] API clock in failed, client fallback', apiErr);
-        await clockInAttendance(businessId, staffIdProp, staffName);
+      const { token } = await getSession();
+      const res = await fetch('/api/staff/attendance', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify({ action, businessId, staffId, staffName }),
+      });
+      const json = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        throw new Error(
+          json.error ||
+            (action === 'clock_in' ? t('Clock in failed') : t('Clock out failed'))
+        );
       }
-      setClockedIn(true);
-      const records = await fetchAttendance(undefined, businessId, staffIdProp, 60);
-      setAttendanceData(records);
-    } catch (error) {
-      console.error('Error clocking in:', error);
-      alert(
-        (error as any)?.message ||
-          t('Could not clock in. Please try again.')
+      await refresh({ silent: true });
+    } catch (error: any) {
+      console.error(`Error on ${action}:`, error);
+      setActionError(
+        typeof navigator !== 'undefined' && !navigator.onLine
+          ? t('You are offline. Connect to the internet to clock in or out.')
+          : error?.message ||
+              (action === 'clock_in'
+                ? t('Could not clock in. Please try again.')
+                : t('Could not clock out. Please try again.'))
       );
     } finally {
       setBusy(false);
     }
   };
 
-  const handleClockOut = async () => {
-    if (!businessId || !staffIdProp || busy) return;
-    setBusy(true);
-    try {
-      try {
-        const headers = await authHeaders();
-        const res = await fetch('/api/staff/attendance', {
-          method: 'POST',
-          headers,
-          body: JSON.stringify({
-            action: 'clock_out',
-            businessId,
-            staffId: staffIdProp,
-            staffName,
-          }),
-        });
-        const json = await res.json().catch(() => ({}));
-        if (!res.ok) throw new Error(json.error || t('Clock out failed'));
-      } catch (apiErr: any) {
-        console.warn('[attendance] API clock out failed, client fallback', apiErr);
-        const ok = await clockOutAttendance(businessId, staffIdProp);
-        if (!ok) {
-          alert(apiErr?.message || t('No open shift found to clock out.'));
-          setBusy(false);
-          return;
-        }
-      }
-      setClockedIn(false);
-      const records = await fetchAttendance(undefined, businessId, staffIdProp, 60);
-      setAttendanceData(records);
-      const log = records
-        .filter((record) => record.clockOut)
-        .slice(0, 14)
-        .map((record) => ({
-          date: new Date(record.clockIn || '').toLocaleDateString(lang),
-          hours: calculateShiftHours(record.clockIn, record.clockOut),
-          clockIn: formatTime(record.clockIn),
-          clockOut: formatTime(record.clockOut),
-          status: 'complete',
-        }));
-      setShiftLog(log);
-    } catch (error) {
-      console.error('Error clocking out:', error);
-      alert(
-        (error as any)?.message ||
-          t('Could not clock out. Please try again.')
-      );
-    } finally {
-      setBusy(false);
-    }
-  };
-
-  const calculateShiftHours = (clockIn: any, clockOut: any) => {
-    if (!clockIn || !clockOut) return '—';
-    const inTime = new Date(clockIn);
-    const outTime = new Date(clockOut);
-    const diffMs = outTime.getTime() - inTime.getTime();
+  const durationLabel = (fromIso: string | null, toMs: number) => {
+    if (!fromIso) return '—';
+    const diffMs = toMs - new Date(fromIso).getTime();
     if (Number.isNaN(diffMs) || diffMs < 0) return '—';
-    const hours = Math.floor(diffMs / (1000 * 60 * 60));
-    const minutes = Math.floor((diffMs % (1000 * 60 * 60)) / (1000 * 60));
+    const hours = Math.floor(diffMs / 3600000);
+    const minutes = Math.floor((diffMs % 3600000) / 60000);
     return t('{hours}h {minutes}m', { hours, minutes });
   };
 
@@ -659,6 +625,63 @@ export const AttendancePage: React.FC<AttendancePageProps> = ({
     if (Number.isNaN(date.getTime())) return '—';
     return date.toLocaleTimeString(lang, { hour: '2-digit', minute: '2-digit' });
   };
+
+  // Real calendar for the current month, built from live shifts
+  const month = useMemo(() => {
+    const today = new Date(now);
+    const y = today.getFullYear();
+    const m = today.getMonth();
+    const daysInMonth = new Date(y, m + 1, 0).getDate();
+    const monthShifts = shifts.filter((s) => {
+      if (!s.clockIn) return false;
+      const d = new Date(s.clockIn);
+      return d.getFullYear() === y && d.getMonth() === m;
+    });
+    let workedMs = 0;
+    for (const s of monthShifts) {
+      const end = s.clockOut ? new Date(s.clockOut).getTime() : now;
+      const diff = end - new Date(s.clockIn as string).getTime();
+      if (diff > 0) workedMs += diff;
+    }
+    const days = Array.from({ length: daysInMonth }, (_, i) => {
+      const date = new Date(y, m, i + 1);
+      const dayShifts = monthShifts.filter((s) => sameDay(new Date(s.clockIn as string), date));
+      const isToday = sameDay(date, today);
+      let status: 'present' | 'today' | 'off' | 'future';
+      if (dayShifts.some((s) => !s.clockOut)) status = 'today';
+      else if (dayShifts.length) status = 'present';
+      else if (date.getTime() > today.getTime() && !isToday) status = 'future';
+      else status = 'off';
+      return { day: i + 1, status, isToday };
+    });
+    return {
+      days,
+      daysWorked: days.filter((d) => d.status === 'present' || d.status === 'today').length,
+      hoursWorked: durationLabel(new Date(now - workedMs).toISOString(), now),
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [shifts, now, lang]);
+
+  const shiftLog = useMemo(
+    () =>
+      shifts
+        .filter((s) => s.clockIn)
+        .slice(0, 14)
+        .map((s) => ({
+          id: s.id,
+          date: new Date(s.clockIn as string).toLocaleDateString(lang, {
+            weekday: 'short',
+            day: 'numeric',
+            month: 'short',
+          }),
+          hours: durationLabel(s.clockIn, s.clockOut ? new Date(s.clockOut).getTime() : now),
+          clockIn: formatTime(s.clockIn),
+          clockOut: s.clockOut ? formatTime(s.clockOut) : t('Now'),
+          open: !s.clockOut,
+        })),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [shifts, now, lang]
+  );
 
   if (!hasAccess) return <LockedPage pageName={t('Attendance')} />;
 
@@ -672,12 +695,28 @@ export const AttendancePage: React.FC<AttendancePageProps> = ({
     );
   }
 
+  const dayTitle = (status: string) =>
+    status === 'present'
+      ? t('Worked')
+      : status === 'today'
+        ? t('On shift')
+        : status === 'future'
+          ? ''
+          : t('No clock-in');
+
   return (
     <div className="pg act full" id="pg-attendance">
       <div className="shift-hero">
         <div className="shl">
           <h2>{t('Shift & Attendance')}</h2>
-          <p>{t('Track your daily clock-ins, clock-outs and shift hours.')}</p>
+          <p>
+            {clockedIn
+              ? t('On shift since {time} · {duration}', {
+                  time: formatTime(openShift?.clockIn),
+                  duration: durationLabel(openShift?.clockIn || null, now),
+                })
+              : t('Track your daily clock-ins, clock-outs and shift hours.')}
+          </p>
         </div>
         <div className="shr">
           <div className="big-time">{clock}</div>
@@ -685,11 +724,26 @@ export const AttendancePage: React.FC<AttendancePageProps> = ({
         </div>
       </div>
 
+      {loadError && (
+        <div className="atd-alert" role="alert">
+          <span>{loadError}</span>
+          <button type="button" onClick={() => refresh()}>{t('Retry')}</button>
+        </div>
+      )}
+      {actionError && (
+        <div className="atd-alert" role="alert">
+          <span>{actionError}</span>
+          <button type="button" onClick={() => setActionError(null)}>{t('Dismiss')}</button>
+        </div>
+      )}
+
       <div className="shift-actions">
-        <div
+        <button
+          type="button"
           className={`shift-act-btn in${clockedIn ? ' active' : ''}`}
-          onClick={handleClockIn}
-          role="button" tabIndex={0}
+          onClick={() => runAction('clock_in')}
+          disabled={busy || clockedIn}
+          aria-busy={busy}
         >
           <div className="sa-ic">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
@@ -699,13 +753,21 @@ export const AttendancePage: React.FC<AttendancePageProps> = ({
           </div>
           <div className="sa-txt">
             <h4>{t('Clock In')}</h4>
-            <p>{clockedIn ? t('Clocked in at {time}', { time: formatTime(new Date()) }) : t('Tap to start your shift')}</p>
+            <p>
+              {clockedIn
+                ? t('Clocked in at {time}', { time: formatTime(openShift?.clockIn) })
+                : busy
+                  ? t('Saving…')
+                  : t('Tap to start your shift')}
+            </p>
           </div>
-        </div>
-        <div
+        </button>
+        <button
+          type="button"
           className={`shift-act-btn out${!clockedIn ? ' active' : ''}`}
-          onClick={handleClockOut}
-          role="button" tabIndex={0}
+          onClick={() => runAction('clock_out')}
+          disabled={busy || !clockedIn}
+          aria-busy={busy}
         >
           <div className="sa-ic">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
@@ -716,12 +778,18 @@ export const AttendancePage: React.FC<AttendancePageProps> = ({
           </div>
           <div className="sa-txt">
             <h4>{t('Clock Out')}</h4>
-            <p>{!clockedIn ? t('Clocked out') : t('Tap to end your shift')}</p>
+            <p>
+              {!clockedIn
+                ? t('Clocked out')
+                : busy
+                  ? t('Saving…')
+                  : t('Tap to end your shift')}
+            </p>
           </div>
-        </div>
+        </button>
       </div>
 
-      {/* Monthly attendance */}
+      {/* Monthly attendance (live) */}
       <div className="card" style={{ marginBottom: '14px' }}>
         <div className="chd" style={{ marginBottom: '12px' }}>
           <div className="cttl">
@@ -735,38 +803,30 @@ export const AttendancePage: React.FC<AttendancePageProps> = ({
             </div>
             {t("This Month's Attendance")}
           </div>
-          <span style={{ fontSize: '.7rem', color: 'var(--t3)' }}>{new Date().toLocaleDateString(lang, { month: 'long', year: 'numeric' })}</span>
+          <span style={{ fontSize: '.7rem', color: 'var(--t3)' }}>
+            {new Date(now).toLocaleDateString(lang, { month: 'long', year: 'numeric' })}
+          </span>
+        </div>
+        <div style={{ display: 'flex', gap: '16px', flexWrap: 'wrap', marginBottom: '12px', fontSize: '.75rem', color: 'var(--t2)' }}>
+          <span><strong style={{ color: 'var(--t1)' }}>{month.daysWorked}</strong> {t('days worked')}</span>
+          <span><strong style={{ color: 'var(--t1)' }}>{month.hoursWorked}</strong> {t('this month')}</span>
         </div>
         <div className="atd-g">
-          {attendanceData.length > 0 ? (
-            attendanceData.map((d: any) => {
-              const day = d.clockIn
-                ? new Date(d.clockIn).getDate()
-                : d.day || '—';
-              const status =
-                d.clockOut || d.status === 'clocked_out' || d.status === 'complete'
-                  ? 'present'
-                  : d.clockIn
-                    ? 'late'
-                    : 'absent';
-              return (
-                <div key={d.id || day} className={`atd-day ${status}`} title={status === 'present' ? t('Present') : status === 'late' ? t('Late') : t('Absent')}>
-                  {day}
-                </div>
-              );
-            })
-          ) : (
-            <div style={{ padding: '20px', textAlign: 'center', color: 'var(--t3)' }}>
-              {t('No attendance data available yet')}
+          {month.days.map((d) => (
+            <div
+              key={d.day}
+              className={`atd-day ${d.status}${d.isToday ? ' is-today' : ''}`}
+              title={dayTitle(d.status)}
+            >
+              {d.day}
             </div>
-          )}
+          ))}
         </div>
         <div style={{ display: 'flex', gap: '12px', marginTop: '10px', flexWrap: 'wrap' }}>
           {[
-            { cls: 'present', label: 'Present' },
-            { cls: 'late',    label: 'Late'    },
-            { cls: 'absent',  label: 'Absent'  },
-            { cls: 'off',     label: 'Day off' },
+            { cls: 'present', label: 'Worked' },
+            { cls: 'today', label: 'On shift' },
+            { cls: 'off', label: 'No clock-in' },
           ].map(({ cls, label }) => (
             <div key={cls} style={{ display: 'flex', alignItems: 'center', gap: '5px', fontSize: '.68rem', color: 'var(--t2)' }}>
               <div className={`atd-day ${cls}`} style={{ width: '14px', height: '14px', fontSize: '0', borderRadius: '4px' }}/>
@@ -776,7 +836,7 @@ export const AttendancePage: React.FC<AttendancePageProps> = ({
         </div>
       </div>
 
-      {/* Shift log */}
+      {/* Shift log (live) */}
       <div className="card">
         <div className="chd">
           <div className="cttl">
@@ -790,8 +850,8 @@ export const AttendancePage: React.FC<AttendancePageProps> = ({
         </div>
         <div className="shift-log">
           {shiftLog.length > 0 ? (
-            shiftLog.map((entry, i) => (
-              <div key={i} className="sl-row">
+            shiftLog.map((entry) => (
+              <div key={entry.id} className="sl-row">
                 <div className="sl-date">
                   <div className="sl-d">{entry.date}</div>
                   <div className="sl-h">{entry.hours}</div>
@@ -799,14 +859,14 @@ export const AttendancePage: React.FC<AttendancePageProps> = ({
                 <div className="sl-times">
                   {entry.clockIn} → {entry.clockOut}
                 </div>
-                <span className={`pill ${entry.status === 'complete' ? 'g' : entry.status === 'late' ? 'a' : 'r'}`}>
-                  {entry.status === 'complete' ? t('Complete') : entry.status === 'late' ? t('Late') : t('Absent')}
+                <span className={`pill ${entry.open ? 'a' : 'g'}`}>
+                  {entry.open ? t('On shift') : t('Complete')}
                 </span>
               </div>
             ))
           ) : (
             <div style={{ padding: '20px', textAlign: 'center', color: 'var(--t3)' }}>
-              {t('No shift log data available yet')}
+              {t('No shifts yet. Clock in to start your first shift.')}
             </div>
           )}
         </div>

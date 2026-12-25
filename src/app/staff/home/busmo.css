@@ -2563,6 +2563,21 @@ svg {
 .atd-day.late    { background: var(--amber-bg); color: var(--amber); }
 .atd-day.off     { background: var(--bg); color: var(--t3); border: 1px solid var(--bdrS); }
 .atd-day.today   { background: var(--brand); color: #fff; }
+.atd-day.future  { background: transparent; color: var(--t3); opacity: .55; }
+.atd-day.is-today { box-shadow: 0 0 0 2px var(--brand); }
+.shift-act-btn { font: inherit; color: inherit; width: 100%; }
+.shift-act-btn:disabled { cursor: default; }
+.shift-act-btn:disabled:not(.active) { opacity: .5; }
+.shift-act-btn:disabled:hover:not(.active) { border-color: var(--bdrS); background: var(--surf); }
+.atd-alert {
+  display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  padding: 10px 12px; margin-bottom: 12px; border-radius: var(--rlg);
+  background: var(--red-bg); color: var(--red); font-size: .75rem;
+}
+.atd-alert button {
+  border: 0; background: transparent; color: inherit; font: inherit;
+  font-weight: 700; cursor: pointer; text-decoration: underline; flex-shrink: 0;
+}
 
 /* ─ Shift log ─ */
 .shift-log {
