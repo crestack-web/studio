@@ -20,6 +20,7 @@ import {
   Settings,
   Users,
   Receipt,
+  Calendar,
 } from 'lucide-react';
 
 interface CompactStaffHomeProps {
@@ -103,6 +104,7 @@ export function CompactStaffHome({
     { page: 'expenses', label: t('Expenses'), show: !!permissions.expenses, icon: <Receipt size={22} aria-hidden /> },
     { page: 'hist', label: t('History'), show: !!permissions.hist, icon: <History size={22} aria-hidden /> },
     { page: 'shift', label: t('Shift close'), show: !!permissions.shift, icon: <Calculator size={22} aria-hidden /> },
+    { page: 'atd', label: t('Attendance'), show: !!permissions.atd, icon: <Calendar size={22} aria-hidden /> },
     { page: 'settings', label: t('Settings'), show: true, icon: <Settings size={22} aria-hidden /> },
   ];
 
