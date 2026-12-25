@@ -539,8 +539,8 @@ export function TerminalModePage({
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'space-between',
-          gap: 8,
-          padding: '10px 12px',
+          gap: 10,
+          padding: '12px 16px',
           flexWrap: 'wrap',
         }}
       >
@@ -589,7 +589,7 @@ export function TerminalModePage({
       </header>
 
       {/* Scan input */}
-      <div style={{ padding: '10px 12px', background: 'var(--s-surface, #FFFFFF)' }}>
+      <div style={{ padding: '4px 16px 10px', background: 'var(--s-surface, #FFFFFF)' }}>
         <input
           ref={scanInputRef}
           data-barcode-input="true"
@@ -674,13 +674,14 @@ export function TerminalModePage({
       )}
 
       {/* Search / browse toggle */}
-      <div style={{ padding: '0 12px 8px', display: 'flex', gap: 8 }}>
+      <div style={{ padding: '0 16px 12px', display: 'flex', gap: 10 }}>
         <input
           value={search}
           onChange={(e) => setSearch(e.target.value)}
           placeholder={t('Search name / SKU')}
           style={{
             flex: 1,
+            minWidth: 0,
             height: 48,
             borderRadius: 10,
             border: '1px solid var(--s-border, #E7E5E0)',
@@ -693,7 +694,7 @@ export function TerminalModePage({
         <button
           type="button"
           onClick={() => setShowBrowse((v) => !v)}
-          style={{ ...btnSecondary, height: 40 }}
+          style={{ ...btnSecondary, height: 48, flexShrink: 0, whiteSpace: 'nowrap' }}
           aria-pressed={showBrowse}
         >
           {showBrowse ? t('Hide list') : t('Show list')}
@@ -714,7 +715,7 @@ export function TerminalModePage({
 
       {/* Owner catalogue — visible by default (no Browse required) */}
       {showBrowse && (
-        <div style={{ padding: '0 14px 14px' }}>
+        <div style={{ padding: '12px 16px 16px' }}>
           {loading ? (
             <div style={{ opacity: 0.6 }}>{t('Loading products…')}</div>
           ) : (
@@ -740,7 +741,7 @@ export function TerminalModePage({
       )}
 
       {/* Cart */}
-      <div style={{ padding: '4px 12px 12px' }}>
+      <div style={{ padding: '8px 16px 16px' }}>
         {cart.length === 0 ? (
           <div
             style={{
@@ -762,7 +763,7 @@ export function TerminalModePage({
                 display: 'flex',
                 alignItems: 'center',
                 gap: 10,
-                padding: '10px 0',
+                padding: '12px 0',
                 borderBottom: '1px solid var(--s-border, #E7E5E0)',
               }}
             >
@@ -793,14 +794,15 @@ export function TerminalModePage({
                   +
                 </button>
               </div>
-              <div style={{ width: 80, textAlign: 'right', fontWeight: 600 }}>
+              <div style={{ minWidth: 72, textAlign: 'right', fontWeight: 600, fontSize: 14 }}>
                 {money(l.price * l.quantity, currency, lang)}
               </div>
               <button
                 type="button"
                 onClick={() => removeLine(l.productId)}
-                style={{ ...btnGhost, padding: '6px 8px' }}
+                style={removeBtn}
                 aria-label={t('Remove')}
+                title={t('Remove')}
               >
                 ✕
               </button>
@@ -810,7 +812,7 @@ export function TerminalModePage({
       </div>
 
       {error && (
-        <div style={{ margin: '0 12px 8px', color: 'var(--s-danger, #EF6464)', fontSize: 13 }}>{error}</div>
+        <div style={{ margin: '0 16px 10px', color: 'var(--s-danger, #EF6464)', fontSize: 13 }}>{error}</div>
       )}
 
       </div>{/* end terminal-sale-scroll */}
@@ -820,15 +822,34 @@ export function TerminalModePage({
       <footer
         style={{
           flexShrink: 0,
-          padding: 12,
+          maxHeight: '62%',
+          display: 'flex',
+          flexDirection: 'column',
           background: 'var(--s-surface, #FFFFFF)',
           borderTop: '1px solid var(--s-border, #E7E5E0)',
+          boxShadow: '0 -6px 18px rgba(0,0,0,0.12)',
         }}
       >
-        <div style={{ marginBottom: 6, fontSize: 12, opacity: 0.75 }}>
+        <div
+          style={{
+            flex: '1 1 auto',
+            minHeight: 0,
+            overflowY: 'auto',
+            WebkitOverflowScrolling: 'touch',
+            padding: '14px 16px 4px',
+          }}
+        >
+        <div style={{ marginBottom: 8, fontSize: 12, opacity: 0.75, lineHeight: 1.4 }}>
           {t('Tap methods to split · amounts must equal total')}
         </div>
-        <div style={{ display: 'flex', gap: 8, marginBottom: 10 }}>
+        <div
+          style={{
+            display: 'grid',
+            gridTemplateColumns: 'repeat(auto-fit, minmax(96px, 1fr))',
+            gap: 8,
+            marginBottom: 12,
+          }}
+        >
           {(
             [
               ['cash', 'Cash'],
@@ -842,10 +863,15 @@ export function TerminalModePage({
                 key={id}
                 type="button"
                 onClick={() => togglePayMethod(id)}
+                aria-pressed={active}
                 style={{
-                  flex: 1,
-                  height: 44,
-                  borderRadius: 10,
+                  minHeight: 48,
+                  padding: '6px 10px',
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  gap: 6,
+                  borderRadius: 12,
                   border: active
                     ? '2px solid var(--s-brand, #0A6B36)'
                     : '1px solid var(--s-border, #E7E5E0)',
@@ -858,7 +884,10 @@ export function TerminalModePage({
                   cursor: 'pointer',
                 }}
               >
-                {t(label)}
+                {active && <span aria-hidden style={{ fontSize: 14 }}>✓</span>}
+                <span style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                  {t(label)}
+                </span>
               </button>
             );
           })}
@@ -876,7 +905,7 @@ export function TerminalModePage({
                   justifyContent: 'space-between',
                 }}
               >
-                <span style={{ fontSize: 13, minWidth: 90 }}>
+                <span style={{ fontSize: 13, fontWeight: 600, width: 96, flexShrink: 0 }}>
                   {methodLabel(line.method)}
                 </span>
                 <input
@@ -886,10 +915,12 @@ export function TerminalModePage({
                   step="0.01"
                   value={line.amount || ''}
                   onChange={(e) => setPayAmount(line.method, parseFloat(e.target.value) || 0)}
+                  aria-label={methodLabel(line.method)}
                   style={{
                     flex: 1,
-                    height: 48,
-                    borderRadius: 8,
+                    minWidth: 0,
+                    height: 44,
+                    borderRadius: 10,
                     border: '1px solid var(--s-border, #E7E5E0)',
                     background: 'var(--s-bg, #F7F6F3)',
                     color: 'var(--s-text, #191919)',
@@ -898,6 +929,15 @@ export function TerminalModePage({
                     fontWeight: 600,
                   }}
                 />
+                <button
+                  type="button"
+                  onClick={() => togglePayMethod(line.method)}
+                  style={removeBtn}
+                  aria-label={t('Remove')}
+                  title={t('Remove')}
+                >
+                  ✕
+                </button>
               </div>
             ))}
             <div
@@ -934,15 +974,20 @@ export function TerminalModePage({
           </label>
         )}
 
+        </div>{/* end payment scroll */}
+
         <div
           style={{
+            flexShrink: 0,
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'space-between',
             gap: 12,
+            padding: '10px 16px 14px',
+            borderTop: '1px solid var(--s-border, #E7E5E0)',
           }}
         >
-          <div>
+          <div style={{ minWidth: 0 }}>
             <div style={{ fontSize: 12, opacity: 0.6 }}>{t('Total')}</div>
             <div style={{ fontSize: 24, fontWeight: 800 }}>{money(total, currency, lang)}</div>
           </div>
@@ -952,7 +997,8 @@ export function TerminalModePage({
             onClick={() => void completeSale()}
             style={{
               height: 52,
-              minWidth: 160,
+              minWidth: 140,
+              flexShrink: 0,
               borderRadius: 14,
               border: 'none',
               background: cart.length === 0 || submitting ? 'var(--s-border, #E7E5E0)' : 'var(--sc-green-bg, #0A6B36)',
@@ -968,7 +1014,7 @@ export function TerminalModePage({
         </div>
 
         {lastReceipt && (
-          <div style={{ marginTop: 10, fontSize: 12, opacity: 0.75 }}>
+          <div style={{ padding: '0 16px 12px', fontSize: 12, opacity: 0.75 }}>
             {t('Last sale {number} · {method}', {
               number: lastReceipt.receiptNumber,
               method: lastReceipt.paymentMethod,
@@ -1011,9 +1057,25 @@ const btnGhost: React.CSSProperties = {
   cursor: 'pointer',
 };
 
+const removeBtn: React.CSSProperties = {
+  width: 44,
+  height: 44,
+  flexShrink: 0,
+  borderRadius: 999,
+  border: '1px solid rgba(239, 100, 100, 0.45)',
+  background: 'rgba(239, 100, 100, 0.12)',
+  color: 'var(--s-danger, #EF6464)',
+  fontSize: 16,
+  fontWeight: 700,
+  cursor: 'pointer',
+  display: 'inline-flex',
+  alignItems: 'center',
+  justifyContent: 'center',
+};
+
 const qtyBtn: React.CSSProperties = {
-  width: 48,
-  height: 48,
+  width: 42,
+  height: 42,
   borderRadius: 999,
   border: '1px solid var(--s-border, #E7E5E0)',
   background: 'var(--s-elevated, #FFFFFF)',

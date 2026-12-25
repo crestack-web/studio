@@ -10,6 +10,8 @@ export function NetworkStatus() {
   const [toast, setToast] = useState<'online' | 'offline' | null>(null);
   const [syncing, setSyncing] = useState(false);
   const [isClient, setIsClient] = useState(false);
+  // Pending count the user dismissed the pill for; re-shows when it changes
+  const [dismissedAt, setDismissedAt] = useState<number | null>(null);
   const [syncResult, setSyncResult] = useState<{
     synced: number;
     failed: number;
@@ -97,15 +99,21 @@ export function NetworkStatus() {
         </div>
       )}
 
-      {status === 'online' && (pending > 0 || syncResult) && (
+      {status === 'online' && (pending > 0 || syncResult) && (syncing || syncResult || dismissedAt !== pending) && (
         <div
           role="status"
+          onClick={() => {
+            if (!syncing && !syncResult) setDismissedAt(pending);
+          }}
+          title="Tap to hide"
           style={{
+            // Top-left, small: never covers the bottom tabs or the CHARGE button
             position: 'fixed',
-            bottom: 20,
-            left: '50%',
-            transform: 'translateX(-50%)',
+            top: 'calc(env(safe-area-inset-top, 0px) + 8px)',
+            left: 12,
+            maxWidth: 'calc(100vw - 24px)',
             zIndex: 10000,
+            cursor: 'pointer',
             background: syncResult
               ? syncResult.failed > 0 && syncResult.synced === 0
                 ? 'linear-gradient(135deg, #b91c1c 0%, #991b1b 100%)'
@@ -114,17 +122,18 @@ export function NetworkStatus() {
                   : 'linear-gradient(135deg, #16a34a 0%, #15803d 100%)'
               : 'linear-gradient(135deg, #4c1d95 0%, #5717ee 100%)',
             color: '#fff',
-            padding: '10px 16px',
+            padding: '6px 12px',
             borderRadius: 999,
             display: 'flex',
             alignItems: 'center',
-            gap: 8,
-            fontSize: 13,
+            gap: 6,
+            fontSize: 12,
+            lineHeight: 1.3,
             fontWeight: 600,
             boxShadow: '0 8px 24px rgba(0,0,0,0.25)',
           }}
         >
-          <CloudUpload size={16} className={syncing ? 'animate-spin' : undefined} />
+          <CloudUpload size={14} className={syncing ? 'animate-spin' : undefined} />
           <span>
             {syncing
               ? `Syncing ${pending} offline sale${pending === 1 ? '' : 's'}…`
