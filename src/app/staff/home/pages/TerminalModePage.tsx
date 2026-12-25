@@ -859,6 +859,7 @@ export function TerminalModePage({
       <footer
         style={{
           flexShrink: 0,
+          marginTop: 'auto',
           maxHeight: '62%',
           display: 'flex',
           flexDirection: 'column',

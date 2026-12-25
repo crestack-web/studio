@@ -407,3 +407,20 @@ div.staff-home-compact .sh-action svg {
     padding: 28px 28px calc(110px + env(safe-area-inset-bottom, 0px));
   }
 }
+
+/* Terminal: the bottom nav sits in the layout flow (not fixed), so the
+   phone padding reserved for a fixed nav only left an empty gap that
+   pushed the checkout up. Pin the sell screen to the full body height so
+   checkout sits just above the nav with a small breathing gap. */
+.main-scroll.b1-body:has(> .terminal-sale-shell) {
+  display: flex !important;
+  flex-direction: column !important;
+  padding-bottom: 0 !important;
+  overflow: hidden !important;
+}
+.main-scroll.b1-body > .terminal-sale-shell {
+  flex: 1 1 auto;
+  height: auto !important;
+  min-height: 0;
+  padding-bottom: 10px;
+}
