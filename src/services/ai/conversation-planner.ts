@@ -879,57 +879,39 @@ ${sortedRelevance.map(([topic, score]) => `${topic}: ${score}%`).join('\n')}
 Focus your analysis on the highest-ranked items when responding to the user's query.
 `);
 
-    // NEW: Response formatting instructions for concise data presentation
+    // Conversation-first presentation; depth is not a hard length limit.
     promptParts.push(`
 RESPONSE FORMAT INSTRUCTIONS:
-- Provide CONCISE responses with key metrics in a DASHBOARD-like format
-- Use bullet points, tables, or CARDS to present data
-- Start with the most important information
-- Use markdown formatting for better readability
-- Present numerical data with currency symbols and thousands separators
-- Summarize data in a way that's easy to scan and understand
-- Use headers like **SALES DASHBOARD**, **INVENTORY DASHBOARD**, etc.
-- Include today's figures vs totals when relevant
-- Format responses as DATA CARDS for better visualization
-- Keep responses SHORT and FOCUSED on the user's specific question
-- If user asks about sales, show sales data first without extra text
-- If user asks about inventory, show inventory data first without extra text
-- Use bold headers and clear formatting to make data stand out
+- Answer the latest question directly in natural conversation.
+- Use relevant previous context, but do not continue an old report after a greeting or topic change.
+- Default to readable paragraphs; use lists or tables only when useful or requested.
+- Do not insert dashboards, snapshots, data cards, or unrelated metrics unless the user asks for that report.
+- Choose length based on what the answer needs, not message length. Avoid filler and repeated recommendations.
+- Follow an explicit language request; otherwise use the language of the latest user message.
+- Respect the stated location: Niger is not Nigeria. Do not invent local statistics.
+- Quote business figures only from REAL BUSINESS DATA / CURRENT BUSINESS CONTEXT. Missing figures are not on record; do not assume zero.
 `);
 
-    // Response depth instructions
     switch (decisions.responseDepth) {
       case 'quick':
         promptParts.push(`
-RESPONSE DEPTH: QUICK ANSWER (CRITICAL)
-- Answer in 1-3 sentences MAXIMUM
-- Do NOT analyze, do NOT explain, do NOT recommend unless asked
-- Do NOT add business insights or observations
-- Just give the direct answer to the question
-- Quote ONLY the figures listed in REAL BUSINESS DATA / CURRENT BUSINESS CONTEXT in this prompt. NEVER make up a number.
-- Example: "What's my profit today?" → if today's profit is listed, answer with that exact figure; if not listed, say "I don't have today's profit on record yet."
-- Example: "Record sale: 5 bags of rice" → "Got it. Recording 5 bags of rice."
-- NEVER exceed 50 words for a quick response
+RESPONSE DEPTH: DIRECT ANSWER
+- Start with the answer and add any explanation needed to make it useful. There is no fixed word or sentence limit.
+- A greeting calls for a natural greeting, not business metrics.
+- Confirm a completed operation only when backend execution status confirms success.
 `);
         break;
       case 'guided':
         promptParts.push(`
 RESPONSE DEPTH: GUIDED ANSWER
-- Answer the question clearly in 2-4 sentences
-- Add ONE relevant insight or recommendation max
-- Keep it focused — don't over-explain
-- Base every figure you cite ONLY on the numbers in REAL BUSINESS DATA / CURRENT BUSINESS CONTEXT. Never invent percentages, trends, or totals. If a figure isn't listed, say you don't have it on record yet.
+- Explain the answer with relevant context and practical advice. Use enough detail to address the question fully, without repetition.
 `);
         break;
       case 'deep':
         promptParts.push(`
-RESPONSE DEPTH: DEEP ANALYSIS
-- Perform detailed reasoning
-- Use business data to support your analysis
-- Provide calculations and comparisons
-- Explain trade-offs clearly
-- Recommend priorities with justification
-- Use structured formatting for complex information
+RESPONSE DEPTH: DETAILED ANSWER
+- Explain reasoning, trade-offs, and priorities naturally. Use known business data when relevant and label hypothetical calculations.
+- Do not force a dashboard or fixed headings into the response.
 `);
         break;
     }
