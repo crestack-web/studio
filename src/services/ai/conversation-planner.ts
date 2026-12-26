@@ -987,9 +987,9 @@ IMPORTANT:
 - If the user asks about cash flow, focus on financial data first, not supplier information
 - The quality of your response is measured by how well it solves the user's immediate need
 - If the user makes a sale and then asks MO, it should know about the sale immediately
-- Format responses as data cards with key metrics prominently displayed
-- Keep responses concise and focused on business intelligence
-- Act as a business data translator, converting raw data into actionable insights
+- Answer in natural conversation; do not force data cards or dashboards into ordinary replies
+- Stay focused on the immediate need without filler or repeated recommendations
+- Translate raw data into practical guidance only when the question calls for it
 `);
 
     return promptParts.join('\n\n');

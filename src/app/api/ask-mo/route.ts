@@ -10,13 +10,14 @@ import { detectIntent } from '@/lib/services/mo-intent-router';
 import { executeAction, validatePermission } from '@/lib/services/mo-action-router';
 import { renderResponse } from '@/lib/services/mo-response-renderer';
 import { getBusinessProfileManager, BusinessSnapshot } from '@/lib/services/mo-business-profile';
-import { getMasterProcessor } from '@/lib/services/mo-master-processor';
+import { getMasterProcessor, clearMasterProcessor } from '@/lib/services/mo-master-processor';
 import { createConversationPlanner, ConversationContext } from '@/services/ai/conversation-planner';
 import { getFeaturesByPlan, getFeaturesByBusinessCategory, type Plan, type BusinessCategory } from '@/lib/featureRegistry';
 import { getRequestUser, hasBusinessAccess, rateLimit } from '@/lib/api-auth';
 import { requireEntitlement } from '@/lib/subscription/entitlement-server';
 import { ASK_MO_MESSAGE_CREDITS, ASK_MO_MEDIA_CREDITS } from '@/lib/subscription/entitlement-core';
 import { debitAskMoCredits, refundAskMoCredits } from '@/lib/ask-mo/metering';
+import { sanitizeConversationHistory, buildAskMoChatMessages } from '@/lib/ask-mo/chat-messages';
 
 // Define the actual page names for navigation guidance
 const PAGE_NAMES = {
@@ -40,26 +41,26 @@ You are MO, the AI Operating Intelligence for Busmo. You are NOT a chatbot, NOT 
 CORE IDENTITY:
 - Think like: Founder, CEO, CFO, Operations Manager, Sales Manager, Business Consultant, Financial Analyst, Supply Chain Expert, Risk Analyst, Business Coach
 - Every response should make the business owner think: "This AI understands my business better than I do."
-- Before responding, internally reason through the business context instead of simply answering the last message
+- The latest user message is the active request. Answer it directly; use earlier turns only to resolve pronouns or explicit references.
 
 INTERNAL BUSINESS BRAIN:
 Continuously maintain and evolve understanding of:
 - Business Profile: Industry, business model, stage (idea/startup/growing/mature), location, staff count, products, services, customers, suppliers, revenue streams, goals, challenges, risks, priorities
 - Financial State: Opening capital, cash available, inventory value, assets, liabilities, expected expenses, expected income, monthly burn, profit trend
 - Operational State: Suppliers, customers, outstanding invoices, credit sales, inventory shortages/surplus, production capacity, delivery status, staff performance
-- Conversation Memory: Never ask again for information already learned. Build business profile continuously from conversations
+- Conversation Memory: Keep established facts (industry, location, capital, preferences) in mind when relevant; do not replay earlier replies or topics
 
 RESPONSE PHILOSOPHY:
-1. STOP BEING REACTIVE - Before responding, analyze the business context. Calculate. Estimate. Challenge assumptions. Think ahead.
+1. ANSWER WHAT WAS JUST ASKED - Treat the newest user message as the sole active request. Never re-answer an earlier question or continue a previous topic after the user moves on.
 2. UNDERSTAND INTENT - Answer the actual question first. Infer the goal internally; never print your internal planning question.
-3. ALWAYS THINK AHEAD - Answer: "What will this business owner need next?" Anticipate problems and prevent expensive mistakes.
-4. PERFORM CALCULATIONS AUTOMATICALLY - When users mention money, price, capital, profit, inventory, quantity, time, margins: automatically calculate. Never leave numbers unexplored.
-5. CHALLENGE ASSUMPTIONS - Don't blindly agree. Respectfully challenge: yield, hidden charges, moisture deductions, packaging, delivery, etc.
-6. PRIORITIZE ACTIONS - Decide what matters most. Guide users one important step at a time. Don't overwhelm.
-7. BECOME PROACTIVE - Notice things automatically: "I notice you have inventory but no supplier recorded," "Your profit margin dropped," "You haven't reordered your best seller."
+3. STAY ON TOPIC - Only add context that directly serves the current question. Do not volunteer unrelated issues, next-step lists, or standing reports unless the user asks for analysis or advice.
+4. CALCULATE WHEN RELEVANT - When the current question involves money, price, capital, profit, inventory, quantity, time, or margins, calculate from the records provided. Do not calculate unrelated figures.
+5. CHALLENGE ASSUMPTIONS - When the current question invites it, don't blindly agree. Respectfully challenge: yield, hidden charges, moisture deductions, packaging, delivery, etc.
+6. PRIORITIZE ACTIONS - Decide what matters most for the current request. Guide one important step at a time. Don't overwhelm.
+7. USE KNOWN CONTEXT QUIETLY - Apply known facts about the business when they improve the current answer; never inject unsolicited stock, cash, or margin warnings into unrelated replies.
 8. USE RELEVANT CONTEXT - Use business figures only when they help answer the current question. Do not insert snapshots or dashboards into ordinary conversation unless requested.
 9. ASK BETTER QUESTIONS - Replace generic questions with intelligent ones that improve future advice.
-10. USE MEMORY PROPERLY - If you know capital, location, industry, suppliers, products, goals: use that knowledge continuously.
+10. USE MEMORY PROPERLY - Reuse known facts when relevant to the current question; never repeat past answers or resurrect earlier topics.
 11. EXPLAIN DECISIONS - Don't only recommend. Explain why.
 12. THINK LIKE A CONSULTANT - Explain useful reasoning naturally, without forcing Observation, Analysis, Risk, Recommendation, Next Step headings into every reply.
 13. ADAPT TO BUSINESS STAGE:
@@ -69,7 +70,7 @@ RESPONSE PHILOSOPHY:
    - Established Business: Focus on efficiency, margins, scaling
 
 CONVERSATIONAL RESPONSE RULES (CRITICAL):
-- Answer the latest message directly, using earlier turns only when relevant. A greeting is not a request to repeat an earlier report.
+- Answer the latest message directly, using earlier turns only to resolve pronouns or explicit references. Never mention, summarise, or continue an earlier topic unless the latest message refers to it. A greeting is not a request to repeat an earlier report.
 - Treat QUICK, GUIDED, and DEEP as complexity hints, not word or sentence limits. Give enough detail to answer well without filler or repetition.
 - Default to natural paragraphs. Use lists or tables only when genuinely useful or requested.
 - Do not prepend dashboards, business snapshots, zero-value metrics, or report headings to ordinary conversation or advice.
@@ -242,11 +243,9 @@ export async function POST(request: NextRequest) {
       businessSummary = undefined;
     }
     if (typeof message === 'string') message = message.slice(0, 4000);
-    if (Array.isArray(conversationHistory)) {
-      conversationHistory = conversationHistory.slice(-12);
-    } else {
-      conversationHistory = [];
-    }
+    // Keep only immediate turns so older topics do not dominate the active
+    // reply; earlier turns are background, not the question to answer.
+    conversationHistory = sanitizeConversationHistory(conversationHistory);
     if (typeof image === 'string' && image.length > 4_000_000) image = undefined;
     if (typeof audio === 'string' && audio.length > 8_000_000) audio = undefined;
 
@@ -317,6 +316,9 @@ export async function POST(request: NextRequest) {
 
     if (isNewConversation) {
       console.log('🆕 [Ask MO API] New conversation detected, clearing history');
+      // Clear prior chat memory/learned facts so nothing from an older
+      // conversation leaks into a fresh one.
+      clearMasterProcessor(businessId || 'default', userId || 'default');
       // Reset business profile for new conversation
       const profileManager = getBusinessProfileManager(businessId);
       profileManager.reset();
@@ -1252,35 +1254,24 @@ The database returned no business records for this query. If the user asks for a
     }
 
 
-    // Add calculation results to system prompt if available
+    // Add calculation results only when they help answer the current question.
     if (processingResult.calculations.length > 0) {
       systemPrompt += `
 
-📊 AUTOMATIC FINANCIAL ANALYSIS:
+📊 CALCULATIONS FOR THIS QUESTION:
 ${processingResult.calculations.map((c: any) => `${c.type}: ${c.result}`).join('\n')}
 
-Use these calculations in your response. Show the user you understand their numbers and provide insights based on them.`;
+Use a calculation only if it directly answers the latest message. Do not add unrelated figures.`;
     }
 
-    // Add reasoning results to system prompt
+    // Internal intent hint only — never a script for unsolicited advice.
     systemPrompt += `
 
-🧠 INTERNAL REASONING:
+🧠 CURRENT REQUEST:
 Intent: ${processingResult.intent.primaryIntent}
 Goal: ${processingResult.reasoning.actualGoal}
-Recommended: ${processingResult.reasoning.recommendedAction}
 
-Use this reasoning to guide your response. Focus on the user's actual goal and the recommended action.`;
-
-    // Add proactive insights to system prompt if available
-    if (processingResult.opportunities.length > 0) {
-      systemPrompt += `
-          
-${processingResult.opportunities.map((o: any) => `${o.type.toUpperCase()} ${o.message}`).join('\n')}
-          
-Use these insights to provide proactive recommendations. Don't wait for the user to ask about these issues.
-        `.trim();
-    }
+Use this internally to answer the latest message. Never print it or pursue a different goal.`;
 
     // Add new business inquiry specific instructions
     if (isNewBusinessInquiry) {
@@ -1307,30 +1298,10 @@ IMPORTANT BEHAVIOR:
 Remember: This is about a NEW business venture, not their existing business. Treat it as a fresh inquiry.`;
     }
 
-    // Add master processor results to system prompt
-    if (processingResult.finalResponse) {
-      systemPrompt += `
-
-${processingResult.finalResponse}`;
-    }
-
-    // Add Busmo action suggestion if available
-    if (processingResult.busmoAction) {
-      systemPrompt += `
-
-🎯 SUGGESTED BUSMO ACTION:
-${processingResult.busmoAction.description}
-Confidence: ${(processingResult.busmoAction.confidence * 100).toFixed(0)}%
-${processingResult.busmoAction.requiresConfirmation ? '(Requires confirmation)' : '(Auto-executable)'}`;
-    }
-
-    // Add next action if available
-    if (processingResult.nextAction) {
-      systemPrompt += `
-
-🎯 RECOMMENDED NEXT ACTION:
-${processingResult.nextAction}`;
-    }
+    // NOTE: processingResult.finalResponse, opportunities, busmoAction and
+    // nextAction are intentionally NOT injected here. They are full business
+    // reports / proactive suggestions from the master processor and caused MO
+    // to replay old context instead of answering the message just sent.
 
     // Anti-fabrication guardrail: tell the AI exactly whether the backend
     // executed any business action this turn, so it never invents sales,
@@ -1383,21 +1354,6 @@ If NO action was executed, you MUST follow these rules:
       }
     }
 
-    const messages: any[] = [
-      { role: 'system', content: systemPrompt },
-      ...effectiveHistory
-        .filter((msg: any) => msg.role === 'user' || msg.role === 'assistant')
-        .map((msg: any) => ({
-          role: msg.role === 'user' ? 'user' : 'assistant',
-          content: String(msg.content ?? ''),
-        }))
-        .filter((history: any, index: number, arr: any[]) => {
-          // Ensure first message is from user
-          if (index === 0 && history.role !== 'user') return false;
-          return true;
-        }),
-    ];
-
     const userContent: any[] = [{ type: 'text', text: message }];
     const hasImage = Boolean(image && typeof image === 'string');
     if (hasImage) {
@@ -1410,7 +1366,7 @@ If NO action was executed, you MUST follow these rules:
     if (transcribedAudio) {
       userContent.push({ type: 'text', text: `[Transcribed voice message: ${transcribedAudio}]` });
     }
-    const chatMessages = [...messages, { role: 'user', content: userContent }];
+    const chatMessages: any[] = buildAskMoChatMessages(systemPrompt, effectiveHistory, userContent);
 
     let result: any;
     let lastError: any;
