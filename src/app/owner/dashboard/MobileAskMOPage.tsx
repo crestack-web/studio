@@ -6,7 +6,7 @@ import { ReceiptGenerator, type ReceiptData } from './ReceiptGenerator';
 import { loadBusinessReceiptSettings, buildSaleReceiptData } from './utils/saleReceipt';
 import { useCurrency } from './CurrencyContext';
 import { useTranslation } from './LangContext';
-import { MoAvatar, MoLoadingRow, useMoLoadingPhase } from '@/components/MoAvatar';
+import { MoAvatar, MoLoadingRow } from '@/components/MoAvatar';
 import { Lightbulb, BarChart, DollarSign, Package, Heart, Plus, Cpu, Settings, Trash2 } from 'lucide-react';
 import styles from './MobileAskMOPage.module.css';
 import { useAskMO } from './useAskMO';
@@ -101,8 +101,25 @@ export function MobileAskMOPage() {
 
   const [input, setInput] = useState('');
   const [isTyping, setIsTyping] = useState(false);
-  const moPhase = useMoLoadingPhase(isTyping);
-  const moStatusText = moPhase === 'lockin' ? 'MO is locked in, working on it…' : 'MO is thinking…';
+  // One calm loading state (no lock-in escalation): MO thinking loop with
+  // honest progress copy that changes as the wait gets longer.
+  const [moWaitStage, setMoWaitStage] = useState(0);
+  useEffect(() => {
+    setMoWaitStage(0);
+    if (!isTyping) return;
+    const a = window.setTimeout(() => setMoWaitStage(1), 4000);
+    const b = window.setTimeout(() => setMoWaitStage(2), 12000);
+    return () => {
+      window.clearTimeout(a);
+      window.clearTimeout(b);
+    };
+  }, [isTyping]);
+  const moStatusText =
+    moWaitStage === 0
+      ? tx('MO is thinking…')
+      : moWaitStage === 1
+        ? tx('Checking your business data…')
+        : tx('Almost there…');
 
   // MO mascot: celebrate briefly when a reply finishes
   const [moCelebrating, setMoCelebrating] = useState(false);
@@ -161,15 +178,25 @@ export function MobileAskMOPage() {
   const mediaRecorderRef = useRef<MediaRecorder | null>(null);
   const recordingIntervalRef = useRef<NodeJS.Timeout | null>(null);
 
-  // Auto-load most recent conversation on mount
+  // Auto-load the most recent conversation once on mount. Only once, so
+  // "New chat" stays a new chat instead of reloading the last one.
+  const autoLoadDoneRef = useRef(false);
+  const [initialLoading, setInitialLoading] = useState(true);
   useEffect(() => {
-    if (!conversationsLoaded) return;
+    if (!conversationsLoaded || autoLoadDoneRef.current) return;
+    autoLoadDoneRef.current = true;
     if (conversations.length > 0 && !currentConversationId && messages.length === 0) {
       const mostRecent = conversations[0];
-      console.log('📂 [MobileAskMO] Auto-loading most recent conversation:', mostRecent.id);
-      void loadConversation(mostRecent.id);
+      void Promise.resolve(loadConversation(mostRecent.id)).finally(() => setInitialLoading(false));
+    } else {
+      setInitialLoading(false);
     }
   }, [conversationsLoaded, conversations, currentConversationId, messages.length, loadConversation]);
+  // Never leave the skeleton up if history fails to load
+  useEffect(() => {
+    const id = window.setTimeout(() => setInitialLoading(false), 8000);
+    return () => window.clearTimeout(id);
+  }, []);
 
   // Daily Check / external prefill
   const moPrefillRef = useRef<{ text: string; autoSend: boolean } | null>(null);
@@ -390,17 +417,50 @@ export function MobileAskMOPage() {
     messagesRef.current = messages;
   }, [messages]);
 
-  // Auto-scroll to bottom when new messages arrive
+  // Auto-scroll: stay pinned to the newest message while the user is at
+  // the bottom (new replies, streaming text, images loading, keyboard or
+  // composer resizing). If they scroll up to read, leave them there.
+  const stickToBottomRef = useRef(true);
+  const scrollToBottom = useCallback((smooth = false) => {
+    const el = messagesContainerRef.current;
+    if (!el) return;
+    el.scrollTo({ top: el.scrollHeight, behavior: smooth ? 'smooth' : 'auto' });
+  }, []);
   useEffect(() => {
-    const container = messagesContainerRef.current;
-    if (!container) return;
-
-    // Always scroll to bottom for chat interface - this is expected behavior
-    container.scrollTo({
-      top: container.scrollHeight,
-      behavior: 'smooth'
-    });
-  }, [messages, isTyping, isStreaming]);
+    const el = messagesContainerRef.current;
+    if (!el) return;
+    const onScroll = () => {
+      stickToBottomRef.current = el.scrollHeight - el.scrollTop - el.clientHeight < 120;
+    };
+    const follow = () => {
+      if (stickToBottomRef.current) el.scrollTop = el.scrollHeight;
+    };
+    el.addEventListener('scroll', onScroll, { passive: true });
+    el.addEventListener('load', follow, true); // images inside messages
+    const mo = new MutationObserver(follow);
+    mo.observe(el, { childList: true, subtree: true, characterData: true });
+    const ro = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(follow) : null;
+    ro?.observe(el);
+    return () => {
+      el.removeEventListener('scroll', onScroll);
+      el.removeEventListener('load', follow, true);
+      mo.disconnect();
+      ro?.disconnect();
+    };
+  }, []);
+  // Sending a message, MO starting to reply, or opening a conversation
+  // always jumps to the newest message.
+  const lastMessage = messages[messages.length - 1];
+  useEffect(() => {
+    if (lastMessage?.role === 'user' || isTyping) {
+      stickToBottomRef.current = true;
+      requestAnimationFrame(() => scrollToBottom(true));
+    }
+  }, [lastMessage?.id, lastMessage?.role, isTyping, scrollToBottom]);
+  useEffect(() => {
+    stickToBottomRef.current = true;
+    requestAnimationFrame(() => scrollToBottom(false));
+  }, [currentConversationId, scrollToBottom]);
 
   // Recording timer
   useEffect(() => {
@@ -1092,7 +1152,7 @@ export function MobileAskMOPage() {
               height={14}
               style={{ borderRadius: '50%' }}
             />
-            <span>{creditsRemaining === -1 ? 'Unlimited' : creditsRemaining.toLocaleString()}</span>
+            <span>{creditsRemaining === -1 ? tx('Unlimited') : creditsRemaining.toLocaleString()}</span>
             {creditsRemaining !== -1 && (
               <span style={{ marginLeft: '2px', fontSize: '12px', color: 'var(--primary)' }}>+</span>
             )}
@@ -1131,7 +1191,18 @@ export function MobileAskMOPage() {
 
       {/* Messages */}
       <div className={styles.messages} ref={messagesContainerRef}>
-        {messages.length === 0 && conversationsLoaded && conversations.length === 0 && (
+        {messages.length === 0 && initialLoading && (
+          <div className={styles.chatSkeleton} role="status" aria-live="polite">
+            <span className={styles.srOnly}>{tx('Loading your conversation…')}</span>
+            <div className={`${styles.skelRow} ${styles.skelUser}`}><span style={{ width: '42%' }} /></div>
+            <div className={styles.skelRow}><i /><span style={{ width: '78%' }} /></div>
+            <div className={styles.skelRow}><span style={{ width: '64%', marginInlineStart: 36 }} /></div>
+            <div className={`${styles.skelRow} ${styles.skelUser}`}><span style={{ width: '30%' }} /></div>
+            <div className={styles.skelRow}><i /><span style={{ width: '70%' }} /></div>
+          </div>
+        )}
+
+        {messages.length === 0 && !initialLoading && (
           <div className={styles.emptyChat}>
             <div className={styles.emptyChatContent}>
               <div style={{ display: 'flex', justifyContent: 'center', marginBottom: 16 }}>
@@ -1371,7 +1442,7 @@ export function MobileAskMOPage() {
 
         {isTyping && (
           <div className={`${styles.message} ${styles.bot}`}>
-            <MoLoadingRow phase={moPhase} text={moStatusText} />
+            <MoLoadingRow phase="thinking" text={moStatusText} size={40} />
           </div>
         )}
         <div ref={messagesEndRef} />

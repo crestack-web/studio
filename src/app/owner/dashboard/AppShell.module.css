@@ -1,6 +1,7 @@
 .shell {
   display: flex;
   height: 100vh;
+  height: 100dvh; /* visible height on mobile browsers (toolbar aware) */
   overflow: hidden;
   position: relative;
 }

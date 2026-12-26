@@ -7172,5 +7172,8 @@
  "Couldn't sync {count} sales · retrying soon": "Impossible de synchroniser {count} ventes · nouvel essai bientôt",
  "Offline · 1 sale saved on device": "Hors ligne · 1 vente enregistrée sur l'appareil",
  "Offline · {count} sales saved on device": "Hors ligne · {count} ventes enregistrées sur l'appareil",
- "Offline · sales save on this device": "Hors ligne · les ventes sont enregistrées sur cet appareil"
+ "Offline · sales save on this device": "Hors ligne · les ventes sont enregistrées sur cet appareil",
+ "Checking your business data…": "Vérification des données de votre entreprise…",
+ "Almost there…": "Presque fini…",
+ "Loading your conversation…": "Chargement de votre conversation…"
 }

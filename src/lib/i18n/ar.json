@@ -6865,5 +6865,8 @@
  "Couldn't sync {count} sales · retrying soon": "تعذرت مزامنة {count} عمليات بيع · ستتم إعادة المحاولة قريبًا",
  "Offline · 1 sale saved on device": "دون اتصال · عملية بيع واحدة محفوظة على الجهاز",
  "Offline · {count} sales saved on device": "دون اتصال · {count} عمليات بيع محفوظة على الجهاز",
- "Offline · sales save on this device": "دون اتصال · تُحفظ المبيعات على هذا الجهاز"
+ "Offline · sales save on this device": "دون اتصال · تُحفظ المبيعات على هذا الجهاز",
+ "Checking your business data…": "جارٍ فحص بيانات نشاطك التجاري…",
+ "Almost there…": "أوشكنا على الانتهاء…",
+ "Loading your conversation…": "جارٍ تحميل محادثتك…"
 }

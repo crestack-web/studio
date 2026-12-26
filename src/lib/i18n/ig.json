@@ -6936,5 +6936,8 @@
  "Couldn't sync {count} sales · retrying soon": "Enweghị ike imekọrịta ire {count} · a ga-anwa ọzọ n'oge na-adịghị anya",
  "Offline · 1 sale saved on device": "Enweghị njikọ · echekwara ire 1 n'ekwentị",
  "Offline · {count} sales saved on device": "Enweghị njikọ · echekwara ire {count} n'ekwentị",
- "Offline · sales save on this device": "Enweghị njikọ · a na-echekwa ire n'ekwentị a"
+ "Offline · sales save on this device": "Enweghị njikọ · a na-echekwa ire n'ekwentị a",
+ "Checking your business data…": "Na-elele data azụmahịa gị…",
+ "Almost there…": "Ọ fọrọ obere…",
+ "Loading your conversation…": "Na-ebudata mkparịta ụka gị…"
 }

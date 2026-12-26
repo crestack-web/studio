@@ -6865,5 +6865,8 @@
  "Couldn't sync {count} sales · retrying soon": "Akukwazanga ukuvumelanisa ukuthengisa oku-{count} · kuzozanywa futhi maduze",
  "Offline · 1 sale saved on device": "Ungaxhunyiwe · ukuthengisa oku-1 kugcinwe kudivayisi",
  "Offline · {count} sales saved on device": "Ungaxhunyiwe · ukuthengisa oku-{count} kugcinwe kudivayisi",
- "Offline · sales save on this device": "Ungaxhunyiwe · ukuthengisa kugcinwa kule divayisi"
+ "Offline · sales save on this device": "Ungaxhunyiwe · ukuthengisa kugcinwa kule divayisi",
+ "Checking your business data…": "Kuhlolwa idatha yebhizinisi lakho…",
+ "Almost there…": "Sekuseduze…",
+ "Loading your conversation…": "Kulayishwa ingxoxo yakho…"
 }

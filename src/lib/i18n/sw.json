@@ -6865,5 +6865,8 @@
  "Couldn't sync {count} sales · retrying soon": "Imeshindwa kusawazisha mauzo {count} · itajaribu tena hivi karibuni",
  "Offline · 1 sale saved on device": "Nje ya mtandao · mauzo 1 yamehifadhiwa kwenye kifaa",
  "Offline · {count} sales saved on device": "Nje ya mtandao · mauzo {count} yamehifadhiwa kwenye kifaa",
- "Offline · sales save on this device": "Nje ya mtandao · mauzo yanahifadhiwa kwenye kifaa hiki"
+ "Offline · sales save on this device": "Nje ya mtandao · mauzo yanahifadhiwa kwenye kifaa hiki",
+ "Checking your business data…": "Inakagua data ya biashara yako…",
+ "Almost there…": "Karibu tayari…",
+ "Loading your conversation…": "Inapakia mazungumzo yako…"
 }

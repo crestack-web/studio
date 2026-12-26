@@ -6937,5 +6937,8 @@
  "Couldn't sync {count} sales · retrying soon": "Ba a iya daidaita sayarwa {count} ba · za a sake gwadawa nan ba da jimawa ba",
  "Offline · 1 sale saved on device": "Babu intanet · an adana sayarwa 1 a na'ura",
  "Offline · {count} sales saved on device": "Babu intanet · an adana sayarwa {count} a na'ura",
- "Offline · sales save on this device": "Babu intanet · ana adana sayarwa a wannan na'ura"
+ "Offline · sales save on this device": "Babu intanet · ana adana sayarwa a wannan na'ura",
+ "Checking your business data…": "Ana duba bayanan kasuwancinka…",
+ "Almost there…": "An kusa gamawa…",
+ "Loading your conversation…": "Ana loda tattaunawarka…"
 }

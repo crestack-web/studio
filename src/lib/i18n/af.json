@@ -6865,5 +6865,8 @@
  "Couldn't sync {count} sales · retrying soon": "Kon nie {count} verkope sinkroniseer nie · probeer binnekort weer",
  "Offline · 1 sale saved on device": "Vanlyn · 1 verkoop op toestel gestoor",
  "Offline · {count} sales saved on device": "Vanlyn · {count} verkope op toestel gestoor",
- "Offline · sales save on this device": "Vanlyn · verkope word op hierdie toestel gestoor"
+ "Offline · sales save on this device": "Vanlyn · verkope word op hierdie toestel gestoor",
+ "Checking your business data…": "Gaan jou besigheidsdata na…",
+ "Almost there…": "Amper klaar…",
+ "Loading your conversation…": "Laai jou gesprek…"
 }

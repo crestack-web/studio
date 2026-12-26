@@ -27,21 +27,11 @@ const LOOP_SRC: Partial<Record<MoState, string>> = {
   lockin: '/mo/mo-lockin-loop.svg',
 };
 
-/** After this long loading, MO escalates thinking → lock-in working loop. */
-const LOCKIN_AFTER_MS = 6000;
-
-/** Single shared loading phase per Ask MO surface, so the header avatar,
- *  loading row, status text and send button all switch thinking → lock-in
- *  at the same moment (one loading system, mirroring mo-sell Ask MO). */
-export function useMoLoadingPhase(active: boolean): MoLoadingPhase {
-  const [phase, setPhase] = useState<MoLoadingPhase>('thinking');
-  useEffect(() => {
-    setPhase('thinking');
-    if (!active) return;
-    const id = setTimeout(() => setPhase('lockin'), LOCKIN_AFTER_MS);
-    return () => clearTimeout(id);
-  }, [active]);
-  return phase;
+/** Ask MO loading is one calm "thinking" state. The old lock-in escalation
+ *  (thinking → lock-in loop after 6s) was removed; this hook is kept so
+ *  existing callers keep compiling and always get 'thinking'. */
+export function useMoLoadingPhase(_active: boolean): MoLoadingPhase {
+  return 'thinking';
 }
 
 /** MO mascot presence, Muse-avatar style. With `loop`, idle = look-around
