@@ -15,7 +15,7 @@ export interface LowStockAlert {
   suggestedReorderQuantity: number;
   estimatedCost: number;
   salesVelocity: number;
-  daysUntilStockout: number;
+  daysUntilStockout: number | null;
   urgency: 'critical' | 'high' | 'medium' | 'low';
 }
 
@@ -85,17 +85,17 @@ export async function getLowStockAlerts(businessId: string): Promise<{ success: 
         const dailySales = salesVelocity[doc.id] || 0;
         const suggestedReorderQuantity = calculateReorderQuantity(currentStock, dailySales, reorderLevel);
         const estimatedCost = suggestedReorderQuantity * costPrice;
-        const daysUntilStockout = dailySales > 0 ? Math.floor(currentStock / dailySales) : 999;
+        const daysUntilStockout = dailySales > 0 ? Math.floor(currentStock / dailySales) : null;
 
         // Determine urgency
         let urgency: 'critical' | 'high' | 'medium' | 'low' = 'low';
         if (currentStock === 0) {
           urgency = 'critical';
-        } else if (daysUntilStockout <= 3) {
+        } else if (daysUntilStockout !== null && daysUntilStockout <= 3) {
           urgency = 'critical';
-        } else if (daysUntilStockout <= 7) {
+        } else if (daysUntilStockout !== null && daysUntilStockout <= 7) {
           urgency = 'high';
-        } else if (daysUntilStockout <= 14) {
+        } else if (daysUntilStockout !== null && daysUntilStockout <= 14) {
           urgency = 'medium';
         }
 
@@ -120,7 +120,8 @@ export async function getLowStockAlerts(businessId: string): Promise<{ success: 
       if (urgencyOrder[a.urgency] !== urgencyOrder[b.urgency]) {
         return urgencyOrder[a.urgency] - urgencyOrder[b.urgency];
       }
-      return a.daysUntilStockout - b.daysUntilStockout;
+      // Unknown stockout estimates sort last rather than masquerading as 999 days
+      return (a.daysUntilStockout ?? Number.MAX_SAFE_INTEGER) - (b.daysUntilStockout ?? Number.MAX_SAFE_INTEGER);
     });
 
     return { success: true, data: alerts };
@@ -164,10 +165,14 @@ export async function generateReorderSuggestions(businessId: string): Promise<{ 
     for (const alert of alertsResult.data) {
       let reason = '';
       
+      const stockoutEstimate =
+        alert.daysUntilStockout !== null
+          ? `Based on daily sales velocity of ${alert.salesVelocity.toFixed(1)} units, stockout expected in ${alert.daysUntilStockout} days.`
+          : 'Not enough recent sales to estimate a stockout date.';
       if (alert.urgency === 'critical') {
-        reason = `Stock is ${alert.currentStock === 0 ? 'depleted' : 'critically low'}. Based on daily sales velocity of ${alert.salesVelocity.toFixed(1)} units, stockout expected in ${alert.daysUntilStockout} days.`;
+        reason = `Stock is ${alert.currentStock === 0 ? 'depleted' : 'critically low'}. ${stockoutEstimate}`;
       } else if (alert.urgency === 'high') {
-        reason = `Stock is below reorder level. Based on sales velocity, stockout expected in ${alert.daysUntilStockout} days.`;
+        reason = `Stock is below reorder level. ${stockoutEstimate}`;
       } else {
         reason = `Stock is approaching reorder level. Proactive restocking recommended.`;
       }

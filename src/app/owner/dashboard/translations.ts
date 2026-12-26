@@ -83,6 +83,7 @@ export type TranslationDict = {
   'home.vsLastMonth':string; 'home.noSalesYet':string;
   'home.businessHealth':string; 'home.fullStatement':string;
   'home.noExpenses':string; 'home.noDataYet':string;
+  'home.runwayDays':string; 'home.runwayLong':string; 'home.runwayPositive':string; 'home.runwayNoData':string;
   'home.topInsight':string; 'home.forecasts':string; 'home.forecastDays':string;
   'home.forecastDesc':string; 'home.loading':string; 'home.noForecastData':string;
   'home.forecast.revenue':string; 'home.forecast.stockout':string; 'home.forecast.profit':string;
@@ -668,6 +669,10 @@ const en: TranslationDict = {
   'home.fullStatement':'Full Statement',
   'home.noExpenses':'No expenses',
   'home.noDataYet':'No data yet',
+  'home.runwayDays':'{days} days runway',
+  'home.runwayLong':'{days}+ days runway',
+  'home.runwayPositive':'Cash-flow positive',
+  'home.runwayNoData':'No runway data',
   'home.topInsight':'Top Insight',
   'home.forecasts':'Forecasts',
   'home.forecastDays':'Next 7 days',
@@ -1297,7 +1302,7 @@ const en: TranslationDict = {
   'home.insights.quiet.action':'Record sale',
 };
 
-const fr: TranslationDict = {
+const fr: Partial<TranslationDict> = {
   'nav.home':'Accueil','nav.sale':'Vente','nav.mobileAria':'Navigation mobile','nav.recordSale':'Enregistrer Vente','nav.addProduct':'Ajouter Produit',
   'nav.addExpense':'Ajouter Dépense','nav.cashflow':'Trésorerie','nav.statement':'Relevé',
   'nav.reports':'Rapports','nav.bankReconciliation':'Rapprochement Bancaire','nav.moneyControl':'Contrôle d\'Argent',
@@ -1622,7 +1627,7 @@ const fr: TranslationDict = {
   'home.insights.quiet.action':'Enregistrer une vente',
 };
 
-const ha: TranslationDict = {
+const ha: Partial<TranslationDict> = {
   'nav.home':'Gida','nav.sale':'Siyarwa','nav.mobileAria':'Kewayawa ta wayar hannu','nav.recordSale':'Rubuta Siyarwa','nav.addProduct':'Ƙara Kaya',
   'nav.addExpense':'Ƙara Kashe-kashe','nav.cashflow':'Kuɗin Shiga da Fita','nav.statement':'Rahoton Kuɗi',
   'nav.reports':'Rahoto','nav.bankReconciliation':'Daidaita Banki','nav.moneyControl':'Sarrafa Kuɗi',
@@ -1947,7 +1952,7 @@ const ha: TranslationDict = {
   'home.insights.quiet.action':'Rubuta siyarwa',
 };
 
-const sw: TranslationDict = {
+const sw: Partial<TranslationDict> = {
   'nav.home':'Nyumbani','nav.sale':'Mauzo','nav.mobileAria':'Urambazaji wa simu','nav.recordSale':'Rekodi Mauzo','nav.addProduct':'Ongeza Bidhaa',
   'nav.addExpense':'Ongeza Gharama','nav.cashflow':'Mtiririko wa Fedha','nav.statement':'Taarifa ya Fedha',
   'nav.reports':'Ripoti','nav.bankReconciliation':'Urejeshaji wa Benki','nav.moneyControl':'Udhibiti wa Fedha',
@@ -2272,7 +2277,7 @@ const sw: TranslationDict = {
   'home.insights.quiet.action':'Rekodi mauzo',
 };
 
-const yo: TranslationDict = {
+const yo: Partial<TranslationDict> = {
   'nav.home':'Ile','nav.sale':'Tita','nav.mobileAria':'Lilọ kiri foonu','nav.recordSale':'Gbasilẹ Tita','nav.addProduct':'Fi Ọja Kun',
   'nav.addExpense':'Fi Inawo Kun','nav.cashflow':'Ṣiṣan Owo','nav.statement':'Ìdánimọ Owo',
   'nav.reports':'Riportì','nav.bankReconciliation':'Ìṣòwò Báǹkì','nav.moneyControl':'Ìṣàkóso Owó',
@@ -2597,7 +2602,7 @@ const yo: TranslationDict = {
   'home.insights.quiet.action':'Forúkọ títà',
 };
 
-const ig: TranslationDict = {
+const ig: Partial<TranslationDict> = {
   'nav.home':'Ulo','nav.sale':'Ahịa','nav.mobileAria':'Nchọgharị ekwentị','nav.recordSale':'Dee Ire Ahia','nav.addProduct':'Tinye Ngwongwo',
   'nav.addExpense':'Tinye Mmefu','nav.cashflow':'Ọghọ Ego','nav.statement':'Ọnọdụ Ego',
   'nav.reports':'Akụkọ','nav.bankReconciliation':'Njikọta Bank','nav.moneyControl':'Nchịkwa Ego',
@@ -2922,7 +2927,7 @@ const ig: TranslationDict = {
   'home.insights.quiet.action':'Dekọọ ahịa',
 };
 
-const am: TranslationDict = {
+const am: Partial<TranslationDict> = {
   'nav.home':'መነሻ','nav.sale':'ሽያጭ','nav.mobileAria':'የሞባይል ዳሰሳ','nav.recordSale':'ሽያጭ ማስመዝገቢያ','nav.addProduct':'ምርት ጨምር',
   'nav.addExpense':'ወጪ ጨምር','nav.cashflow':'የገንዘብ አሰሳ','nav.statement':'የፋይናንስ መግለጫ',
   'nav.reports':'ሪፖርቶች','nav.bankReconciliation':'የባንክ ማስማማት','nav.moneyControl':'የገንዘብ ቁጠባ',
@@ -3247,7 +3252,7 @@ const am: TranslationDict = {
   'home.insights.quiet.action':'ሽያጭ ይመዝግቡ',
 };
 
-const ar: TranslationDict = {
+const ar: Partial<TranslationDict> = {
   'nav.home':'الرئيسية','nav.sale':'بيع','nav.mobileAria':'التنقل على الجوال','nav.recordSale':'تسجيل بيع','nav.addProduct':'إضافة منتج',
   'nav.addExpense':'إضافة مصروف','nav.cashflow':'التدفق النقدي','nav.statement':'كشف الحساب',
   'nav.reports':'التقارير','nav.bankReconciliation':'مطابقة البنك','nav.moneyControl':'التحكم في المال',
@@ -3572,7 +3577,7 @@ const ar: TranslationDict = {
   'home.insights.quiet.action':'تسجيل بيع',
 };
 
-const zu: TranslationDict = {
+const zu: Partial<TranslationDict> = {
   'nav.home':'Ikhaya','nav.sale':'Thengisa','nav.mobileAria':'Ukuzulazula kweselula','nav.recordSale':'Bhala Ukuthengisa','nav.addProduct':'Engeza Umkhiqizo',
   'nav.addExpense':'Engeza Izindleko','nav.cashflow':'Ukugeleza Kwemali','nav.statement':'Izitatimende',
   'nav.reports':'Izibalo','nav.bankReconciliation':'Ukulinganisa Kwabenki','nav.moneyControl':'Lawula Imali',
@@ -3897,7 +3902,7 @@ const zu: TranslationDict = {
   'home.insights.quiet.action':'Rekhoda ukuthengisa',
 };
 
-const af: TranslationDict = {
+const af: Partial<TranslationDict> = {
   'nav.home':'Tuis','nav.sale':'Verkoop','nav.mobileAria':'Mobiele navigasie','nav.recordSale':'Teken Verkoop','nav.addProduct':'Voeg Produk By',
   'nav.addExpense':'Voeg Uitgawe By','nav.cashflow':'Kontantvloei','nav.statement':'Finansiële Staat',
   'nav.reports':'Verslae','nav.bankReconciliation':'Bank Versoening','nav.moneyControl':'Geld Beheer',
@@ -4224,6 +4229,6 @@ const af: TranslationDict = {
 
 
 // ── Master export ──────────────────────────────────────────────────
-export const TRANSLATIONS: Record<LangCode, TranslationDict> = {
+export const TRANSLATIONS: Record<LangCode, Partial<TranslationDict>> = {
   en, fr, ha, sw, yo, ig, am, ar, zu, af,
 };

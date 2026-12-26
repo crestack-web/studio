@@ -16,6 +16,13 @@ import { MoProactiveNudges } from './MoProactiveNudges';
 import { CategoryDepthStrip } from './CategoryDepthStrip';
 import { LANGUAGES } from './translations';
 import { subscribeToActionEvents } from '@/utils/dataRefresh';
+import {
+  computeCashRunway,
+  deriveCashOnHand,
+  deriveDailyNetBurn,
+  RUNWAY_WINDOW_DAYS,
+  type CashRunwayResult,
+} from './cash-runway';
 import styles from './HomePage.module.css';
 
 // MO Suggestion chips with translation keys
@@ -28,6 +35,16 @@ const MO_SUGGESTION_KEYS = [
   'mo.suggest.addProduct',
 ];
 
+
+// Best-effort read so one unavailable collection never blocks the dashboard.
+async function fetchDocsSafe(path: string, options?: Parameters<typeof fetchDocs>[1]): Promise<any[]> {
+  try {
+    return await fetchDocs(path, options);
+  } catch (error) {
+    console.warn(`[HomePage] Could not load ${path}:`, error);
+    return [];
+  }
+}
 
 // ═══════════════════════════════════════════
 //  HomePage
@@ -65,7 +82,15 @@ export function HomePage() {
   const [pendingCollections, setPendingCollections] = useState(0);
   const [selectedForecast, setSelectedForecast] = useState<string | null>(null);
   const [isAIPanelOpen, setIsAIPanelOpen] = useState(false);
-  const [cashRunway, setCashRunway] = useState<number>(0);
+  const [cashRunwayResult, setCashRunwayResult] = useState<CashRunwayResult>({
+    status: 'no_data',
+    days: null,
+    displayDays: null,
+    capped: false,
+    cashBalance: null,
+    dailyNetBurn: null,
+    basis: 'none',
+  });
 
   // Fetch real data on mount
   useEffect(() => {
@@ -283,10 +308,25 @@ export function HomePage() {
           totalExpenses += data.amount || 0;
         });
 
-        // Calculate cash balance (simplified: revenue - expenses - COGS)
+        // Cash runway uses one consistent 90-day window for both cash on hand
+        // (live wallets) and average daily net burn (canonical bank ledger or
+        // sales + expenses fallback). Never mixes a 1-day balance with 90-day burn.
+        const runwaySince = new Date();
+        runwaySince.setDate(runwaySince.getDate() - RUNWAY_WINDOW_DAYS);
+        const runwayFilters = [{ field: 'created_at', op: '>=' as const, value: runwaySince.toISOString() }];
+        const [bankAccountsData, bankTransactions90, sales90, expenses90] = await Promise.all([
+          fetchDocsSafe(`businesses/${businessId}/bankAccounts`),
+          fetchDocsSafe(`businesses/${businessId}/bankTransactions`, { filters: runwayFilters }),
+          fetchDocsSafe(`businesses/${businessId}/sales`, { filters: runwayFilters }),
+          fetchDocsSafe(`businesses/${businessId}/expenses`, { filters: runwayFilters }),
+        ]);
+
+        const actualCashBalance = deriveCashOnHand(bankAccountsData, bankTransactions90);
+        // Prefer the real wallet balance; fall back to period net cash flow only
+        // when no bank wallet / balance history exists.
         const cogs = sales - profit; // Cost of goods sold
-        const cashBalance = sales - totalExpenses - cogs;
-        
+        const cashBalance = actualCashBalance ?? (sales - totalExpenses - cogs);
+
         setMetrics({
           totalRevenue: sales,
           totalProfit: profit,
@@ -295,12 +335,14 @@ export function HomePage() {
           transactions,
         });
 
-        // Calculate improved cash runway
-        const improvedCashRunway = await calculateCashRunway(businessId);
-        setCashRunway(improvedCashRunway);
+        const burn = deriveDailyNetBurn(bankTransactions90, sales90, expenses90);
+        setCashRunwayResult(
+          computeCashRunway({ cashBalance: actualCashBalance, dailyNetBurn: burn.dailyNetBurn, basis: burn.basis })
+        );
 
         // Calculate and set forecast data
-        const forecastData = calculateForecast(allProducts, sales, profit);
+        const periodDays = selectedPeriod === 'weekly' ? 7 : selectedPeriod === 'monthly' ? 30 : 1;
+        const forecastData = calculateForecast(allProducts, sales, profit, periodDays);
         setForecastItems(forecastData);
 
       } catch (error) {
@@ -320,98 +362,35 @@ export function HomePage() {
     : 0;
   const profitMargin = profitMarginValue.toFixed(1);
 
-  // Calculate cash runway - improved accuracy
-  // Use actual bank balances and calculate average monthly burn from historical data
-  const calculateCashRunway = async (businessId: string) => {
-    try {
-      // Fetch bank accounts for actual cash balance
-      const bankAccountsData = await fetchDocs(`businesses/${businessId}/bankAccounts`);
-      let actualCashBalance = 0;
-      bankAccountsData.forEach((data: any) => {
-        actualCashBalance += data.balance || data.currentBalance || 0;
-      });
-
-      // If no bank accounts, fall back to calculated balance
-      if (actualCashBalance === 0) {
-        actualCashBalance = metrics.cashBalance;
-      }
-
-      // Fetch expenses from last 90 days for more accurate burn rate
-      const ninetyDaysAgo = new Date();
-      ninetyDaysAgo.setDate(ninetyDaysAgo.getDate() - 90);
-      
-      const expensesData90 = await fetchDocs(
-        `businesses/${businessId}/expenses`,
-        { filters: [{ field: 'created_at', op: '>=', value: ninetyDaysAgo.toISOString() }] }
-      );
-      let totalExpenses90Days = 0;
-      expensesData90.forEach((data: any) => {
-        totalExpenses90Days += data.amount || 0;
-      });
-
-      // Fetch sales from last 90 days for revenue inflow
-      const salesData90 = await fetchDocs(
-        `businesses/${businessId}/sales`,
-        { filters: [{ field: 'created_at', op: '>=', value: ninetyDaysAgo.toISOString() }] }
-      );
-      let totalRevenue90Days = 0;
-      let totalCashCollected90Days = 0;
-      salesData90.forEach((data: any) => {
-        const totalRevenue = data.totalRevenue || data.total || 0;
-        totalRevenue90Days += totalRevenue;
-        
-        // Calculate actual cash collected (excluding credit sales)
-        if (data.paymentBreakdown && Array.isArray(data.paymentBreakdown)) {
-          const cashPayment = data.paymentBreakdown
-            .filter((p: any) => p.method === 'cash' || p.method === 'transfer' || p.method === 'card')
-            .reduce((sum: number, p: any) => sum + (p.amount || 0), 0);
-          totalCashCollected90Days += cashPayment;
-        } else {
-          totalCashCollected90Days += totalRevenue;
-        }
-      });
-
-      // Calculate monthly averages
-      const monthlyExpenses = totalExpenses90Days / 3;
-      const monthlyCashInflow = totalCashCollected90Days / 3;
-
-      // Calculate net burn rate (expenses - revenue)
-      // If revenue exceeds expenses, business is profitable (positive runway)
-      const netBurnRate = monthlyExpenses - monthlyCashInflow;
-
-      let calculatedRunway: number;
-      if (netBurnRate > 0 && actualCashBalance > 0) {
-        // Business is burning cash - calculate days until zero
-        calculatedRunway = Math.round(actualCashBalance / (netBurnRate / 30)); // Daily net burn
-      } else if (netBurnRate <= 0 && actualCashBalance > 0) {
-        // Business is profitable or breaking even - unlimited runway
-        calculatedRunway = 999;
-      } else if (actualCashBalance <= 0) {
-        // No cash - zero runway
-        calculatedRunway = 0;
-      } else if (totalExpenses90Days === 0 && totalRevenue90Days === 0) {
-        // New user with no data
-        calculatedRunway = 0;
-      } else {
-        // Fallback to simple calculation
-        const dailyBurn = metrics.totalExpenses / 30;
-        calculatedRunway = dailyBurn > 0 ? Math.round(actualCashBalance / dailyBurn) : 999;
-      }
-
-      return calculatedRunway;
-    } catch (error) {
-      console.error('Error calculating cash runway:', error);
-      // Fallback to simple calculation
-      const dailyBurn = metrics.totalExpenses / 30;
-      return dailyBurn > 0 && metrics.cashBalance > 0
-        ? Math.round(metrics.cashBalance / dailyBurn)
-        : metrics.totalExpenses === 0 && metrics.totalRevenue === 0
-          ? 0
-          : metrics.cashBalance <= 0
-            ? 0
-            : 999;
+  // Human-readable runway label — never fabricates a number when cash-flow is
+  // positive or there isn't enough data to estimate burn.
+  const runwayTrend = (() => {
+    switch (cashRunwayResult.status) {
+      case 'positive':
+        return t('home.runwayPositive');
+      case 'no_data':
+        return metrics.totalExpenses === 0 && metrics.totalRevenue === 0
+          ? t('home.noDataYet')
+          : t('home.runwayNoData');
+      case 'long':
+        return t('home.runwayLong', { days: cashRunwayResult.displayDays });
+      case 'ok':
+      case 'zero':
+        return t('home.runwayDays', { days: cashRunwayResult.displayDays ?? 0 });
     }
-  };
+  })();
+  const runwayTrendType: 'up' | 'down' | 'neutral' =
+    cashRunwayResult.status === 'no_data'
+      ? 'neutral'
+      : cashRunwayResult.status === 'positive'
+        ? 'up'
+        : cashRunwayResult.status === 'zero'
+          ? 'down'
+          : (cashRunwayResult.displayDays ?? 0) >= 30
+            ? 'up'
+            : (cashRunwayResult.displayDays ?? 0) >= 14
+              ? 'neutral'
+              : 'down';
 
   // Format metrics for display
   const dailyBurn = metrics.totalExpenses / 30;
@@ -419,7 +398,7 @@ export function HomePage() {
     { label: t('home.totalSales'), value: formatMoney(metrics.totalRevenue), trend: `+${metrics.transactions} txns`, trendType: 'up' as const },
     { label: t('home.netProfit'), value: formatMoney(metrics.totalProfit), trend: `${profitMargin}% margin`, trendType: (profitMarginValue >= 25 ? 'up' : 'down') as 'up' | 'down' | 'neutral' },
     { label: t('home.totalExpenses'), value: formatMoney(metrics.totalExpenses), trend: dailyBurn > 0 ? `${Math.round(dailyBurn)}/day` : t('home.noExpenses'), trendType: 'neutral' as const },
-    { label: t('home.cashBalance'), value: formatMoney(metrics.cashBalance), trend: metrics.totalExpenses === 0 && metrics.totalRevenue === 0 ? t('home.noDataYet') : `${cashRunway} days runway`, trendType: (cashRunway >= 30 ? 'up' : cashRunway >= 14 ? 'neutral' : 'down') as 'up' | 'down' | 'neutral' },
+    { label: t('home.cashBalance'), value: formatMoney(metrics.cashBalance), trend: runwayTrend, trendType: runwayTrendType },
   ];
 
   function handleChip(reply: string, actionType?: 'question' | 'record-sale' | 'add-product') {
@@ -839,7 +818,7 @@ export function HomePage() {
           seed={{
             cashBalance: metrics.cashBalance,
             salesToday: dailyCheck.sales,
-            cashRunwayDays: cashRunway,
+            cashRunwayDays: cashRunwayResult.status === 'positive' ? 90 : (cashRunwayResult.days ?? 30),
             lowStockCount: lowStockProducts.length,
             pendingCollections,
           }}
@@ -875,8 +854,8 @@ export function HomePage() {
 
                 const insights: Insight[] = [];
 
-                // Cash runway
-                if (cashRunway <= 0) {
+                // Cash runway — only show a day count when the business is actually burning cash
+                if (cashRunwayResult.status === 'zero') {
                   insights.push({
                     id: 'runway-zero',
                     severity: 'critical',
@@ -885,34 +864,44 @@ export function HomePage() {
                     actionLabel: t('home.insights.runwayZero.action'),
                     onAction: () => navigateTo('cashflow'),
                   });
-                } else if (cashRunway < 14) {
-                  insights.push({
-                    id: 'runway-low',
-                    severity: 'critical',
-                    title: t('home.insights.runwayLow.title'),
-                    body: t('home.insights.runwayLow.body', { days: cashRunway }),
-                    actionLabel: t('home.insights.runwayLow.action'),
-                    onAction: () => navigateTo('cashflow'),
-                  });
-                } else if (cashRunway < 30) {
-                  insights.push({
-                    id: 'runway-mid',
-                    severity: 'warning',
-                    title: t('home.insights.runwayMid.title'),
-                    body: t('home.insights.runwayMid.body', { days: cashRunway }),
-                    actionLabel: t('home.insights.runwayMid.action'),
-                    onAction: () => navigateTo('cashflow'),
-                  });
-                } else {
+                } else if (cashRunwayResult.status === 'ok' || cashRunwayResult.status === 'long') {
+                  const days = cashRunwayResult.displayDays ?? 0;
+                  if (days < 14) {
+                    insights.push({
+                      id: 'runway-low',
+                      severity: 'critical',
+                      title: t('home.insights.runwayLow.title'),
+                      body: t('home.insights.runwayLow.body', { days }),
+                      actionLabel: t('home.insights.runwayLow.action'),
+                      onAction: () => navigateTo('cashflow'),
+                    });
+                  } else if (days < 30) {
+                    insights.push({
+                      id: 'runway-mid',
+                      severity: 'warning',
+                      title: t('home.insights.runwayMid.title'),
+                      body: t('home.insights.runwayMid.body', { days }),
+                      actionLabel: t('home.insights.runwayMid.action'),
+                      onAction: () => navigateTo('cashflow'),
+                    });
+                  } else {
+                    insights.push({
+                      id: 'runway-ok',
+                      severity: 'positive',
+                      title: cashRunwayResult.capped
+                        ? t('home.insights.runwayOkHealthy.title')
+                        : t('home.insights.runwayOkSolid.title'),
+                      body: cashRunwayResult.capped
+                        ? t('home.insights.runwayOkHealthy.body')
+                        : t('home.insights.runwayOkSolid.body', { days }),
+                    });
+                  }
+                } else if (cashRunwayResult.status === 'positive') {
                   insights.push({
                     id: 'runway-ok',
                     severity: 'positive',
-                    title: cashRunway >= 999
-                      ? t('home.insights.runwayOkHealthy.title')
-                      : t('home.insights.runwayOkSolid.title'),
-                    body: cashRunway >= 999
-                      ? t('home.insights.runwayOkHealthy.body')
-                      : t('home.insights.runwayOkSolid.body', { days: cashRunway }),
+                    title: t('home.insights.runwayOkHealthy.title'),
+                    body: t('home.insights.runwayOkHealthy.body'),
                   });
                 }
 
@@ -1168,12 +1157,13 @@ const QUICK_ACTIONS = [
  * @param totalProfit - Total profit
  * @returns Array of forecast items to display
  */
-function calculateForecast(products: any[], totalSales: number, totalProfit: number) {
+function calculateForecast(products: any[], totalSales: number, totalProfit: number, periodDays = 7) {
   const forecasts: Array<{ labelKey: string; value: string; isAlert?: boolean }> = [];
   
-  // Calculate average daily sales (assuming we have data for analysis)
-  const avgDailySales = totalSales > 0 ? totalSales / 7 : 0;
-  const avgDailyProfit = totalProfit > 0 ? totalProfit / 7 : 0;
+  // Calculate average daily sales from the actual selected period length
+  const days = Math.max(1, periodDays);
+  const avgDailySales = totalSales > 0 ? totalSales / days : 0;
+  const avgDailyProfit = totalProfit > 0 ? totalProfit / days : 0;
   
   // Forecast 1: Next 7 days revenue projection
   if (avgDailySales > 0) {
