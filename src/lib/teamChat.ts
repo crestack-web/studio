@@ -16,6 +16,15 @@ export interface TeamChatMessage {
   timestamp: number;
   imageUrl?: string;
   audioUrl?: string;
+  /** True when the signed-in viewer sent it (computed by the server). */
+  mine?: boolean;
+}
+
+export interface TeamChatThread {
+  id: string;
+  messages: TeamChatMessage[];
+  /** Auth ids of staff who posted in this direct thread. */
+  participants?: string[];
 }
 
 async function authHeaders(): Promise<HeadersInit> {
@@ -43,13 +52,15 @@ export function normalizeMessage(raw: any): TeamChatMessage {
         : Date.parse(String(raw?.createdAt || raw?.created_at || Date.now())) || Date.now(),
     imageUrl: raw?.imageUrl || raw?.image_url,
     audioUrl: raw?.audioUrl || raw?.audio_url,
+    mine: typeof raw?.mine === 'boolean' ? raw.mine : undefined,
   };
 }
 
 export async function loadOwnerConversations(
-  businessId: string
-): Promise<Record<string, { id: string; messages: TeamChatMessage[] }>> {
-  const out: Record<string, { id: string; messages: TeamChatMessage[] }> = {
+  businessId: string,
+  staffId?: string
+): Promise<Record<string, TeamChatThread>> {
+  const out: Record<string, TeamChatThread> = {
     team: { id: 'team', messages: [] },
   };
   if (!businessId) return out;
@@ -57,22 +68,30 @@ export async function loadOwnerConversations(
   try {
     const headers = await authHeaders();
     const res = await fetch(
-      `/api/team-chat?businessId=${encodeURIComponent(businessId)}&mode=all`,
+      `/api/team-chat?businessId=${encodeURIComponent(businessId)}&mode=all${
+        staffId ? `&staffId=${encodeURIComponent(staffId)}` : ''
+      }`,
       { headers, cache: 'no-store' }
     );
     const json = await res.json().catch(() => ({}));
     if (!res.ok) {
       console.error('[teamChat] loadOwner failed', json);
-      return out;
+      throw new Error(json.detail || json.error || `Chat failed to load (${res.status})`);
     }
     const threads = json.threads || {};
+    const participants = json.participants || {};
     for (const [key, msgs] of Object.entries(threads)) {
       const list = Array.isArray(msgs) ? (msgs as any[]).map(normalizeMessage) : [];
-      out[key] = { id: key, messages: list };
+      out[key] = {
+        id: key,
+        messages: list,
+        participants: Array.isArray(participants[key]) ? participants[key].map(String) : [],
+      };
     }
     if (!out.team) out.team = { id: 'team', messages: [] };
   } catch (e) {
     console.error('[teamChat] loadOwnerConversations', e);
+    throw e;
   }
   return out;
 }
@@ -81,23 +100,16 @@ export async function loadStaffConversations(
   businessId: string,
   staffId: string
 ): Promise<{ owner: TeamChatMessage[]; team: TeamChatMessage[] }> {
-  const all = await loadOwnerConversations(businessId);
+  const all = await loadOwnerConversations(businessId, staffId);
   const ownerMsgs: TeamChatMessage[] = [];
   const seen = new Set<string>();
-  const push = (msgs?: TeamChatMessage[]) => {
-    if (!msgs) return;
-    for (const m of msgs) {
+  // The server only returns this staff member's own direct thread(s).
+  for (const [key, thread] of Object.entries(all)) {
+    if (key === 'team') continue;
+    for (const m of thread.messages) {
       if (seen.has(m.id)) continue;
       seen.add(m.id);
       ownerMsgs.push(m);
-    }
-  };
-  push(all[staffId]?.messages);
-  // Also merge any dm thread that contains this staff id
-  for (const [key, thread] of Object.entries(all)) {
-    if (key === 'team') continue;
-    if (staffId && (key === staffId || key.includes(staffId) || staffId.includes(key))) {
-      push(thread.messages);
     }
   }
   ownerMsgs.sort((a, b) => a.timestamp - b.timestamp);
@@ -143,8 +155,9 @@ export async function appendConversationMessage(
 
 export function subscribeOwnerConversations(
   businessId: string,
-  onData: (convos: Record<string, { id: string; messages: TeamChatMessage[] }>) => void,
-  intervalMs = 3000
+  onData: (convos: Record<string, TeamChatThread>) => void,
+  intervalMs = 3000,
+  onError?: (e: Error) => void
 ): () => void {
   let cancelled = false;
   const tick = async () => {
@@ -152,14 +165,23 @@ export function subscribeOwnerConversations(
     try {
       const data = await loadOwnerConversations(businessId);
       if (!cancelled) onData(data);
-    } catch (e) {
+    } catch (e: any) {
       console.error('[teamChat] poll failed', e);
+      if (!cancelled) onError?.(e instanceof Error ? e : new Error(String(e)));
     }
   };
   void tick();
-  const id = setInterval(tick, intervalMs);
+  const id = setInterval(() => {
+    if (typeof document !== 'undefined' && document.hidden) return;
+    void tick();
+  }, intervalMs);
+  const onVisible = () => {
+    if (typeof document !== 'undefined' && !document.hidden) void tick();
+  };
+  if (typeof document !== 'undefined') document.addEventListener('visibilitychange', onVisible);
   return () => {
     cancelled = true;
     clearInterval(id);
+    if (typeof document !== 'undefined') document.removeEventListener('visibilitychange', onVisible);
   };
 }

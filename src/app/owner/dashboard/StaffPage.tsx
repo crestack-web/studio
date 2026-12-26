@@ -23,6 +23,7 @@ import { subscribeOwnerConversations } from '@/lib/teamChat';
 interface StaffMember {
   id: string;
   staffId: string;
+  userId?: string;
   name: string;
   role: string;
   email?: string;
@@ -236,6 +237,8 @@ export default function StaffPage() {
   const [selectedChat, setSelectedChat] = useState<string>('team');
   const [selectedPerformanceStaff, setSelectedPerformanceStaff] = useState<StaffMember | null>(null);
   const [messageInput, setMessageInput] = useState('');
+  const [chatLoaded, setChatLoaded] = useState(false);
+  const [chatError, setChatError] = useState<string | null>(null);
   const [conversations, setConversations] = useState<{ [key: string]: { id: string; messages: ChatMessage[] } }>({});
   const messagesEndRef = useRef<HTMLDivElement>(null);
 
@@ -345,6 +348,7 @@ export default function StaffPage() {
             return {
               id,
               staffId,
+              userId: String(data.userId || data.user_id || data.authUid || data.uid || ''),
               name: data.name || '',
               role: data.role || '',
               email: data.email || '',
@@ -390,16 +394,8 @@ export default function StaffPage() {
 
     loadStaffFromSupabase();
 
-    const savedConvos = localStorage.getItem('staff-chat-conversations');
-    if (savedConvos) {
-      try {
-        setConversations(JSON.parse(savedConvos));
-      } catch (e) {
-        initializeConversations();
-      }
-    } else {
-      initializeConversations();
-    }
+    // Chat history is loaded live from the server (no local cache / demo messages).
+    try { localStorage.removeItem('staff-chat-conversations'); } catch { /* ignore */ }
 
     return () => {
       cancelled = true;
@@ -411,10 +407,6 @@ export default function StaffPage() {
     localStorage.setItem('staff-members', JSON.stringify(staffMembers));
   }, [staffMembers]);
 
-  // Save conversations to localStorage
-  useEffect(() => {
-    localStorage.setItem('staff-chat-conversations', JSON.stringify(conversations));
-  }, [conversations]);
 
   // Scroll to bottom when messages change
   useEffect(() => {
@@ -440,9 +432,19 @@ export default function StaffPage() {
     let unsub: (() => void) | undefined;
     (async () => {
       try {
-        unsub = subscribeOwnerConversations(bid, (convos) => {
-          setConversations((prev) => ({ ...prev, ...convos }));
-        });
+        unsub = subscribeOwnerConversations(
+          bid,
+          (convos) => {
+            setChatLoaded(true);
+            setChatError(null);
+            setConversations(convos as any);
+          },
+          4000,
+          (err) => {
+            setChatLoaded(true);
+            setChatError(err.message || 'Chat could not load');
+          }
+        );
       } catch (e) {
         console.warn('[StaffPage] chat subscribe failed', e);
       }
@@ -506,29 +508,7 @@ export default function StaffPage() {
     setNewStaffPermissions(defaultStaffPermissions(businessCategory));
   }, [businessCategory]);
 
-  const initializeConversations = () => {
-    const initialConvos: { [key: string]: { id: string; messages: ChatMessage[] } } = {
-      'team': {
-        id: 'team',
-        messages: [
-          { id: '1', senderId: 'system', senderName: 'System', senderType: 'staff', text: tx('Welcome to the Team Chat! 👋'), timestamp: Date.now() - 86400000 },
-        ],
-      },
-    };
-    setConversations(initialConvos);
-  };
-
   const handleStartChat = (staffId: string) => {
-    // Initialize conversation for this staff if it doesn't exist
-    if (!conversations[staffId]) {
-      setConversations(prev => ({
-        ...prev,
-        [staffId]: {
-          id: staffId,
-          messages: [],
-        },
-      }));
-    }
     setSelectedChat(staffId);
     setActiveTab('chat');
   };
@@ -1287,11 +1267,14 @@ export default function StaffPage() {
       {/* Chat Tab */}
       {activeTab === 'chat' && (
         <ChatPanel
-          staffMembers={staffMembers.map((m) => ({
+          staffMembers={staffMembers.map((m: any) => ({
             ...m,
             // Prefer staffId (auth uid / invite id) so DMs match the staff portal key
             id: m.staffId || m.id,
+            aliases: [m.staffId, m.id, m.userId].filter(Boolean).map(String),
           }))}
+          loaded={chatLoaded}
+          loadError={chatError}
           conversations={conversations}
           setConversations={setConversations}
           initialSelectedChat={selectedChat}

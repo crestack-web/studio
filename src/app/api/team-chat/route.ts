@@ -21,7 +21,7 @@ async function ensureTeamConversation(
   const { conversationId, businessId, userId, conversationKey } = opts;
   const title =
     conversationKey === 'team'
-      ? 'Team channel'
+      ? 'Team group'
       : `Staff chat (${String(conversationKey).slice(0, 12)})`;
 
   const { data: existing } = await supabase
@@ -47,7 +47,8 @@ async function ensureTeamConversation(
     const { error: e2 } = await supabase.from('mo_conversations').insert({
       id: conversationId,
       business_id: businessId,
-      user_id: userId,
+      user_id: null,
+      title,
     });
     if (e2 && String(e2.code) !== '23505' && !/duplicate|unique/i.test(e2.message || '')) {
       throw e2;
@@ -233,22 +234,121 @@ async function assertMember(
   return { allowed, role, name };
 }
 
-function mapRow(row: any) {
+// mo_messages has no metadata column in the base schema, so sender info is
+// also carried in a small header at the start of `content`.
+const HEADER_RE = /^\[\[bt:([^\]]*)\]\]/;
+
+function encodeContent(
+  text: string,
+  sender: { id: string; name: string; type: 'owner' | 'staff' }
+) {
+  const head = encodeURIComponent(
+    JSON.stringify({ i: sender.id, n: sender.name, t: sender.type })
+  );
+  return `[[bt:${head}]]${text}`;
+}
+
+function decodeContent(content: string): {
+  text: string;
+  sender?: { id?: string; name?: string; type?: string };
+} {
+  const m = HEADER_RE.exec(content || '');
+  if (!m) return { text: content || '' };
+  try {
+    const j = JSON.parse(decodeURIComponent(m[1]));
+    return {
+      text: content.slice(m[0].length),
+      sender: { id: j.i, name: j.n, type: j.t },
+    };
+  } catch {
+    return { text: content.slice(m[0].length) };
+  }
+}
+
+type NameBook = { byId: Map<string, string>; ownerIds: Set<string>; ownerName: string };
+
+function mapRow(row: any, viewerId: string, book?: NameBook) {
   const meta =
     row.metadata && typeof row.metadata === 'object' ? row.metadata : {};
-  const senderTypeRaw =
+  const decoded = decodeContent(String(row.content || meta.text || ''));
+  const senderId = String(
+    decoded.sender?.id || meta.senderId || row.user_id || ''
+  );
+  const rawType =
+    decoded.sender?.type ||
     meta.senderType ||
     (row.role === 'owner' || row.role === 'assistant' ? 'owner' : 'staff');
+  const senderType: 'owner' | 'staff' =
+    rawType === 'owner' || (book?.ownerIds.has(senderId) ?? false) ? 'owner' : 'staff';
+  let senderName = String(decoded.sender?.name || meta.senderName || '').trim();
+  if (!senderName || senderName === 'User' || senderName === 'Staff') {
+    senderName =
+      (book && book.byId.get(senderId)) ||
+      (senderType === 'owner' ? book?.ownerName || 'Owner' : 'Staff');
+  }
   return {
     id: String(row.id),
-    senderId: String(meta.senderId || row.user_id || ''),
-    senderName: String(meta.senderName || 'User'),
-    senderType: senderTypeRaw === 'owner' ? 'owner' : 'staff',
-    text: String(row.content || meta.text || ''),
-    timestamp: row.created_at
-      ? new Date(row.created_at).getTime()
-      : Date.now(),
+    senderId,
+    senderName,
+    senderType,
+    text: decoded.text,
+    timestamp: row.created_at ? new Date(row.created_at).getTime() : Date.now(),
+    mine: !!viewerId && senderId === viewerId,
   };
+}
+
+/** Names for old rows + the set of ids that identify one staff member. */
+async function loadNameBook(
+  supabase: ReturnType<typeof getSupabaseAdmin>,
+  businessId: string
+): Promise<{ book: NameBook; staffRows: any[] }> {
+  const book: NameBook = { byId: new Map(), ownerIds: new Set(), ownerName: 'Owner' };
+  let staffRows: any[] = [];
+  try {
+    const { data } = await supabase.from('staff').select('*').eq('business_id', businessId).limit(500);
+    staffRows = data || [];
+    for (const r of staffRows) {
+      const name = String(r.name || r.full_name || '').trim();
+      if (!name) continue;
+      for (const k of [r.id, r.user_id, r.userId, r.staff_id, r.staffId]) {
+        if (k) book.byId.set(String(k), name);
+      }
+    }
+  } catch (e) {
+    console.warn('[team-chat] staff names', e);
+  }
+  try {
+    const { data: biz } = await supabase.from('businesses').select('*').eq('id', businessId).maybeSingle();
+    if (biz) {
+      for (const k of [biz.owner_id, biz.ownerId, biz.user_id, biz.userId]) {
+        if (k) book.ownerIds.add(String(k));
+      }
+      const on = String(biz.owner_name || biz.ownerName || '').trim();
+      if (on) book.ownerName = on;
+    }
+  } catch (e) {
+    console.warn('[team-chat] owner lookup', e);
+  }
+  return { book, staffRows };
+}
+
+function staffAliasesFor(
+  user: { id: string; email?: string | null; user_metadata?: any },
+  staffRows: any[],
+  extra: string[] = []
+): Set<string> {
+  const ids = new Set<string>([user.id, ...extra.filter(Boolean)]);
+  const meta = user.user_metadata || {};
+  for (const k of [meta.staffId, meta.staff_id]) if (k) ids.add(String(k));
+  const email = String(user.email || '').toLowerCase();
+  for (const r of staffRows) {
+    const rowIds = [r.id, r.user_id, r.userId, r.staff_id, r.staffId].filter(Boolean).map(String);
+    const hit =
+      rowIds.some((k) => ids.has(k)) ||
+      (email && String(r.email || '').toLowerCase() === email);
+    if (hit) rowIds.forEach((k) => ids.add(k));
+  }
+  return ids;
 }
 
 export async function GET(req: NextRequest) {
@@ -298,6 +398,10 @@ export async function GET(req: NextRequest) {
       );
     }
 
+    const viewerId = userData.user.id;
+    const { book, staffRows } = await loadNameBook(supabase, businessId);
+    if (membership.role === 'owner') book.ownerIds.add(viewerId);
+
     if (mode === 'all') {
       const prefix = `busmo-team:${businessId}:`;
       const { data, error } = await supabase
@@ -305,27 +409,47 @@ export async function GET(req: NextRequest) {
         .select('*')
         .eq('business_id', businessId)
         .like('conversation_id', `${prefix}%`)
-        .order('created_at', { ascending: true })
-        .limit(800);
+        .order('created_at', { ascending: false })
+        .limit(1000);
 
       if (error) {
         console.error('[team-chat GET all]', error);
         return NextResponse.json({ error: error.message }, { status: 500 });
       }
 
+      const rows = (data || []).slice().reverse();
       const threads: Record<string, any[]> = { team: [] };
-      for (const row of data || []) {
+      const participants: Record<string, string[]> = {};
+      for (const row of rows) {
         const cid = String(row.conversation_id || '');
         let key = 'team';
-        if (cid.includes(':dm:')) {
-          key = cid.split(':dm:').pop() || 'team';
-        } else if (cid.endsWith(':team')) {
-          key = 'team';
-        }
+        if (cid.includes(':dm:')) key = cid.split(':dm:').pop() || 'team';
         if (!threads[key]) threads[key] = [];
-        threads[key].push(mapRow(row));
+        const msg = mapRow(row, viewerId, book);
+        threads[key].push(msg);
+        if (key !== 'team' && msg.senderType === 'staff') {
+          const list = (participants[key] ||= []);
+          if (!list.includes(msg.senderId)) list.push(msg.senderId);
+        }
       }
-      return NextResponse.json({ threads, businessId });
+
+      // Staff only see the group + their own direct thread with the owner.
+      if (membership.role !== 'owner') {
+        const aliases = staffAliasesFor(userData.user, staffRows, [
+          String(searchParams.get('staffId') || ''),
+        ]);
+        for (const key of Object.keys(threads)) {
+          if (key === 'team') continue;
+          const own =
+            aliases.has(key) || (participants[key] || []).some((p) => aliases.has(p));
+          if (!own) {
+            delete threads[key];
+            delete participants[key];
+          }
+        }
+      }
+
+      return NextResponse.json({ threads, participants, businessId, role: membership.role });
     }
 
     const key = conversationKey || 'team';
@@ -345,7 +469,7 @@ export async function GET(req: NextRequest) {
 
     return NextResponse.json({
       conversationKey: key,
-      messages: (data || []).map(mapRow),
+      messages: (data || []).map((r: any) => mapRow(r, viewerId, book)),
       businessId,
     });
   } catch (e: any) {
@@ -413,10 +537,20 @@ export async function POST(req: NextRequest) {
     }
 
     const senderType = membership.role;
-    const senderName = clientSenderName || membership.name;
+    // Staff names come from the server, never the client (old clients sent "Staff").
+    const genericName = !clientSenderName || /^(staff|user|you|owner)$/i.test(clientSenderName);
+    const senderName =
+      senderType === 'owner'
+        ? (genericName ? membership.name : clientSenderName) || 'Owner'
+        : membership.name && !/^(user|staff)$/i.test(membership.name)
+          ? membership.name
+          : genericName
+            ? 'Staff'
+            : clientSenderName;
     const cid = conversationId(businessId, conversationKey);
     const id = crypto.randomUUID();
     const now = new Date().toISOString();
+    const content = encodeContent(text, { id: userData.user.id, name: senderName, type: senderType });
 
     await ensureTeamConversation(supabase, {
       conversationId: cid,
@@ -425,40 +559,41 @@ export async function POST(req: NextRequest) {
       conversationKey,
     });
 
-    const row = {
+    const base = {
       id,
       conversation_id: cid,
       business_id: businessId,
-      user_id: userData.user.id,
-      role: senderType === 'owner' ? 'owner' : 'user',
-      content: text,
+      role: senderType === 'owner' ? 'assistant' : 'user',
+      content,
       created_at: now,
-      metadata: {
-        channel: 'team-chat',
-        senderType,
-        senderName,
-        senderId: userData.user.id,
-        conversationKey,
-        text,
-      },
     };
-
-    const { error } = await supabase.from('mo_messages').insert(row);
-    if (error) {
-      console.warn('[team-chat POST] insert failed, retry slim', error.message);
-      const slim = {
-        id,
-        conversation_id: cid,
-        business_id: businessId,
+    const attempts: Record<string, unknown>[] = [
+      {
+        ...base,
         user_id: userData.user.id,
-        role: senderType === 'owner' ? 'owner' : 'user',
-        content: text,
-      };
-      const { error: e2 } = await supabase.from('mo_messages').insert(slim);
-      if (e2) {
-        console.error('[team-chat POST]', e2);
-        return NextResponse.json({ error: e2.message }, { status: 500 });
+        metadata: { channel: 'team-chat', senderType, senderName, senderId: userData.user.id, conversationKey },
+      },
+      { ...base, user_id: userData.user.id },
+      // Staff logins may not have a public.users row (FK on user_id).
+      { ...base, user_id: null },
+    ];
+    let lastErr: any = null;
+    let saved = false;
+    for (const row of attempts) {
+      const { error } = await supabase.from('mo_messages').insert(row);
+      if (!error) {
+        saved = true;
+        break;
       }
+      lastErr = error;
+      console.warn('[team-chat POST] insert attempt failed', error.message);
+    }
+    if (!saved) {
+      console.error('[team-chat POST]', lastErr);
+      return NextResponse.json(
+        { error: 'Could not save message', detail: lastErr?.message || 'insert failed' },
+        { status: 500 }
+      );
     }
 
     return NextResponse.json({
@@ -470,6 +605,7 @@ export async function POST(req: NextRequest) {
         senderType,
         text,
         timestamp: Date.parse(now),
+        mine: true,
       },
       businessId,
     });

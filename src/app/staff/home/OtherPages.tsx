@@ -933,7 +933,14 @@ export const MessagesPage: React.FC<MessagesPageProps> = ({ hasAccess, businessI
         const data = await loadStaffConversations(businessIdProp, staffIdProp);
         if (cancelled) return;
         const mapMsg = (m: TeamChatMessage): ChatMessage => ({
-          type: m.senderType === 'staff' && m.senderId === staffIdProp ? 'sent' : 'recv',
+          type:
+            typeof m.mine === 'boolean'
+              ? m.mine
+                ? 'sent'
+                : 'recv'
+              : m.senderType === 'staff' && m.senderId === staffIdProp
+                ? 'sent'
+                : 'recv',
           text: m.text,
           timestamp: m.timestamp,
           fromOwner: m.senderType === 'owner',
@@ -988,7 +995,7 @@ export const MessagesPage: React.FC<MessagesPageProps> = ({ hasAccess, businessI
       const payload: TeamChatMessage = {
         id: `m-${Date.now()}`,
         senderId: staffId,
-        senderName: 'Staff',
+        senderName: '',
         senderType: 'staff',
         text,
         timestamp: newMessage.timestamp,
@@ -1000,6 +1007,10 @@ export const MessagesPage: React.FC<MessagesPageProps> = ({ hasAccess, businessI
       });
     } catch (error: any) {
       console.error('Error sending message:', error);
+      // Roll back the optimistic bubble and give the text back.
+      const key = convId === 'owner' ? 'owner' : 'team';
+      setConvos((prev) => ({ ...prev, [key]: prev[key].filter((m) => m !== newMessage) }));
+      setDraft(text);
       alert(error?.message || t('Failed to send message. Try again.'));
     }
   };
