@@ -6868,5 +6868,13 @@
  "Offline · sales save on this device": "دون اتصال · تُحفظ المبيعات على هذا الجهاز",
  "Checking your business data…": "جارٍ فحص بيانات نشاطك التجاري…",
  "Almost there…": "أوشكنا على الانتهاء…",
- "Loading your conversation…": "جارٍ تحميل محادثتك…"
+ "Loading your conversation…": "جارٍ تحميل محادثتك…",
+ "Chats": "المحادثات",
+ "Yesterday": "أمس",
+ "Previous 7 days": "آخر 7 أيام",
+ "Earlier": "أقدم",
+ "No matches for your search": "لا توجد نتائج لبحثك",
+ "Delete?": "حذف؟",
+ "Tap again to delete": "انقر مرة أخرى للحذف",
+ "Your chats with MO will show up here": "ستظهر محادثاتك مع MO هنا"
 }

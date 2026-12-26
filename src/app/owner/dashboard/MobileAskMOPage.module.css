@@ -1828,3 +1828,152 @@
   position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
   overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0;
 }
+
+/* ===== Ask MO history sheet redesign 2026-12-26 =====
+   Matches the redesign: neutral surfaces, round 36px icon buttons,
+   pill controls, flat rows, purple only as a quiet accent. Fixed to the
+   viewport so it covers the bottom nav instead of ending behind it. */
+.historyBackdrop {
+  position: fixed; inset: 0; z-index: 70;
+  background: rgba(10, 10, 14, 0.38);
+  -webkit-backdrop-filter: blur(2px); backdrop-filter: blur(2px);
+  animation: fadeIn 0.18s ease;
+}
+.historyPanel {
+  position: fixed; top: 0; bottom: 0; right: auto; left: auto;
+  inset-inline-end: 0; z-index: 71;
+  width: min(380px, 88vw); max-width: 100%;
+  display: flex; flex-direction: column;
+  background: var(--bg);
+  border: none; border-start-start-radius: 24px; border-end-start-radius: 24px;
+  box-shadow: -18px 0 48px rgba(10, 10, 14, 0.16);
+  padding-top: env(safe-area-inset-top, 0px);
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+  animation: moSheetIn 0.24s cubic-bezier(0.2, 0.8, 0.2, 1);
+  overflow: hidden;
+}
+@keyframes moSheetIn { from { transform: translateX(100%); } to { transform: translateX(0); } }
+:global([dir='rtl']) .historyPanel { animation-name: moSheetInRtl; box-shadow: 18px 0 48px rgba(10,10,14,0.16); }
+@keyframes moSheetInRtl { from { transform: translateX(-100%); } to { transform: translateX(0); } }
+@media (prefers-reduced-motion: reduce) { .historyPanel, .historyBackdrop { animation: none; } }
+
+.historyHeader {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  padding: 16px 14px 8px 20px; border: none;
+}
+.historyTitle {
+  display: flex; align-items: center; gap: 8px; margin: 0;
+  font-size: 20px; font-weight: 700; letter-spacing: -0.02em; color: var(--text-1);
+}
+.historyCount {
+  min-width: 22px; height: 22px; padding: 0 7px; border-radius: 999px;
+  display: inline-flex; align-items: center; justify-content: center;
+  background: var(--surface); border: 1px solid var(--border);
+  font-size: 11.5px; font-weight: 600; color: var(--text-2); letter-spacing: 0;
+}
+.closeHistoryBtn {
+  width: 36px; height: 36px; border-radius: 50%; flex-shrink: 0;
+  display: flex; align-items: center; justify-content: center;
+  background: transparent; border: 1px solid transparent; color: var(--text-2);
+  cursor: pointer; transition: background 0.15s ease;
+}
+.closeHistoryBtn:hover, .closeHistoryBtn:active { background: var(--surface); border-color: var(--border); }
+
+.historyTools { display: flex; flex-direction: column; gap: 10px; padding: 6px 16px 10px; border: none; flex-shrink: 0; }
+.historyNewChatBtn {
+  display: flex; align-items: center; justify-content: center; gap: 8px;
+  width: 100%; height: 44px; border: none; border-radius: 999px; cursor: pointer;
+  background: var(--text-1); color: var(--bg);
+  font-size: 14.5px; font-weight: 600; letter-spacing: -0.005em;
+  transition: transform 0.12s ease, filter 0.15s ease;
+}
+.historyNewChatBtn:active { transform: scale(0.985); filter: brightness(1.1); }
+
+.historySearch {
+  position: relative; display: flex; align-items: center;
+  padding: 0; border: none; cursor: text;
+}
+.historySearchIcon { position: absolute; inset-inline-start: 14px; color: var(--text-3); pointer-events: none; }
+.historySearchInput {
+  width: 100%; height: 42px; box-sizing: border-box;
+  padding: 0 40px; border-radius: 999px;
+  border: 1px solid var(--border); background: var(--surface);
+  color: var(--text-1); font-size: 16px; /* 16px stops iOS zoom */
+  outline: none; -webkit-appearance: none; appearance: none;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+.historySearchInput::-webkit-search-cancel-button { display: none; }
+.historySearchInput::placeholder { color: var(--text-3); opacity: 1; }
+.historySearchInput:focus { border-color: var(--text-3); box-shadow: 0 0 0 3px rgba(107,63,231,0.12); }
+.historySearchClear {
+  position: absolute; inset-inline-end: 8px; width: 26px; height: 26px; border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  border: none; background: var(--border); color: var(--text-2); cursor: pointer; padding: 0;
+}
+
+.historyList {
+  flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+  padding: 4px 10px 20px;
+}
+.historyGroup + .historyGroup { margin-top: 10px; }
+.historyGroupLabel {
+  margin: 0; padding: 10px 10px 6px;
+  font-size: 11.5px; font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase;
+  color: var(--text-3);
+}
+.historyItem {
+  display: flex; align-items: center; gap: 6px;
+  min-height: 52px; margin: 0 0 2px; padding: 8px 6px 8px 12px;
+  border: none; border-radius: 14px; background: transparent;
+  cursor: pointer; transition: background 0.15s ease, opacity 0.15s ease;
+  -webkit-tap-highlight-color: transparent;
+}
+.historyItem:hover { background: var(--surface); }
+.historyItem:active { transform: none; background: var(--surface); }
+.historyItem:focus-visible { outline: 2px solid var(--purple); outline-offset: -2px; }
+.historyItemActive { background: var(--surface); border: none; box-shadow: inset 0 0 0 1px var(--border); }
+.historyItemDeleting { opacity: 0.45; pointer-events: none; }
+.historyItemBody { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
+.historyItemHeader { display: contents; }
+.historyItemTitle {
+  font-size: 14.5px; font-weight: 500; line-height: 1.35; color: var(--text-1);
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.historyItemActive .historyItemTitle { font-weight: 600; }
+.historyItemMeta { display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--text-3); }
+.historyItemCurrent {
+  display: inline-flex; align-items: center; gap: 5px;
+  color: var(--purple); font-weight: 600;
+}
+.historyItemCurrent::before { content: ''; width: 6px; height: 6px; border-radius: 50%; background: var(--purple); }
+.historyItemCurrent::after { content: '·'; color: var(--text-3); font-weight: 400; margin-inline-start: 1px; }
+.historyItemAction {
+  flex-shrink: 0; min-width: 36px; height: 36px; padding: 0 8px; border-radius: 999px;
+  display: flex; align-items: center; justify-content: center;
+  border: none; background: transparent; color: var(--text-3); cursor: pointer;
+  font-size: 12px; font-weight: 600; transition: background 0.15s ease, color 0.15s ease;
+}
+.historyItemAction:hover, .historyItemAction:active { background: rgba(239,68,68,0.1); color: #ef4444; }
+.historyItemActionConfirm, .historyItemActionConfirm:hover { background: #ef4444; color: #fff; padding: 0 12px; }
+
+.historyEmpty {
+  display: flex; flex-direction: column; align-items: center; text-align: center;
+  padding: 56px 24px; color: var(--text-3);
+}
+.historyEmptyIcon {
+  width: 48px; height: 48px; border-radius: 50%; margin-bottom: 14px;
+  display: flex; align-items: center; justify-content: center;
+  background: var(--surface); border: 1px solid var(--border); color: var(--text-2);
+}
+.historyEmptyTitle { margin: 0; font-size: 15px; font-weight: 600; color: var(--text-1); }
+.historyEmptyText { margin: 6px 0 0; font-size: 13px; line-height: 1.5; color: var(--text-3); max-width: 240px; }
+.historyList .chatSkeleton { padding: 14px 10px; gap: 22px; }
+
+/* Dark: tokens already flip; neutralise the old hard-coded dark overrides */
+[data-theme='dark'] .historyPanel { background: var(--bg); box-shadow: -18px 0 48px rgba(0,0,0,0.5); }
+[data-theme='dark'] .historyItem { background: transparent; border: none; }
+[data-theme='dark'] .historyItem:hover, [data-theme='dark'] .historyItemActive { background: var(--surface); }
+[data-theme='dark'] .historySearchInput { background: var(--surface); border-color: var(--border); }
+[data-theme='dark'] .closeHistoryBtn { background: transparent; }
+[data-theme='dark'] .historyBackdrop { background: rgba(0,0,0,0.55); }

@@ -162,6 +162,27 @@ export function MobileAskMOPage() {
   const [expandedSections, setExpandedSections] = useState<Set<string>>(new Set());
   const [showHistory, setShowHistory] = useState(false);
   const [historySearchQuery, setHistorySearchQuery] = useState('');
+  const [pendingDeleteId, setPendingDeleteId] = useState<string | null>(null);
+  const [deletingId, setDeletingId] = useState<string | null>(null);
+
+  // History sheet: Esc closes it; reset transient state whenever it closes
+  useEffect(() => {
+    if (!showHistory) {
+      setPendingDeleteId(null);
+      setHistorySearchQuery('');
+      return;
+    }
+    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') setShowHistory(false); };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [showHistory]);
+
+  // A tapped "Delete?" confirm quietly resets after a few seconds
+  useEffect(() => {
+    if (!pendingDeleteId) return;
+    const id = setTimeout(() => setPendingDeleteId(null), 4000);
+    return () => clearTimeout(id);
+  }, [pendingDeleteId]);
   const [showCreditPurchase, setShowCreditPurchase] = useState(false);
   const [isSending, setIsSending] = useState(false); // Prevent duplicate requests
   const [pendingAction, setPendingAction] = useState<any>(null);
@@ -1114,14 +1135,65 @@ export function MobileAskMOPage() {
     (conv.title || '').toLowerCase().includes(historySearchQuery.toLowerCase())
   );
 
+  const toDate = (value: any): Date | null => {
+    if (!value) return null;
+    const d = value instanceof Date ? value : new Date(value);
+    return Number.isNaN(d.getTime()) ? null : d;
+  };
+
   const formatHistoryDate = (value: any) => {
+    const d = toDate(value);
+    if (!d) return '';
     try {
-      if (!value) return '';
-      const d = value instanceof Date ? value : new Date(value);
-      if (Number.isNaN(d.getTime())) return '';
-      return d.toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' });
+      const startOfToday = new Date(); startOfToday.setHours(0, 0, 0, 0);
+      if (d >= startOfToday) return d.toLocaleTimeString(lang || undefined, { hour: 'numeric', minute: '2-digit' });
+      const sameYear = d.getFullYear() === startOfToday.getFullYear();
+      return d.toLocaleDateString(lang || undefined, sameYear ? { month: 'short', day: 'numeric' } : { month: 'short', day: 'numeric', year: 'numeric' });
     } catch {
-      return '';
+      return d.toLocaleDateString();
+    }
+  };
+
+  // Group conversations the way chat apps do: Today / Yesterday / 7 days / Earlier
+  const historyGroups = (() => {
+    const startOfToday = new Date(); startOfToday.setHours(0, 0, 0, 0);
+    const day = 24 * 60 * 60 * 1000;
+    const buckets: { key: string; label: string; items: typeof filteredConversations }[] = [
+      { key: 'today', label: tx('Today'), items: [] },
+      { key: 'yesterday', label: tx('Yesterday'), items: [] },
+      { key: 'week', label: tx('Previous 7 days'), items: [] },
+      { key: 'earlier', label: tx('Earlier'), items: [] },
+    ];
+    const sorted = [...filteredConversations].sort((a, b) =>
+      (toDate(b.updatedAt || b.createdAt)?.getTime() || 0) - (toDate(a.updatedAt || a.createdAt)?.getTime() || 0)
+    );
+    for (const conv of sorted) {
+      const t = toDate(conv.updatedAt || conv.createdAt)?.getTime() || 0;
+      const start = startOfToday.getTime();
+      const idx = t >= start ? 0 : t >= start - day ? 1 : t >= start - 7 * day ? 2 : 3;
+      buckets[idx].items.push(conv);
+    }
+    return buckets.filter((b) => b.items.length > 0);
+  })();
+
+  const handleDeleteConversation = async (convId: string) => {
+    if (pendingDeleteId !== convId) {
+      setPendingDeleteId(convId);
+      return;
+    }
+    setPendingDeleteId(null);
+    setDeletingId(convId);
+    try {
+      await deleteConversation(convId);
+      if (convId === currentConversationId) {
+        handleNewChat();
+      }
+      showToast(tx('Conversation deleted'));
+    } catch (err) {
+      console.error(err);
+      showToast(tx('Failed to delete conversation'));
+    } finally {
+      setDeletingId(null);
     }
   };
 
@@ -1570,105 +1642,154 @@ export function MobileAskMOPage() {
         </div>
       </div>
 
-      {/* Conversation history drawer */}
+      {/* Conversation history sheet */}
       {showHistory && (
         <>
           <div className={styles.historyBackdrop} onClick={() => setShowHistory(false)} />
-          <div className={styles.historyPanel} role="dialog" aria-label={tx('Conversation history')}>
+          <div className={styles.historyPanel} role="dialog" aria-modal="true" aria-label={tx('Conversation history')}>
             <div className={styles.historyHeader}>
-              <h3 className={styles.historyTitle}>{tx('Conversation History')}</h3>
-              <div className={styles.historyHeaderActions}>
-                <button
-                  type="button"
-                  className={styles.historyNewChatBtn}
-                  onClick={() => {
-                    handleNewChat();
-                    setShowHistory(false);
-                  }}
-                >
-                  New chat
-                </button>
-                <button
-                  type="button"
-                  className={styles.closeHistoryBtn}
-                  onClick={() => setShowHistory(false)}
-                  aria-label={tx('Close history')}
-                >
-                  ✕
-                </button>
-              </div>
+              <h3 className={styles.historyTitle}>
+                {tx('Chats')}
+                {conversations.length > 0 && <span className={styles.historyCount}>{conversations.length}</span>}
+              </h3>
+              <button
+                type="button"
+                className={styles.closeHistoryBtn}
+                onClick={() => setShowHistory(false)}
+                aria-label={tx('Close history')}
+              >
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.2} strokeLinecap="round" width={18} height={18}>
+                  <path d="M18 6 6 18M6 6l12 12" />
+                </svg>
+              </button>
             </div>
-            <div className={styles.historySearch}>
-              <input
-                className={styles.historySearchInput}
-                placeholder={tx('Search conversations...')}
-                value={historySearchQuery}
-                onChange={(e) => setHistorySearchQuery(e.target.value)}
-              />
-            </div>
-            <div className={styles.historyList}>
-              {filteredConversations.length === 0 && (
-                <div className={styles.historyEmpty}>
-                  {conversations.length === 0
-                    ? 'No conversations yet'
-                    : 'No matches for your search'}
-                </div>
-              )}
-              {filteredConversations.map((conv) => (
-                <div
-                  key={conv.id}
-                  className={`${styles.historyItem}${
-                    conv.id === currentConversationId ? ` ${styles.historyItemActive}` : ''
-                  }`}
-                  onClick={() => handleLoadConversation(conv.id)}
-                  role="button"
-                  tabIndex={0}
-                  onKeyDown={(e) => {
-                    if (e.key === 'Enter' || e.key === ' ') {
-                      e.preventDefault();
-                      handleLoadConversation(conv.id);
-                    }
-                  }}
-                >
-                  <div className={styles.historyItemHeader}>
-                    <span className={styles.historyItemTitle}>
-                      {conv.title || tx('Untitled conversation')}
-                    </span>
+
+            <div className={styles.historyTools}>
+              <button
+                type="button"
+                className={styles.historyNewChatBtn}
+                onClick={() => {
+                  handleNewChat();
+                  setShowHistory(false);
+                }}
+              >
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.4} strokeLinecap="round" width={16} height={16}>
+                  <path d="M12 5v14M5 12h14" />
+                </svg>
+                {tx('New chat')}
+              </button>
+              {conversations.length > 0 && (
+                <label className={styles.historySearch}>
+                  <svg className={styles.historySearchIcon} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" width={16} height={16} aria-hidden="true">
+                    <circle cx="11" cy="11" r="7" />
+                    <path d="m20 20-3.5-3.5" />
+                  </svg>
+                  <input
+                    className={styles.historySearchInput}
+                    type="search"
+                    enterKeyHint="search"
+                    placeholder={tx('Search conversations...')}
+                    aria-label={tx('Search conversations...')}
+                    value={historySearchQuery}
+                    onChange={(e) => setHistorySearchQuery(e.target.value)}
+                  />
+                  {historySearchQuery && (
                     <button
                       type="button"
-                      className={styles.historyItemAction}
-                      title={tx('Delete conversation')}
-                      aria-label={tx('Delete conversation')}
-                      onClick={async (e) => {
-                        e.stopPropagation();
-                        try {
-                          await deleteConversation(conv.id);
-                          if (conv.id === currentConversationId) {
-                            handleNewChat();
-                          }
-                          showToast(tx('Conversation deleted'));
-                        } catch (err) {
-                          console.error(err);
-                          showToast(tx('Failed to delete conversation'));
-                        }
-                      }}
+                      className={styles.historySearchClear}
+                      onClick={() => setHistorySearchQuery('')}
+                      aria-label={tx('Clear search')}
                     >
-                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} width={14} height={14}>
-                        <polyline points="3 6 5 6 21 6" />
-                        <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6" />
-                        <path d="M10 11v6M14 11v6" />
-                        <path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2" />
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.4} strokeLinecap="round" width={12} height={12}>
+                        <path d="M18 6 6 18M6 6l12 12" />
                       </svg>
                     </button>
-                  </div>
-                  <div className={styles.historyItemMeta}>
-                    <span>{formatHistoryDate(conv.updatedAt || conv.createdAt)}</span>
-                    {conv.id === currentConversationId && (
-                      <span className={styles.historyItemCurrent}>{tx('Current')}</span>
-                    )}
-                  </div>
+                  )}
+                </label>
+              )}
+            </div>
+
+            <div className={styles.historyList}>
+              {!conversationsLoaded && conversations.length === 0 ? (
+                <div className={styles.chatSkeleton} aria-hidden="true">
+                  {[72, 54, 64, 46].map((w, i) => (
+                    <div key={i} className={styles.skelRow}><span style={{ width: `${w}%` }} /></div>
+                  ))}
                 </div>
-              ))}
+              ) : filteredConversations.length === 0 ? (
+                <div className={styles.historyEmpty}>
+                  <div className={styles.historyEmptyIcon} aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round" width={22} height={22}>
+                      {conversations.length === 0
+                        ? <path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12Z" />
+                        : <><circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" /></>}
+                    </svg>
+                  </div>
+                  <p className={styles.historyEmptyTitle}>
+                    {conversations.length === 0 ? tx('No conversations yet') : tx('No matches for your search')}
+                  </p>
+                  {conversations.length === 0 && (
+                    <p className={styles.historyEmptyText}>{tx('Your chats with MO will show up here')}</p>
+                  )}
+                </div>
+              ) : (
+                historyGroups.map((group) => (
+                  <section key={group.key} className={styles.historyGroup}>
+                    <h4 className={styles.historyGroupLabel}>{group.label}</h4>
+                    {group.items.map((conv) => {
+                      const active = conv.id === currentConversationId;
+                      const confirming = pendingDeleteId === conv.id;
+                      return (
+                        <div
+                          key={conv.id}
+                          className={`${styles.historyItem}${active ? ` ${styles.historyItemActive}` : ''}${deletingId === conv.id ? ` ${styles.historyItemDeleting}` : ''}`}
+                          onClick={() => handleLoadConversation(conv.id)}
+                          role="button"
+                          tabIndex={0}
+                          aria-current={active ? 'true' : undefined}
+                          onKeyDown={(e) => {
+                            if (e.key === 'Enter' || e.key === ' ') {
+                              e.preventDefault();
+                              handleLoadConversation(conv.id);
+                            }
+                          }}
+                        >
+                          <div className={styles.historyItemBody}>
+                            <span className={styles.historyItemTitle}>
+                              {conv.title || tx('Untitled conversation')}
+                            </span>
+                            <span className={styles.historyItemMeta}>
+                              {active && <span className={styles.historyItemCurrent}>{tx('Current')}</span>}
+                              {formatHistoryDate(conv.updatedAt || conv.createdAt)}
+                            </span>
+                          </div>
+                          <button
+                            type="button"
+                            className={`${styles.historyItemAction}${confirming ? ` ${styles.historyItemActionConfirm}` : ''}`}
+                            title={tx('Delete conversation')}
+                            aria-label={confirming ? tx('Tap again to delete') : tx('Delete conversation')}
+                            disabled={deletingId === conv.id}
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              handleDeleteConversation(conv.id);
+                            }}
+                          >
+                            {confirming ? (
+                              <span>{tx('Delete?')}</span>
+                            ) : (
+                              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" width={15} height={15}>
+                                <path d="M3 6h18" />
+                                <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6" />
+                                <path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2" />
+                              </svg>
+                            )}
+                          </button>
+                        </div>
+                      );
+                    })}
+                  </section>
+                ))
+              )}
             </div>
           </div>
         </>
