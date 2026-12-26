@@ -256,13 +256,15 @@ export async function POST(request: NextRequest) {
     let liveBizContextText = '';
     if (businessId) {
       try {
-        const ctx = await loadMoBusinessContext(businessId);
+        const ctx = await loadMoBusinessContext(businessId, { timeZone: (body as any)?.timeZone });
         if (ctx) {
           liveBizContextText = formatMoBusinessContextForPrompt(ctx);
           console.log('[Ask MO] live context', {
             sellable: ctx.sellable.length,
             ingredients: ctx.ingredients.length,
             todayTx: ctx.todayTx,
+            yesterdayTx: ctx.yesterdayTx,
+            timeZone: ctx.timeZone,
             top: ctx.topItemsToday.slice(0, 3).map((i) => i.name),
           });
         }

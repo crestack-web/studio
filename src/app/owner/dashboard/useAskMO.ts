@@ -296,8 +296,13 @@ export function useAskMO({ userId, userPlan, businessId, branchId, branchName }:
     load();
   }, [userId, userPlan, businessId]);
 
+  // Refresh at most once a minute: the old guard loaded the summary once
+  // per session, so sales made later never reached MO.
+  const businessSummaryAtRef = useRef(0);
   const loadBusinessData = useCallback(async () => {
-    if (!businessId || businessSummary) return;
+    if (!businessId) return;
+    if (businessSummary && Date.now() - businessSummaryAtRef.current < 60_000) return;
+    businessSummaryAtRef.current = Date.now();
     try {
       const isRestaurant = await isRestaurantBusiness(businessId);
       const todayDate = new Date();
@@ -367,6 +372,7 @@ export function useAskMO({ userId, userPlan, businessId, branchId, branchName }:
         totalExpenses += Number((data as any).amount || 0) || 0;
       }
 
+      businessSummaryAtRef.current = Date.now();
       setBusinessSummary({
         totalSales,
         totalProfit,

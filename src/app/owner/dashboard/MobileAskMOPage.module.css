@@ -1794,8 +1794,8 @@
     z-index: 1;
     flex-shrink: 0;
     padding: 6px 12px 0;
-    /* clear the fixed nav + its raised MO button */
-    margin-bottom: calc(var(--bottom-nav-height, 60px) + 16px);
+    /* clear the fixed nav + its raised MO button, with a small gap */
+    margin-bottom: calc(var(--bottom-nav-height, 60px) + 10px);
     background: var(--bg);
   }
 }

@@ -768,6 +768,7 @@ export function MobileAskMOPage() {
         languageName: langMeta.name,
         businessCategory: businessCategory,
         businessSummary: businessSummary,
+        timeZone: (() => { try { return Intl.DateTimeFormat().resolvedOptions().timeZone; } catch { return undefined; } })(),
         userRole: (user.role && !['user',''].includes(String(user.role).toLowerCase())) ? user.role : 'owner',
       };
       if (audioBase64) requestBody.audio = audioBase64;

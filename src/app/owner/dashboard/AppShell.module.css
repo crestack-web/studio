@@ -96,3 +96,9 @@
 }
 .placeholder p { color: var(--text-2); line-height: 1.55; }
 @media (max-width: 480px) { .page { padding-inline: 14px; } }
+
+/* Full-height pages (Ask MO) manage their own spacing. The mobile .page
+   rule above (18px top, 88px bottom) was leaking into them and pushed the
+   Ask MO composer ~88px above the bottom nav. */
+.page.pageFullHeight { padding: 0; max-width: none; margin: 0; }
+@media (max-width: 768px) { .page.pageFullHeight { padding: 0; } }
