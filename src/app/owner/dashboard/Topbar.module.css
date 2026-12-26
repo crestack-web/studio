@@ -155,20 +155,21 @@
   color: var(--text-2);
 }
 
-/* ── Ask MO AI Button ── */
+/* ── Ask MO AI Button (icon-only MO navigation button) ── */
 .aiBtn {
-  width: auto;
-  height: auto;
-  padding: 8px 16px;
-  gap: 8px;
+  width: 36px;
+  height: 36px;
+  min-width: 36px;
+  min-height: 36px;
+  padding: 0;
+  gap: 0;
+  border-radius: 999px;
   background: var(--text-1);
   border: none;
   color: var(--surface);
-  font-weight: 600;
-  font-size: 0.85rem;
+  flex-shrink: 0;
   transition: all 0.3s ease;
   box-shadow: 0 2px 8px rgba(25, 25, 25, 0.18);
-  white-space: nowrap;
 }
 
 .aiBtn:hover {
@@ -177,7 +178,9 @@
   transform: translateY(-1px);
 }
 
-.aiBtn svg {
+.iconBtn.aiBtn svg {
+  width: 22px;
+  height: 22px;
   color: inherit;
 }
 
@@ -489,9 +492,10 @@
 .hamburger { width: 36px; height: 36px; border: none; border-radius: 10px; }
 .hamburger:hover { background: var(--hover); }
 .aiBtn {
-  padding: 9px 16px; border-radius: 999px;
+  width: 38px; height: 38px; min-width: 38px; min-height: 38px;
+  padding: 0; border-radius: 999px;
   background: var(--text-1); color: var(--surface);
-  font-size: 0.86rem; font-weight: 600;
+  border: none;
   box-shadow: 0 1px 2px rgba(25, 25, 25, 0.18);
 }
 .aiBtn:hover { background: color-mix(in srgb, var(--text-1) 86%, var(--surface)); transform: none; box-shadow: 0 4px 14px -4px rgba(25, 25, 25, 0.35); }
@@ -507,10 +511,11 @@
 .aiBtn { background: var(--text-1); color: var(--surface); border-radius: 999px; min-height: 38px; box-shadow: none; }
 .aiBtn:hover { background: color-mix(in srgb, var(--text-1) 86%, var(--surface)); box-shadow: 0 6px 16px -8px rgba(25,25,25,.45); transform: none; }
 .iconBtn, .themeBtn, .userBtn { min-width: 38px; min-height: 38px; }
-@media (max-width: 480px) { .aiBtn { padding-inline: 12px; } .subtitle { display: none; } }
+@media (max-width: 480px) { .subtitle { display: none; } }
 
 /* ── Monochrome icons (2026-12-24): gray/ink, purple only active ── */
 .iconBtn:hover svg, .hamburger:hover svg { color: var(--text-1); }
+.iconBtn.aiBtn:hover svg, .iconBtn.aiBtn.aiBtnActive svg { color: var(--surface); }
 .aiBtnActive, .aiBtnActive:hover { background: var(--purple); color: #fff; }
 [data-theme='dark'] .iconBtnActive svg { color: #C4B0FA; }
 .iconBtn:focus-visible, .hamburger:focus-visible, .userBtn:focus-visible,

@@ -234,10 +234,10 @@ export function Topbar() {
           className={`${styles.iconBtn} ${styles.aiBtn} ${aiPanelOpen ? styles.aiBtnActive : ''}`}
           onClick={toggleAIPanel}
           aria-pressed={aiPanelOpen}
+          aria-label={tx('Ask MO AI Assistant')}
           title={tx('Ask MO AI Assistant')}
         >
           <MoIcon size={18} />
-          <span>{tx('Ask MO')}</span>
         </button>
 
         <button
