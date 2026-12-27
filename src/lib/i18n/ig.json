@@ -6967,5 +6967,7 @@
  "This file type is not supported": "Anaghị akwado ụdị faịlụ a",
  "File is too large (max 3 MB)": "Faịlụ ahụ buru ibu (kacha 3 MB)",
  "Could not read this file": "Enweghị ike ịgụ faịlụ a",
- "Attachments are too large together. Remove one and try again.": "Ihe ndị etinyere buru ibu ọnụ. Wepụ otu ma nwaa ọzọ."
+ "Attachments are too large together. Remove one and try again.": "Ihe ndị etinyere buru ibu ọnụ. Wepụ otu ma nwaa ọzọ.",
+ "Couldn't read the voice note. Please record it again.": "Enweghị ike ịgụ ozi olu ahụ. Biko dekọọ ya ọzọ.",
+ "MO couldn't hear that voice note clearly. Please record it again or type your question.": "MO anụghị ozi olu ahụ nke ọma. Biko dekọọ ya ọzọ ma ọ bụ dee ajụjụ gị."
 }

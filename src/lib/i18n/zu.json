@@ -6896,5 +6896,7 @@
  "This file type is not supported": "Lolu hlobo lwefayela alusekelwa",
  "File is too large (max 3 MB)": "Ifayela likhulu kakhulu (okuphezulu u-3 MB)",
  "Could not read this file": "Ayikwazanga ukufunda leli fayela",
- "Attachments are too large together. Remove one and try again.": "Okunamathiselwe kukhulu kakhulu ndawonye. Susa okukodwa bese uzama futhi."
+ "Attachments are too large together. Remove one and try again.": "Okunamathiselwe kukhulu kakhulu ndawonye. Susa okukodwa bese uzama futhi.",
+ "Couldn't read the voice note. Please record it again.": "Ayikwazanga ukufunda umlayezo wezwi. Sicela uwuqophe futhi.",
+ "MO couldn't hear that voice note clearly. Please record it again or type your question.": "U-MO akawuzwanga kahle lowo mlayezo wezwi. Sicela uwuqophe futhi noma ubhale umbuzo wakho."
 }

@@ -1,0 +1,201 @@
+/**
+ * OpenRouter is MO's model provider (Ask MO chat, attachments, voice notes).
+ *
+ * Defaults are Google Gemini models: strong in Hausa, Yoruba, Igbo, Swahili,
+ * Amharic, Zulu, Arabic and French, and they read photos and PDFs natively.
+ * Every model is env-overridable so it can be swapped without a code change:
+ *   OPENROUTER_API_KEY          (required)
+ *   OPENROUTER_MO_MODEL         chat model            (default google/gemini-3.8-flash)
+ *   OPENROUTER_MO_FALLBACK_MODELS comma-separated     (default google/gemini-3.5-flash)
+ *   OPENROUTER_STT_MODEL        voice-note transcription (default google/gemini-3.5-transcribe)
+ *   OPENROUTER_STT_FALLBACK_MODEL                     (default elevenlabs/scribe-v3)
+ *   OPENROUTER_DOC_MODEL        PDF text extraction   (default = chat model)
+ */
+
+const BASE_URL = 'https://openrouter.ai/api/v1';
+
+const envList = (v: string | undefined) =>
+  (v || '').split(',').map((s) => s.trim()).filter(Boolean);
+
+export const MO_CHAT_MODEL = process.env.OPENROUTER_MO_MODEL?.trim() || 'google/gemini-3.8-flash';
+export const MO_FALLBACK_MODELS = (() => {
+  const list = envList(process.env.OPENROUTER_MO_FALLBACK_MODELS);
+  return (list.length ? list : ['google/gemini-3.5-flash']).filter((m) => m !== MO_CHAT_MODEL);
+})();
+export const MO_STT_MODEL = process.env.OPENROUTER_STT_MODEL?.trim() || 'google/gemini-3.5-transcribe';
+export const MO_STT_FALLBACK_MODEL =
+  process.env.OPENROUTER_STT_FALLBACK_MODEL?.trim() || 'elevenlabs/scribe-v3';
+export const MO_DOC_MODEL = process.env.OPENROUTER_DOC_MODEL?.trim() || MO_CHAT_MODEL;
+
+export function isOpenRouterConfigured(): boolean {
+  const key = process.env.OPENROUTER_API_KEY?.trim();
+  return Boolean(key && !key.startsWith('your-'));
+}
+
+function headers(): Record<string, string> {
+  const site = process.env.NEXT_PUBLIC_SITE_URL || process.env.NEXT_PUBLIC_APP_URL || 'https://busmo.app';
+  return {
+    Authorization: `Bearer ${process.env.OPENROUTER_API_KEY?.trim() || ''}`,
+    'Content-Type': 'application/json',
+    'HTTP-Referer': site,
+    'X-Title': 'Busmo MO',
+  };
+}
+
+export class OpenRouterError extends Error {
+  status: number;
+  constructor(message: string, status: number) {
+    super(message);
+    this.status = status;
+  }
+}
+
+async function postJson(path: string, body: unknown, timeoutMs: number): Promise<any> {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), timeoutMs);
+  try {
+    const res = await fetch(`${BASE_URL}${path}`, {
+      method: 'POST',
+      headers: headers(),
+      body: JSON.stringify(body),
+      signal: controller.signal,
+    });
+    const raw = await res.text();
+    let data: any = null;
+    try { data = raw ? JSON.parse(raw) : null; } catch { /* non-JSON error body */ }
+    if (!res.ok || data?.error) {
+      const msg = data?.error?.message || raw.slice(0, 300) || `HTTP ${res.status}`;
+      throw new OpenRouterError(`OpenRouter ${path} failed: ${msg}`, res.status || 500);
+    }
+    return data;
+  } catch (err: any) {
+    if (err?.name === 'AbortError') throw new OpenRouterError(`OpenRouter ${path} timed out after ${timeoutMs}ms`, 504);
+    throw err;
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+/** OpenAI-style content part helpers. */
+export const textPart = (text: string) => ({ type: 'text', text });
+export const imagePart = (dataUrl: string) => ({ type: 'image_url', image_url: { url: dataUrl } });
+export const filePart = (filename: string, dataUrl: string) => ({
+  type: 'file',
+  file: { filename, file_data: dataUrl },
+});
+
+export type ChatResult = { text: string; model: string };
+
+function extractText(data: any): string {
+  const content = data?.choices?.[0]?.message?.content;
+  if (typeof content === 'string') return content;
+  if (Array.isArray(content)) return content.map((p: any) => (p?.type === 'text' ? p.text : '')).join('');
+  return '';
+}
+
+/**
+ * Chat completion with model fallback. Retries each model once on
+ * transient errors (429/5xx/timeouts) before moving to the next.
+ */
+export async function openRouterChat(opts: {
+  messages: any[];
+  model?: string;
+  fallbacks?: string[];
+  temperature?: number;
+  maxTokens?: number;
+  timeoutMs?: number;
+}): Promise<ChatResult> {
+  const chain = Array.from(new Set([opts.model || MO_CHAT_MODEL, ...(opts.fallbacks ?? MO_FALLBACK_MODELS)]));
+  let lastError: any;
+  for (const model of chain) {
+    for (let attempt = 1; attempt <= 2; attempt++) {
+      try {
+        const data = await postJson(
+          '/chat/completions',
+          {
+            model,
+            messages: opts.messages,
+            temperature: opts.temperature ?? 0.4,
+            ...(opts.maxTokens ? { max_tokens: opts.maxTokens } : {}),
+          },
+          opts.timeoutMs ?? 45_000,
+        );
+        const text = extractText(data).trim();
+        if (!text) throw new OpenRouterError(`Empty reply from ${model}`, 502);
+        return { text, model: data?.model || model };
+      } catch (err: any) {
+        lastError = err;
+        const status = err?.status ?? 500;
+        const transient = status === 429 || status >= 500;
+        console.error(`❌ [OpenRouter] ${model} attempt ${attempt} failed:`, err?.message || err);
+        if (!transient) break; // bad request for this model → try the next model
+        if (attempt < 2) await new Promise((r) => setTimeout(r, 800 * attempt));
+      }
+    }
+  }
+  throw lastError || new Error('OpenRouter chat failed');
+}
+
+/** Map a browser MediaRecorder / upload MIME type to an OpenRouter audio format. */
+export function audioFormatFromMime(mime: string | undefined | null): string {
+  const m = (mime || '').toLowerCase().split(';')[0].trim();
+  if (m.includes('webm')) return 'webm';
+  if (m.includes('ogg') || m.includes('opus')) return 'ogg';
+  if (m.includes('mp4') || m.includes('m4a') || m.includes('x-m4a')) return 'm4a';
+  if (m.includes('aac')) return 'aac';
+  if (m.includes('mpeg') || m.includes('mp3')) return 'mp3';
+  if (m.includes('wav') || m.includes('wave')) return 'wav';
+  if (m.includes('flac')) return 'flac';
+  return 'webm';
+}
+
+/** Split "data:audio/webm;codecs=opus;base64,AAAA" into mime + raw base64. */
+export function splitDataUrl(input: string): { mime: string; base64: string } {
+  if (!input.startsWith('data:')) return { mime: '', base64: input };
+  const comma = input.indexOf(',');
+  const header = input.slice(5, comma);
+  return { mime: header.split(';')[0] || '', base64: input.slice(comma + 1) };
+}
+
+/**
+ * Transcribe a voice note. `language` is an ISO-639-1 hint (e.g. "ha");
+ * if a model rejects the hint we retry with auto-detect, then fall back to
+ * the second STT model.
+ */
+export async function openRouterTranscribe(opts: {
+  base64: string;
+  mimeType?: string;
+  language?: string;
+  timeoutMs?: number;
+}): Promise<{ text: string; model: string }> {
+  const format = audioFormatFromMime(opts.mimeType);
+  const lang = (opts.language || '').toLowerCase().split(/[-_]/)[0];
+  const models = Array.from(new Set([MO_STT_MODEL, MO_STT_FALLBACK_MODEL]));
+  let lastError: any;
+  for (const model of models) {
+    const variants = lang ? [lang, undefined] : [undefined];
+    for (const language of variants) {
+      try {
+        const data = await postJson(
+          '/audio/transcriptions',
+          {
+            model,
+            input_audio: { data: opts.base64, format },
+            ...(language ? { language } : {}),
+          },
+          opts.timeoutMs ?? 60_000,
+        );
+        const text = String(data?.text ?? '').trim();
+        if (text) return { text, model };
+        lastError = new Error(`Empty transcript from ${model}`);
+      } catch (err: any) {
+        lastError = err;
+        console.error(`❌ [OpenRouter STT] ${model} (lang=${language || 'auto'}) failed:`, err?.message || err);
+        const status = err?.status ?? 500;
+        // A 400 with a language hint may just be an unsupported code → retry auto.
+        if (!(status === 400 && language)) break;
+      }
+    }
+  }
+  throw lastError || new Error('Transcription failed');
+}

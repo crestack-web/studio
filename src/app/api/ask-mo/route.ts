@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { getMistralClient, DEFAULT_MODEL, FLAGSHIP_MODEL, STT_MODEL } from '@/ai/mistral';
+import { isOpenRouterConfigured, openRouterChat, openRouterTranscribe, splitDataUrl as splitAudioDataUrl, imagePart, textPart, MO_CHAT_MODEL } from '@/ai/openrouter';
 import {
   isOpenAICompatibleConfigured,
   completeWithOpenAICompatible,
@@ -263,6 +263,45 @@ export async function POST(request: NextRequest) {
       // First photo also feeds photo-aware actions such as "add this product".
       const firstPhoto = attachments.find((a) => String(a.mimeType || '').startsWith('image/'));
       if (firstPhoto?.data) image = firstPhoto.data;
+    }
+
+    // Voice note: transcribe it up front (Gemini / ElevenLabs STT via
+    // OpenRouter, both handle Hausa) so intents like "na sayar da shinkafa
+    // uku" can record sales exactly like typed messages.
+    let transcribedAudio = '';
+    let voiceNoteOnly = false;
+    if (audio && typeof audio === 'string') {
+      const { mime, base64 } = splitAudioDataUrl(audio);
+      if (base64) {
+        try {
+          const stt = await openRouterTranscribe({ base64, mimeType: mime || 'audio/webm', language: language || undefined });
+          transcribedAudio = stt.text;
+          console.log('🎤 [Ask MO API] Voice note transcribed', { model: stt.model, chars: transcribedAudio.length });
+        } catch (audioError: any) {
+          console.error('❌ [Ask MO API] Voice note transcription failed:', audioError?.message || audioError);
+        }
+      }
+      const typed = typeof message === 'string' ? message.trim() : '';
+      if (!typed && transcribedAudio) {
+        message = transcribedAudio.slice(0, 4000);
+        voiceNoteOnly = true;
+      } else if (!typed && !transcribedAudio && !attachments.length && !image) {
+        if (meteredBusinessId && meteredRequestId && creditsCharged > 0) {
+          await refundAskMoCredits({
+            businessId: meteredBusinessId,
+            requestId: meteredRequestId,
+            feature: 'ask_mo',
+            reason: 'voice_transcription_failed',
+          });
+        }
+        return NextResponse.json(
+          {
+            error: 'voice_transcription_failed',
+            message: "MO couldn't hear that voice note clearly. Please record it again or type your question.",
+          },
+          { status: 422 }
+        );
+      }
     }
 
     const originalUserMessage = typeof message === 'string' ? message.trim() : '';
@@ -1093,10 +1132,9 @@ KNOWN BUSINESS PROFILE (from the owner's Busmo account — authoritative, DO NOT
 
     // Step 3: Generate AI response for conversational context
     const localAiEnabled = isOpenAICompatibleConfigured();
-    const mistralApiKey = process.env.MISTRAL_API_KEY;
-    const mistralEnabled = Boolean(mistralApiKey && mistralApiKey !== 'your-mistral-api-key');
-    if (!localAiEnabled && !mistralEnabled) {
-      console.error('❌ [Ask MO API] Neither self-hosted AI nor Mistral API key is configured');
+    const openRouterEnabled = isOpenRouterConfigured();
+    if (!localAiEnabled && !openRouterEnabled) {
+      console.error('❌ [Ask MO API] Neither self-hosted AI nor OPENROUTER_API_KEY is configured');
       
       // Return structured response if action was executed
       if (renderedResponse) {
@@ -1333,12 +1371,11 @@ If NO action was executed, you MUST follow these rules:
 
     systemPrompt = `${systemPrompt}\n\n${knownCategoryInstruction}`;
 
-    const mistral = getMistralClient();
 
     // Attachments: photos go to the vision model; documents become text.
     let processedAttachments: AskMoProcessedAttachments = { images: [], documents: [] };
     if (attachments.length) {
-      processedAttachments = await processAskMoAttachments(mistral, attachments);
+      processedAttachments = await processAskMoAttachments(attachments);
       console.log('📎 [Ask MO API] Attachments processed', {
         images: processedAttachments.images.length,
         documents: processedAttachments.documents.map((d) => ({ kind: d.kind, chars: d.text.length, error: d.error })),
@@ -1349,94 +1386,52 @@ If NO action was executed, you MUST follow these rules:
       imageInputs.unshift(image);
     }
 
-    // Mistral primary: default (small) model for text, flagship (large)
-    // only for image/vision requests.
-    const modelName = imageInputs.length ? FLAGSHIP_MODEL : DEFAULT_MODEL;
-
-    // Transcribe audio once via Voxtral so the transcript can be included as text
-    let transcribedAudio = '';
-    if (audio && typeof audio === 'string') {
-      const [audioHeader, audioData] = audio.split(',');
-      const audioMimeType = audioHeader?.split(';')[0]?.split(':')[1] || 'audio/webm';
-      if (audioData) {
-        try {
-          const audioBuffer = Buffer.from(audioData, 'base64');
-          const extension = audioMimeType.includes('mp3') || audioMimeType.includes('mpeg')
-            ? 'mp3'
-            : audioMimeType.includes('wav')
-              ? 'wav'
-              : 'webm';
-          const transcriptionResult = await mistral.audio.transcriptions.complete({
-            model: STT_MODEL,
-            file: new File([audioBuffer], `voice.${extension}`, { type: audioMimeType }),
-            language: language || 'en',
-          });
-          transcribedAudio = transcriptionResult.text?.trim() || '';
-        } catch (audioError) {
-          console.error('❌ [Ask MO API] Audio transcription failed, continuing without audio:', audioError);
-        }
-      }
-    }
-
     const attachmentPrompt = formatAttachmentsForPrompt(processedAttachments);
-    const questionText = (typeof message === 'string' && message.trim())
-      ? message
-      : (attachmentPrompt ? 'Please look at what I attached and tell me what matters for my business.' : String(message || ''));
-    const userContent: any[] = [{ type: 'text', text: questionText }];
-    if (attachmentPrompt) userContent.push({ type: 'text', text: attachmentPrompt });
+    const typedText = voiceNoteOnly ? '' : (typeof message === 'string' ? message.trim() : '');
+    const questionText = typedText
+      ? typedText
+      : transcribedAudio
+        ? transcribedAudio
+        : (attachmentPrompt ? 'Please look at what I attached and tell me what matters for my business.' : String(message || ''));
+    const userContent: any[] = [textPart(
+      !typedText && transcribedAudio
+        ? `[The user sent a voice note. Reply in the language they spoke. Transcript:]\n${transcribedAudio}`
+        : questionText
+    )];
+    if (attachmentPrompt) userContent.push(textPart(attachmentPrompt));
     let hasImage = false;
     for (const img of imageInputs.slice(0, 4)) {
       const [imgHeader, imgData] = img.split(',');
       const imgMimeType = imgHeader?.split(';')[0]?.split(':')[1] || 'image/jpeg';
       if (imgData) {
         hasImage = true;
-        userContent.push({ type: 'image_url', imageUrl: `data:${imgMimeType};base64,${imgData}` });
+        userContent.push(imagePart(`data:${imgMimeType};base64,${imgData}`));
       }
     }
-    if (transcribedAudio) {
-      userContent.push({ type: 'text', text: `[Transcribed voice message: ${transcribedAudio}]` });
+    if (transcribedAudio && typedText) {
+      userContent.push(textPart(`[The user also sent a voice note. Transcript: ${transcribedAudio}]`));
     }
     const chatMessages: any[] = buildAskMoChatMessages(systemPrompt, effectiveHistory, userContent);
 
     let result: any;
     let lastError: any;
-    let providerUsed: 'self-hosted' | 'mistral' = 'mistral';
+    let providerUsed: 'self-hosted' | 'openrouter' = 'openrouter';
+    let modelUsed = MO_CHAT_MODEL;
 
-    if (!result && mistralEnabled) {
-      const maxRetries = 3;
-      const baseDelay = 1000;
-
-      for (let attempt = 1; attempt <= maxRetries; attempt++) {
-        try {
-          const timeoutPromise = new Promise((_, reject) => {
-            setTimeout(() => reject(new Error('AI request timed out after 30 seconds')), 30000);
-          });
-
-          result = await Promise.race([
-            mistral.chat.complete({
-              model: modelName,
-              messages: chatMessages,
-            }),
-            timeoutPromise,
-          ]) as any;
-          providerUsed = 'mistral';
-
-          break;
-        } catch (error: any) {
-          lastError = error;
-          console.error(`❌ [Ask MO API] Attempt ${attempt} failed:`, error.message);
-
-          if (attempt < maxRetries) {
-            const delay = baseDelay * Math.pow(2, attempt - 1);
-            console.log(`🔄 [Ask MO API] Retrying in ${delay}ms...`);
-            await new Promise(resolve => setTimeout(resolve, delay));
-          }
-        }
+    if (!result && openRouterEnabled) {
+      try {
+        const reply = await openRouterChat({ messages: chatMessages, timeoutMs: 45_000 });
+        result = { choices: [{ message: { content: reply.text } }] };
+        providerUsed = 'openrouter';
+        modelUsed = reply.model;
+      } catch (error: any) {
+        lastError = error;
+        console.error('❌ [Ask MO API] OpenRouter failed:', error?.message || error);
       }
     }
 
     // Self-hosted open model (gpt-oss-20b via vLLM) is a secondary fallback
-    // only — Mistral is primary. It is text-only, so image requests never
+    // only — OpenRouter is primary. It is text-only, so image requests never
     // fall back to it.
     if (!result && localAiEnabled && !hasImage) {
       try {
@@ -1455,7 +1450,7 @@ If NO action was executed, you MUST follow these rules:
     if (!result) {
       throw lastError || new Error('Failed to generate response after retries');
     }
-    console.log(`✅ [Ask MO API] Model provider: ${providerUsed}`);
+    console.log(`✅ [Ask MO API] Model provider: ${providerUsed} (${modelUsed})`);
 
     const content = result.choices?.[0]?.message?.content;
     const text = typeof content === 'string'
@@ -1496,6 +1491,7 @@ If NO action was executed, you MUST follow these rules:
             files: processedAttachments.documents.map((d) => ({ name: d.name, kind: d.kind, ok: !d.error || !!d.text, error: d.error })),
           }
         : undefined,
+      transcript: transcribedAudio || undefined,
       creditsCharged,
       creditsRemaining,
       timestamp: new Date().toISOString()
@@ -1537,7 +1533,7 @@ If NO action was executed, you MUST follow these rules:
       );
     }
     
-    if (errorMessage.includes('API key') || errorMessage.includes('MISTRAL_API_KEY')) {
+    if (errorMessage.includes('API key') || errorMessage.includes('OPENROUTER_API_KEY')) {
       return NextResponse.json(
         { 
           error: 'Mo is not available right now',

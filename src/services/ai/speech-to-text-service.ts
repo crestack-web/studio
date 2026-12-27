@@ -1,7 +1,7 @@
 /**
  * Client-side transcription helper.
- * All actual Mistral Voxtral API calls happen server-side via POST /api/transcribe
- * so that Buffer, process.env.MISTRAL_API_KEY, etc. are never accessed
+ * Transcription runs server-side via POST /api/transcribe (OpenRouter)
+ * so that Buffer, process.env.OPENROUTER_API_KEY, etc. are never accessed
  * in the browser.
  */
 

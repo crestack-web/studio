@@ -6896,5 +6896,7 @@
  "This file type is not supported": "Hierdie lêertipe word nie ondersteun nie",
  "File is too large (max 3 MB)": "Lêer is te groot (maks. 3 MB)",
  "Could not read this file": "Kon nie hierdie lêer lees nie",
- "Attachments are too large together. Remove one and try again.": "Die aanhegsels is saam te groot. Verwyder een en probeer weer."
+ "Attachments are too large together. Remove one and try again.": "Die aanhegsels is saam te groot. Verwyder een en probeer weer.",
+ "Couldn't read the voice note. Please record it again.": "Kon nie die stemnota lees nie. Neem dit asseblief weer op.",
+ "MO couldn't hear that voice note clearly. Please record it again or type your question.": "MO kon daardie stemnota nie duidelik hoor nie. Neem dit weer op of tik jou vraag."
 }

@@ -6968,5 +6968,7 @@
  "This file type is not supported": "Ba a goyon bayan irin wannan fayil",
  "File is too large (max 3 MB)": "Fayil ya yi girma (iyaka 3 MB)",
  "Could not read this file": "Ba a iya karanta wannan fayil ba",
- "Attachments are too large together. Remove one and try again.": "Abubuwan da aka makala sun yi girma tare. Cire ɗaya ka sake gwadawa."
+ "Attachments are too large together. Remove one and try again.": "Abubuwan da aka makala sun yi girma tare. Cire ɗaya ka sake gwadawa.",
+ "Couldn't read the voice note. Please record it again.": "Ba a iya karanta saƙon murya ba. Da fatan za a sake nadawa.",
+ "MO couldn't hear that voice note clearly. Please record it again or type your question.": "MO bai ji wannan saƙon murya sosai ba. Sake nadawa ko ka rubuta tambayarka."
 }

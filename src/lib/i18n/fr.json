@@ -7203,5 +7203,7 @@
  "This file type is not supported": "Ce type de fichier n'est pas pris en charge",
  "File is too large (max 3 MB)": "Fichier trop volumineux (3 Mo max)",
  "Could not read this file": "Impossible de lire ce fichier",
- "Attachments are too large together. Remove one and try again.": "Les pièces jointes sont trop volumineuses ensemble. Retirez-en une et réessayez."
+ "Attachments are too large together. Remove one and try again.": "Les pièces jointes sont trop volumineuses ensemble. Retirez-en une et réessayez.",
+ "Couldn't read the voice note. Please record it again.": "Impossible de lire la note vocale. Veuillez la réenregistrer.",
+ "MO couldn't hear that voice note clearly. Please record it again or type your question.": "MO n'a pas bien entendu cette note vocale. Réenregistrez-la ou tapez votre question."
 }

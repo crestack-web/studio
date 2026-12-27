@@ -1,22 +1,11 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { getMistralClient, STT_MODEL } from '@/ai/mistral';
+import { isOpenRouterConfigured, openRouterTranscribe } from '@/ai/openrouter';
 import { getRequestUser, hasBusinessAccess, rateLimit } from '@/lib/api-auth';
 import { requireEntitlement } from '@/lib/subscription/entitlement-server';
 import { TRANSCRIBE_CREDITS } from '@/lib/subscription/entitlement-core';
 import { debitAskMoCredits, refundAskMoCredits } from '@/lib/ask-mo/metering';
 import { getSupabaseAdmin } from '@/lib/supabase-server';
 
-const MIME_EXTENSIONS: Record<string, string> = {
-  'audio/webm': 'webm',
-  'audio/mp3': 'mp3',
-  'audio/mpeg': 'mp3',
-  'audio/wav': 'wav',
-  'audio/wave': 'wav',
-  'audio/ogg': 'ogg',
-  'audio/mp4': 'm4a',
-  'audio/aac': 'aac',
-  'audio/flac': 'flac',
-};
 
 export async function POST(request: NextRequest) {
   let meteredBusinessId: string | null = null;
@@ -89,18 +78,15 @@ export async function POST(request: NextRequest) {
     const resolvedMimeType = mimeType || 'audio/webm';
     const resolvedLanguage = language || 'en';
 
-    const mistral = getMistralClient();
-    const audioBuffer = Buffer.from(base64Data, 'base64');
-    const extension = MIME_EXTENSIONS[resolvedMimeType] || 'webm';
-    const audioFile = new File([audioBuffer], `audio.${extension}`, { type: resolvedMimeType });
-
-    const result = await mistral.audio.transcriptions.complete({
-      model: STT_MODEL,
-      file: audioFile,
+    if (!isOpenRouterConfigured()) {
+      throw new Error('OPENROUTER_API_KEY is not configured');
+    }
+    const result = await openRouterTranscribe({
+      base64: base64Data,
+      mimeType: resolvedMimeType,
       language: resolvedLanguage,
     });
-
-    const transcription = result.text?.trim() || '';
+    const transcription = result.text;
     return NextResponse.json({ transcription });
   } catch (error) {
     if (meteredBusinessId && meteredRequestId) {

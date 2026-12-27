@@ -300,6 +300,7 @@ export function MobileAskMOPage() {
   const textareaRef = useRef<HTMLTextAreaElement>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
   const docInputRef = useRef<HTMLInputElement>(null);
+  const recordingCancelledRef = useRef(false);
   const cameraInputRef = useRef<HTMLInputElement>(null);
   const attachMenuRef = useRef<HTMLDivElement>(null);
   const mediaRecorderRef = useRef<MediaRecorder | null>(null);
@@ -613,6 +614,7 @@ export function MobileAskMOPage() {
     setPendingAttachments([]);
     setAudioBlob(null);
     setAudioUrl(null);
+    setAudioBase64(null);
     setIsTyping(false);
     setIsStreaming(false);
     if (fileInputRef.current) fileInputRef.current.value = '';
@@ -743,7 +745,13 @@ export function MobileAskMOPage() {
         chunks.push(e.data);
       };
 
+      recordingCancelledRef.current = false;
       mediaRecorderRef.current.onstop = async () => {
+        if (recordingCancelledRef.current) {
+          recordingCancelledRef.current = false;
+          stream.getTracks().forEach(track => track.stop());
+          return;
+        }
         const blob = new Blob(chunks, { type: mimeType });
         setAudioBlob(blob);
         const url = URL.createObjectURL(blob);
@@ -777,21 +785,12 @@ export function MobileAskMOPage() {
   };
 
   const cancelRecording = () => {
+    recordingCancelledRef.current = true;
     stopRecording();
     setAudioBlob(null);
     setAudioUrl(null);
+    setAudioBase64(null);
     setRecordingTime(0);
-  };
-
-  const transcribeAudio = async (blob: Blob): Promise<string> => {
-    try {
-      const { transcribeAudio: transcribe } = await import('@/services/ai/speech-to-text-service');
-      const transcription = await transcribe(blob, lang);
-      return transcription;
-    } catch (error) {
-      console.error('Transcription error:', error);
-      return '🎤 Voice message (transcription failed)';
-    }
   };
 
   const send = useCallback(async (text?: string) => {
@@ -833,19 +832,20 @@ export function MobileAskMOPage() {
     let finalImageUrl = firstImage?.dataUrl || undefined;
     let finalAudioUrl = audioUrl || undefined;
 
-    if (audioBlob && !msg) {
-      console.log('🎤 [MobileAskMO] Starting audio transcription');
-      setIsTranscribing(true);
+    // Voice note: MO's server transcribes it (OpenRouter, Hausa-capable) and
+    // answers in one request; the transcript comes back with the reply.
+    const sendingAudioBlob = audioBlob;
+    let voiceData: string | null = null;
+    if (sendingAudioBlob) {
       try {
-        const transcription = await transcribeAudio(audioBlob);
-        finalMessage = transcription;
-        setInput(transcription);
-        console.log('✅ [MobileAskMO] Audio transcription completed', { length: transcription.length });
-      } catch (error) {
-        console.error('❌ [MobileAskMO] Audio transcription failed:', error);
-        finalMessage = '🎤 Voice message (transcription failed)';
-      } finally {
-        setIsTranscribing(false);
+        voiceData = audioBase64 || (await blobToBase64(sendingAudioBlob));
+      } catch {
+        voiceData = null;
+      }
+      if (!voiceData) {
+        showToast(tx("Couldn't read the voice note. Please record it again."));
+        setIsSending(false);
+        return;
       }
     }
 
@@ -872,6 +872,7 @@ export function MobileAskMOPage() {
     setPendingAttachments([]);
     setAudioBlob(null);
     setAudioUrl(null);
+    setAudioBase64(null);
     setRecordingTime(0);
     setIsTyping(true);
     setIsStreaming(true);
@@ -957,7 +958,7 @@ export function MobileAskMOPage() {
         timeZone: (() => { try { return Intl.DateTimeFormat().resolvedOptions().timeZone; } catch { return undefined; } })(),
         userRole: (user.role && !['user',''].includes(String(user.role).toLowerCase())) ? user.role : 'owner',
       };
-      if (audioBase64) requestBody.audio = audioBase64;
+      if (voiceData) requestBody.audio = voiceData;
       
       console.log('📤 [MobileAskMO] Request payload:', {
         messageLength: finalMessage.length,
@@ -981,7 +982,18 @@ export function MobileAskMOPage() {
       });
 
       if (!response.ok) {
-        const errorData = await response.json();
+        const errorData = await response.json().catch(() => ({}));
+        if (response.status === 422 && errorData?.error === 'voice_transcription_failed') {
+          // Put the voice note back so the user can resend or re-record it.
+          setMessages(prev => prev.filter(m => m.id !== userMsg.id && m.id !== botMsgId));
+          if (sendingAudioBlob) {
+            setAudioBlob(sendingAudioBlob);
+            setAudioUrl(finalAudioUrl || URL.createObjectURL(sendingAudioBlob));
+            setAudioBase64(voiceData);
+          }
+          showToast(tx("MO couldn't hear that voice note clearly. Please record it again or type your question."));
+          return;
+        }
         console.error('❌ [MobileAskMO] API error response:', errorData);
         throw new Error(errorData.error || `API error: ${response.status}`);
       }
@@ -989,6 +1001,10 @@ export function MobileAskMOPage() {
       // Handle non-streaming JSON response
       console.log('📡 [MobileAskMO] Parsing JSON response');
       const data = await response.json();
+      if (!userMsg.content && typeof data?.transcript === 'string' && data.transcript.trim()) {
+        const heard = data.transcript.trim();
+        setMessages(prev => prev.map(m => (m.id === userMsg.id ? { ...m, content: heard } : m)));
+      }
       const fullContent = data.answer || data.response || "I'm analysing your business data...";
       console.log('✅ [MobileAskMO] Response received', { 
         responseLength: fullContent.length 
@@ -1057,8 +1073,11 @@ export function MobileAskMOPage() {
         // Ensure user message is included
         const hasUser = prior.some((m) => m.id === userMsg.id);
         const digest: string | undefined = data?.attachments?.digest || undefined;
-        const userWithContext = digest ? { ...userMsg, attachmentContext: digest } : userMsg;
-        const priorWithContext = digest ? prior.map((m) => (m.id === userMsg.id ? userWithContext : m)) : prior;
+        const transcript: string | undefined = !userMsg.content && typeof data?.transcript === 'string' ? data.transcript : undefined;
+        const userWithContext = digest || transcript
+          ? { ...userMsg, ...(digest ? { attachmentContext: digest } : {}), ...(transcript ? { content: transcript } : {}) }
+          : userMsg;
+        const priorWithContext = digest || transcript ? prior.map((m) => (m.id === userMsg.id ? userWithContext : m)) : prior;
         const thread = hasUser ? [...priorWithContext, updatedBotMsg] : [...priorWithContext, userWithContext, updatedBotMsg];
         await saveMessages(activeConversationId, thread);
         setMessages(thread);
@@ -1782,6 +1801,7 @@ export function MobileAskMOPage() {
               onClick={() => {
                 setAudioBlob(null);
                 setAudioUrl(null);
+                setAudioBase64(null);
                 setRecordingTime(0);
               }}
             >

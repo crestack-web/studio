@@ -6896,5 +6896,7 @@
  "This file type is not supported": "ይህ የፋይል አይነት አይደገፍም",
  "File is too large (max 3 MB)": "ፋይሉ በጣም ትልቅ ነው (ከፍተኛ 3 MB)",
  "Could not read this file": "ይህን ፋይል ማንበብ አልተቻለም",
- "Attachments are too large together. Remove one and try again.": "አባሪዎቹ በአንድ ላይ በጣም ትልቅ ናቸው። አንዱን አስወግደህ እንደገና ሞክር።"
+ "Attachments are too large together. Remove one and try again.": "አባሪዎቹ በአንድ ላይ በጣም ትልቅ ናቸው። አንዱን አስወግደህ እንደገና ሞክር።",
+ "Couldn't read the voice note. Please record it again.": "የድምፅ መልዕክቱን ማንበብ አልተቻለም። እባክህ እንደገና ቅዳ።",
+ "MO couldn't hear that voice note clearly. Please record it again or type your question.": "MO ያንን የድምፅ መልዕክት በግልፅ አልሰማም። እባክህ እንደገና ቅዳ ወይም ጥያቄህን ጻፍ።"
 }

@@ -6968,5 +6968,7 @@
  "This file type is not supported": "A kò ṣe àtìlẹ́yìn irú fáìlì yìí",
  "File is too large (max 3 MB)": "Fáìlì náà tóbi jù (ó pọ̀ jù 3 MB)",
  "Could not read this file": "A kò lè ka fáìlì yìí",
- "Attachments are too large together. Remove one and try again.": "Àwọn àsomọ́ tóbi jù papọ̀. Yọ ọ̀kan kí o tún gbìyànjú."
+ "Attachments are too large together. Remove one and try again.": "Àwọn àsomọ́ tóbi jù papọ̀. Yọ ọ̀kan kí o tún gbìyànjú.",
+ "Couldn't read the voice note. Please record it again.": "A kò lè ka ohùn tí o fi ránṣẹ́. Jọ̀wọ́ gba á sílẹ̀ lẹ́ẹ̀kan sí i.",
+ "MO couldn't hear that voice note clearly. Please record it again or type your question.": "MO kò gbọ́ ohùn yẹn dáadáa. Jọ̀wọ́ gba á sílẹ̀ lẹ́ẹ̀kan sí i tàbí kọ ìbéèrè rẹ."
 }

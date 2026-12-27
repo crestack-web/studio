@@ -6896,5 +6896,7 @@
  "This file type is not supported": "Aina hii ya faili haitumiki",
  "File is too large (max 3 MB)": "Faili ni kubwa mno (kiwango cha juu MB 3)",
  "Could not read this file": "Imeshindwa kusoma faili hii",
- "Attachments are too large together. Remove one and try again.": "Viambatisho ni vikubwa mno kwa pamoja. Ondoa kimoja ujaribu tena."
+ "Attachments are too large together. Remove one and try again.": "Viambatisho ni vikubwa mno kwa pamoja. Ondoa kimoja ujaribu tena.",
+ "Couldn't read the voice note. Please record it again.": "Imeshindwa kusoma ujumbe wa sauti. Tafadhali rekodi tena.",
+ "MO couldn't hear that voice note clearly. Please record it again or type your question.": "MO hakusikia ujumbe huo wa sauti vizuri. Tafadhali rekodi tena au andika swali lako."
 }

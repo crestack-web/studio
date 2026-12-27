@@ -1,11 +1,11 @@
 import { inflateRawSync } from 'zlib';
-import type { Mistral } from '@mistralai/mistralai';
+import { openRouterChat, MO_DOC_MODEL, filePart, textPart } from '@/ai/openrouter';
 
 /**
  * Ask MO attachments: photos go to the vision model as images; documents are
  * turned into text on the server and handed to MO alongside the question.
  *
- * Supported documents: PDF (Mistral OCR, so scanned invoices work too),
+ * Supported documents: PDF (read by the Gemini model on OpenRouter, so scanned invoices work too),
  * Word .docx, Excel .xlsx, PowerPoint .pptx, CSV, TXT, Markdown and JSON.
  */
 
@@ -26,7 +26,6 @@ export const ASK_MO_MAX_ATTACHMENTS = 4;
 export const ASK_MO_MAX_ATTACHMENT_CHARS = 4_200_000;
 const MAX_DOC_CHARS = 24_000;
 const MAX_TOTAL_DOC_CHARS = 48_000;
-const OCR_MODEL = process.env.MISTRAL_OCR_MODEL?.trim() || 'mistral-ocr-latest';
 
 const TEXT_EXT = ['txt', 'csv', 'tsv', 'md', 'markdown', 'json', 'log', 'xml', 'html', 'htm'];
 
@@ -201,19 +200,29 @@ function xlsxText(files: Map<string, Buffer>): string {
   return out.join('\n');
 }
 
-async function pdfText(mistral: Mistral, dataUrl: string): Promise<string> {
-  const res: any = await mistral.ocr.process({
-    model: OCR_MODEL,
-    document: { type: 'document_url', documentUrl: dataUrl },
-  } as any);
-  return (res?.pages || [])
-    .map((p: any, i: number) => `--- Page ${i + 1} ---\n${p?.markdown || ''}`)
-    .join('\n')
-    .trim();
+async function pdfText(name: string, dataUrl: string): Promise<string> {
+  const { text } = await openRouterChat({
+    model: MO_DOC_MODEL,
+    temperature: 0,
+    maxTokens: 8000,
+    timeoutMs: 60_000,
+    messages: [
+      {
+        role: 'user',
+        content: [
+          textPart(
+            'Transcribe all readable text in this PDF as plain Markdown, page by page, starting each page with "--- Page N ---". ' +
+              'Keep tables as Markdown tables and keep numbers, prices and dates exactly as written. Do not summarise or add commentary.'
+          ),
+          filePart(name.toLowerCase().endsWith('.pdf') ? name : `${name}.pdf`, dataUrl),
+        ],
+      },
+    ],
+  });
+  return text.trim();
 }
 
 export async function processAskMoAttachments(
-  mistral: Mistral,
   attachments: AskMoAttachmentInput[]
 ): Promise<AskMoProcessedAttachments> {
   const result: AskMoProcessedAttachments = { images: [], documents: [] };
@@ -231,7 +240,7 @@ export async function processAskMoAttachments(
     try {
       const parsed = splitDataUrl(data);
       if (!parsed) throw new Error('File could not be read');
-      if (kind === 'pdf') doc.text = await pdfText(mistral, `data:application/pdf;base64,${parsed.buffer.toString('base64')}`);
+      if (kind === 'pdf') doc.text = await pdfText(name, `data:application/pdf;base64,${parsed.buffer.toString('base64')}`);
       else if (kind === 'docx') doc.text = docxText(readZipEntries(parsed.buffer));
       else if (kind === 'xlsx') doc.text = xlsxText(readZipEntries(parsed.buffer));
       else if (kind === 'pptx') doc.text = pptxText(readZipEntries(parsed.buffer));

@@ -6896,5 +6896,7 @@
  "This file type is not supported": "نوع الملف هذا غير مدعوم",
  "File is too large (max 3 MB)": "الملف كبير جدًا (الحد الأقصى 3 ميغابايت)",
  "Could not read this file": "تعذّرت قراءة هذا الملف",
- "Attachments are too large together. Remove one and try again.": "المرفقات كبيرة جدًا معًا. أزل واحدًا وحاول مرة أخرى."
+ "Attachments are too large together. Remove one and try again.": "المرفقات كبيرة جدًا معًا. أزل واحدًا وحاول مرة أخرى.",
+ "Couldn't read the voice note. Please record it again.": "تعذّرت قراءة الرسالة الصوتية. يرجى تسجيلها مرة أخرى.",
+ "MO couldn't hear that voice note clearly. Please record it again or type your question.": "لم يسمع MO هذه الرسالة الصوتية بوضوح. يرجى تسجيلها مرة أخرى أو كتابة سؤالك."
 }
