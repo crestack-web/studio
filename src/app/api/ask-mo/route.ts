@@ -18,6 +18,14 @@ import { requireEntitlement } from '@/lib/subscription/entitlement-server';
 import { ASK_MO_MESSAGE_CREDITS, ASK_MO_MEDIA_CREDITS } from '@/lib/subscription/entitlement-core';
 import { debitAskMoCredits, refundAskMoCredits } from '@/lib/ask-mo/metering';
 import { sanitizeConversationHistory, buildAskMoChatMessages } from '@/lib/ask-mo/chat-messages';
+import { resolveAskMoBusinessCategory } from '@/lib/ask-mo/resolve-business-category';
+import {
+  sanitizeAttachments,
+  processAskMoAttachments,
+  formatAttachmentsForPrompt,
+  attachmentDigest,
+  type AskMoProcessedAttachments,
+} from '@/lib/ask-mo/attachments';
 
 // Define the actual page names for navigation guidance
 const PAGE_NAMES = {
@@ -147,6 +155,8 @@ export async function POST(request: NextRequest) {
   try {
     const body = await request.json();
     let { message, image, audio, businessId, userId, conversationHistory = [], language = 'en', languageName = 'English', businessCategory = 'retail', userRole = 'owner', businessSummary, userPlan = 'starter', requestId } = body;
+    let attachments = sanitizeAttachments((body as any)?.attachments);
+    let businessCategoryLabelText = '';
 
     // Provider-spend + tenant-isolation guard. Previously this route was
     // fully anonymous: anyone could burn flagship-model credits, read any
@@ -213,7 +223,7 @@ export async function POST(request: NextRequest) {
           typeof requestId === 'string' && requestId.trim()
             ? requestId.trim().slice(0, 128)
             : crypto.randomUUID();
-        creditsCharged = image || audio ? ASK_MO_MEDIA_CREDITS : ASK_MO_MESSAGE_CREDITS;
+        creditsCharged = image || audio || attachments.length ? ASK_MO_MEDIA_CREDITS : ASK_MO_MESSAGE_CREDITS;
         const meter = await debitAskMoCredits({
           businessId: walletBusinessId,
           entitlement: entCheck.entitlement,
@@ -239,6 +249,7 @@ export async function POST(request: NextRequest) {
       // Anonymous support: no media, short messages, short history.
       image = undefined;
       audio = undefined;
+      attachments = [];
       if (typeof message === 'string') message = message.slice(0, 1000);
       businessSummary = undefined;
     }
@@ -248,6 +259,11 @@ export async function POST(request: NextRequest) {
     conversationHistory = sanitizeConversationHistory(conversationHistory);
     if (typeof image === 'string' && image.length > 4_000_000) image = undefined;
     if (typeof audio === 'string' && audio.length > 8_000_000) audio = undefined;
+    if (!image && attachments.length) {
+      // First photo also feeds photo-aware actions such as "add this product".
+      const firstPhoto = attachments.find((a) => String(a.mimeType || '').startsWith('image/'));
+      if (firstPhoto?.data) image = firstPhoto.data;
+    }
 
     const originalUserMessage = typeof message === 'string' ? message.trim() : '';
 
@@ -274,26 +290,18 @@ export async function POST(request: NextRequest) {
     }
 
 
-    // Resolve category from business record (onboarding) — never guess when DB has it
+    // Resolve the business type on the server with the same rules the owner
+    // dashboard uses (owner profile + business record + dish/ingredient
+    // catalogue). The old query selected a non-existent `type` column, failed
+    // silently and let a stale client value through (restaurant → "supermarket").
     if (businessId) {
-      try {
-        const { getSupabaseAdmin } = await import('@/lib/supabase-server');
-        const sb = getSupabaseAdmin();
-        const { data: biz } = await sb
-          .from('businesses')
-          .select('category, name, type')
-          .eq('id', businessId)
-          .maybeSingle();
-        const resolved =
-          (biz as any)?.category ||
-          (biz as any)?.type ||
-          null;
-        if (resolved) {
-          businessCategory = String(resolved).toLowerCase().trim();
-        }
-      } catch (e: any) {
-        console.warn('[Ask MO] category resolve failed', e?.message);
-      }
+      const resolvedCategory = await resolveAskMoBusinessCategory(String(businessId), {
+        userId: userId ? String(userId) : null,
+        clientHint: businessCategory,
+      });
+      businessCategory = resolvedCategory.id;
+      businessCategoryLabelText = resolvedCategory.label;
+      console.log('[Ask MO] business category', resolvedCategory);
     }
     businessCategory = String(businessCategory || 'retail').toLowerCase().trim() || 'retail';
 
@@ -716,8 +724,10 @@ export async function POST(request: NextRequest) {
 
     // Will be appended to system prompt: never re-ask onboarding category
     const knownCategoryInstruction = `
-KNOWN BUSINESS PROFILE (from onboarding — DO NOT ask again):
-- Business category / type: ${normalizedCategory}
+KNOWN BUSINESS PROFILE (from the owner's Busmo account — authoritative, DO NOT ask again):
+- Business category / type: ${businessCategoryLabelText || normalizedCategory} (${normalizedCategory})
+- This is the ONLY correct business type. If earlier messages in this chat called the business something else (e.g. a supermarket or retail shop), that was a mistake — use ${businessCategoryLabelText || normalizedCategory} and do not repeat the wrong type.${normalizedCategory === 'restaurant' || normalizedCategory === 'cafe' ? `
+- Food business: talk about menu items/dishes, ingredients, food cost %, wastage, recipe costing, portioning, peak hours and table/takeaway orders — not shelves, SKUs or aisles.` : ''}
 - You already know this business type. Never ask "what type of business do you run?" or similar.
 - Tailor all advice, product language, and examples to this category.
 - Only ask about business type if the user is clearly discussing starting a DIFFERENT new business (not their current Busmo account).
@@ -1325,9 +1335,23 @@ If NO action was executed, you MUST follow these rules:
 
     const mistral = getMistralClient();
 
+    // Attachments: photos go to the vision model; documents become text.
+    let processedAttachments: AskMoProcessedAttachments = { images: [], documents: [] };
+    if (attachments.length) {
+      processedAttachments = await processAskMoAttachments(mistral, attachments);
+      console.log('📎 [Ask MO API] Attachments processed', {
+        images: processedAttachments.images.length,
+        documents: processedAttachments.documents.map((d) => ({ kind: d.kind, chars: d.text.length, error: d.error })),
+      });
+    }
+    const imageInputs: string[] = [...processedAttachments.images];
+    if (typeof image === 'string' && image.startsWith('data:') && !imageInputs.includes(image)) {
+      imageInputs.unshift(image);
+    }
+
     // Mistral primary: default (small) model for text, flagship (large)
     // only for image/vision requests.
-    const modelName = image ? FLAGSHIP_MODEL : DEFAULT_MODEL;
+    const modelName = imageInputs.length ? FLAGSHIP_MODEL : DEFAULT_MODEL;
 
     // Transcribe audio once via Voxtral so the transcript can be included as text
     let transcribedAudio = '';
@@ -1354,12 +1378,18 @@ If NO action was executed, you MUST follow these rules:
       }
     }
 
-    const userContent: any[] = [{ type: 'text', text: message }];
-    const hasImage = Boolean(image && typeof image === 'string');
-    if (hasImage) {
-      const [imgHeader, imgData] = image.split(',');
+    const attachmentPrompt = formatAttachmentsForPrompt(processedAttachments);
+    const questionText = (typeof message === 'string' && message.trim())
+      ? message
+      : (attachmentPrompt ? 'Please look at what I attached and tell me what matters for my business.' : String(message || ''));
+    const userContent: any[] = [{ type: 'text', text: questionText }];
+    if (attachmentPrompt) userContent.push({ type: 'text', text: attachmentPrompt });
+    let hasImage = false;
+    for (const img of imageInputs.slice(0, 4)) {
+      const [imgHeader, imgData] = img.split(',');
       const imgMimeType = imgHeader?.split(';')[0]?.split(':')[1] || 'image/jpeg';
       if (imgData) {
+        hasImage = true;
         userContent.push({ type: 'image_url', imageUrl: `data:${imgMimeType};base64,${imgData}` });
       }
     }
@@ -1460,6 +1490,12 @@ If NO action was executed, you MUST follow these rules:
         availableDataForQuery: plannedResponse.availableDataForQuery,
         topicRelevanceScores: plannedResponse.topicRelevanceScores,
       },
+      attachments: attachments.length
+        ? {
+            digest: attachmentDigest(processedAttachments),
+            files: processedAttachments.documents.map((d) => ({ name: d.name, kind: d.kind, ok: !d.error || !!d.text, error: d.error })),
+          }
+        : undefined,
       creditsCharged,
       creditsRemaining,
       timestamp: new Date().toISOString()

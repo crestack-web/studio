@@ -12,6 +12,8 @@ interface MOMessage {
   timestamp: Date;
   imageUrl?: string;
   audioUrl?: string;
+  attachments?: Array<{ name: string; kind: 'image' | 'pdf' | 'word' | 'sheet' | 'slides' | 'text'; mimeType: string; size: number; previewUrl?: string }>;
+  attachmentContext?: string;
   quickActions?: Array<{ label: string; action: string }>;
   metrics?: Array<{ label: string; value: string; trend?: string }>;
   followUpSuggestions?: Array<string>;
@@ -469,7 +471,9 @@ export function useAskMO({ userId, userPlan, businessId, branchId, branchName }:
             business_id: businessId,
             user_id: userId,
             role: toDbRole(m.role),
-            content: m.content || '',
+            content:
+              m.content ||
+              (m.attachments?.length ? `📎 ${m.attachments.map((a) => a.name).join(', ')}` : ''),
             created_at: m.timestamp instanceof Date ? m.timestamp.toISOString() : new Date().toISOString(),
           }));
         if (toInsert.length) {

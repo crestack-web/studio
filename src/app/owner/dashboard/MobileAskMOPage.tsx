@@ -22,6 +22,9 @@ interface MOMessage {
   timestamp: Date;
   imageUrl?: string;
   audioUrl?: string;
+  attachments?: SentAttachment[];
+  /** Text MO extracted from attached documents, replayed for follow-up questions. */
+  attachmentContext?: string;
   quickActions?: Array<{ label: string; action: string }>;
   metrics?: Array<{ label: string; value: string; trend?: string }>;
   followUpSuggestions?: Array<string>;
@@ -52,6 +55,105 @@ interface MOMessage {
     message: string;
   };
 }
+
+type AttachmentKind = 'image' | 'pdf' | 'word' | 'sheet' | 'slides' | 'text';
+
+interface SentAttachment {
+  name: string;
+  kind: AttachmentKind;
+  mimeType: string;
+  size: number;
+  previewUrl?: string;
+}
+
+interface PendingAttachment extends SentAttachment {
+  id: string;
+  dataUrl: string;
+}
+
+const MAX_ATTACHMENTS = 4;
+const MAX_DOC_BYTES = 3 * 1024 * 1024;
+const MAX_TOTAL_CHARS = 4_000_000;
+const ATTACH_ACCEPT_DOCS =
+  '.pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.csv,.txt,.md,.json,application/pdf,text/plain,text/csv,application/vnd.openxmlformats-officedocument.wordprocessingml.document,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.openxmlformats-officedocument.presentationml.presentation';
+
+function attachmentKindOf(file: File): AttachmentKind | null {
+  const name = file.name.toLowerCase();
+  const ext = name.includes('.') ? name.split('.').pop() || '' : '';
+  const type = (file.type || '').toLowerCase();
+  if (type.startsWith('image/') || ['jpg', 'jpeg', 'png', 'webp', 'gif', 'heic', 'heif'].includes(ext)) return 'image';
+  if (type === 'application/pdf' || ext === 'pdf') return 'pdf';
+  if (ext === 'docx' || ext === 'doc' || type.includes('wordprocessingml') || type === 'application/msword') return 'word';
+  if (ext === 'xlsx' || ext === 'xls' || type.includes('spreadsheetml') || type.includes('ms-excel')) return 'sheet';
+  if (ext === 'pptx' || ext === 'ppt' || type.includes('presentationml')) return 'slides';
+  if (['csv', 'txt', 'md', 'json', 'tsv'].includes(ext) || type.startsWith('text/') || type === 'application/json') {
+    return ext === 'csv' || ext === 'tsv' || type === 'text/csv' ? 'sheet' : 'text';
+  }
+  return null;
+}
+
+function formatBytes(n: number): string {
+  if (!n) return '';
+  if (n < 1024) return `${n} B`;
+  if (n < 1024 * 1024) return `${Math.round(n / 1024)} KB`;
+  return `${(n / (1024 * 1024)).toFixed(1)} MB`;
+}
+
+function readAsDataUrl(file: Blob): Promise<string> {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(String(reader.result || ''));
+    reader.onerror = () => reject(reader.error || new Error('read failed'));
+    reader.readAsDataURL(file);
+  });
+}
+
+/** Downscale photos so several fit in one request and upload fast on mobile data. */
+async function compressImage(file: File, maxSide = 1600, quality = 0.82): Promise<string> {
+  const url = URL.createObjectURL(file);
+  try {
+    const img = await new Promise<HTMLImageElement>((resolve, reject) => {
+      const el = new Image();
+      el.onload = () => resolve(el);
+      el.onerror = () => reject(new Error('decode failed'));
+      el.src = url;
+    });
+    const scale = Math.min(1, maxSide / Math.max(img.naturalWidth || 1, img.naturalHeight || 1));
+    const w = Math.max(1, Math.round((img.naturalWidth || 1) * scale));
+    const h = Math.max(1, Math.round((img.naturalHeight || 1) * scale));
+    const canvas = document.createElement('canvas');
+    canvas.width = w;
+    canvas.height = h;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) throw new Error('no canvas');
+    ctx.fillStyle = '#fff';
+    ctx.fillRect(0, 0, w, h);
+    ctx.drawImage(img, 0, 0, w, h);
+    return canvas.toDataURL('image/jpeg', quality);
+  } finally {
+    URL.revokeObjectURL(url);
+  }
+}
+
+function AttachmentIcon({ kind, size = 18 }: { kind: AttachmentKind; size?: number }) {
+  const common = { width: size, height: size, viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', strokeWidth: 1.8, strokeLinecap: 'round' as const, strokeLinejoin: 'round' as const };
+  if (kind === 'image') {
+    return (<svg {...common}><rect x="3" y="3" width="18" height="18" rx="3" /><circle cx="8.5" cy="8.5" r="1.5" /><path d="M21 15l-5-5L5 21" /></svg>);
+  }
+  if (kind === 'sheet') {
+    return (<svg {...common}><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z" /><path d="M14 3v5h5" /><path d="M8 12h8M8 16h8M12 12v6" /></svg>);
+  }
+  return (<svg {...common}><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z" /><path d="M14 3v5h5" /><path d="M9 13h6M9 17h4" /></svg>);
+}
+
+const KIND_LABEL: Record<AttachmentKind, string> = {
+  image: 'Photo',
+  pdf: 'PDF',
+  word: 'Word',
+  sheet: 'Sheet',
+  slides: 'Slides',
+  text: 'Text',
+};
 
 interface Conversation {
   id: string;
@@ -134,8 +236,9 @@ export function MobileAskMOPage() {
   }, [isTyping]);
   const [isStreaming, setIsStreaming] = useState(false);
   const [streamedContent, setStreamedContent] = useState('');
-  const [selectedImage, setSelectedImage] = useState<File | null>(null);
-  const [imagePreview, setImagePreview] = useState<string | null>(null);
+  const [pendingAttachments, setPendingAttachments] = useState<PendingAttachment[]>([]);
+  const [isPreparingAttachment, setIsPreparingAttachment] = useState(false);
+  const hasAttachments = pendingAttachments.length > 0;
   const [isRecording, setIsRecording] = useState(false);
   const [audioBlob, setAudioBlob] = useState<Blob | null>(null);
   const [audioUrl, setAudioUrl] = useState<string | null>(null);
@@ -196,6 +299,9 @@ export function MobileAskMOPage() {
   const messagesContainerRef = useRef<HTMLDivElement>(null);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const docInputRef = useRef<HTMLInputElement>(null);
+  const cameraInputRef = useRef<HTMLInputElement>(null);
+  const attachMenuRef = useRef<HTMLDivElement>(null);
   const mediaRecorderRef = useRef<MediaRecorder | null>(null);
   const recordingIntervalRef = useRef<NodeJS.Timeout | null>(null);
 
@@ -504,13 +610,13 @@ export function MobileAskMOPage() {
   const handleNewChat = useCallback(() => {
     resetToNewChat();
     setInput('');
-    setSelectedImage(null);
-    setImagePreview(null);
+    setPendingAttachments([]);
     setAudioBlob(null);
     setAudioUrl(null);
     setIsTyping(false);
     setIsStreaming(false);
     if (fileInputRef.current) fileInputRef.current.value = '';
+    if (docInputRef.current) docInputRef.current.value = '';
   }, [resetToNewChat]);
 
   const handleLoadConversation = useCallback(async (conversationId: string) => {
@@ -532,17 +638,83 @@ export function MobileAskMOPage() {
     window.location.reload();
   };
 
-  const handleImageSelect = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    if (file && file.type.startsWith('image/')) {
-      setSelectedImage(file);
-      const reader = new FileReader();
-      reader.onloadend = () => {
-        setImagePreview(reader.result as string);
-      };
-      reader.readAsDataURL(file);
+  const addFiles = async (fileList: FileList | null, input?: HTMLInputElement | null) => {
+    const files = Array.from(fileList || []);
+    if (input) input.value = '';
+    if (!files.length) return;
+    setShowAttachmentMenu(false);
+    setIsPreparingAttachment(true);
+    try {
+      const next: PendingAttachment[] = [];
+      let used = pendingAttachments.reduce((sum, a) => sum + a.dataUrl.length, 0);
+      for (const file of files) {
+        if (pendingAttachments.length + next.length >= MAX_ATTACHMENTS) {
+          showToast(tx('You can attach up to 4 files at a time'));
+          break;
+        }
+        const kind = attachmentKindOf(file);
+        if (!kind) {
+          showToast(tx('This file type is not supported'));
+          continue;
+        }
+        if (kind !== 'image' && file.size > MAX_DOC_BYTES) {
+          showToast(tx('File is too large (max 3 MB)'));
+          continue;
+        }
+        let dataUrl = '';
+        try {
+          dataUrl = kind === 'image' ? await compressImage(file) : await readAsDataUrl(file);
+        } catch {
+          if (kind === 'image' && file.size <= MAX_DOC_BYTES) {
+            dataUrl = await readAsDataUrl(file).catch(() => '');
+          }
+        }
+        if (!dataUrl) {
+          showToast(tx('Could not read this file'));
+          continue;
+        }
+        if (used + dataUrl.length > MAX_TOTAL_CHARS) {
+          showToast(tx('Attachments are too large together. Remove one and try again.'));
+          break;
+        }
+        used += dataUrl.length;
+        next.push({
+          id: `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
+          name: file.name || (kind === 'image' ? 'photo.jpg' : 'document'),
+          kind,
+          mimeType: kind === 'image' ? 'image/jpeg' : file.type || 'application/octet-stream',
+          size: kind === 'image' ? Math.round((dataUrl.length * 3) / 4) : file.size,
+          previewUrl: kind === 'image' ? dataUrl : undefined,
+          dataUrl,
+        });
+      }
+      if (next.length) setPendingAttachments((prev) => [...prev, ...next].slice(0, MAX_ATTACHMENTS));
+    } finally {
+      setIsPreparingAttachment(false);
+      textareaRef.current?.focus();
     }
   };
+
+  const removeAttachment = (id: string) => {
+    setPendingAttachments((prev) => prev.filter((a) => a.id !== id));
+  };
+
+  // Close the attach menu on outside tap / Escape.
+  useEffect(() => {
+    if (!showAttachmentMenu) return;
+    const onDown = (e: MouseEvent | TouchEvent) => {
+      if (attachMenuRef.current && !attachMenuRef.current.contains(e.target as Node)) setShowAttachmentMenu(false);
+    };
+    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') setShowAttachmentMenu(false); };
+    document.addEventListener('mousedown', onDown);
+    document.addEventListener('touchstart', onDown);
+    document.addEventListener('keydown', onKey);
+    return () => {
+      document.removeEventListener('mousedown', onDown);
+      document.removeEventListener('touchstart', onDown);
+      document.removeEventListener('keydown', onKey);
+    };
+  }, [showAttachmentMenu]);
 
   const startRecording = async () => {
     try {
@@ -627,7 +799,7 @@ export function MobileAskMOPage() {
     console.log('🚀 [MobileAskMO] send() called', { 
       hasText: !!text, 
       hasInput: !!input, 
-      hasImage: !!selectedImage, 
+      attachments: pendingAttachments.length, 
       hasAudio: !!audioBlob,
       isSending 
     });
@@ -639,7 +811,7 @@ export function MobileAskMOPage() {
     }
     
     const msg = (text ?? input).trim();
-    if (!msg && !selectedImage && !audioBlob) {
+    if (!msg && !pendingAttachments.length && !audioBlob) {
       console.log('⚠️ [MobileAskMO] No content to send');
       return;
     }
@@ -656,7 +828,9 @@ export function MobileAskMOPage() {
     }
 
     let finalMessage = msg;
-    let finalImageUrl = imagePreview || undefined;
+    const sendingAttachments = pendingAttachments;
+    const firstImage = sendingAttachments.find((a) => a.kind === 'image');
+    let finalImageUrl = firstImage?.dataUrl || undefined;
     let finalAudioUrl = audioUrl || undefined;
 
     if (audioBlob && !msg) {
@@ -680,8 +854,10 @@ export function MobileAskMOPage() {
       role: 'user',
       content: finalMessage,
       timestamp: new Date(),
-      imageUrl: finalImageUrl,
       audioUrl: finalAudioUrl,
+      attachments: sendingAttachments.length
+        ? sendingAttachments.map(({ name, kind, mimeType, size, previewUrl }) => ({ name, kind, mimeType, size, previewUrl }))
+        : undefined,
     };
 
     console.log('📝 [MobileAskMO] User message created', { 
@@ -693,8 +869,7 @@ export function MobileAskMOPage() {
 
     setMessages(prev => [...prev, userMsg]);
     setInput('');
-    setSelectedImage(null);
-    setImagePreview(null);
+    setPendingAttachments([]);
     setAudioBlob(null);
     setAudioUrl(null);
     setRecordingTime(0);
@@ -759,10 +934,21 @@ export function MobileAskMOPage() {
       
       const requestBody: any = {
         message: finalMessage,
-        image: finalImageUrl,
+        attachments: sendingAttachments.length
+          ? sendingAttachments.map((a) => ({ name: a.name, mimeType: a.mimeType, size: a.size, data: a.dataUrl }))
+          : undefined,
         businessId: user.businessId || undefined,
         userId: user.id,
-        conversationHistory: currentConversationId ? messages.slice(-10).map(m => ({ role: m.role, content: m.content })) : [],
+        conversationHistory: currentConversationId
+          ? messages.slice(-10).map(m => ({
+              role: m.role === 'bot' ? 'assistant' : 'user',
+              content: [
+                m.content,
+                m.attachments?.length ? `[Attached: ${m.attachments.map(a => a.name).join(', ')}]` : '',
+                m.attachmentContext || '',
+              ].filter(Boolean).join('\n\n'),
+            }))
+          : [],
         userPlan: user.plan || planLimit === -1 ? 'pro' : planLimit === 50 ? 'standard' : 'starter',
         language: lang,
         languageName: langMeta.name,
@@ -870,7 +1056,10 @@ export function MobileAskMOPage() {
         const prior = messagesRef.current.filter((m) => m.id !== botMsgId);
         // Ensure user message is included
         const hasUser = prior.some((m) => m.id === userMsg.id);
-        const thread = hasUser ? [...prior, updatedBotMsg] : [...prior, userMsg, updatedBotMsg];
+        const digest: string | undefined = data?.attachments?.digest || undefined;
+        const userWithContext = digest ? { ...userMsg, attachmentContext: digest } : userMsg;
+        const priorWithContext = digest ? prior.map((m) => (m.id === userMsg.id ? userWithContext : m)) : prior;
+        const thread = hasUser ? [...priorWithContext, updatedBotMsg] : [...priorWithContext, userWithContext, updatedBotMsg];
         await saveMessages(activeConversationId, thread);
         setMessages(thread);
       } else {
@@ -943,7 +1132,7 @@ export function MobileAskMOPage() {
       setStreamedContent('');
       setIsSending(false);
     }
-  }, [input, selectedImage, imagePreview, audioBlob, audioUrl, audioBase64, messages, user, planLimit, creditsUsed, showToast, lang, langMeta, currentConversationId, createConversation, saveMessages, updateCredits, messagesRef, creditsRemaining, businessSummary, loadBusinessData, isSending, isTranscribing]);
+  }, [input, pendingAttachments, audioBlob, audioUrl, audioBase64, messages, user, planLimit, creditsUsed, showToast, lang, langMeta, currentConversationId, createConversation, saveMessages, updateCredits, messagesRef, creditsRemaining, businessSummary, loadBusinessData, isSending, isTranscribing]);
 
   // Auto-send Daily Check recommendation after recent conversation is ready
   useEffect(() => {
@@ -1316,6 +1505,26 @@ export function MobileAskMOPage() {
               </div>
             )}
             <div className={`${styles.bubble} ${m.role === 'user' ? styles.userBubble : styles.botBubble}`}>
+              {m.attachments && m.attachments.length > 0 && (
+                <div className={styles.msgAttachments}>
+                  {m.attachments.some((a) => a.kind === 'image' && a.previewUrl) && (
+                    <div className={styles.msgImages} data-count={Math.min(m.attachments.filter((a) => a.kind === 'image' && a.previewUrl).length, 4)}>
+                      {m.attachments.filter((a) => a.kind === 'image' && a.previewUrl).map((a, i) => (
+                        <img key={i} src={a.previewUrl} alt={a.name} />
+                      ))}
+                    </div>
+                  )}
+                  {m.attachments.filter((a) => a.kind !== 'image').map((a, i) => (
+                    <div key={i} className={styles.msgFile} data-kind={a.kind}>
+                      <span className={styles.attachFileIcon}><AttachmentIcon kind={a.kind} /></span>
+                      <span className={styles.attachFileText}>
+                        <span className={styles.attachFileName}>{a.name}</span>
+                        <span className={styles.attachFileMeta}>{tx(KIND_LABEL[a.kind])}{a.size ? ` · ${formatBytes(a.size)}` : ''}</span>
+                      </span>
+                    </div>
+                  ))}
+                </div>
+              )}
               {m.imageUrl && (
                 <img
                   src={m.imageUrl}
@@ -1524,18 +1733,45 @@ export function MobileAskMOPage() {
 
       {/* Input */}
       <div className={styles.inputArea}>
-        {imagePreview && (
-          <div className={styles.imagePreview}>
-            <img src={imagePreview} alt={tx('Preview')} />
-            <button
-              className={styles.removeImage}
-              onClick={() => {
-                setSelectedImage(null);
-                setImagePreview(null);
-              }}
-            >
-              ✕
-            </button>
+        {(hasAttachments || isPreparingAttachment) && (
+          <div className={styles.attachTray} aria-label={tx('Attachments')}>
+            {pendingAttachments.map((a) =>
+              a.kind === 'image' ? (
+                <div key={a.id} className={styles.attachThumb}>
+                  <img src={a.previewUrl} alt={a.name} />
+                  <button
+                    type="button"
+                    className={styles.attachRemove}
+                    onClick={() => removeAttachment(a.id)}
+                    aria-label={tx('Remove attachment')}
+                  >
+                    <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" strokeWidth={2.6} strokeLinecap="round"><path d="M6 6l12 12M18 6L6 18" /></svg>
+                  </button>
+                </div>
+              ) : (
+                <div key={a.id} className={styles.attachFile} data-kind={a.kind}>
+                  <span className={styles.attachFileIcon}><AttachmentIcon kind={a.kind} /></span>
+                  <span className={styles.attachFileText}>
+                    <span className={styles.attachFileName}>{a.name}</span>
+                    <span className={styles.attachFileMeta}>{tx(KIND_LABEL[a.kind])} · {formatBytes(a.size)}</span>
+                  </span>
+                  <button
+                    type="button"
+                    className={styles.attachRemove}
+                    onClick={() => removeAttachment(a.id)}
+                    aria-label={tx('Remove attachment')}
+                  >
+                    <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" strokeWidth={2.6} strokeLinecap="round"><path d="M6 6l12 12M18 6L6 18" /></svg>
+                  </button>
+                </div>
+              )
+            )}
+            {isPreparingAttachment && (
+              <div className={`${styles.attachFile} ${styles.attachLoading}`}>
+                <span className={styles.attachSpinner} aria-hidden="true" />
+                <span className={styles.attachFileMeta}>{tx('Preparing file…')}</span>
+              </div>
+            )}
           </div>
         )}
         {audioUrl && (
@@ -1554,32 +1790,44 @@ export function MobileAskMOPage() {
           </div>
         )}
         <div className={styles.inputWrapper}>
-          <div style={{ position: 'relative' }}>
+          <div className={styles.attachAnchor} ref={attachMenuRef}>
             <button
-              className={styles.attachBtn}
-              onClick={() => setShowAttachmentMenu(!showAttachmentMenu)}
-              title={tx('Add attachment')}
+              type="button"
+              className={`${styles.attachBtn} ${showAttachmentMenu ? styles.attachBtnOpen : ''}`}
+              onClick={() => setShowAttachmentMenu((v) => !v)}
+              aria-label={tx('Add attachment')}
+              aria-expanded={showAttachmentMenu}
+              disabled={pendingAttachments.length >= MAX_ATTACHMENTS}
             >
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} style={{ width: 20, height: 20 }}>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" style={{ width: 20, height: 20 }}>
                 <line x1="12" y1="5" x2="12" y2="19"/>
                 <line x1="5" y1="12" x2="19" y2="12"/>
               </svg>
             </button>
             {showAttachmentMenu && (
-              <div className={styles.attachmentMenu}>
-                <button
-                  className={styles.attachmentMenuItem}
-                  onClick={() => {
-                    setShowAttachmentMenu(false);
-                    fileInputRef.current?.click();
-                  }}
-                >
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} style={{ width: 18, height: 18 }}>
-                    <rect x="3" y="3" width="18" height="18" rx="2" ry="2"/>
-                    <circle cx="8.5" cy="8.5" r="1.5"/>
-                    <polyline points="21 15 16 10 5 21"/>
-                  </svg>
-                  <span>{tx('Image')}</span>
+              <div className={styles.attachSheet} role="menu">
+                <button type="button" role="menuitem" className={styles.attachOption} onClick={() => cameraInputRef.current?.click()}>
+                  <span className={styles.attachOptionIcon}>
+                    <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth={1.8} strokeLinecap="round" strokeLinejoin="round"><path d="M4 8h3l2-3h6l2 3h3a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13" r="3.5"/></svg>
+                  </span>
+                  <span className={styles.attachOptionText}>
+                    <span>{tx('Camera')}</span>
+                    <small>{tx('Snap a receipt or product')}</small>
+                  </span>
+                </button>
+                <button type="button" role="menuitem" className={styles.attachOption} onClick={() => fileInputRef.current?.click()}>
+                  <span className={styles.attachOptionIcon}><AttachmentIcon kind="image" /></span>
+                  <span className={styles.attachOptionText}>
+                    <span>{tx('Photos')}</span>
+                    <small>{tx('Pick from your gallery')}</small>
+                  </span>
+                </button>
+                <button type="button" role="menuitem" className={styles.attachOption} onClick={() => docInputRef.current?.click()}>
+                  <span className={styles.attachOptionIcon}><AttachmentIcon kind="pdf" /></span>
+                  <span className={styles.attachOptionText}>
+                    <span>{tx('Document')}</span>
+                    <small>{tx('PDF, Word, Excel, CSV')}</small>
+                  </span>
                 </button>
               </div>
             )}
@@ -1588,8 +1836,25 @@ export function MobileAskMOPage() {
             ref={fileInputRef}
             type="file"
             accept="image/*"
-            style={{ display: 'none' }}
-            onChange={handleImageSelect}
+            multiple
+            hidden
+            onChange={(e) => addFiles(e.target.files, e.target)}
+          />
+          <input
+            ref={cameraInputRef}
+            type="file"
+            accept="image/*"
+            capture="environment"
+            hidden
+            onChange={(e) => addFiles(e.target.files, e.target)}
+          />
+          <input
+            ref={docInputRef}
+            type="file"
+            accept={ATTACH_ACCEPT_DOCS}
+            multiple
+            hidden
+            onChange={(e) => addFiles(e.target.files, e.target)}
           />
           <button
             className={`${styles.micBtn} ${isRecording ? styles.recording : ''}`}
@@ -1633,7 +1898,7 @@ export function MobileAskMOPage() {
             className={`${styles.sendBtn} ${isTyping ? styles.working : ''}`}
             onClick={() => send()}
             aria-label={isTyping ? tx('MO is working') : tx('Send message')}
-            disabled={isSending || isTranscribing || (!input.trim() && !selectedImage && !audioBlob)}
+            disabled={isSending || isTranscribing || isPreparingAttachment || (!input.trim() && !hasAttachments && !audioBlob)}
           >
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2}>
               <line x1="22" y1="2" x2="11" y2="13"/>
