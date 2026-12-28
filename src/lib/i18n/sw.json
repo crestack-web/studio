@@ -6898,5 +6898,11 @@
  "Could not read this file": "Imeshindwa kusoma faili hii",
  "Attachments are too large together. Remove one and try again.": "Viambatisho ni vikubwa mno kwa pamoja. Ondoa kimoja ujaribu tena.",
  "Couldn't read the voice note. Please record it again.": "Imeshindwa kusoma ujumbe wa sauti. Tafadhali rekodi tena.",
- "MO couldn't hear that voice note clearly. Please record it again or type your question.": "MO hakusikia ujumbe huo wa sauti vizuri. Tafadhali rekodi tena au andika swali lako."
+ "MO couldn't hear that voice note clearly. Please record it again or type your question.": "MO hakusikia ujumbe huo wa sauti vizuri. Tafadhali rekodi tena au andika swali lako.",
+ "Couldn't turn the voice note into text. You can send it as audio or record again.": "Imeshindwa kugeuza ujumbe wa sauti kuwa maandishi. Unaweza kuutuma kama sauti au urekodi tena.",
+ "Transcribing…": "Inanakili…",
+ "These files are too large to send together. Try fewer or smaller files.": "Faili hizi ni kubwa mno kutumwa pamoja. Jaribu chache au ndogo zaidi.",
+ "MO is not available right now. Please try again shortly.": "MO haipatikani kwa sasa. Tafadhali jaribu tena baadaye kidogo.",
+ "MO took too long to reply. Please check your connection and try again.": "MO amechukua muda mrefu kujibu. Angalia muunganisho wako ujaribu tena.",
+ "File is too large (max 2.5 MB)": "Faili ni kubwa mno (kiwango cha juu MB 2.5)"
 }

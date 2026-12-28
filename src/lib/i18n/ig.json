@@ -6969,5 +6969,11 @@
  "Could not read this file": "Enweghị ike ịgụ faịlụ a",
  "Attachments are too large together. Remove one and try again.": "Ihe ndị etinyere buru ibu ọnụ. Wepụ otu ma nwaa ọzọ.",
  "Couldn't read the voice note. Please record it again.": "Enweghị ike ịgụ ozi olu ahụ. Biko dekọọ ya ọzọ.",
- "MO couldn't hear that voice note clearly. Please record it again or type your question.": "MO anụghị ozi olu ahụ nke ọma. Biko dekọọ ya ọzọ ma ọ bụ dee ajụjụ gị."
+ "MO couldn't hear that voice note clearly. Please record it again or type your question.": "MO anụghị ozi olu ahụ nke ọma. Biko dekọọ ya ọzọ ma ọ bụ dee ajụjụ gị.",
+ "Couldn't turn the voice note into text. You can send it as audio or record again.": "Enweghị ike ịtụgharị ozi olu ka ọ bụrụ ederede. Ị nwere ike iziga ya dị ka olu ma ọ bụ dekọọ ọzọ.",
+ "Transcribing…": "Na-ede ya…",
+ "These files are too large to send together. Try fewer or smaller files.": "Faịlụ ndị a buru ibu iziga ọnụ. Nwalee ole na ole ma ọ bụ ndị pere mpe.",
+ "MO is not available right now. Please try again shortly.": "MO adịghị ugbu a. Biko nwaa ọzọ n'oge na-adịghị anya.",
+ "MO took too long to reply. Please check your connection and try again.": "MO were ogologo oge iza. Lelee njikọ gị ma nwaa ọzọ.",
+ "File is too large (max 2.5 MB)": "Faịlụ ahụ buru ibu (kacha 2.5 MB)"
 }

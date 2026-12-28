@@ -72,8 +72,9 @@ interface PendingAttachment extends SentAttachment {
 }
 
 const MAX_ATTACHMENTS = 4;
-const MAX_DOC_BYTES = 3 * 1024 * 1024;
-const MAX_TOTAL_CHARS = 4_000_000;
+const MAX_DOC_BYTES = 2.5 * 1024 * 1024;
+// Vercel rejects request bodies over 4.5 MB; leave room for chat history.
+const MAX_TOTAL_CHARS = 3_500_000;
 const ATTACH_ACCEPT_DOCS =
   '.pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.csv,.txt,.md,.json,application/pdf,text/plain,text/csv,application/vnd.openxmlformats-officedocument.wordprocessingml.document,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.openxmlformats-officedocument.presentationml.presentation';
 
@@ -660,7 +661,7 @@ export function MobileAskMOPage() {
           continue;
         }
         if (kind !== 'image' && file.size > MAX_DOC_BYTES) {
-          showToast(tx('File is too large (max 3 MB)'));
+          showToast(tx('File is too large (max 2.5 MB)'));
           continue;
         }
         let dataUrl = '';
@@ -752,20 +753,62 @@ export function MobileAskMOPage() {
           stream.getTracks().forEach(track => track.stop());
           return;
         }
+        stream.getTracks().forEach(track => track.stop());
         const blob = new Blob(chunks, { type: mimeType });
-        setAudioBlob(blob);
-        const url = URL.createObjectURL(blob);
-        setAudioUrl(url);
-        
-        // Convert to base64 for server transmission
+        if (!blob.size) {
+          showToast(tx("Couldn't read the voice note. Please record it again."));
+          return;
+        }
+        let base64 = '';
         try {
-          const base64 = await blobToBase64(blob);
-          setAudioBase64(base64);
+          base64 = await blobToBase64(blob);
         } catch (error) {
           console.error('Failed to convert audio to base64:', error);
         }
-        
-        stream.getTracks().forEach(track => track.stop());
+        if (!base64) {
+          showToast(tx("Couldn't read the voice note. Please record it again."));
+          return;
+        }
+
+        // Like other chat apps: turn speech into text in the composer first,
+        // so the user can check or edit it before sending.
+        setIsTranscribing(true);
+        try {
+          const res = await fetch('/api/transcribe', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              audioBase64: base64,
+              mimeType: blob.type || mimeType,
+              language: lang,
+              businessId: user?.businessId || undefined,
+            }),
+          });
+          const data = await res.json().catch(() => ({} as any));
+          const heard = res.ok && typeof data?.transcription === 'string' ? data.transcription.trim() : '';
+          if (!heard) throw new Error(data?.error || `HTTP ${res.status}`);
+          setInput(prev => (prev.trim() ? `${prev.trim()} ${heard}` : heard));
+          setAudioBlob(null);
+          setAudioUrl(null);
+          setAudioBase64(null);
+          window.setTimeout(() => {
+            const el = textareaRef.current;
+            if (el) {
+              autoResize(el);
+              el.focus();
+              el.setSelectionRange(el.value.length, el.value.length);
+            }
+          }, 0);
+        } catch (error) {
+          console.error('Voice note transcription failed:', error);
+          // Keep the recording so it can still be sent as a voice note.
+          setAudioBlob(blob);
+          setAudioUrl(URL.createObjectURL(blob));
+          setAudioBase64(base64);
+          showToast(tx("Couldn't turn the voice note into text. You can send it as audio or record again."));
+        } finally {
+          setIsTranscribing(false);
+        }
       };
 
       mediaRecorderRef.current.start();
@@ -891,8 +934,6 @@ export function MobileAskMOPage() {
       await new Promise(resolve => setTimeout(resolve, 300));
     }
 
-    await new Promise(resolve => setTimeout(resolve, 800));
-
     try {
       // Create a placeholder bot message for streaming
       const botMsgId = `${Date.now()}-${Math.random().toString(36).substr(2, 9)}`;
@@ -909,7 +950,9 @@ export function MobileAskMOPage() {
       console.log('📡 [MobileAskMO] Starting API call to /api/ask-mo');
       const apiCallStart = Date.now();
       const controller = new AbortController();
-      const timeoutId = setTimeout(() => controller.abort(), 60000); // 60 second timeout
+      // Files and voice notes need extra time (reading a PDF + the reply).
+      const timeoutMs = sendingAttachments.length || voiceData ? 90000 : 70000;
+      const timeoutId = setTimeout(() => controller.abort(), timeoutMs);
       
       // Get business category
       let businessCategory = 'retail';
@@ -982,7 +1025,15 @@ export function MobileAskMOPage() {
       });
 
       if (!response.ok) {
-        const errorData = await response.json().catch(() => ({}));
+        const rawError = await response.text().catch(() => '');
+        let errorData: any = {};
+        try { errorData = rawError ? JSON.parse(rawError) : {}; } catch { errorData = {}; }
+        if (response.status === 413 || /PAYLOAD_TOO_LARGE|Entity Too Large/i.test(rawError)) {
+          throw Object.assign(new Error(tx('These files are too large to send together. Try fewer or smaller files.')), { friendly: true });
+        }
+        if (errorData?.error === 'Mo is not available right now' || /not properly configured/i.test(String(errorData?.answer || ''))) {
+          throw Object.assign(new Error(tx('MO is not available right now. Please try again shortly.')), { friendly: true });
+        }
         if (response.status === 422 && errorData?.error === 'voice_transcription_failed') {
           // Put the voice note back so the user can resend or re-record it.
           setMessages(prev => prev.filter(m => m.id !== userMsg.id && m.id !== botMsgId));
@@ -995,7 +1046,7 @@ export function MobileAskMOPage() {
           return;
         }
         console.error('❌ [MobileAskMO] API error response:', errorData);
-        throw new Error(errorData.error || `API error: ${response.status}`);
+        throw Object.assign(new Error(errorData.message || errorData.error || `API error: ${response.status}`), { friendly: !!(errorData.message || errorData.error) });
       }
 
       // Handle non-streaming JSON response
@@ -1114,9 +1165,11 @@ export function MobileAskMOPage() {
       
       let errorMessage = 'Unknown error occurred';
       
-      if (error instanceof Error) {
+      if (error instanceof Error && (error as any).friendly) {
+        errorMessage = error.message;
+      } else if (error instanceof Error) {
         if (error.name === 'AbortError') {
-          errorMessage = 'Request timed out. Please check your connection and try again.';
+          errorMessage = tx('MO took too long to reply. Please check your connection and try again.');
           console.error('❌ [MobileAskMO] Request timeout after 60 seconds');
         } else if (error.message.includes('fetch') || error.message.includes('Network')) {
           errorMessage = 'Network error. Please check your internet connection and try again.';
@@ -1140,11 +1193,14 @@ export function MobileAskMOPage() {
       const botMsg: MOMessage = {
         id: (Date.now() + 1).toString(),
         role: 'bot',
-        content: `I'm having trouble connecting right now. ${errorMessage}. Please try again in a moment.`,
+        content: `⚠️ ${errorMessage}`,
         timestamp: new Date(),
       };
-      setMessages(prev => [...prev, botMsg]);
-      showToast(`Error: ${errorMessage}`);
+      // Drop the empty reply placeholder, then show the reason.
+      setMessages(prev => [...prev.filter(m => !(m.role === 'bot' && !m.content && !m.saleCard)), botMsg]);
+      // Give the typed text back so the user can resend without retyping.
+      if (msg) setInput(cur => (cur.trim() ? cur : msg));
+      showToast(errorMessage);
     } finally {
       setIsTyping(false);
       setIsStreaming(false);
@@ -1879,6 +1935,7 @@ export function MobileAskMOPage() {
           <button
             className={`${styles.micBtn} ${isRecording ? styles.recording : ''}`}
             onClick={isRecording ? stopRecording : startRecording}
+            disabled={isTranscribing || isSending}
             title={isRecording ? tx("Stop recording") : tx("Record voice")}
           >
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} style={{ width: 20, height: 20 }}>
@@ -1894,7 +1951,7 @@ export function MobileAskMOPage() {
           <textarea
             ref={textareaRef}
             className={styles.input}
-            placeholder={isRecording ? tx("Recording...") : tx("Ask MO...")}
+            placeholder={isRecording ? tx("Recording...") : isTranscribing ? tx("Transcribing…") : tx("Ask MO...")}
             value={input}
             onChange={e => {
               setInput(e.target.value);

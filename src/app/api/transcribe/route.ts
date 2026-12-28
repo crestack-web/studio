@@ -7,6 +7,9 @@ import { debitAskMoCredits, refundAskMoCredits } from '@/lib/ask-mo/metering';
 import { getSupabaseAdmin } from '@/lib/supabase-server';
 
 
+// Reading files / voice notes plus the model reply can take a while.
+export const maxDuration = 60;
+
 export async function POST(request: NextRequest) {
   let meteredBusinessId: string | null = null;
   let meteredRequestId: string | null = null;

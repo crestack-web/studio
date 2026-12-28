@@ -6970,5 +6970,11 @@
  "Could not read this file": "Ba a iya karanta wannan fayil ba",
  "Attachments are too large together. Remove one and try again.": "Abubuwan da aka makala sun yi girma tare. Cire ɗaya ka sake gwadawa.",
  "Couldn't read the voice note. Please record it again.": "Ba a iya karanta saƙon murya ba. Da fatan za a sake nadawa.",
- "MO couldn't hear that voice note clearly. Please record it again or type your question.": "MO bai ji wannan saƙon murya sosai ba. Sake nadawa ko ka rubuta tambayarka."
+ "MO couldn't hear that voice note clearly. Please record it again or type your question.": "MO bai ji wannan saƙon murya sosai ba. Sake nadawa ko ka rubuta tambayarka.",
+ "Couldn't turn the voice note into text. You can send it as audio or record again.": "Ba a iya mayar da saƙon murya zuwa rubutu ba. Za ka iya aika shi a matsayin murya ko ka sake nadawa.",
+ "Transcribing…": "Ana rubutawa…",
+ "These files are too large to send together. Try fewer or smaller files.": "Waɗannan fayilolin sun yi girma da yawa a aika tare. Gwada kaɗan ko ƙanana.",
+ "MO is not available right now. Please try again shortly.": "MO ba ya samuwa yanzu. Da fatan a sake gwadawa nan ba da jimawa ba.",
+ "MO took too long to reply. Please check your connection and try again.": "MO ya daɗe bai amsa ba. Duba haɗin intanet ɗinka ka sake gwadawa.",
+ "File is too large (max 2.5 MB)": "Fayil ya yi girma (iyaka 2.5 MB)"
 }

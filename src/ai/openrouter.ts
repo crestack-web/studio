@@ -104,11 +104,17 @@ export async function openRouterChat(opts: {
   temperature?: number;
   maxTokens?: number;
   timeoutMs?: number;
+  /** Total time across all models/retries. */
+  budgetMs?: number;
 }): Promise<ChatResult> {
   const chain = Array.from(new Set([opts.model || MO_CHAT_MODEL, ...(opts.fallbacks ?? MO_FALLBACK_MODELS)]));
   let lastError: any;
+  // Stay inside the serverless time limit: never start a new try after the budget.
+  const deadline = Date.now() + (opts.budgetMs ?? 50_000);
   for (const model of chain) {
     for (let attempt = 1; attempt <= 2; attempt++) {
+      const left = deadline - Date.now();
+      if (left < 4_000) break;
       try {
         const data = await postJson(
           '/chat/completions',
@@ -118,7 +124,7 @@ export async function openRouterChat(opts: {
             temperature: opts.temperature ?? 0.4,
             ...(opts.maxTokens ? { max_tokens: opts.maxTokens } : {}),
           },
-          opts.timeoutMs ?? 45_000,
+          Math.min(opts.timeoutMs ?? 45_000, left),
         );
         const text = extractText(data).trim();
         if (!text) throw new OpenRouterError(`Empty reply from ${model}`, 502);

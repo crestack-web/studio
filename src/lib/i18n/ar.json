@@ -6898,5 +6898,11 @@
  "Could not read this file": "تعذّرت قراءة هذا الملف",
  "Attachments are too large together. Remove one and try again.": "المرفقات كبيرة جدًا معًا. أزل واحدًا وحاول مرة أخرى.",
  "Couldn't read the voice note. Please record it again.": "تعذّرت قراءة الرسالة الصوتية. يرجى تسجيلها مرة أخرى.",
- "MO couldn't hear that voice note clearly. Please record it again or type your question.": "لم يسمع MO هذه الرسالة الصوتية بوضوح. يرجى تسجيلها مرة أخرى أو كتابة سؤالك."
+ "MO couldn't hear that voice note clearly. Please record it again or type your question.": "لم يسمع MO هذه الرسالة الصوتية بوضوح. يرجى تسجيلها مرة أخرى أو كتابة سؤالك.",
+ "Couldn't turn the voice note into text. You can send it as audio or record again.": "تعذّر تحويل الرسالة الصوتية إلى نص. يمكنك إرسالها كصوت أو التسجيل مرة أخرى.",
+ "Transcribing…": "جارٍ التفريغ…",
+ "These files are too large to send together. Try fewer or smaller files.": "هذه الملفات كبيرة جدًا لإرسالها معًا. جرّب ملفات أقل أو أصغر.",
+ "MO is not available right now. Please try again shortly.": "MO غير متاح الآن. يرجى المحاولة مرة أخرى قريبًا.",
+ "MO took too long to reply. Please check your connection and try again.": "استغرق MO وقتًا طويلًا للرد. تحقّق من اتصالك وحاول مرة أخرى.",
+ "File is too large (max 2.5 MB)": "الملف كبير جدًا (الحد الأقصى 2.5 ميغابايت)"
 }

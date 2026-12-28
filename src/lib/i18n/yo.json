@@ -6970,5 +6970,11 @@
  "Could not read this file": "A kò lè ka fáìlì yìí",
  "Attachments are too large together. Remove one and try again.": "Àwọn àsomọ́ tóbi jù papọ̀. Yọ ọ̀kan kí o tún gbìyànjú.",
  "Couldn't read the voice note. Please record it again.": "A kò lè ka ohùn tí o fi ránṣẹ́. Jọ̀wọ́ gba á sílẹ̀ lẹ́ẹ̀kan sí i.",
- "MO couldn't hear that voice note clearly. Please record it again or type your question.": "MO kò gbọ́ ohùn yẹn dáadáa. Jọ̀wọ́ gba á sílẹ̀ lẹ́ẹ̀kan sí i tàbí kọ ìbéèrè rẹ."
+ "MO couldn't hear that voice note clearly. Please record it again or type your question.": "MO kò gbọ́ ohùn yẹn dáadáa. Jọ̀wọ́ gba á sílẹ̀ lẹ́ẹ̀kan sí i tàbí kọ ìbéèrè rẹ.",
+ "Couldn't turn the voice note into text. You can send it as audio or record again.": "A kò lè yí ohùn náà padà sí ọ̀rọ̀. O lè fi ránṣẹ́ bí ohùn tàbí gba á sílẹ̀ lẹ́ẹ̀kan sí i.",
+ "Transcribing…": "Ń kọ ọ́ sílẹ̀…",
+ "These files are too large to send together. Try fewer or smaller files.": "Àwọn fáìlì wọ̀nyí tóbi jù láti fi ránṣẹ́ pọ̀. Gbìyànjú díẹ̀ tàbí kékeré.",
+ "MO is not available right now. Please try again shortly.": "MO kò sí lárọ̀ọ́wọ́tó báyìí. Jọ̀wọ́ gbìyànjú lẹ́ẹ̀kan sí i láìpẹ́.",
+ "MO took too long to reply. Please check your connection and try again.": "MO pẹ́ jù láti fèsì. Ṣàyẹ̀wò ìsopọ̀ rẹ kí o sì gbìyànjú lẹ́ẹ̀kan sí i.",
+ "File is too large (max 2.5 MB)": "Fáìlì náà tóbi jù (ó pọ̀ jù 2.5 MB)"
 }

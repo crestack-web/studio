@@ -6898,5 +6898,11 @@
  "Could not read this file": "Ayikwazanga ukufunda leli fayela",
  "Attachments are too large together. Remove one and try again.": "Okunamathiselwe kukhulu kakhulu ndawonye. Susa okukodwa bese uzama futhi.",
  "Couldn't read the voice note. Please record it again.": "Ayikwazanga ukufunda umlayezo wezwi. Sicela uwuqophe futhi.",
- "MO couldn't hear that voice note clearly. Please record it again or type your question.": "U-MO akawuzwanga kahle lowo mlayezo wezwi. Sicela uwuqophe futhi noma ubhale umbuzo wakho."
+ "MO couldn't hear that voice note clearly. Please record it again or type your question.": "U-MO akawuzwanga kahle lowo mlayezo wezwi. Sicela uwuqophe futhi noma ubhale umbuzo wakho.",
+ "Couldn't turn the voice note into text. You can send it as audio or record again.": "Ayikwazanga ukuguqula umlayezo wezwi ube umbhalo. Ungawuthumela njengezwi noma uqophe futhi.",
+ "Transcribing…": "Iyabhala…",
+ "These files are too large to send together. Try fewer or smaller files.": "La mafayela makhulu kakhulu ukuthi athunyelwe ndawonye. Zama ambalwa noma amancane.",
+ "MO is not available right now. Please try again shortly.": "U-MO akatholakali okwamanje. Sicela uzame futhi maduze.",
+ "MO took too long to reply. Please check your connection and try again.": "U-MO uthathe isikhathi eside ukuphendula. Hlola uxhumano lwakho uzame futhi.",
+ "File is too large (max 2.5 MB)": "Ifayela likhulu kakhulu (okuphezulu u-2.5 MB)"
 }

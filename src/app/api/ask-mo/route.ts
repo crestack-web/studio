@@ -146,7 +146,11 @@ Every industry has different intelligence. Become an expert in the user's indust
 When suggesting navigation, always use the exact sidebar button names as referenced above.
 `;
 
+// Reading files / voice notes plus the model reply can take a while.
+export const maxDuration = 60;
+
 export async function POST(request: NextRequest) {
+  const requestStartedAt = Date.now();
   // Metering state, visible to the catch block for refund-on-failure.
   let meteredBusinessId: string | null = null;
   let meteredRequestId: string | null = null;
@@ -274,7 +278,7 @@ export async function POST(request: NextRequest) {
       const { mime, base64 } = splitAudioDataUrl(audio);
       if (base64) {
         try {
-          const stt = await openRouterTranscribe({ base64, mimeType: mime || 'audio/webm', language: language || undefined });
+          const stt = await openRouterTranscribe({ base64, mimeType: mime || 'audio/webm', language: language || undefined, timeoutMs: 20_000 });
           transcribedAudio = stt.text;
           console.log('🎤 [Ask MO API] Voice note transcribed', { model: stt.model, chars: transcribedAudio.length });
         } catch (audioError: any) {
@@ -1420,7 +1424,11 @@ If NO action was executed, you MUST follow these rules:
 
     if (!result && openRouterEnabled) {
       try {
-        const reply = await openRouterChat({ messages: chatMessages, timeoutMs: 45_000 });
+        const reply = await openRouterChat({
+          messages: chatMessages,
+          timeoutMs: 45_000,
+          budgetMs: Math.max(12_000, 56_000 - (Date.now() - requestStartedAt)),
+        });
         result = { choices: [{ message: { content: reply.text } }] };
         providerUsed = 'openrouter';
         modelUsed = reply.model;

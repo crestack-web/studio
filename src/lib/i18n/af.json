@@ -6898,5 +6898,11 @@
  "Could not read this file": "Kon nie hierdie lêer lees nie",
  "Attachments are too large together. Remove one and try again.": "Die aanhegsels is saam te groot. Verwyder een en probeer weer.",
  "Couldn't read the voice note. Please record it again.": "Kon nie die stemnota lees nie. Neem dit asseblief weer op.",
- "MO couldn't hear that voice note clearly. Please record it again or type your question.": "MO kon daardie stemnota nie duidelik hoor nie. Neem dit weer op of tik jou vraag."
+ "MO couldn't hear that voice note clearly. Please record it again or type your question.": "MO kon daardie stemnota nie duidelik hoor nie. Neem dit weer op of tik jou vraag.",
+ "Couldn't turn the voice note into text. You can send it as audio or record again.": "Kon nie die stemnota na teks omskakel nie. Stuur dit as klank of neem weer op.",
+ "Transcribing…": "Skryf tans uit…",
+ "These files are too large to send together. Try fewer or smaller files.": "Hierdie lêers is te groot om saam te stuur. Probeer minder of kleiner lêers.",
+ "MO is not available right now. Please try again shortly.": "MO is nie nou beskikbaar nie. Probeer asseblief binnekort weer.",
+ "MO took too long to reply. Please check your connection and try again.": "MO het te lank geneem om te antwoord. Kontroleer jou verbinding en probeer weer.",
+ "File is too large (max 2.5 MB)": "Lêer is te groot (maks. 2,5 MB)"
 }

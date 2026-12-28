@@ -205,7 +205,8 @@ async function pdfText(name: string, dataUrl: string): Promise<string> {
     model: MO_DOC_MODEL,
     temperature: 0,
     maxTokens: 8000,
-    timeoutMs: 60_000,
+    timeoutMs: 25_000,
+    budgetMs: 25_000,
     messages: [
       {
         role: 'user',

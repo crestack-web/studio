@@ -6898,5 +6898,11 @@
  "Could not read this file": "ይህን ፋይል ማንበብ አልተቻለም",
  "Attachments are too large together. Remove one and try again.": "አባሪዎቹ በአንድ ላይ በጣም ትልቅ ናቸው። አንዱን አስወግደህ እንደገና ሞክር።",
  "Couldn't read the voice note. Please record it again.": "የድምፅ መልዕክቱን ማንበብ አልተቻለም። እባክህ እንደገና ቅዳ።",
- "MO couldn't hear that voice note clearly. Please record it again or type your question.": "MO ያንን የድምፅ መልዕክት በግልፅ አልሰማም። እባክህ እንደገና ቅዳ ወይም ጥያቄህን ጻፍ።"
+ "MO couldn't hear that voice note clearly. Please record it again or type your question.": "MO ያንን የድምፅ መልዕክት በግልፅ አልሰማም። እባክህ እንደገና ቅዳ ወይም ጥያቄህን ጻፍ።",
+ "Couldn't turn the voice note into text. You can send it as audio or record again.": "የድምፅ መልዕክቱን ወደ ጽሑፍ መቀየር አልተቻለም። እንደ ድምፅ መላክ ወይም እንደገና መቅዳት ትችላለህ።",
+ "Transcribing…": "በመገልበጥ ላይ…",
+ "These files are too large to send together. Try fewer or smaller files.": "እነዚህ ፋይሎች አብረው ለመላክ በጣም ትልቅ ናቸው። ያነሱ ወይም ትናንሽ ፋይሎችን ሞክር።",
+ "MO is not available right now. Please try again shortly.": "MO አሁን አይገኝም። እባክህ ትንሽ ቆይተህ እንደገና ሞክር።",
+ "MO took too long to reply. Please check your connection and try again.": "MO ለመመለስ በጣም ዘገየ። ግንኙነትህን አረጋግጠህ እንደገና ሞክር።",
+ "File is too large (max 2.5 MB)": "ፋይሉ በጣም ትልቅ ነው (ከፍተኛ 2.5 MB)"
 }

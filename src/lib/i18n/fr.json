@@ -7205,5 +7205,11 @@
  "Could not read this file": "Impossible de lire ce fichier",
  "Attachments are too large together. Remove one and try again.": "Les pièces jointes sont trop volumineuses ensemble. Retirez-en une et réessayez.",
  "Couldn't read the voice note. Please record it again.": "Impossible de lire la note vocale. Veuillez la réenregistrer.",
- "MO couldn't hear that voice note clearly. Please record it again or type your question.": "MO n'a pas bien entendu cette note vocale. Réenregistrez-la ou tapez votre question."
+ "MO couldn't hear that voice note clearly. Please record it again or type your question.": "MO n'a pas bien entendu cette note vocale. Réenregistrez-la ou tapez votre question.",
+ "Couldn't turn the voice note into text. You can send it as audio or record again.": "Impossible de transcrire la note vocale. Vous pouvez l'envoyer en audio ou réenregistrer.",
+ "Transcribing…": "Transcription…",
+ "These files are too large to send together. Try fewer or smaller files.": "Ces fichiers sont trop lourds pour être envoyés ensemble. Essayez avec moins de fichiers ou des fichiers plus petits.",
+ "MO is not available right now. Please try again shortly.": "MO n'est pas disponible pour le moment. Réessayez bientôt.",
+ "MO took too long to reply. Please check your connection and try again.": "MO a mis trop de temps à répondre. Vérifiez votre connexion et réessayez.",
+ "File is too large (max 2.5 MB)": "Fichier trop volumineux (2,5 Mo max)"
 }
