@@ -27,15 +27,29 @@ export const MO_STT_FALLBACK_MODEL =
   process.env.OPENROUTER_STT_FALLBACK_MODEL?.trim() || 'elevenlabs/scribe-v3';
 export const MO_DOC_MODEL = process.env.OPENROUTER_DOC_MODEL?.trim() || MO_CHAT_MODEL;
 
+/**
+ * Env var names are case-sensitive, and dashboards make it easy to save the
+ * key as "Openrouter_api_key". Accept the canonical name first, then any
+ * casing of it, so a mis-cased variable still works.
+ */
+export function getOpenRouterApiKey(): string {
+  const direct = process.env.OPENROUTER_API_KEY?.trim();
+  if (direct) return direct;
+  for (const [name, value] of Object.entries(process.env)) {
+    if (name.toUpperCase() === 'OPENROUTER_API_KEY' && value?.trim()) return value.trim();
+  }
+  return '';
+}
+
 export function isOpenRouterConfigured(): boolean {
-  const key = process.env.OPENROUTER_API_KEY?.trim();
+  const key = getOpenRouterApiKey();
   return Boolean(key && !key.startsWith('your-'));
 }
 
 function headers(): Record<string, string> {
   const site = process.env.NEXT_PUBLIC_SITE_URL || process.env.NEXT_PUBLIC_APP_URL || 'https://busmo.app';
   return {
-    Authorization: `Bearer ${process.env.OPENROUTER_API_KEY?.trim() || ''}`,
+    Authorization: `Bearer ${getOpenRouterApiKey()}`,
     'Content-Type': 'application/json',
     'HTTP-Referer': site,
     'X-Title': 'Busmo MO',
