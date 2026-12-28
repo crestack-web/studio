@@ -257,7 +257,8 @@ export async function POST(request: NextRequest) {
       if (typeof message === 'string') message = message.slice(0, 1000);
       businessSummary = undefined;
     }
-    if (typeof message === 'string') message = message.slice(0, 4000);
+    if (typeof message !== 'string') message = message == null ? '' : String(message);
+    message = message.slice(0, 4000);
     // Keep only immediate turns so older topics do not dominate the active
     // reply; earlier turns are background, not the question to answer.
     conversationHistory = sanitizeConversationHistory(conversationHistory);
