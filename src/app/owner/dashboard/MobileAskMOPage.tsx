@@ -1154,6 +1154,8 @@ export function MobileAskMOPage() {
         totalTime,
         responseLength: fullContent.length,
       });
+      // Live Talk speaks this reply, so hand it back to the caller.
+      return fullContent;
     } catch (error) {
       const errorTime = Date.now() - requestStartTime;
       console.error('❌ [MobileAskMO] Request failed:', {

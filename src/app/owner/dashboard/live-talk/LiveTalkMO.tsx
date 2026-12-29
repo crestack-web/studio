@@ -64,6 +64,17 @@ export function primeLiveTalkAudio() {
   } catch {
     /* ignore */
   }
+  // iPhone only lets the built-in voice speak after one tap-started utterance.
+  try {
+    const synth = window.speechSynthesis;
+    if (synth) {
+      const u = new SpeechSynthesisUtterance(' ');
+      u.volume = 0;
+      synth.speak(u);
+    }
+  } catch {
+    /* ignore */
+  }
 }
 
 /** Waveform glyph for the Live talk entry button (monochrome, currentColor). */

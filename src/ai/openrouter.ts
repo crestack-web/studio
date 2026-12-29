@@ -205,7 +205,8 @@ export async function openRouterTranscribe(opts: {
           },
           opts.timeoutMs ?? 60_000,
         );
-        const text = String(data?.text ?? '').trim();
+        // Drop sound tags like [laughs] or (music) that some speech models add.
+        const text = String(data?.text ?? '').replace(/[\[(][^\])]{1,30}[\])]/g, ' ').replace(/\s+/g, ' ').trim();
         if (text) return { text, model };
         lastError = new Error(`Empty transcript from ${model}`);
       } catch (err: any) {
