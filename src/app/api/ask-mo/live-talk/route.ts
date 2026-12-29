@@ -41,8 +41,8 @@ export const dynamic = 'force-dynamic';
 export const maxDuration = 60;
 
 const MAX_AUDIO_BYTES = 3_900_000; // ~60s of 16 kHz WAV, under Vercel's body limit
-export const LIVE_TALK_MAX_SECONDS = 300;
-export const LIVE_TALK_MAX_TURNS = 20;
+const LIVE_TALK_MAX_SECONDS = 300;
+const LIVE_TALK_MAX_TURNS = 20;
 
 const enabled = () => process.env.ASK_MO_LIVE_TALK !== '0';
 
