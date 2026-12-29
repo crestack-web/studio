@@ -32,12 +32,13 @@ import {
   TALK_SAMPLE_RATE,
   trailingIncomplete,
   cleanBackchannel,
-  type VoiceConfig,
 } from '@/lib/crew/voice-shared';
 import styles from './LiveTalkMO.module.css';
 
 type Phase = 'starting' | 'listening' | 'thinking' | 'speaking' | 'paused' | 'error';
 type Turn = { id: number; who: 'me' | 'mo'; text: string };
+/** From /api/ask-mo/live-talk: OpenRouter on the server, browser as fallback. */
+type LiveTalkConfig = { stt: 'openrouter' | 'browser'; live: 'browser'; tts: 'openrouter' | 'browser' };
 
 const SILENCE_MS = 800;
 const IDLE_PAUSE_MS = 60_000;
@@ -110,7 +111,7 @@ export default function LiveTalkMO({
   const [level, setLevel] = useState(0);
   const [error, setError] = useState<string | null>(null);
   const [elapsed, setElapsed] = useState(0);
-  const [cfg, setCfg] = useState<VoiceConfig | null>(null);
+  const [cfg, setCfg] = useState<LiveTalkConfig | null>(null);
   const [speakingId, setSpeakingId] = useState<number | null>(null);
   const [thinkSecs, setThinkSecs] = useState(0);
 
@@ -118,7 +119,7 @@ export default function LiveTalkMO({
   const aliveRef = useRef(true);
   const bootRef = useRef(0);
   const mutedRef = useRef(false);
-  const cfgRef = useRef<VoiceConfig | null>(null);
+  const cfgRef = useRef<LiveTalkConfig | null>(null);
   const streamRef = useRef<MediaStream | null>(null);
   const nodesRef = useRef<AudioNode[]>([]);
   const wsRef = useRef<WebSocket | null>(null);
@@ -228,7 +229,7 @@ export default function LiveTalkMO({
         );
         return;
       }
-      const c: VoiceConfig = json.config || { stt: 'browser', live: 'browser', tts: 'browser' };
+      const c: LiveTalkConfig = json.config || { stt: 'browser', live: 'browser', tts: 'browser' };
       cfgRef.current = c;
       setCfg(c);
       if (Number(json.maxSeconds) > 0) maxSecondsRef.current = Number(json.maxSeconds);
@@ -265,7 +266,6 @@ export default function LiveTalkMO({
       proc.onaudioprocess = (e) => onFrame(e.inputBuffer.getChannelData(0), ctx.sampleRate);
       nodesRef.current = [src, proc, silent];
 
-      if (c.live === 'elevenlabs') void openLive();
       startListening();
     } catch (e: any) {
       fail(
@@ -385,56 +385,6 @@ export default function LiveTalkMO({
   }
 
   // ---------- live words ----------
-  async function openLive() {
-    try {
-      const res = await fetch('/api/ask-mo/live-talk', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ op: 'live_token', businessId: props.current.businessId }),
-      });
-      const json: any = await res.json().catch(() => ({}));
-      if (!res.ok || !json.token || !aliveRef.current) return;
-      const qs = new URLSearchParams({
-        model_id: 'scribe_v2_realtime',
-        token: String(json.token),
-        audio_format: 'pcm_16000',
-        commit_strategy: 'manual',
-      });
-      const ws = new WebSocket(`wss://api.elevenlabs.io/v1/speech-to-text/realtime?${qs.toString()}`);
-      ws.onmessage = (ev) => {
-        let m: any;
-        try {
-          m = JSON.parse(String(ev.data));
-        } catch {
-          return;
-        }
-        const type = String(m?.message_type || '');
-        if (type === 'partial_transcript') {
-          if (phaseRef.current !== 'listening') return;
-          const txt = String(m.text || '');
-          partialRef.current = txt;
-          const shown = [...committedRef.current, txt].join(' ').trim();
-          if (shown) {
-            setLive(shown);
-            if (txt) markVoice(performance.now());
-          }
-        } else if (type === 'committed_transcript') {
-          const txt = String(m.text || '').trim();
-          if (txt) committedRef.current.push(txt);
-          partialRef.current = '';
-          commitWaiterRef.current?.();
-        }
-      };
-      ws.onclose = () => {
-        if (wsRef.current === ws) wsRef.current = null;
-      };
-      ws.onerror = () => undefined;
-      wsRef.current = ws;
-      stopBrowserRec();
-    } catch {
-      /* browser recognition / turn transcript still work */
-    }
-  }
 
   function startBrowserRec() {
     const Ctor = recognitionCtor();
@@ -515,6 +465,7 @@ export default function LiveTalkMO({
     const form = new FormData();
     form.append('file', new Blob([encodeWav(chunks)], { type: 'audio/wav' }), 'turn.wav');
     form.append('requestId', turnId);
+    form.append('lang', props.current.lang || '');
     if (props.current.businessId) form.append('businessId', props.current.businessId);
     const res = await fetch('/api/ask-mo/live-talk', { method: 'POST', body: form });
     const json: any = await res.json().catch(() => ({}));
@@ -551,8 +502,9 @@ export default function LiveTalkMO({
       text = [...committedRef.current, partialRef.current].join(' ').replace(/\s+/g, ' ').trim();
     }
     const quick = browserTextRef.current.trim();
-    if (!text && quick.split(/\s+/).length >= 2) text = quick;
-    if (!text && cfgRef.current?.stt === 'mistral') text = await transcribe(chunks, turnId).catch(() => '');
+    // OpenRouter hears Hausa/Yoruba/etc. far better than phone dictation,
+    // so it wins when available; browser words are the fallback.
+    if (!text && cfgRef.current?.stt === 'openrouter') text = await transcribe(chunks, turnId).catch(() => '');
     if (!text) text = quick;
     if (!aliveRef.current || myTurn !== thinkTokenRef.current) return;
     setLive('');

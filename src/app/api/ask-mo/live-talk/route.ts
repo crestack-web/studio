@@ -8,19 +8,14 @@ import {
 } from '@/lib/subscription/entitlement-core';
 import { debitAskMoCredits, refundAskMoCredits } from '@/lib/ask-mo/metering';
 import { getSupabaseAdmin } from '@/lib/supabase-server';
-import {
-  voiceConfig,
-  transcribeAudio,
-  synthesizeSpeech,
-  createLiveToken,
-  allowVoice,
-} from '@/lib/crew/voice';
+import { allowVoice } from '@/lib/crew/voice';
+import { isOpenRouterConfigured, openRouterSpeech, openRouterTranscribe } from '@/ai/openrouter';
 
 /**
- * Ask MO Live Talk: real-time voice conversation, reusing the Crew Talk
- * voice pipeline (src/lib/crew/voice.ts) — ElevenLabs Scribe Realtime live
- * words, Mistral Voxtral turn transcription, Voxtral/ElevenLabs TTS,
- * browser fallbacks. No new provider.
+ * Ask MO Live Talk: real-time voice conversation on OpenRouter, the same
+ * provider as the rest of Ask MO — OpenRouter transcription for each turn
+ * (Hausa-capable, language hint from the UI), OpenRouter TTS for MO's
+ * voice, browser speech as the fallback for both. No Mistral.
  *
  * Cost control (January survival budget): every provider-spend op is
  * authenticated, entitlement-checked and debited from the same MO credit
@@ -45,6 +40,16 @@ const LIVE_TALK_MAX_SECONDS = 300;
 const LIVE_TALK_MAX_TURNS = 20;
 
 const enabled = () => process.env.ASK_MO_LIVE_TALK !== '0';
+
+/** What the Live Talk UI should use. Matches LiveTalkConfig in LiveTalkMO.tsx. */
+function voiceConfig() {
+  const server = isOpenRouterConfigured();
+  return {
+    stt: server ? ('openrouter' as const) : ('browser' as const),
+    live: 'browser' as const,
+    tts: server ? ('openrouter' as const) : ('browser' as const),
+  };
+}
 
 type Gate =
   | { ok: true; userId: string; businessId: string | null; entitlement: any }
@@ -130,7 +135,9 @@ export async function POST(req: NextRequest) {
     const meter = await debit(g, TRANSCRIBE_CREDITS, `stt:${requestId}`);
     if (!meter.ok) return meter.res;
     try {
-      const text = await transcribeAudio(new Uint8Array(await file.arrayBuffer()));
+      const base64 = Buffer.from(await file.arrayBuffer()).toString('base64');
+      const lang = String(form?.get('lang') || '').slice(0, 12);
+      const { text } = await openRouterTranscribe({ base64, mimeType: file.type || 'audio/wav', language: lang, timeoutMs: 40_000 });
       return NextResponse.json({ ok: true, text });
     } catch {
       if (g.businessId && !meter.duplicate && !meter.unmetered) {
@@ -161,14 +168,9 @@ export async function POST(req: NextRequest) {
     });
   }
 
-  // Short-lived token for Scribe Realtime live words (session already paid).
+  // Live words come from the browser now; keep old clients from erroring.
   if (body?.op === 'live_token') {
-    if (!allowVoice(g.userId, 'live_talk_token', 12)) {
-      return NextResponse.json({ error: 'Too many voice requests.' }, { status: 429 });
-    }
-    const token = await createLiveToken();
-    if (!token) return NextResponse.json({ error: 'Live transcript unavailable' }, { status: 404 });
-    return NextResponse.json({ ok: true, token });
+    return NextResponse.json({ error: 'Live transcript unavailable' }, { status: 404 });
   }
 
   // Speak one sentence chunk of MO's reply. Charged once per reply:
@@ -183,7 +185,7 @@ export async function POST(req: NextRequest) {
     const turnId = String(body.turnId || crypto.randomUUID()).slice(0, 128);
     const meter = await debit(g, LIVE_TALK_TTS_CREDITS, `tts:${turnId}`);
     if (!meter.ok) return meter.res;
-    const audio = await synthesizeSpeech(text, 'mo', 'crew').catch(() => null);
+    const audio = await openRouterSpeech({ text }).catch(() => null);
     if (!audio) {
       // Browser voice will speak instead — do not keep the credit.
       if (g.businessId && !meter.duplicate && !meter.unmetered) {

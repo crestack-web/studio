@@ -219,3 +219,58 @@ export async function openRouterTranscribe(opts: {
   }
   throw lastError || new Error('Transcription failed');
 }
+
+/**
+ * Spoken replies (Ask MO Live Talk). ElevenLabs v3 first for its wide
+ * language coverage (Hausa, Yoruba, Swahili…), Gemini TTS as fallback.
+ * Override with OPENROUTER_TTS_MODEL / OPENROUTER_TTS_FALLBACK_MODEL and
+ * OPENROUTER_TTS_VOICE / OPENROUTER_TTS_FALLBACK_VOICE.
+ */
+export const MO_TTS_MODEL = process.env.OPENROUTER_TTS_MODEL?.trim() || 'elevenlabs/eleven-v3';
+export const MO_TTS_FALLBACK_MODEL =
+  process.env.OPENROUTER_TTS_FALLBACK_MODEL?.trim() || 'google/gemini-3.8-flash-tts';
+
+function ttsVoiceFor(model: string, primary: boolean): string {
+  const env = (primary ? process.env.OPENROUTER_TTS_VOICE : process.env.OPENROUTER_TTS_FALLBACK_VOICE)?.trim();
+  if (env) return env;
+  if (model.startsWith('elevenlabs/')) return 'sarah';
+  if (model.startsWith('google/')) return 'Kore';
+  return 'default';
+}
+
+/** Turn text into audio. Returns null when no voice model could speak it. */
+export async function openRouterSpeech(opts: {
+  text: string;
+  timeoutMs?: number;
+}): Promise<{ body: ArrayBuffer; type: string; model: string } | null> {
+  if (!isOpenRouterConfigured()) return null;
+  const models = Array.from(new Set([MO_TTS_MODEL, MO_TTS_FALLBACK_MODEL]));
+  for (const [i, model] of models.entries()) {
+    // Gemini voices return WAV/PCM only; everyone else gives MP3.
+    const format = model.startsWith('google/') ? 'wav' : 'mp3';
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), opts.timeoutMs ?? 20_000);
+    try {
+      const res = await fetch(`${BASE_URL}/audio/speech`, {
+        method: 'POST',
+        headers: headers(),
+        body: JSON.stringify({ model, input: opts.text, voice: ttsVoiceFor(model, i === 0), response_format: format }),
+        signal: controller.signal,
+      });
+      const type = res.headers.get('content-type') || '';
+      if (!res.ok || type.includes('json')) {
+        const msg = (await res.text().catch(() => '')).slice(0, 300);
+        console.error(`❌ [OpenRouter TTS] ${model} failed: HTTP ${res.status} ${msg}`);
+        continue;
+      }
+      const body = await res.arrayBuffer();
+      if (!body.byteLength) continue;
+      return { body, type: type.startsWith('audio/') ? type : format === 'wav' ? 'audio/wav' : 'audio/mpeg', model };
+    } catch (err: any) {
+      console.error(`❌ [OpenRouter TTS] ${model} failed:`, err?.message || err);
+    } finally {
+      clearTimeout(timer);
+    }
+  }
+  return null;
+}

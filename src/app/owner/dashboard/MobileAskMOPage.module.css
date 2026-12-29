@@ -2147,6 +2147,7 @@
   font-weight: 700;
   cursor: pointer;
   white-space: nowrap;
+  flex-shrink: 0;
 }
 .liveTalkBtn:hover { color: var(--primary, #6b3fe7); border-color: var(--primary, #6b3fe7); }
 .liveTalkBtn:focus-visible { outline: 3px solid var(--primary, #6b3fe7); outline-offset: 2px; }
