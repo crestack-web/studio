@@ -14,6 +14,7 @@ import { getSupabase } from '@/lib/supabase';
 import { CreditPurchaseModal } from '@/components/CreditPurchaseModal';
 import { SaleConfirmationCard } from '@/components/SaleConfirmationCard';
 import { useIsMobileStrict } from '@/hooks/use-mobile';
+import LiveTalkMO, { LiveTalkGlyph, primeLiveTalkAudio } from './live-talk/LiveTalkMO';
 
 interface MOMessage {
   id: string;
@@ -265,6 +266,7 @@ export function MobileAskMOPage() {
   ]);
   const [expandedSections, setExpandedSections] = useState<Set<string>>(new Set());
   const [showHistory, setShowHistory] = useState(false);
+  const [showLiveTalk, setShowLiveTalk] = useState(false);
   const [historySearchQuery, setHistorySearchQuery] = useState('');
   const [pendingDeleteId, setPendingDeleteId] = useState<string | null>(null);
   const [deletingId, setDeletingId] = useState<string | null>(null);
@@ -836,7 +838,7 @@ export function MobileAskMOPage() {
     setRecordingTime(0);
   };
 
-  const send = useCallback(async (text?: string) => {
+  const send = useCallback(async (text?: string, opts?: { voice?: boolean }): Promise<string> => {
     const requestStartTime = Date.now();
     console.log('🚀 [MobileAskMO] send() called', { 
       hasText: !!text, 
@@ -849,13 +851,13 @@ export function MobileAskMOPage() {
     // Prevent duplicate requests
     if (isSending) {
       console.log('⚠️ [MobileAskMO] Request already in progress, ignoring duplicate');
-      return;
+      return '';
     }
     
     const msg = (text ?? input).trim();
     if (!msg && !pendingAttachments.length && !audioBlob) {
       console.log('⚠️ [MobileAskMO] No content to send');
-      return;
+      return '';
     }
     
     setIsSending(true);
@@ -866,7 +868,7 @@ export function MobileAskMOPage() {
       console.log('⚠️ [MobileAskMO] Insufficient credits', { creditsRemaining });
       showToast(tx('You have run out of MO Credits. Please purchase more credits to continue.'));
       setIsSending(false);
-      return;
+      return '';
     }
 
     let finalMessage = msg;
@@ -888,7 +890,7 @@ export function MobileAskMOPage() {
       if (!voiceData) {
         showToast(tx("Couldn't read the voice note. Please record it again."));
         setIsSending(false);
-        return;
+        return '';
       }
     }
 
@@ -1043,7 +1045,7 @@ export function MobileAskMOPage() {
             setAudioBase64(voiceData);
           }
           showToast(tx("MO couldn't hear that voice note clearly. Please record it again or type your question."));
-          return;
+          return '';
         }
         console.error('❌ [MobileAskMO] API error response:', errorData);
         throw Object.assign(new Error(errorData.message || errorData.error || `API error: ${response.status}`), { friendly: !!(errorData.message || errorData.error) });
@@ -1201,12 +1203,14 @@ export function MobileAskMOPage() {
       // Give the typed text back so the user can resend without retyping.
       if (msg) setInput(cur => (cur.trim() ? cur : msg));
       showToast(errorMessage);
+      return '';
     } finally {
       setIsTyping(false);
       setIsStreaming(false);
       setStreamedContent('');
       setIsSending(false);
     }
+    return '';
   }, [input, pendingAttachments, audioBlob, audioUrl, audioBase64, messages, user, planLimit, creditsUsed, showToast, lang, langMeta, currentConversationId, createConversation, saveMessages, updateCredits, messagesRef, creditsRemaining, businessSummary, loadBusinessData, isSending, isTranscribing]);
 
   // Auto-send Daily Check recommendation after recent conversation is ready
@@ -1494,6 +1498,16 @@ export function MobileAskMOPage() {
               <span style={{ marginLeft: '2px', fontSize: '12px', color: 'var(--primary)' }}>+</span>
             )}
           </div>
+          <button
+            type="button"
+            className={styles.liveTalkBtn}
+            onClick={() => { primeLiveTalkAudio(); setShowLiveTalk(true); }}
+            title={tx('Live talk')}
+            aria-label={tx('Live talk')}
+          >
+            <LiveTalkGlyph size={15} />
+            <span>{tx('Live talk')}</span>
+          </button>
           <button
             type="button"
             className={styles.historyBtn}
@@ -1984,6 +1998,17 @@ export function MobileAskMOPage() {
           </button>
         </div>
       </div>
+
+      {showLiveTalk && (
+        <LiveTalkMO
+          lang={lang}
+          tx={tx}
+          businessId={user.businessId || undefined}
+          theme={theme}
+          onSend={(text) => send(text, { voice: true })}
+          onClose={() => setShowLiveTalk(false)}
+        />
+      )}
 
       {/* Conversation history sheet */}
       {showHistory && (

@@ -133,6 +133,7 @@ const COVERED = [
   'src/app/owner/dashboard/LangContext.tsx',
   'src/app/owner/dashboard/LowStockPanel.tsx',
   'src/app/owner/dashboard/MobileAskMOPage.tsx',
+  'src/app/owner/dashboard/live-talk/LiveTalkMO.tsx',
   'src/app/owner/dashboard/MoSalesPage.tsx',
   'src/app/owner/dashboard/MoneyControlPage.tsx',
   'src/app/owner/dashboard/MoniepointDailyCheck.tsx',
