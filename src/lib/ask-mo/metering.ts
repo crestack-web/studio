@@ -37,7 +37,7 @@ export async function debitAskMoCredits(params: {
   entitlement: Entitlement;
   credits: number;
   requestId: string;
-  feature: 'ask_mo' | 'industries_mo' | 'transcribe' | 'builder_ai';
+  feature: 'ask_mo' | 'industries_mo' | 'transcribe' | 'builder_ai' | 'live_talk';
 }): Promise<MeterResult> {
   const { businessId, entitlement, credits, requestId, feature } = params;
 
@@ -112,7 +112,7 @@ export async function debitAskMoCredits(params: {
 export async function refundAskMoCredits(params: {
   businessId: string;
   requestId: string;
-  feature: 'ask_mo' | 'industries_mo' | 'transcribe' | 'builder_ai';
+  feature: 'ask_mo' | 'industries_mo' | 'transcribe' | 'builder_ai' | 'live_talk';
   reason: string;
 }): Promise<void> {
   try {

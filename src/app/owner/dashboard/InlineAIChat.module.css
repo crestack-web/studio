@@ -1470,3 +1470,26 @@
 .textInput, .input { color: var(--text-1); caret-color: var(--purple); }
 .textInput::placeholder, .input::placeholder { color: var(--text-3); opacity: 1; }
 .quickActionChip, .suggestion, .followUpSuggestion { color: var(--text-1); }
+
+/* Live Talk entry — monochrome pill, purple only on hover/active */
+.liveTalkBtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 36px;
+  padding: 0 14px;
+  border-radius: 999px;
+  border: 1px solid var(--border, #e8e2d8);
+  background: var(--surface, #ffffff);
+  color: var(--text-1, #1c1917);
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.liveTalkBtn:hover { color: var(--primary, #6b3fe7); border-color: var(--primary, #6b3fe7); }
+.liveTalkBtn:focus-visible { outline: 3px solid var(--primary, #6b3fe7); outline-offset: 2px; }
+@media (max-width: 480px) {
+  .liveTalkBtn { padding: 0 10px; }
+  .liveTalkBtn span { display: none; }
+}

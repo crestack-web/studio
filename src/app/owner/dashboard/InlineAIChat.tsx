@@ -13,6 +13,7 @@ import { doc, getDoc } from 'firebase/firestore';
 import styles from './InlineAIChat.module.css';
 import { useAskMO } from './useAskMO';
 import { fetchDoc } from '@/lib/supabase-client-data';
+import LiveTalkMO, { LiveTalkGlyph, primeLiveTalkAudio } from './live-talk/LiveTalkMO';
 
 import { Lightbulb, BarChart, DollarSign, Package, Heart, Cpu, Settings, Plus, Trash2, Pencil } from 'lucide-react';
 import { CreditPurchaseModal } from '@/components/CreditPurchaseModal';
@@ -161,6 +162,7 @@ export function InlineAIChat({ onClose, onExpand }: InlineAIChatProps) {
   const [isExecutingAction, setIsExecutingAction] = useState(false);
   const [historySearchQuery, setHistorySearchQuery] = useState('');
   const [isSending, setIsSending] = useState(false);
+  const [showLiveTalk, setShowLiveTalk] = useState(false);
 
   // Daily Check / external prefill — applied once `send` is ready (see effect below)
   const moPrefillRef = useRef<{ text: string; autoSend: boolean } | null>(null);
@@ -365,14 +367,14 @@ export function InlineAIChat({ onClose, onExpand }: InlineAIChatProps) {
     }
   };
 
-  const send = useCallback(async (text?: string) => {
+  const send = useCallback(async (text?: string, opts?: { voice?: boolean }): Promise<string> => {
     const msg = (text ?? input).trim();
-    if (!msg && !selectedImage && !audioBlob) return;
-    if (isSending) return;
+    if (!msg && !selectedImage && !audioBlob) return '';
+    if (isSending) return '';
 
     if (creditsRemaining !== -1 && creditsRemaining <= 0) {
       showToast(tx('You have run out of MO Credits. Please purchase more credits to continue.'));
-      return;
+      return '';
     }
 
     setIsSending(true);
@@ -436,7 +438,7 @@ export function InlineAIChat({ onClose, onExpand }: InlineAIChatProps) {
       console.log('📊 [InlineAIChat] Current businessSummary:', businessSummary);
     }
 
-    await new Promise(resolve => setTimeout(resolve, 1500));
+    if (!opts?.voice) await new Promise(resolve => setTimeout(resolve, 1500));
 
     try {
       console.log('💬 Sending message to Ask MO API');
@@ -572,6 +574,9 @@ export function InlineAIChat({ onClose, onExpand }: InlineAIChatProps) {
       } else {
         console.error('❌ [InlineAIChat] No conversation id — MO reply not persisted');
       }
+      return data.pendingAction
+        ? `${botMsg.content} ${tx('I need your tap on screen to confirm that action.')}`
+        : botMsg.content;
     } catch (error) {
       console.error('❌ [InlineAIChat] MO API error:', {
         message: error instanceof Error ? error.message : 'Unknown error',
@@ -605,6 +610,7 @@ export function InlineAIChat({ onClose, onExpand }: InlineAIChatProps) {
       };
       setMessages(prev => [...prev, botMsg]);
       showToast(`Error: ${errorMessage}`);
+      return '';
     } finally {
       setIsTyping(false);
       setIsStreaming(false);
@@ -856,6 +862,16 @@ export function InlineAIChat({ onClose, onExpand }: InlineAIChatProps) {
         </div>
         {/* Bug #11 fix: render New Chat and History buttons */}
         <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
+          <button
+            type="button"
+            className={styles.liveTalkBtn}
+            onClick={() => { primeLiveTalkAudio(); setShowLiveTalk(true); }}
+            title={tx('Live talk')}
+            aria-label={tx('Live talk')}
+          >
+            <LiveTalkGlyph size={15} />
+            <span>{tx('Live talk')}</span>
+          </button>
           <button
             className={styles.newChatBtn}
             onClick={handleNewChat}
@@ -1383,6 +1399,16 @@ export function InlineAIChat({ onClose, onExpand }: InlineAIChatProps) {
         </>
       )}
     
+      {showLiveTalk && (
+        <LiveTalkMO
+          lang={lang}
+          tx={tx}
+          businessId={user.businessId || undefined}
+          theme={theme}
+          onSend={(text) => send(text, { voice: true })}
+          onClose={() => setShowLiveTalk(false)}
+        />
+      )}
       {showSaleReceipt && saleReceiptData && (
         <ReceiptGenerator
           receiptData={saleReceiptData}

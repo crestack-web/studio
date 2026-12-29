@@ -65,6 +65,11 @@ export const ASK_MO_TRIAL_ALLOWANCE = 150;
 export const ASK_MO_MESSAGE_CREDITS = 1;
 export const ASK_MO_MEDIA_CREDITS = 3;
 export const TRANSCRIBE_CREDITS = 2;
+/** Live Talk voice: session start (Scribe live words) + per spoken reply.
+ *  Turn STT reuses TRANSCRIBE_CREDITS; MO's answer debits as a text
+ *  message in /api/ask-mo. Sessions cap at 5 min / 20 turns. */
+export const LIVE_TALK_SESSION_CREDITS = 2;
+export const LIVE_TALK_TTS_CREDITS = 1;
 
 /** Days after subscription_end_date an 'active' row stays entitled. */
 export const GRACE_AFTER_END_DAYS = 7;
