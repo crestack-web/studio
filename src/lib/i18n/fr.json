@@ -7238,8 +7238,5 @@
  "Microphone access is blocked. Allow it in your browser settings, then try again.": "L’accès au micro est bloqué. Autorisez-le dans les paramètres du navigateur, puis réessayez.",
  "No microphone found.": "Aucun micro trouvé.",
  "Could not start live talk. Check your microphone and try again.": "Impossible de démarrer la discussion en direct. Vérifiez votre micro et réessayez.",
- "I need your tap on screen to confirm that action.": "J’ai besoin de votre toucher à l’écran pour confirmer cette action.",
- "Working on it…": "Je m’en occupe…",
- "Speaking": "Je parle",
- "Listening": "J’écoute"
+ "I need your tap on screen to confirm that action.": "J’ai besoin de votre toucher à l’écran pour confirmer cette action."
 }

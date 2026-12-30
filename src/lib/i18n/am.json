@@ -6931,8 +6931,5 @@
  "Microphone access is blocked. Allow it in your browser settings, then try again.": "የማይክሮፎን መዳረሻ ታግዷል። በአሳሽ ቅንብሮች ውስጥ ይፍቀዱ፣ ከዚያ እንደገና ይሞክሩ።",
  "No microphone found.": "ምንም ማይክሮፎን አልተገኘም።",
  "Could not start live talk. Check your microphone and try again.": "የቀጥታ ውይይቱን መጀመር አልተቻለም። ማይክሮፎንዎን ይፈትሹ እና እንደገና ይሞክሩ።",
- "I need your tap on screen to confirm that action.": "ያንን እርምጃ ለማረጋገጥ በስክሪኑ ላይ መንካትዎን እፈልጋለሁ።",
- "Working on it…": "በሥራ ላይ ነኝ…",
- "Speaking": "እየተናገርኩ ነው",
- "Listening": "እያዳመጥኩ ነው"
+ "I need your tap on screen to confirm that action.": "ያንን እርምጃ ለማረጋገጥ በስክሪኑ ላይ መንካትዎን እፈልጋለሁ።"
 }

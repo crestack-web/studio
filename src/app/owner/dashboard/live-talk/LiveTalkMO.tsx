@@ -34,7 +34,6 @@ import {
   cleanBackchannel,
 } from '@/lib/crew/voice-shared';
 import styles from './LiveTalkMO.module.css';
-import MoCallAvatar, { type MoMode } from './MoCallAvatar';
 
 type Phase = 'starting' | 'listening' | 'thinking' | 'speaking' | 'paused' | 'error';
 type Turn = { id: number; who: 'me' | 'mo'; text: string };
@@ -165,9 +164,6 @@ export default function LiveTalkMO({
   const browserTextRef = useRef('');
   const idRef = useRef(0);
   const logRef = useRef<HTMLDivElement | null>(null);
-  const analyserRef = useRef<AnalyserNode | null>(null);
-  const micLevelRef = useRef(0);
-  const tappedRef = useRef<HTMLAudioElement | null>(null);
 
   const props = useRef({ lang, tx, businessId, onSend, onClose });
   props.current = { lang, tx, businessId, onSend, onClose };
@@ -344,7 +340,6 @@ export default function LiveTalkMO({
       return;
     }
     levelRef.current = levelRef.current * 0.6 + lv * 0.4;
-    micLevelRef.current = Math.min(1, levelRef.current * 10);
     setLevel(levelRef.current);
 
     if (p === 'listening') {
@@ -621,24 +616,6 @@ export default function LiveTalkMO({
     return new Promise((resolve) => {
       const a = audioRef.current || new Audio();
       audioRef.current = a;
-      // Tap playback for MO's lip-sync (once per element; routing through
-      // the primed context also keeps iOS playback unlocked).
-      try {
-        const ctx = primed.ctx;
-        if (ctx && tappedRef.current !== a) {
-          const srcNode = ctx.createMediaElementSource(a);
-          const an = ctx.createAnalyser();
-          an.fftSize = 512;
-          an.smoothingTimeConstant = 0.55;
-          srcNode.connect(an);
-          an.connect(ctx.destination);
-          analyserRef.current = an;
-          tappedRef.current = a;
-        }
-        void primed.ctx?.resume().catch(() => undefined);
-      } catch {
-        analyserRef.current = null; // rig falls back to envelope lip-sync
-      }
       const url = URL.createObjectURL(blob);
       let finished = false;
       const done = () => {
@@ -769,20 +746,10 @@ export default function LiveTalkMO({
                   ? t('Listening… pause when you are done')
                   : t('Go ahead, MO is listening');
 
-  const moMode: MoMode =
-    phase === 'thinking' ? 'working' : phase === 'speaking' ? 'talking' : phase === 'listening' ? 'listening' : 'idle';
+  const moState =
+    phase === 'thinking' ? (thinkSecs >= 6 ? 'lockin' : 'thinking') : phase === 'speaking' ? 'celebrating' : 'idle';
   const lv = phase === 'listening' ? Math.min(1, level * 10) : 0;
   const rtl = lang === 'ar';
-  const callStatus =
-    phase === 'thinking'
-      ? t('Working on it…')
-      : phase === 'speaking'
-        ? t('Speaking')
-        : phase === 'listening'
-          ? muted
-            ? t('You are muted')
-            : t('Listening')
-          : status;
 
   const ui = (
     <div
@@ -794,40 +761,32 @@ export default function LiveTalkMO({
       aria-label={t('Live talk with MO')}
     >
       <header className={styles.head}>
-        <span className={styles.callChip}>
-          <span className={`${styles.liveDot} ${phase !== 'error' ? styles.liveDotOn : ''}`} aria-hidden />
-          {t('Live talk')} · {formatClock(elapsed)}
-        </span>
+        <div className={styles.who}>
+          <MoAvatar state="idle" size={40} loop />
+          <div>
+            <strong>MO</strong>
+            <span>
+              <LiveTalkGlyph size={12} /> {t('Live talk')} · {formatClock(elapsed)}
+            </span>
+          </div>
+        </div>
+        <span className={`${styles.liveDot} ${phase === 'listening' && !muted ? styles.liveDotOn : ''}`} aria-hidden />
       </header>
 
-      <main className={styles.stage}>
-        <button
-          type="button"
-          className={styles.moStage}
-          style={{ ['--lv' as any]: lv }}
-          onClick={tapMo}
-          aria-label={phase === 'speaking' ? t('Interrupt') : phase === 'paused' ? t('Keep talking') : t('Send now')}
-        >
-          <MoCallAvatar mode={moMode} analyserRef={analyserRef} micLevelRef={micLevelRef} size={420} />
-        </button>
-        <h2 className={styles.moName}>MO</h2>
-        <p className={styles.status} role="status">
-          {callStatus}
-        </p>
-        <p className={styles.hint}>{status !== callStatus ? status : ''}</p>
-      </main>
-
-      <div className={styles.captions} ref={logRef} aria-live="polite">
+      <div className={styles.log} ref={logRef} aria-live="polite">
         {turns.length === 0 && !live && phase !== 'error' && (
-          <p className={styles.empty}>{t('Say what you need. What you say shows up here as you talk.')}</p>
+          <div className={styles.empty}>
+            <p>{t('Say what you need. What you say shows up here as you talk.')}</p>
+          </div>
         )}
-        {turns.slice(-4).map((turn) =>
+        {turns.map((turn) =>
           turn.who === 'me' ? (
             <div key={turn.id} className={styles.me}>
               {turn.text}
             </div>
           ) : (
             <div key={turn.id} className={`${styles.mo} ${speakingId === turn.id ? styles.moOn : ''}`}>
+              <MoAvatar state="idle" size={28} animated={false} />
               <p>{turn.text}</p>
             </div>
           )
@@ -836,26 +795,33 @@ export default function LiveTalkMO({
       </div>
 
       <footer className={styles.foot}>
+        <button
+          type="button"
+          className={`${styles.orb} ${styles['orb_' + phase] || ''}`}
+          style={{ ['--lv' as any]: lv }}
+          onClick={tapMo}
+          aria-label={phase === 'speaking' ? t('Interrupt') : phase === 'paused' ? t('Keep talking') : t('Send now')}
+        >
+          <MoAvatar state={moState as any} size={104} loop />
+        </button>
+        <p className={styles.status} role="status">
+          {status}
+        </p>
         <div className={styles.ctrls}>
           {phase !== 'error' && (
-            <button type="button" className={`${styles.ctl} ${muted ? styles.ctlOn : ''}`} onClick={toggleMute} aria-pressed={muted} aria-label={muted ? t('Unmute') : t('Mute')}>
-              <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+            <button type="button" className={`${styles.ctl} ${muted ? styles.ctlOn : ''}`} onClick={toggleMute} aria-pressed={muted}>
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
                 <rect x="9" y="2" width="6" height="12" rx="3" />
                 <path d="M5 10a7 7 0 0 0 14 0M12 17v5" />
                 {muted && <path d="M3 3l18 18" />}
               </svg>
+              <span>{muted ? t('Unmute') : t('Mute')}</span>
             </button>
           )}
-          <button type="button" className={styles.end} onClick={close} aria-label={phase === 'error' ? t('Back to text chat') : t('End live talk')}>
-            <svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor" aria-hidden>
-              <path d="M12 9c-1.6 0-3.2.3-4.7.8L5.4 7.9A1.6 1.6 0 0 0 3.2 9.4C3.9 15.2 8.8 20.1 14.6 20.8a1.6 1.6 0 0 0 1.5-2.2l-1.9-1.9c.5-1.5.8-3.1.8-4.7V9h-3Z" transform="rotate(135 12 12)" />
-            </svg>
+          <button type="button" className={styles.end} onClick={close}>
+            {phase === 'error' ? t('Back to text chat') : t('End live talk')}
           </button>
         </div>
-        <span className={styles.ctrlLabels}>
-          {phase !== 'error' && <span>{muted ? t('Unmute') : t('Mute')}</span>}
-          <span>{phase === 'error' ? t('Back to text chat') : t('End live talk')}</span>
-        </span>
         {cfg && <small className={styles.privacy}>{t('Audio is not saved. The transcript is saved to this chat.')}</small>}
       </footer>
     </div>

@@ -1,7 +1,7 @@
-/* Ask MO Live Talk — phone-call screen. MO large centre (talking rig /
-   working-at-desk scene), name + status + timer, captions secondary,
-   round mute/end controls. Warm off-white, ink, purple accent only;
-   MO floats transparent, no box behind him. */
+/* Ask MO Live Talk overlay — warm off-white canvas, white cards, hairline
+   borders, ink text, purple accent only. Tokens come from the dashboard
+   theme (--bg/--surface/--text-1/--text-2/--border/--primary), with warm
+   fallbacks so text is never invisible if a token is missing. */
 
 .root {
   position: fixed;
@@ -18,156 +18,118 @@
 
 .head {
   display: flex;
-  justify-content: center;
-  padding: 16px 20px 0;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px 20px;
+  border-bottom: 1px solid var(--border, #e8e2d8);
   flex-shrink: 0;
 }
 
-.callChip {
+.who {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.who strong {
+  display: block;
+  font-size: 16px;
+  line-height: 1.2;
+  color: var(--text-1, #1c1917);
+}
+
+.who span {
   display: inline-flex;
   align-items: center;
-  gap: 8px;
-  padding: 7px 14px;
-  border-radius: 999px;
-  background: var(--surface, #ffffff);
-  border: 1px solid var(--border, #e8e2d8);
+  gap: 5px;
   font-size: 13px;
-  font-weight: 600;
   color: var(--text-2, #6b6259);
-  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
 }
 
 .liveDot {
-  width: 9px;
-  height: 9px;
+  width: 10px;
+  height: 10px;
   border-radius: 50%;
   background: var(--border, #d8d0c4);
+  flex-shrink: 0;
 }
+
 .liveDotOn {
   background: #1db954;
   box-shadow: 0 0 0 4px rgba(29, 185, 84, 0.18);
 }
 
-.stage {
+.log {
   flex: 1;
-  min-height: 0;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 2px;
-  padding: 8px 20px 0;
-}
-
-.moStage {
-  position: relative;
-  border: none;
-  background: transparent;
-  cursor: pointer;
-  padding: 0;
-  width: min(440px, 92vw);
-  border-radius: 32px;
-}
-.moStage::after {
-  content: '';
-  position: absolute;
-  inset: 6% 14%;
-  border-radius: 50%;
-  border: 2px solid var(--primary, #6b3fe7);
-  opacity: calc(var(--lv, 0) * 0.4);
-  transform: scale(calc(1 + var(--lv, 0) * 0.05));
-  pointer-events: none;
-}
-.moStage:focus-visible,
-.ctl:focus-visible,
-.end:focus-visible {
-  outline: 3px solid var(--primary, #6b3fe7);
-  outline-offset: 3px;
-}
-
-.moName {
-  margin: 2px 0 0;
-  font-size: 30px;
-  font-weight: 800;
-  letter-spacing: -0.01em;
-  color: var(--text-1, #1c1917);
-}
-
-.status {
-  margin: 0;
-  font-size: 16px;
-  font-weight: 600;
-  color: var(--primary, #6b3fe7);
-  text-align: center;
-}
-
-.hint {
-  margin: 2px 0 0;
-  min-height: 20px;
-  font-size: 13px;
-  color: var(--text-2, #6b6259);
-  text-align: center;
-  max-width: 520px;
-}
-
-/* Captions: secondary, last turns only, never pushes MO off centre. */
-.captions {
-  flex-shrink: 0;
-  width: 100%;
-  max-width: 640px;
-  max-height: 22dvh;
   overflow-y: auto;
-  margin: 6px auto 0;
-  padding: 4px 20px;
+  width: 100%;
+  max-width: 800px;
+  margin: 0 auto;
+  padding: 20px;
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 14px;
   box-sizing: border-box;
   overscroll-behavior: contain;
-  mask-image: linear-gradient(to bottom, transparent, black 18px);
 }
+
 .empty {
-  margin: 0;
+  margin: auto;
   text-align: center;
-  font-size: 14px;
+  max-width: 420px;
+}
+
+.empty p {
+  font-size: 15px;
+  line-height: 1.6;
   color: var(--text-2, #6b6259);
 }
+
 .me {
   align-self: flex-end;
   max-width: 85%;
   background: var(--surface, #ffffff);
   color: var(--text-1, #1c1917);
   border: 1px solid var(--border, #e8e2d8);
-  border-radius: 18px;
+  border-radius: 20px;
   border-end-end-radius: 6px;
-  padding: 9px 14px;
-  font-size: 14px;
-  line-height: 1.55;
+  padding: 12px 16px;
+  font-size: 15px;
+  line-height: 1.6;
   overflow-wrap: anywhere;
   white-space: pre-wrap;
 }
+
 .live {
   opacity: 0.65;
   border-style: dashed;
 }
+
 .mo {
   align-self: flex-start;
+  display: flex;
+  gap: 10px;
   max-width: 92%;
-  padding: 2px 4px;
-  border-radius: 14px;
+  padding: 4px 2px;
+  border-radius: 16px;
 }
+
 .mo p {
   margin: 0;
-  font-size: 14px;
-  line-height: 1.6;
+  font-size: 15px;
+  line-height: 1.65;
   color: var(--text-1, #1c1917);
   overflow-wrap: anywhere;
   white-space: pre-wrap;
 }
+
 .moOn {
   background: var(--surface, #ffffff);
   box-shadow: 0 1px 0 var(--border, #e8e2d8);
-  padding-inline: 12px;
+  padding-inline-end: 14px;
 }
 
 .foot {
@@ -175,56 +137,101 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 8px;
-  padding: 12px 20px calc(18px + env(safe-area-inset-bottom));
+  gap: 10px;
+  padding: 10px 20px calc(18px + env(safe-area-inset-bottom));
+  border-top: 1px solid var(--border, #e8e2d8);
+  background: var(--bg, #faf8f4);
 }
 
-.ctrls {
-  display: flex;
-  gap: 28px;
-  align-items: center;
-}
-
-.ctl,
-.end {
-  width: 64px;
-  height: 64px;
+.orb {
+  position: relative;
+  width: 128px;
+  height: 128px;
   border-radius: 50%;
+  border: none;
+  background: var(--surface, #ffffff);
+  box-shadow: 0 10px 34px rgba(28, 25, 23, 0.12);
   display: flex;
   align-items: center;
   justify-content: center;
   cursor: pointer;
+  padding: 0;
+  transition: transform 0.18s ease, box-shadow 0.18s ease;
+}
+
+.orb::after {
+  content: '';
+  position: absolute;
+  inset: -6px;
+  border-radius: 50%;
+  border: 2px solid var(--primary, #6b3fe7);
+  opacity: calc(var(--lv, 0) * 0.55);
+  transform: scale(calc(1 + var(--lv, 0) * 0.08));
+  pointer-events: none;
+}
+
+.orb_listening {
+  box-shadow: 0 10px 34px rgba(107, 63, 231, 0.22);
+}
+
+.orb_speaking {
+  box-shadow: 0 10px 34px rgba(29, 185, 84, 0.25);
+}
+
+.orb:focus-visible,
+.ctl:focus-visible,
+.end:focus-visible {
+  outline: 3px solid var(--primary, #6b3fe7);
+  outline-offset: 3px;
+}
+
+.status {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text-1, #1c1917);
+  text-align: center;
+  max-width: 560px;
+  overflow-wrap: anywhere;
+}
+
+.ctrls {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+
+.ctl {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 48px;
+  padding: 0 20px;
+  border-radius: 999px;
   border: 1px solid var(--border, #e8e2d8);
   background: var(--surface, #ffffff);
   color: var(--text-1, #1c1917);
-  box-shadow: 0 8px 24px rgba(28, 25, 23, 0.10);
-  transition: transform 0.15s ease;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
 }
-.ctl:active,
-.end:active {
-  transform: scale(0.94);
-}
+
 .ctlOn {
   color: var(--primary, #6b3fe7);
   border-color: var(--primary, #6b3fe7);
 }
-.end {
-  border: none;
-  background: #d92d20;
-  color: #ffffff;
-  box-shadow: 0 8px 24px rgba(217, 45, 32, 0.35);
-}
 
-.ctrlLabels {
-  display: flex;
-  gap: 28px;
-  font-size: 12px;
-  font-weight: 600;
-  color: var(--text-2, #6b6259);
-}
-.ctrlLabels span {
-  width: 64px;
-  text-align: center;
+.end {
+  min-height: 48px;
+  padding: 0 24px;
+  border-radius: 999px;
+  border: none;
+  background: var(--primary, #6b3fe7);
+  color: #ffffff;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
 }
 
 .privacy {
@@ -234,24 +241,40 @@
 }
 
 @media (max-width: 640px) {
-  .moStage {
-    width: min(380px, 94vw);
+  .head {
+    padding: 12px 16px;
   }
-  .moName {
-    font-size: 26px;
+  .log {
+    padding: 16px;
   }
-  .captions {
-    max-height: 18dvh;
-    padding-inline: 16px;
+  .me {
+    max-width: 92%;
+  }
+  .orb {
+    width: 112px;
+    height: 112px;
+  }
+}
+
+@media (max-width: 360px) {
+  .log {
+    padding: 12px;
+  }
+  .me,
+  .mo p {
+    font-size: 14px;
+  }
+  .ctl,
+  .end {
+    padding: 0 16px;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .ctl,
-  .end {
+  .orb {
     transition: none;
   }
-  .moStage::after {
+  .orb::after {
     transform: none;
   }
 }
