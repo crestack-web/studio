@@ -1004,6 +1004,7 @@ export function MobileAskMOPage() {
         userRole: (user.role && !['user',''].includes(String(user.role).toLowerCase())) ? user.role : 'owner',
       };
       if (voiceData) requestBody.audio = voiceData;
+      if (opts?.voice) requestBody.channel = 'live_talk';
       
       console.log('📤 [MobileAskMO] Request payload:', {
         messageLength: finalMessage.length,

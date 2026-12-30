@@ -491,6 +491,7 @@ export function InlineAIChat({ onClose, onExpand }: InlineAIChatProps) {
         businessSummary: businessSummary,
       };
       if (audioBase64) requestBody.audio = audioBase64;
+      if (opts?.voice) requestBody.channel = 'live_talk';
       const response = await fetch('/api/ask-mo', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
