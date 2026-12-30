@@ -7002,5 +7002,8 @@
  "Microphone access is blocked. Allow it in your browser settings, then try again.": "E gbochiri ịnweta igwe okwu. Kwe ya na ntọala ihe nchọgharị gị, wee nwaa ọzọ.",
  "No microphone found.": "Ahụghị igwe okwu ọ bụla.",
  "Could not start live talk. Check your microphone and try again.": "Enweghị ike ịmalite mkparịta ụka. Lelee igwe okwu gị wee nwaa ọzọ.",
- "I need your tap on screen to confirm that action.": "Achọrọ m mmetụ gị na ihuenyo iji kwado omume ahụ."
+ "I need your tap on screen to confirm that action.": "Achọrọ m mmetụ gị na ihuenyo iji kwado omume ahụ.",
+ "Working on it…": "Ana m arụ ọrụ na ya…",
+ "Speaking": "Ana m ekwu okwu",
+ "Listening": "Ana m ege ntị"
 }
