@@ -19,6 +19,7 @@ import { ASK_MO_MESSAGE_CREDITS, ASK_MO_MEDIA_CREDITS } from '@/lib/subscription
 import { debitAskMoCredits, refundAskMoCredits } from '@/lib/ask-mo/metering';
 import { sanitizeConversationHistory, buildAskMoChatMessages } from '@/lib/ask-mo/chat-messages';
 import { resolveAskMoBusinessCategory } from '@/lib/ask-mo/resolve-business-category';
+import { isLiveTalkChannel, MO_LIVE_TALK_IDENTITY_PROMPT } from '@/lib/ask-mo/live-talk-identity';
 import {
   sanitizeAttachments,
   processAskMoAttachments,
@@ -1375,6 +1376,12 @@ If NO action was executed, you MUST follow these rules:
 4. If the user described selling or recording something, respond conversationally: restate what you understood and explain the system will show a confirmation card before anything is recorded. Never claim a product is missing unless the system already failed a lookup. Prefer structured sale confirmation over free-form refusal. Only discuss products that appear in LIVE BUSINESS DATA. Never invent menu items.`;
 
     systemPrompt = `${systemPrompt}\n\n${knownCategoryInstruction}`;
+
+    // Live Talk voice call: MO identity + call etiquette, appended last so
+    // it wins over text-chat formatting rules. Text chat is unchanged.
+    if (isLiveTalkChannel(body)) {
+      systemPrompt += `\n${MO_LIVE_TALK_IDENTITY_PROMPT}`;
+    }
 
 
     // Attachments: photos go to the vision model; documents become text.
