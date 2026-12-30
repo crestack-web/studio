@@ -1,0 +1,37 @@
+/* Rigged MO — transparent/floating, no box behind MO. Transforms are
+   written per-frame from MoCallAvatar; origins keep motion anatomical. */
+.rig {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  overflow: visible;
+}
+.scene {
+  transform-origin: 240px 200px;
+  will-change: opacity, transform;
+}
+.head {
+  transform-origin: 240px 240px;
+  will-change: transform;
+}
+.eyes,
+.hand {
+  will-change: transform;
+}
+.lids {
+  transform-origin: 240px 152px;
+  transform: scaleY(0.06);
+  will-change: transform;
+}
+.code {
+  transform-origin: left center;
+  transform-box: fill-box;
+}
+@media (prefers-reduced-motion: reduce) {
+  .scene,
+  .head,
+  .eyes,
+  .hand {
+    transition: none;
+  }
+}

@@ -6931,5 +6931,8 @@
  "Microphone access is blocked. Allow it in your browser settings, then try again.": "تم حظر الوصول إلى الميكروفون. اسمح به في إعدادات المتصفح ثم حاول مرة أخرى.",
  "No microphone found.": "لم يتم العثور على ميكروفون.",
  "Could not start live talk. Check your microphone and try again.": "تعذر بدء المحادثة المباشرة. تحقق من الميكروفون وحاول مرة أخرى.",
- "I need your tap on screen to confirm that action.": "أحتاج إلى ضغطتك على الشاشة لتأكيد هذا الإجراء."
+ "I need your tap on screen to confirm that action.": "أحتاج إلى ضغطتك على الشاشة لتأكيد هذا الإجراء.",
+ "Working on it…": "أعمل على ذلك…",
+ "Speaking": "أتحدث",
+ "Listening": "أستمع"
 }
