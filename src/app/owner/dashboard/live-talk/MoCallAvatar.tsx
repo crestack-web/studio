@@ -206,6 +206,8 @@ export default function MoCallAvatar({
         </g>
         {/* MO behind desk: same canonical head/body, headphones on */}
         <g data-rig="work-head" className={styles.head}>
+          {/* raised so face/eyes/headphones clear the laptop screen */}
+          <g transform="translate(0 -36)">
           <ellipse cx="240" cy="238" rx="62" ry="34" fill="#1db954" />
           <rect x="222" y="196" width="36" height="34" rx="12" fill="#f5c9a0" />
           <polygon points="228,202 252,202 246,232 234,232" fill="#1db954" />
@@ -223,6 +225,7 @@ export default function MoCallAvatar({
           <rect x="288" y="132" width="20" height="38" rx="9" fill="#22272e" />
           <rect x="177" y="140" width="10" height="22" rx="5" fill="#1db954" />
           <rect x="293" y="140" width="10" height="22" rx="5" fill="#1db954" />
+          </g>
         </g>
         {/* desk */}
         <rect x="52" y="296" width="376" height="16" rx="5" fill="url(#moDesk)" />
@@ -231,7 +234,8 @@ export default function MoCallAvatar({
         <rect x="392" y="312" width="12" height="34" fill="#8a6844" />
         {/* mug */}
         <g><rect x="368" y="268" width="30" height="28" rx="5" fill="#6b3fe7" /><path d="M398 274 q16 4 0 16" stroke="#6b3fe7" strokeWidth="6" fill="none" /><path d="M376 260 q3-6 0-12 M388 260 q3-6 0-12" stroke="#b8ab9c" strokeWidth="3" fill="none" strokeLinecap="round" opacity="0.7" /></g>
-        {/* laptop: screen with live UI/code, glow, keyboard deck */}
+        {/* laptop shrunk + lowered so it never hides MO's face */}
+        <g transform="translate(43 48) scale(0.82)">
         <ellipse cx="240" cy="300" rx="118" ry="10" fill="#1c1917" opacity="0.18" />
         <rect x="158" y="118" width="164" height="112" rx="10" fill="#14181d" />
         <rect x="168" y="128" width="144" height="92" rx="5" fill="url(#moScreen)" />
@@ -272,6 +276,7 @@ export default function MoCallAvatar({
         <g data-rig="hand-r" className={styles.hand}>
           <ellipse cx="292" cy="288" rx="17" ry="10" fill="#f5c9a0" />
           {[0, 1, 2, 3].map((i) => <rect key={i} x={280 + i * 8} y="292" width="6" height="11" rx="3" fill="#f5c9a0" />)}
+        </g>
         </g>
       </g>
 
