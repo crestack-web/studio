@@ -19,8 +19,12 @@
 
 .layout {
   display: flex;
+  flex-wrap: wrap;
   gap: 16px;
   animation: pageIn 0.2s ease;
+  /* Respond to the space actually left by the sidebar (248px expanded /
+     68px collapsed), not the viewport: the panel must work in both. */
+  container-type: inline-size;
 }
 
 .layoutWithAI {
@@ -28,13 +32,20 @@
 }
 
 .layoutWithAI .left {
-  flex: 0 0 auto;
-  width: 65%;
+  flex: 1 1 auto;
+  width: auto;
+  min-width: 0;
 }
 
 .layoutWithAI .right {
-  width: 35%;
-  flex-shrink: 0;
+  flex: 0 1 clamp(340px, 35%, 440px);
+  width: auto;
+  min-width: 0;
+}
+
+.aiCard {
+  height: calc(100vh - 80px);
+  overflow: hidden;
 }
 
 .left {
@@ -55,9 +66,28 @@
   transition: all 0.3s ease;
 }
 
-@media (max-width: 1024px) {
-  .layout { flex-direction: column; }
-  .right { width: 100%; }
+/* Ask MO panel: when the content column itself gets narrow (expanded
+   sidebar on a laptop, small window), stack the panel full-width below
+   the home column instead of squeezing it. Container width, so the
+   sidebar state is already accounted for. */
+@container (max-width: 980px) {
+  .layoutWithAI .left,
+  .layoutWithAI .right {
+    flex: 1 1 100%;
+    width: 100%;
+  }
+  .aiCard {
+    height: min(640px, calc(100dvh - 80px));
+  }
+}
+
+/* Plain home column (no AI panel): stack only when truly narrow. */
+@container (max-width: 720px) {
+  .left,
+  .right {
+    flex: 1 1 100%;
+    width: 100%;
+  }
 }
 
 /* Hide AI panel on mobile */
@@ -66,6 +96,7 @@
     display: none;
   }
   .layoutWithAI .left {
+    flex: 1 1 100%;
     width: 100%;
   }
 }
@@ -1034,7 +1065,9 @@
 .qaPrimary { background: var(--purple); color: #fff; border-color: var(--purple); box-shadow: 0 1px 2px rgba(75,36,193,.25); }
 .qaPrimary:hover { background: var(--purple-dk); color: #fff; }
 .periodChip { border-radius: 999px !important; }
-@media (max-width: 1024px) { .right { width: 100%; } }
+/* Right-column stacking is container-driven above (sidebar-aware);
+   the old viewport rule squeezed/clipped the Ask MO panel whenever
+   the sidebar was expanded. */
 
 /* ── Quality pass 2026-12-23 ── */
 .welcomeTitle { font-size: 1.4rem; font-weight: 750; letter-spacing: -0.02em; }
