@@ -1,50 +1,24 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { getSupabaseAdmin } from '@/lib/supabase-server';
+import { getBusinessMembership } from '@/lib/api-auth';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
 
-async function assertOwner(
-  supabase: ReturnType<typeof getSupabaseAdmin>,
-  user: { id: string; user_metadata?: any },
+/**
+ * Membership from DB rows only (businesses.owner_id, users.business_id,
+ * active staff row). Auth user_metadata is self-editable: a metadata
+ * businessId match must never grant access to a shop's cash data
+ * (audit critical #3), and removed staff are denied (critical #5).
+ * Owner and active staff (e.g. cashier closing a shift) may reconcile,
+ * matching the previous users.business_id behaviour.
+ */
+async function assertMember(
+  user: { id: string },
   businessId: string
 ): Promise<boolean> {
-  const meta = user.user_metadata || {};
-  const metaBiz = String(meta.businessId || meta.business_id || '').trim();
-  if (metaBiz && metaBiz === businessId) return true;
-  if (businessId === user.id) return true;
-
-  try {
-    const { data: business } = await supabase
-      .from('businesses')
-      .select('id, owner_id, user_id')
-      .eq('id', businessId)
-      .maybeSingle();
-    if (business) {
-      const owners = [business.owner_id, (business as any).user_id, business.id]
-        .filter(Boolean)
-        .map(String);
-      if (owners.includes(user.id)) return true;
-    }
-  } catch {
-    /* ignore */
-  }
-
-  try {
-    const { data: profile } = await supabase
-      .from('users')
-      .select('business_id, businessId, role')
-      .eq('id', user.id)
-      .maybeSingle();
-    const ub = String(
-      (profile as any)?.business_id || (profile as any)?.businessId || ''
-    ).trim();
-    if (ub && ub === businessId) return true;
-  } catch {
-    /* ignore */
-  }
-
-  return false;
+  const membership = await getBusinessMembership(user.id, businessId);
+  return membership.allowed;
 }
 
 export async function GET(req: NextRequest) {
@@ -66,7 +40,7 @@ export async function GET(req: NextRequest) {
       return NextResponse.json({ error: 'businessId required' }, { status: 400 });
     }
 
-    const allowed = await assertOwner(supabase, userData.user, businessId);
+    const allowed = await assertMember(userData.user, businessId);
     if (!allowed) {
       return NextResponse.json({ error: 'Forbidden' }, { status: 403 });
     }
@@ -163,7 +137,7 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: 'businessId required' }, { status: 400 });
     }
 
-    const allowed = await assertOwner(supabase, userData.user, businessId);
+    const allowed = await assertMember(userData.user, businessId);
     if (!allowed) {
       return NextResponse.json({ error: 'Forbidden' }, { status: 403 });
     }

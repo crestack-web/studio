@@ -1,291 +1,371 @@
 rules_version = '2';
+
+// =========================================================================
+// WARNING — READ BEFORE PUBLISHING
+// =========================================================================
+// This file in the repo is NOT the deployed ruleset. Committing or merging
+// it changes nothing in production. The live Firestore rules are whatever
+// was last published in the Firebase console / via `firebase deploy`.
+//
+// DO NOT PUBLISH these rules until ALL of the following are true:
+//   1. Every signed-in client carries a Firebase Auth token whose custom
+//      claims (businessId, role) are derived server-side from the database
+//      membership record — never from client-supplied values. The app
+//      currently authenticates with Supabase Auth, which does NOT populate
+//      request.auth in Firestore. Publishing before Firebase custom tokens
+//      with DB-derived claims are live for every user will lock every
+//      client out of Firestore (all reads/writes denied).
+//   2. The rules have been exercised in the Firestore emulator
+//      (@firebase/rules-unit-testing) covering owner, staff, other-business
+//      and anonymous access for each collection tier below.
+//   3. Server routes that still use the client SDK unauthenticated have
+//      been moved to the Admin SDK (which bypasses rules) or given their
+//      own service identity.
+//
+// Design: deny by default. Membership comes ONLY from custom claims.
+// There is deliberately NO admin bypass in client rules — admin tooling
+// must go through server endpoints using the Admin SDK.
+// =========================================================================
+
 service cloud.firestore {
   match /databases/{database}/documents {
-    
-    // =====================================================================
-    // TEMPORARY: All helper functions return true because Firebase Auth
-    // is no longer used (app migrated to Supabase Auth). To re-secure,
-    // change these functions back and deploy firestore.rules.
-    // Firebase Admin SDK custom tokens will restore request.auth once
-    // credentials are added to the Vercel environment.
-    // =====================================================================
-    function isAuthenticated() {
-      return true;
+
+    // ===================== Helpers =====================
+
+    function signedIn() {
+      return request.auth != null;
     }
-    
-    function isBusinessOwner(businessId) {
-      return true;
+
+    // Custom claims, guarded: absent claims read as null, never error.
+    function claimBusinessId() {
+      return signedIn() && 'businessId' in request.auth.token
+        ? request.auth.token.businessId
+        : null;
     }
-    
-    function isBusinessStaff(businessId) {
-      return true;
+
+    function claimRole() {
+      return signedIn() && 'role' in request.auth.token
+        ? request.auth.token.role
+        : null;
     }
-    
-    function hasBusinessAccess(businessId) {
-      return true;
+
+    // Owner of a business: the business document id is the owner's uid
+    // (legacy layout), or the token carries an owner role claim for it.
+    function isOwner(businessId) {
+      return signedIn() && (
+        request.auth.uid == businessId
+        || (claimBusinessId() == businessId
+            && claimRole() in ['owner', 'Owner'])
+      );
     }
-    
-    function isStaffViaUserDoc(businessId) {
-      return true;
+
+    // Member of a business: owner, or token claim names this business.
+    // The claim is minted server-side from the DB membership record, so
+    // its presence is the membership proof. No user-doc lookups here:
+    // claims-only, so a forged users/{uid} doc grants nothing.
+    function isMember(businessId) {
+      return isOwner(businessId) || claimBusinessId() == businessId;
     }
-    
-    function isAdmin() {
-      return true;
+
+    function isSelf(userId) {
+      return signedIn() && request.auth.uid == userId;
     }
-    
-    // =====================
-    // USERS COLLECTION
-    // =====================
+
+    // Intentionally public catalog data (storefront). Named so every
+    // public surface is greppable; there is no other unauthenticated read.
+    function isPublicCatalog() {
+      return request.time != null;
+    }
+
+    // Member read/write subcollections of a business (staff-operational).
+    function isMemberCollection(collection) {
+      return collection in [
+        'sales', 'products', 'expenses', 'customers', 'suppliers',
+        'purchases', 'stockReceipts', 'attendance', 'conversations',
+        'credit_customers', 'credit_transactions', 'cashFlow',
+        'supplier_credit', 'staffActivity', 'aiConversations',
+        'notifications', 'profile', 'branches', 'campaigns',
+        'contentCalendar', 'socialProfiles', 'storeOrders',
+        'checkoutSessions', 'storeAnalytics',
+        // Storefront config: member write here, public read below.
+        'store', 'storeProducts', 'storeCollections', 'storeShippingZones',
+        // Present in code, same operational tier:
+        'categories', 'documentTemplates', 'invoices', 'payments',
+        'purchaseOrders', 'wasteRecords', 'inventoryAdjustments',
+        'stockAdjustments', 'stockLocations', 'stockRequests',
+        'stockReturns', 'stockTransfers'
+      ];
+    }
+
+    // Owner-only subcollections: money, people, audit. Staff get nothing.
+    function isOwnerCollection(collection) {
+      return collection in [
+        'bankAccounts', 'bankTransactions', 'staff', 'auditTrail',
+        'cashReconciliations',
+        // Present in code, same sensitive tier:
+        'payroll', 'walletTransactions', 'supplierLedger', 'invitations'
+      ];
+    }
+
+    // ===================== Users =====================
+    // Own document only. Privilege fields are server-managed: a client
+    // can never grant itself a role, a business, a plan or a balance.
+
     match /users/{userId} {
-      allow read: if true;
-      allow create: if true;
-      allow update: if true;
+      allow get: if isSelf(userId);
+      allow list: if false;
+      allow create: if isSelf(userId)
+        && (!('role' in request.resource.data)
+            || !(request.resource.data.role
+                 in ['admin', 'superadmin', 'Admin', 'SuperAdmin', 'super_admin']))
+        && (!('isAdmin' in request.resource.data)
+            || request.resource.data.isAdmin != true);
+      allow update: if isSelf(userId)
+        && !request.resource.data.diff(resource.data).affectedKeys()
+             .hasAny(['role', 'businessId', 'plan', 'isAdmin',
+                      'referralBalance', 'pendingWithdrawal']);
+      allow delete: if false;
 
-      // MO MESSAGES SUBCOLLECTION
       match /mo_messages/{messageId} {
-        allow read, create, update, delete: if true;
+        allow read, write: if isSelf(userId);
       }
-
-      // MO CONVERSATIONS SUBCOLLECTION
       match /mo_conversations/{conversationId} {
-        allow read, create, update, delete: if true;
+        allow read, write: if isSelf(userId);
       }
-      
-      // PAGE VISITS SUBCOLLECTION
       match /pageVisits/{pageVisitId} {
-        allow read, create, update, delete: if true;
+        allow read, write: if isSelf(userId);
+      }
+      match /mo_usage/{usageId} {
+        allow read, write: if isSelf(userId);
       }
     }
-    
-    // =====================
-    // STORE INDEX (slug → businessId mapping for O(1) public lookup)
-    // =====================
-    match /storeIndex/{storeSlug} {
-      allow read: if true;
-      allow create, update: if true;
-      allow delete: if true;
-    }
 
-    // =====================
-    // BUSINESSES COLLECTION
-    // =====================
+    // ===================== Businesses (and legacy merchants) =====================
+
     match /businesses/{businessId} {
-      allow read, write: if true;
+      allow get, list: if isMember(businessId);
+      allow create: if signedIn() && request.auth.uid == businessId;
+      allow update: if isOwner(businessId);
+      allow delete: if false;
 
-      // MO SELL — STORE CONFIG
+      // Public storefront reads; writes still require membership via
+      // the member-collection rule below.
       match /store/{configDoc} {
-        allow read, write: if true;
+        allow get, list: if isPublicCatalog();
       }
-
-      // MO SELL — STORE PRODUCTS
       match /storeProducts/{productId} {
-        allow read, write: if true;
+        allow get, list: if isPublicCatalog();
       }
-
-      // MO SELL — STORE COLLECTIONS
       match /storeCollections/{collectionId} {
-        allow read, write: if true;
+        allow get, list: if isPublicCatalog();
       }
-
-      // MO SELL — STORE ORDERS
-      match /storeOrders/{orderId} {
-        allow read, write: if true;
-      }
-
-      // MO SELL — CHECKOUT SESSIONS
-      match /checkoutSessions/{sessionId} {
-        allow read, write: if true;
-      }
-
-      // MO SELL — STORE ANALYTICS
-      match /storeAnalytics/{eventId} {
-        allow read, write: if true;
-      }
-
-      // MO SELL — 7-DAY CONTENT CAMPAIGNS
-      match /campaigns/{campaignId} {
-        allow read, write: if true;
-      }
-
-      // MO SELL — CONTENT CALENDAR
-      match /contentCalendar/{postId} {
-        allow read, write: if true;
-      }
-
-      // MO SELL — SOCIAL PROFILES
-      match /socialProfiles/{profileId} {
-        allow read, write: if true;
-      }
-
-      // MO SELL — SHIPPING ZONES
       match /storeShippingZones/{zoneId} {
-        allow read, write: if true;
+        allow get, list: if isPublicCatalog();
       }
 
-      // NOTIFICATIONS
-      match /notifications/{notifId} {
-        allow read, write: if true;
+      // Settings: members read, only the owner writes.
+      match /settings/{settingId} {
+        allow get, list: if isMember(businessId);
+        allow create, update, delete: if isOwner(businessId);
       }
 
-      // CUSTOMERS
-      match /customers/{customerId} {
-        allow read, write: if true;
+      // Branch-nested records. Branch staff roster is owner-only.
+      match /branches/{branchId}/staff/{staffId} {
+        allow read, write: if isOwner(businessId);
+      }
+      match /branches/{branchId}/{subCollection}/{docId} {
+        allow read, write: if isMember(businessId)
+          && subCollection in ['sales', 'products', 'expenses'];
       }
 
-      // PROFILE
-      match /profile/{profileId} {
-        allow read, write: if true;
-      }
-
-      // BRANCHES
-      match /branches/{branchId} {
-        allow read, write: if true;
-        
-        match /staff/{staffId} { allow read, write: if true; }
-        match /sales/{saleId} { allow read, write: if true; }
-        match /products/{productId} { allow read, write: if true; }
-        match /expenses/{expenseId} { allow read, write: if true; }
-      }
-
-      // SALES
-      match /sales/{saleId} {
-        allow read, write: if true;
-      }
-
-      // PRODUCTS
-      match /products/{productId} {
-        allow read, write: if true;
-      }
-
-      // EXPENSES
-      match /expenses/{expenseId} {
-        allow read, write: if true;
-      }
-
-      // STAFF
-      match /staff/{staffId} {
-        allow read, write: if true;
-      }
-
-      // SUPPLIERS
-      match /suppliers/{supplierId} {
-        allow read, write: if true;
-      }
-
-      // PURCHASES
-      match /purchases/{purchaseId} {
-        allow read, write: if true;
-      }
-
-      // STOCK RECEIPTS
-      match /stockReceipts/{receiptId} {
-        allow read, write: if true;
-      }
-
-      // BANK ACCOUNTS
-      match /bankAccounts/{accountId} {
-        allow read, write: if true;
-      }
-
-      // BANK TRANSACTIONS
-      match /bankTransactions/{transactionId} {
-        allow read, write: if true;
-      }
-      
-      // ATTENDANCE
-      match /attendance/{attendanceId} {
-        allow read, write: if true;
-      }
-      
-      // CONVERSATIONS (staff messaging)
-      match /conversations/{conversationId} {
-        allow read, write: if true;
-      }
-
-      // CREDIT CUSTOMERS
-      match /credit_customers/{customerId} {
-        allow read, write: if true;
-      }
-
-      // CREDIT TRANSACTIONS
-      match /credit_transactions/{transactionId} {
-        allow read, write: if true;
-      }
-
-      // CASH FLOW
-      match /cashFlow/{flowId} {
-        allow read, write: if true;
-      }
-
-      // SUPPLIER CREDIT
-      match /supplier_credit/{creditId} {
-        allow read, write: if true;
-      }
-
-      // CASH RECONCILIATIONS
-      match /cashReconciliations/{reconciliationId} {
-        allow read, write: if true;
-      }
-
-      // STAFF ACTIVITY
-      match /staffActivity/{activityId} {
-        allow read, write: if true;
-      }
-
-      // AI CONVERSATIONS
-      match /aiConversations/{conversationId} {
-        allow read, write: if true;
-      }
-
-      // AUDIT TRAIL
-      match /auditTrail/{auditId} {
-        allow read, write: if true;
+      match /{collection}/{docId} {
+        allow read, write: if isMember(businessId)
+          && isMemberCollection(collection);
+        allow read, write: if isOwner(businessId)
+          && isOwnerCollection(collection);
       }
     }
-    
-    // =====================
-    // STATEMENTS
-    // =====================
+
+    // Legacy alias used by a few dashboard pages; same tiers as businesses.
+    match /merchants/{businessId} {
+      allow get, list: if isMember(businessId);
+      allow create: if signedIn() && request.auth.uid == businessId;
+      allow update: if isOwner(businessId);
+      allow delete: if false;
+
+      match /{collection}/{docId} {
+        allow read, write: if isMember(businessId)
+          && isMemberCollection(collection);
+        allow read, write: if isOwner(businessId)
+          && isOwnerCollection(collection);
+      }
+    }
+
+    // ===================== Store index (slug -> businessId) =====================
+    // Public single-doc lookup for storefront URLs; never listable, so
+    // slugs cannot be enumerated. Writes only for your own business.
+
+    match /storeIndex/{storeSlug} {
+      allow get: if isPublicCatalog();
+      allow list: if false;
+      allow create, update: if signedIn()
+        && 'businessId' in request.resource.data
+        && (request.resource.data.businessId == claimBusinessId()
+            || request.resource.data.businessId == request.auth.uid);
+      allow delete: if signedIn()
+        && 'businessId' in resource.data
+        && (resource.data.businessId == claimBusinessId()
+            || resource.data.businessId == request.auth.uid);
+    }
+
+    // ===================== Support =====================
+    // Authenticated users create and follow their own threads only.
+    // Replies from support staff arrive via server/Admin SDK writes.
+
+    match /supportMessages/{messageId} {
+      allow get, list: if signedIn()
+        && 'userId' in resource.data
+        && resource.data.userId == request.auth.uid;
+      allow create: if signedIn()
+        && 'userId' in request.resource.data
+        && request.resource.data.userId == request.auth.uid;
+      allow update: if signedIn()
+        && 'userId' in resource.data
+        && resource.data.userId == request.auth.uid
+        && request.resource.data.userId == resource.data.userId;
+      allow delete: if false;
+    }
+
+    match /support/{messageId} {
+      allow get, list: if signedIn()
+        && 'userId' in resource.data
+        && resource.data.userId == request.auth.uid;
+      allow create: if signedIn()
+        && 'userId' in request.resource.data
+        && request.resource.data.userId == request.auth.uid;
+      allow update: if signedIn()
+        && 'userId' in resource.data
+        && resource.data.userId == request.auth.uid
+        && request.resource.data.userId == resource.data.userId;
+      allow delete: if false;
+    }
+
+    // ===================== Statements =====================
+    // Server-issued. Owner/business members read; no client writes.
+    // NOTE: the public /verify page reads statements unauthenticated —
+    // it needs a server endpoint before these rules are published.
+
     match /statements/{statementId} {
-      allow read: if true;
-      allow write: if true;
+      allow get, list: if signedIn() && (
+        ('userId' in resource.data
+          && resource.data.userId == request.auth.uid)
+        || ('businessId' in resource.data
+            && isMember(resource.data.businessId))
+      );
+      allow create, update, delete: if false;
     }
-    
-    // =====================
-    // AI CONVERSATIONS (top-level)
-    // =====================
+
+    // ===================== Top-level conversations / orders / referrals ====
+    // Participant/owner read only; all writes are server-side.
+
     match /conversations/{conversationId} {
-      allow read, write: if true;
-    }
-    
-    // =====================
-    // UGC CREATORS
-    // =====================
-    match /ugcCreators/{userId} {
-      allow read: if true;
-      allow create, update, delete: if true;
-    }
-
-    // =====================
-    // UGC VIDEOS
-    // =====================
-    match /ugcVideos/{videoId} {
-      allow read: if true;
-      allow create, update, delete: if true;
+      allow get, list: if signedIn() && (
+        ('participants' in resource.data
+          && resource.data.participants is list
+          && request.auth.uid in resource.data.participants)
+        || ('userId' in resource.data
+            && resource.data.userId == request.auth.uid)
+        || ('businessId' in resource.data
+            && isMember(resource.data.businessId))
+      );
+      allow create, update, delete: if false;
     }
 
-    // =====================
-    // UGC ORDERS
-    // =====================
     match /ugcOrders/{orderId} {
-      allow read, write: if true;
+      allow get, list: if signedIn() && (
+        ('buyerId' in resource.data
+          && resource.data.buyerId == request.auth.uid)
+        || ('creatorId' in resource.data
+            && resource.data.creatorId == request.auth.uid)
+        || ('userId' in resource.data
+            && resource.data.userId == request.auth.uid)
+        || ('businessId' in resource.data
+            && isMember(resource.data.businessId))
+      );
+      allow create, update, delete: if false;
     }
 
-    // =====================
-    // REFERRALS
-    // =====================
     match /referrals/{referralId} {
-      allow read, write: if true;
+      allow get, list: if signedIn() && (
+        ('referrerId' in resource.data
+          && resource.data.referrerId == request.auth.uid)
+        || ('referredId' in resource.data
+            && resource.data.referredId == request.auth.uid)
+      );
+      allow create, update, delete: if false;
+    }
+
+    match /referral_transactions/{transactionId} {
+      allow get, list: if signedIn()
+        && 'referrerId' in resource.data
+        && resource.data.referrerId == request.auth.uid;
+      allow create, update, delete: if false;
+    }
+
+    match /referral_withdrawals/{withdrawalId} {
+      allow get, list: if signedIn()
+        && 'userId' in resource.data
+        && resource.data.userId == request.auth.uid;
+      allow create, update, delete: if false;
+    }
+
+    // ===================== Invitations =====================
+    // Doc id is the invitee email. The invitee may read and consume
+    // (delete) their own invitation; creation is owner/server-side
+    // (businesses/{id}/invitations is owner-only above). Accepting an
+    // invitation must set role/businessId server-side and mint fresh
+    // claims — clients cannot write those fields (see users rule).
+
+    match /invitations/{email} {
+      allow get: if signedIn()
+        && 'email' in request.auth.token
+        && request.auth.token.email == email;
+      allow delete: if signedIn()
+        && 'email' in request.auth.token
+        && request.auth.token.email == email;
+      allow list, create, update: if false;
+    }
+
+    // ===================== UGC =====================
+
+    match /ugcCreators/{userId} {
+      allow get, create, update: if isSelf(userId);
+      allow list: if false;
+      allow delete: if false;
+    }
+
+    match /ugcVideos/{videoId} {
+      allow get, list: if isPublicCatalog();
+      allow create: if signedIn()
+        && 'creatorId' in request.resource.data
+        && request.resource.data.creatorId == request.auth.uid;
+      allow update: if signedIn()
+        && 'creatorId' in resource.data
+        && resource.data.creatorId == request.auth.uid
+        && request.resource.data.creatorId == resource.data.creatorId;
+      allow delete: if signedIn()
+        && 'creatorId' in resource.data
+        && resource.data.creatorId == request.auth.uid;
+    }
+
+    // ===================== Catch-all: deny everything else =====================
+    // Includes adminUsers, adminNotifications, agents, agentStatus and
+    // featureRequests: no client access at all. Admin tooling and the
+    // chat-widget presence/agent lists need server endpoints (Admin SDK)
+    // before these rules are published.
+
+    match /{document=**} {
+      allow read, write: if false;
     }
   }
 }

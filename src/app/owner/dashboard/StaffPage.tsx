@@ -657,14 +657,24 @@ export default function StaffPage() {
       const ownerName = scopedOwnerName;
       const ownerEmail = scopedOwnerEmail;
 
-      // Remove from businesses/staff collection
-      await updateDoc(`businesses/${businessId}/staff`, staffToRemove.id, {
-        status: 'removed',
-        removedAt: new Date().toISOString(),
+      // Server-side removal: clears users.business_id/role/permissions,
+      // staff_permissions, auth claims and sessions, and bans pure
+      // staff accounts. The old client-side update of the other user's
+      // row was blocked by RLS, so removed staff kept full access.
+      const removeRes = await fetch('/api/staff/remove', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          businessId,
+          staffId: staffToRemove.staffId || staffToRemove.id,
+          userId: staffToRemove.userId || staffToRemove.id,
+          email: staffToRemove.email || undefined,
+        }),
       });
-
-      // Update user role in users collection
-      await getSupabase().from('users').update({ role: 'Removed', business_id: null }).eq('id', staffToRemove.id);
+      const removeData = await removeRes.json().catch(() => ({}));
+      if (!removeRes.ok) {
+        throw new Error(removeData.error || 'Failed to remove staff member');
+      }
 
       // Send staff removal email notification
       if (staffToRemove.email && ownerEmail) {
@@ -693,9 +703,9 @@ export default function StaffPage() {
       setShowRemoveConfirmationModal(false);
       setStaffToRemove(null);
       setIsRemovingStaff(false);
-    } catch (error) {
+    } catch (error: any) {
       console.error('Error removing staff:', error);
-      showToast(t('toast.staffRemoveFailed'));
+      showToast(error?.message || t('toast.staffRemoveFailed'));
       setIsRemovingStaff(false);
     }
   };
