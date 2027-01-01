@@ -6,6 +6,7 @@ import {
   buildResetUrl,
   buildResetPasswordEmailHtml,
 } from '@/lib/password-reset-token';
+import { rateLimit } from '@/lib/api-auth';
 
 /**
  * POST /api/auth/request-reset
@@ -13,6 +14,9 @@ import {
  * Generates a password-reset token and emails it via Resend.
  */
 export async function POST(request: NextRequest) {
+  if (!rateLimit(request, 'request-reset', 5, 60 * 60 * 1000)) {
+    return NextResponse.json({ error: 'Too many requests. Please try again later.' }, { status: 429 });
+  }
   try {
     const body = await request.json();
     const email = String(body.email || '')

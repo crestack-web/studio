@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { getSupabaseAdmin } from '@/lib/supabase-server';
+import { getBusinessMembership } from '@/lib/api-auth';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -56,182 +57,54 @@ async function ensureTeamConversation(
   }
 }
 
-function isOwnerRole(role: unknown): boolean {
-  const r = String(role || '').toLowerCase().trim();
-  return ['owner', 'admin', 'business owner', 'business_owner'].includes(r);
-}
-
-function isStaffRole(role: unknown): boolean {
-  const r = String(role || '').toLowerCase().trim();
-  return [
-    'staff',
-    'cashier',
-    'manager',
-    'store manager',
-    'seller',
-    'sales attendant',
-    'attendant',
-    'clerk',
-    'supervisor',
-    'assistant',
-  ].includes(r);
-}
-
 /**
- * Authorize owner or staff for a business. Owners often lack matching
- * user_metadata.businessId — resolve via businesses / users tables.
+ * Authorize owner or staff for a business from DB rows only
+ * (businesses.owner_id, users.business_id, active staff row).
+ * Auth user_metadata is self-editable and must never grant access
+ * or an owner role (audit critical #3); removed staff are denied
+ * even if users.business_id is stale (critical #5).
  */
 async function assertMember(
-  supabase: ReturnType<typeof getSupabaseAdmin>,
-  user: { id: string; user_metadata?: any; email?: string | null },
+  user: { id: string; email?: string | null },
   businessId: string
 ): Promise<{ allowed: boolean; role: 'owner' | 'staff'; name: string }> {
-  const meta = user.user_metadata || {};
-  let allowed = false;
-  let role: 'owner' | 'staff' = 'staff';
-  let name = String(
-    meta.full_name || meta.name || meta.display_name || user.email?.split('@')[0] || 'User'
+  const membership = await getBusinessMembership(user.id, businessId);
+  const staffName = membership.staffRows.find((r) => r.name)?.name;
+  const name = String(
+    staffName ||
+      membership.profile?.full_name ||
+      user.email?.split('@')[0] ||
+      'User'
   );
+  return {
+    allowed: membership.allowed,
+    role: membership.role === 'owner' ? 'owner' : 'staff',
+    name,
+  };
+}
 
-  const metaBiz = String(meta.businessId || meta.business_id || '').trim();
-  const metaRole = meta.role || meta.user_role || '';
-
-  // 1) Metadata business match
-  if (metaBiz && metaBiz === businessId) {
-    allowed = true;
-    role = isOwnerRole(metaRole) ? 'owner' : isStaffRole(metaRole) ? 'staff' : 'staff';
-    if (isOwnerRole(metaRole)) role = 'owner';
-  }
-
-  // 2) Signup convention: business id === user id
-  if (!allowed && businessId === user.id) {
-    allowed = true;
-    role = 'owner';
-  }
-
-  // 3) businesses row — owner_id / user_id / id
-  if (!allowed) {
-    try {
-      const { data: business } = await supabase
-        .from('businesses')
-        .select('*')
-        .eq('id', businessId)
-        .maybeSingle();
-      if (business) {
-        const ownerCandidates = [
-          business.owner_id,
-          business.ownerId,
-          business.user_id,
-          business.userId,
-          business.id, // sometimes owner uses same id
-        ]
-          .filter(Boolean)
-          .map(String);
-        if (ownerCandidates.includes(user.id)) {
-          allowed = true;
-          role = 'owner';
-        }
-      }
-    } catch (e) {
-      console.warn('[team-chat] business lookup', e);
-    }
-  }
-
-  // 4) User owns any business whose id matches, or users.business_id matches
-  if (!allowed) {
-    try {
-      const { data: profile } = await supabase
-        .from('users')
-        .select('*')
-        .eq('id', user.id)
-        .maybeSingle();
-      if (profile) {
-        if (profile.name || profile.full_name || profile.displayName) {
-          name = String(profile.name || profile.full_name || profile.displayName || name);
-        }
-        const ub = String(
-          (profile as any).business_id || (profile as any).businessId || ''
-        ).trim();
-        if (ub && ub === businessId) {
-          allowed = true;
-          role = isOwnerRole((profile as any).role) || isOwnerRole(metaRole) ? 'owner' : 'staff';
-          if (isOwnerRole((profile as any).role) || isOwnerRole(metaRole)) role = 'owner';
-        }
-        // Owner role on profile without exact business id match — still allow if they own it
-        if (!allowed && isOwnerRole((profile as any).role)) {
-          // Check ownership via businesses.owner_id = user.id for this businessId
-          const { data: owned } = await supabase
-            .from('businesses')
-            .select('id')
-            .eq('id', businessId)
-            .or(`owner_id.eq.${user.id},user_id.eq.${user.id}`)
-            .maybeSingle();
-          if (owned) {
-            allowed = true;
-            role = 'owner';
-          }
-        }
-      }
-    } catch (e) {
-      console.warn('[team-chat] users lookup', e);
-    }
-  }
-
-  // 5) Explicit owner scan: any business owned by this user with matching id
-  if (!allowed) {
-    try {
-      const { data: ownedList } = await supabase
-        .from('businesses')
-        .select('id, owner_id, user_id')
-        .or(`owner_id.eq.${user.id},user_id.eq.${user.id}`)
-        .limit(20);
-      if ((ownedList || []).some((b: any) => String(b.id) === businessId)) {
-        allowed = true;
-        role = 'owner';
-      }
-    } catch (e) {
-      console.warn('[team-chat] owned list', e);
-    }
-  }
-
-  // 6) Staff table
-  if (!allowed) {
-    try {
-      const { data: staffRows } = await supabase
-        .from('staff')
-        .select('id, status, business_id, name, user_id, email')
-        .eq('business_id', businessId)
-        .limit(100);
-      const match = (staffRows || []).find(
-        (r: any) =>
-          String(r.user_id || '') === user.id ||
-          String(r.id || '') === user.id ||
-          (user.email &&
-            String(r.email || '').toLowerCase() === String(user.email).toLowerCase())
-      );
-      if (match && String(match.status || 'active').toLowerCase() !== 'removed') {
-        allowed = true;
-        role = 'staff';
-        if (match.name) name = String(match.name);
-      }
-    } catch (e) {
-      console.warn('[team-chat] staff lookup', e);
-    }
-  }
-
-  // 7) Invited staff markers in metadata
-  if (!allowed && (meta.staffId || meta.staff_id) && businessId) {
-    allowed = true;
-    role = 'staff';
-  }
-
-  // 8) Last resort for owners: metadata role owner + any businessId present
-  if (!allowed && isOwnerRole(metaRole) && businessId) {
-    allowed = true;
-    role = 'owner';
-  }
-
-  return { allowed, role, name };
+/** Resolve the caller's business from DB rows only (never metadata). */
+async function resolveBusinessId(
+  supabase: ReturnType<typeof getSupabaseAdmin>,
+  userId: string
+): Promise<string> {
+  const { data: profile } = await supabase
+    .from('users')
+    .select('business_id')
+    .eq('id', userId)
+    .maybeSingle();
+  const fromProfile = String((profile as any)?.business_id || '').trim();
+  if (fromProfile) return fromProfile;
+  const { data: owned } = await supabase
+    .from('businesses')
+    .select('id')
+    .eq('owner_id', userId)
+    .limit(1)
+    .maybeSingle();
+  if (owned?.id) return String(owned.id);
+  // Signup convention: business id === owner auth uid. assertMember
+  // still verifies this against the DB before granting access.
+  return userId;
 }
 
 // mo_messages has no metadata column in the base schema, so sender info is
@@ -333,13 +206,13 @@ async function loadNameBook(
 }
 
 function staffAliasesFor(
-  user: { id: string; email?: string | null; user_metadata?: any },
-  staffRows: any[],
-  extra: string[] = []
+  user: { id: string; email?: string | null },
+  staffRows: any[]
 ): Set<string> {
-  const ids = new Set<string>([user.id, ...extra.filter(Boolean)]);
-  const meta = user.user_metadata || {};
-  for (const k of [meta.staffId, meta.staff_id]) if (k) ids.add(String(k));
+  // Aliases come from DB staff rows only. A client-supplied staffId or
+  // self-editable metadata staffId would let staff read another
+  // member's direct thread.
+  const ids = new Set<string>([user.id]);
   const email = String(user.email || '').toLowerCase();
   for (const r of staffRows) {
     const rowIds = [r.id, r.user_id, r.userId, r.staff_id, r.staffId].filter(Boolean).map(String);
@@ -370,27 +243,15 @@ export async function GET(req: NextRequest) {
     const conversationKey = String(searchParams.get('conversationKey') || '').trim();
     const mode = String(searchParams.get('mode') || 'thread').trim();
 
-    // Resolve businessId if missing (owner)
     if (!businessId) {
-      const meta = userData.user.user_metadata || {};
-      businessId = String(meta.businessId || meta.business_id || '').trim();
-      if (!businessId) {
-        const { data: profile } = await supabase
-          .from('users')
-          .select('business_id, businessId')
-          .eq('id', userData.user.id)
-          .maybeSingle();
-        businessId = String(
-          (profile as any)?.business_id || (profile as any)?.businessId || userData.user.id
-        ).trim();
-      }
+      businessId = await resolveBusinessId(supabase, userData.user.id);
     }
 
     if (!businessId) {
       return NextResponse.json({ error: 'businessId required' }, { status: 400 });
     }
 
-    const membership = await assertMember(supabase, userData.user, businessId);
+    const membership = await assertMember(userData.user, businessId);
     if (!membership.allowed) {
       return NextResponse.json(
         { error: 'Forbidden', detail: 'Not a member of this business' },
@@ -435,9 +296,7 @@ export async function GET(req: NextRequest) {
 
       // Staff only see the group + their own direct thread with the owner.
       if (membership.role !== 'owner') {
-        const aliases = staffAliasesFor(userData.user, staffRows, [
-          String(searchParams.get('staffId') || ''),
-        ]);
+        const aliases = staffAliasesFor(userData.user, staffRows);
         for (const key of Object.keys(threads)) {
           if (key === 'team') continue;
           const own =
@@ -499,18 +358,7 @@ export async function POST(req: NextRequest) {
     const clientSenderName = String(body.senderName || '').trim();
 
     if (!businessId) {
-      const meta = userData.user.user_metadata || {};
-      businessId = String(meta.businessId || meta.business_id || '').trim();
-      if (!businessId) {
-        const { data: profile } = await supabase
-          .from('users')
-          .select('business_id, businessId')
-          .eq('id', userData.user.id)
-          .maybeSingle();
-        businessId = String(
-          (profile as any)?.business_id || (profile as any)?.businessId || userData.user.id
-        ).trim();
-      }
+      businessId = await resolveBusinessId(supabase, userData.user.id);
     }
 
     if (!businessId) {
@@ -520,12 +368,11 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: 'text required' }, { status: 400 });
     }
 
-    const membership = await assertMember(supabase, userData.user, businessId);
+    const membership = await assertMember(userData.user, businessId);
     if (!membership.allowed) {
       console.warn('[team-chat POST] forbidden', {
         userId: userData.user.id,
         businessId,
-        meta: userData.user.user_metadata,
       });
       return NextResponse.json(
         {

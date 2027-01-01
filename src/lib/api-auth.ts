@@ -1,6 +1,11 @@
 import { NextRequest } from 'next/server';
 import { createClient } from '@supabase/supabase-js';
 import { getSupabaseAdmin } from '@/lib/supabase-server';
+import {
+  resolveMembership,
+  type MembershipResult,
+  type MembershipStaffRow,
+} from '@/lib/staff-membership';
 
 /**
  * Shared server-side auth for API routes.
@@ -48,74 +53,116 @@ export async function getRequestUser(
   return null;
 }
 
+export interface BusinessMembership extends MembershipResult {
+  /** Caller's public.users row (subset), when present. */
+  profile: {
+    business_id: string | null;
+    role: string | null;
+    status: string | null;
+    name?: string | null;
+    full_name?: string | null;
+    firebase_uid?: string | null;
+  } | null;
+  /** Matching staff rows for this business (active or removed). */
+  staffRows: MembershipStaffRow[];
+}
+
+const UUID_RE =
+  /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+/**
+ * Resolve business membership from DB rows only (audit criticals #3/#5):
+ * businesses.owner_id, users.business_id, active staff row. Never reads
+ * auth user_metadata. Removed/inactive staff are denied even if
+ * users.business_id is stale. See src/lib/staff-membership.ts.
+ */
+export async function getBusinessMembership(
+  userId: string,
+  businessId: string
+): Promise<BusinessMembership> {
+  const denied: BusinessMembership = {
+    allowed: false,
+    role: null,
+    via: null,
+    profile: null,
+    staffRows: [],
+  };
+  if (!userId || !businessId) return denied;
+  const admin = getSupabaseAdmin();
+
+  const [{ data: biz }, { data: profile }] = await Promise.all([
+    admin
+      .from('businesses')
+      .select('id, owner_id')
+      .eq('id', businessId)
+      .maybeSingle(),
+    admin
+      .from('users')
+      .select('business_id, role, status, full_name, firebase_uid')
+      .eq('id', userId)
+      .maybeSingle(),
+  ]);
+
+  let staffRows: MembershipStaffRow[] = [];
+  try {
+    const base = admin
+      .from('staff')
+      .select('id, user_id, status, active, role, name')
+      .eq('business_id', businessId);
+    const { data, error } = UUID_RE.test(userId)
+      ? await base.or(`user_id.eq.${userId},id.eq.${userId}`)
+      : await base.eq('id', userId);
+    if (!error && data) staffRows = data as MembershipStaffRow[];
+  } catch {
+    /* staff table shape may differ; other DB sources still apply */
+  }
+
+  const result = resolveMembership({
+    userId,
+    businessId,
+    businessExists: !!biz,
+    businessOwnerId: (biz as any)?.owner_id ?? null,
+    profile: profile
+      ? {
+          business_id: (profile as any).business_id ?? null,
+          role: (profile as any).role ?? null,
+          status: (profile as any).status ?? null,
+        }
+      : null,
+    staffRows,
+  });
+
+  return {
+    ...result,
+    profile: profile
+      ? {
+          business_id: (profile as any).business_id ?? null,
+          role: (profile as any).role ?? null,
+          status: (profile as any).status ?? null,
+          full_name: (profile as any).full_name ?? null,
+          firebase_uid: (profile as any).firebase_uid ?? null,
+        }
+      : null,
+    staffRows,
+  };
+}
+
 /** Owner of the business (not staff). Used for staff creation, payroll, links. */
 export async function isBusinessOwner(
   userId: string,
   businessId: string
 ): Promise<boolean> {
-  if (!userId || !businessId) return false;
-  if (businessId === userId) return true;
-  const admin = getSupabaseAdmin();
-
-  const { data: biz } = await admin
-    .from('businesses')
-    .select('id, owner_id')
-    .eq('id', businessId)
-    .maybeSingle();
-  if (biz && String((biz as any).owner_id) === String(userId)) return true;
-
-  const { data: profile } = await admin
-    .from('users')
-    .select('business_id, role')
-    .eq('id', userId)
-    .maybeSingle();
-  const role = String((profile as any)?.role || '').toLowerCase();
-  if (['admin', 'superadmin'].includes(role)) return true;
-  if (
-    profile &&
-    String((profile as any).business_id) === String(businessId) &&
-    ['owner', 'admin', 'superadmin', ''].includes(role)
-  ) {
-    // Legacy owner rows sometimes have no role set; staff rows carry a
-    // staff-ish role, so an empty/owner role on the business is the owner.
-    return true;
-  }
-  return false;
+  const m = await getBusinessMembership(userId, businessId);
+  return m.allowed && m.role === 'owner';
 }
 
-/** Any member of the business (owner or staff on the roster). */
+/** Any member of the business (owner or active staff on the roster). */
 export async function hasBusinessAccess(
   userId: string,
   businessId: string
 ): Promise<boolean> {
-  if (await isBusinessOwner(userId, businessId)) return true;
-  const admin = getSupabaseAdmin();
-  const { data: profile } = await admin
-    .from('users')
-    .select('business_id')
-    .eq('id', userId)
-    .maybeSingle();
-  if (profile && String((profile as any).business_id) === String(businessId)) {
-    return true;
-  }
-  try {
-    const { data: staffRow } = await admin
-      .from('staff')
-      .select('id, status')
-      .eq('business_id', businessId)
-      .or(`user_id.eq.${userId},id.eq.${userId}`)
-      .limit(1)
-      .maybeSingle();
-    if (staffRow) {
-      const status = String((staffRow as any).status || '').toLowerCase();
-      if (!['removed', 'banned', 'inactive', 'suspended'].includes(status)) {
-        return true;
-      }
-    }
-  } catch {
-    /* staff table shape may differ */
-  }
-  return false;
+  const m = await getBusinessMembership(userId, businessId);
+  return m.allowed;
 }
 
 /** Simple in-memory per-IP rate limit (per instance; a floor, not a quota). */

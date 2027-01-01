@@ -3,6 +3,7 @@ import { getSupabaseAdmin } from '@/lib/supabase-server';
 import { getAdminDb, getNativeAdminFirestore, isAdminInitialized } from '@/lib/firebase-admin';
 import { sendStaffInvitationEmail } from '@/services/email/brevo-service';
 import { getRequestUser, isBusinessOwner } from '@/lib/api-auth';
+import { canonicalStaffRole, STAFF_ROLE_ALLOWLIST } from '@/lib/staff-membership';
 
 /**
  * Staff may belong to exactly one business at a time.
@@ -24,13 +25,8 @@ export async function POST(request: NextRequest) {
       sendInvite = true,
     } = body;
 
-    console.log('📡 [API] Creating staff user:', {
-      email,
-      name,
-      role,
-      staffId,
-      businessId,
-    });
+    // Never log staff email/name (PII); ids only.
+    console.log('📡 [API] Creating staff user:', { staffId, businessId });
 
     if (!email || !password || !name || !role || !staffId || !businessId) {
       return NextResponse.json(
@@ -62,7 +58,20 @@ export async function POST(request: NextRequest) {
     const supabase = getSupabaseAdmin();
     const adminDb = getAdminDb();
 
-    const staffRole = String(role).trim() || 'Staff';
+    // Role allowlist (audit critical #2): the requested role is written to
+    // public.users.role, where admin/superadmin grants platform admin.
+    // Only legitimate staff roles may be assigned here — never
+    // admin/superadmin/owner, and no free-text roles.
+    const staffRole = canonicalStaffRole(role);
+    if (!staffRole) {
+      return NextResponse.json(
+        {
+          error: `Invalid staff role. Allowed roles: ${STAFF_ROLE_ALLOWLIST.join(', ')}.`,
+          code: 'INVALID_STAFF_ROLE',
+        },
+        { status: 400 }
+      );
+    }
     const cleanEmail = String(email).trim().toLowerCase();
     const cleanName = String(name).trim();
     const targetBusinessId = String(businessId).trim();
@@ -207,6 +216,34 @@ export async function POST(request: NextRequest) {
       }
     }
 
+    // Never convert a platform admin or the business owner into staff:
+    // the update path below resets the password and overwrites
+    // public.users.role, which would demote/hijack that account.
+    if (existingAuthUser) {
+      const { data: existingProfile } = await supabase
+        .from('users')
+        .select('role, business_id')
+        .eq('id', existingAuthUser.id)
+        .maybeSingle();
+      const existingRole = String(
+        (existingProfile as any)?.role || ''
+      ).toLowerCase();
+      if (
+        ['admin', 'superadmin'].includes(existingRole) ||
+        existingAuthUser.id === caller.id ||
+        existingAuthUser.id === targetBusinessId
+      ) {
+        return NextResponse.json(
+          {
+            error:
+              'This email belongs to an owner/admin account and cannot be added as staff.',
+            code: 'EMAIL_IS_OWNER',
+          },
+          { status: 409 }
+        );
+      }
+    }
+
     // ── 3) Create or update auth user (same business only reaches here) ─
     let userId: string;
     let isNewUser = true;
@@ -229,7 +266,10 @@ export async function POST(request: NextRequest) {
             password,
             email_confirm: true,
             user_metadata: metadata,
-          }
+            // Re-hiring a previously removed staff member lifts the
+            // removal ban (see /api/staff/remove).
+            ban_duration: 'none',
+          } as any
         );
         if (updateErr) throw updateErr;
         console.log('✅ [API] Updated existing auth user for staff:', userId);

@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { rateLimit } from '@/lib/api-auth';
 import { getSupabaseAdmin } from '@/lib/supabase-server';
 import { sendTransactionalEmail } from '@/services/email/brevo-service';
 import {
@@ -10,73 +11,71 @@ import {
 /**
  * POST /api/auth/resend-confirmation
  * Body: { email }
- * Looks up user by email (Admin) and sends a new Resend confirmation link.
+ * Looks up the account by email server-side (Admin) and, if it exists and
+ * is still unconfirmed, sends a new confirmation link to the account's own
+ * address. The response is identical whether or not the account exists or
+ * is already confirmed, so this cannot be used to enumerate accounts.
  */
+const GENERIC_MESSAGE =
+  'If an account exists for this email and still needs confirmation, a confirmation link was sent.';
+
 export async function POST(request: NextRequest) {
   try {
-    const body = await request.json();
+    if (!rateLimit(request, 'resend-confirmation', 5, 60 * 60 * 1000)) {
+      return NextResponse.json(
+        { error: 'Too many requests. Please try again later.' },
+        { status: 429 }
+      );
+    }
+
+    const body = await request.json().catch(() => ({}));
     const email = String(body.email || '')
       .trim()
       .toLowerCase();
 
     if (!email || !email.includes('@')) {
-      return NextResponse.json({ error: 'Valid email is required' }, { status: 400 });
+      return NextResponse.json(
+        { error: 'Valid email is required' },
+        { status: 400 }
+      );
     }
 
     const admin = getSupabaseAdmin();
-    let userId: string | null = null;
-    let name = 'there';
-
-    const { data, error } = await admin.auth.admin.listUsers({ page: 1, perPage: 1000 });
-    if (error) throw error;
-    const found = data.users.find((u) => u.email?.toLowerCase() === email);
-    if (!found) {
-      return NextResponse.json({
-        success: true,
-        message: 'If an account exists for this email, a confirmation link was sent.',
+    let found: any = null;
+    for (let page = 1; page <= 20; page++) {
+      const { data, error } = await admin.auth.admin.listUsers({
+        page,
+        perPage: 1000,
       });
-    }
-    if (found.email_confirmed_at) {
-      return NextResponse.json({
-        success: true,
-        alreadyConfirmed: true,
-        message: 'This email is already confirmed. You can log in.',
-      });
-    }
-    userId = found.id;
-    name = found.user_metadata?.full_name || found.user_metadata?.name || 'there';
-
-    if (!userId) {
-      return NextResponse.json({
-        success: true,
-        message: 'If an account exists for this email, a confirmation link was sent.',
-      });
+      if (error) throw error;
+      found = data.users.find((u) => u.email?.toLowerCase() === email);
+      if (found || data.users.length < 1000) break;
     }
 
-    const origin =
-      request.headers.get('origin') ||
-      process.env.NEXT_PUBLIC_APP_URL ||
-      'https://www.busmo.io';
+    if (found && !found.email_confirmed_at) {
+      const accountEmail = String(found.email).trim().toLowerCase();
+      const name =
+        found.user_metadata?.full_name || found.user_metadata?.name || 'there';
+      const token = createEmailConfirmToken(found.id, accountEmail);
+      // Origin is allowlisted inside buildConfirmEmailUrl; an arbitrary
+      // Origin header is never reflected into the emailed link.
+      const confirmUrl = buildConfirmEmailUrl(
+        token,
+        request.headers.get('origin') || undefined
+      );
+      const htmlContent = buildConfirmationEmailHtml({ name, confirmUrl });
+      await sendTransactionalEmail({
+        to: [{ email: accountEmail, name }],
+        subject: 'Confirm your Busmo email address',
+        htmlContent,
+      });
+    }
 
-    const token = createEmailConfirmToken(userId, email);
-    const confirmUrl = buildConfirmEmailUrl(token, origin);
-    const htmlContent = buildConfirmationEmailHtml({ name, confirmUrl });
-
-    // Uses BREVO_FROM_EMAIL / EMAIL_FROM / RESEND_FROM (must be a verified sender)
-    await sendTransactionalEmail({
-      to: [{ email, name }],
-      subject: 'Confirm your Busmo email address',
-      htmlContent,
-    });
-
-    return NextResponse.json({
-      success: true,
-      message: 'Confirmation email sent.',
-    });
+    return NextResponse.json({ success: true, message: GENERIC_MESSAGE });
   } catch (err: any) {
-    console.error('[resend-confirmation]', err);
+    console.error('[resend-confirmation]', err?.message || err);
     return NextResponse.json(
-      { error: 'Failed to resend confirmation email', details: err?.message },
+      { error: 'Failed to resend confirmation email' },
       { status: 500 }
     );
   }
