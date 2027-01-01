@@ -20,6 +20,8 @@
 import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { MoAvatar } from '@/components/MoAvatar';
+import { MoCallAvatar } from './MoCallAvatar';
+import { moCallStateForPhase } from '@/lib/ask-mo/mo-call-motion';
 import {
   speakableText,
   splitForSpeech,
@@ -124,7 +126,6 @@ export default function LiveTalkMO({
   const [elapsed, setElapsed] = useState(0);
   const [cfg, setCfg] = useState<LiveTalkConfig | null>(null);
   const [speakingId, setSpeakingId] = useState<number | null>(null);
-  const [thinkSecs, setThinkSecs] = useState(0);
 
   const phaseRef = useRef<Phase>('starting');
   const aliveRef = useRef(true);
@@ -136,6 +137,9 @@ export default function LiveTalkMO({
   const wsRef = useRef<WebSocket | null>(null);
   const recRef = useRef<any>(null);
   const audioRef = useRef<HTMLAudioElement | null>(null);
+  const analyserRef = useRef<AnalyserNode | null>(null);
+  const mediaSrcRef = useRef<MediaElementAudioSourceNode | null>(null);
+  const speechPulseRef = useRef(0);
   const stopPlayRef = useRef<(() => void) | null>(null);
   const speakTokenRef = useRef(0);
   const ttsOffRef = useRef(false);
@@ -172,7 +176,6 @@ export default function LiveTalkMO({
   function go(p: Phase) {
     phaseRef.current = p;
     setPhase(p);
-    if (p === 'thinking') setThinkSecs(0);
   }
 
   function addTurn(who: 'me' | 'mo', text: string) {
@@ -188,7 +191,6 @@ export default function LiveTalkMO({
     void boot(myBoot);
     const timer = window.setInterval(() => {
       setElapsed(Math.floor((Date.now() - startedAtRef.current) / 1000));
-      if (phaseRef.current === 'thinking') setThinkSecs((s) => s + 1);
       // Hard session cap — cost control, ends cleanly back to text chat.
       if (Date.now() - startedAtRef.current > maxSecondsRef.current * 1000 && phaseRef.current !== 'error') {
         addTurn('mo', t('That is our live talk limit for now. Keep chatting with me here in text.'));
@@ -636,6 +638,23 @@ export default function LiveTalkMO({
         done();
       };
       stopPlayRef.current = stop;
+      // Route MO's voice through an analyser so the avatar mouth follows
+      // the real TTS amplitude (still in pauses), not a timer.
+      try {
+        const ctx = primed.ctx;
+        if (ctx) {
+          if (!mediaSrcRef.current) {
+            mediaSrcRef.current = ctx.createMediaElementSource(a);
+            analyserRef.current = ctx.createAnalyser();
+            analyserRef.current.fftSize = 2048;
+            mediaSrcRef.current.connect(analyserRef.current);
+            analyserRef.current.connect(ctx.destination);
+          }
+          void ctx.resume().catch(() => undefined);
+        }
+      } catch {
+        analyserRef.current = null; // avatar falls back to calm, audio unaffected
+      }
       a.onended = done;
       a.onerror = done;
       a.src = url;
@@ -667,6 +686,7 @@ export default function LiveTalkMO({
       if (voice) u.voice = voice;
       u.lang = voice?.lang || want;
       u.rate = 1.03;
+      u.onboundary = () => { speechPulseRef.current = 0.85; };
       u.onend = done;
       u.onerror = done;
       stopPlayRef.current = stop;
@@ -746,8 +766,7 @@ export default function LiveTalkMO({
                   ? t('Listening… pause when you are done')
                   : t('Go ahead, MO is listening');
 
-  const moState =
-    phase === 'thinking' ? (thinkSecs >= 6 ? 'lockin' : 'thinking') : phase === 'speaking' ? 'celebrating' : 'idle';
+  const moState = moCallStateForPhase(phase);
   const lv = phase === 'listening' ? Math.min(1, level * 10) : 0;
   const rtl = lang === 'ar';
 
@@ -802,7 +821,13 @@ export default function LiveTalkMO({
           onClick={tapMo}
           aria-label={phase === 'speaking' ? t('Interrupt') : phase === 'paused' ? t('Keep talking') : t('Send now')}
         >
-          <MoAvatar state={moState as any} size={104} loop />
+          <MoCallAvatar
+            state={moState}
+            size={104}
+            analyserRef={analyserRef}
+            micLevelRef={levelRef}
+            speechPulseRef={speechPulseRef}
+          />
         </button>
         <p className={styles.status} role="status">
           {status}
